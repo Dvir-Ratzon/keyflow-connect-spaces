@@ -4,13 +4,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Plus, Building2, Users, AlertTriangle, CheckCircle2, MessageSquare } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import Layout from '@/components/Layout';
-import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
+import ProjectCard from '@/components/cards/ProjectCard';
+import { ServiceRequestsDialog } from '@/components/dialogs/ServiceRequestsDialog';
+import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
@@ -28,6 +29,8 @@ const ContractorDashboard = () => {
   });
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
+  const [showServiceRequests, setShowServiceRequests] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
@@ -118,14 +121,19 @@ const ContractorDashboard = () => {
     fetchData();
   }, [profile?.id, profile?.role]);
 
-  const getStatusBadge = (status: string) => {
-    const statusMap = {
-      planning: { label: 'תכנון', variant: 'secondary' as const },
-      active: { label: 'פעיל', variant: 'default' as const },
-      completed: { label: 'הושלם', variant: 'secondary' as const },
-      paused: { label: 'מושהה', variant: 'destructive' as const },
-    };
-    return statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };
+  const handleManageTenants = (project: Project) => {
+    // TODO: Implement tenant management
+    console.log('Manage tenants for project:', project.name);
+  };
+
+  const handleViewServiceRequests = (project: Project) => {
+    setSelectedProject(project);
+    setShowServiceRequests(true);
+  };
+
+  const handleCreateAnnouncement = (project: Project) => {
+    setSelectedProject(project);
+    setShowCreateAnnouncement(true);
   };
 
   if (loading) {
@@ -137,6 +145,16 @@ const ContractorDashboard = () => {
               <div key={i} className="h-32 bg-gray-200 rounded-lg"></div>
             ))}
           </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <Layout title="לוח בקרה - קבלן">
+        <div className="text-center py-12">
+          <p className="text-gray-500">שגיאה בטעינת פרופיל המשתמש</p>
         </div>
       </Layout>
     );
@@ -247,41 +265,26 @@ const ContractorDashboard = () => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {projects.map((project) => {
-                  const statusInfo = getStatusBadge(project.status || 'planning');
-                  // Use only access_code from projects table
-                  const projectCode = project.access_code;
-                  return (
-                    <Card key={project.id} className="hover:shadow-md transition-shadow">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg">{project.name}</CardTitle>
-                          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                        </div>
-                        <CardDescription className="line-clamp-2">
-                          {project.description || 'אין תיאור'}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-2 text-sm text-gray-600">
-                          <div>📍 {project.address}</div>
-                          <div>🔑 קוד גישה: <span className="font-mono">{projectCode}</span></div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+              <div className="space-y-4">
+                {projects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onManageTenants={handleManageTenants}
+                    onViewServiceRequests={handleViewServiceRequests}
+                    onCreateAnnouncement={handleCreateAnnouncement}
+                  />
+                ))}
               </div>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <CreateProjectDialog 
-        open={showCreateProject} 
-        onOpenChange={setShowCreateProject}
-        onProjectCreated={fetchData}
+      <EnhancedCreateProjectDialog 
+        isOpen={showCreateProject} 
+        onClose={() => setShowCreateProject(false)}
+        profile={profile}
       />
 
       <CreateAnnouncementDialog
@@ -289,6 +292,15 @@ const ContractorDashboard = () => {
         onOpenChange={setShowCreateAnnouncement}
         projects={projects}
         onAnnouncementCreated={fetchData}
+      />
+
+      <ServiceRequestsDialog
+        project={selectedProject}
+        isOpen={showServiceRequests}
+        onClose={() => {
+          setShowServiceRequests(false);
+          setSelectedProject(null);
+        }}
       />
     </Layout>
   );
