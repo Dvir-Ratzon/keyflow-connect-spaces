@@ -1,40 +1,41 @@
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
-import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
-import { ViewServiceRequestsDialog } from "@/components/dialogs/ViewServiceRequestsDialog";
-import { ViewAnnouncementsDialog } from "@/components/dialogs/ViewAnnouncementsDialog";
-import JoinProjectDialog from "@/components/dialogs/JoinProjectDialog";
-import { Building, FileText, MessageSquare, Wrench, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { useAuth } from '@/hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Building2, Home, Calendar, Users, Plus, AlertCircle, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { CreateServiceRequestDialog } from '@/components/dialogs/CreateServiceRequestDialog';
+import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
+import { ViewAnnouncementsDialog } from '@/components/dialogs/ViewAnnouncementsDialog';
+import { JoinProjectDialog } from '@/components/dialogs/JoinProjectDialog';
+import { toast } from 'sonner';
 
-export function TenantDashboard() {
-  const { profile } = useAuth();
-  const [activeDialog, setActiveDialog] = useState<string | null>(null);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | undefined>();
+const TenantDashboard = () => {
+  const { user, profile, signOut } = useAuth();
+  const [createRequestOpen, setCreateRequestOpen] = useState(false);
+  const [viewRequestsOpen, setViewRequestsOpen] = useState(false);
+  const [viewAnnouncementsOpen, setViewAnnouncementsOpen] = useState(false);
+  const [joinProjectOpen, setJoinProjectOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
 
-  // הוספת לוגים לבדיקת תהליך הטעינה
-  console.log("TenantDashboard rendering, profile:", profile);
+  console.log('TenantDashboard - User:', user?.id, 'Profile:', profile);
 
-  // טעינת פרויקטים משויכים לדייר
-  const { data: tenantProjects, isLoading, error, refetch } = useQuery({
-    queryKey: ["tenant-projects", profile?.id],
+  // שאילתה לקבלת הפרויקטים המשויכים לדייר
+  const { data: projects, isLoading: projectsLoading, error: projectsError, refetch: refetchProjects } = useQuery({
+    queryKey: ['tenant-projects', user?.id],
     queryFn: async () => {
-      if (!profile?.id) {
-        console.log('No profile ID available');
+      if (!user?.id) {
+        console.log('No user ID available');
         return [];
       }
 
-      console.log('Fetching projects for tenant:', profile.id);
-
+      console.log('Fetching projects for tenant:', user.id);
+      
       const { data, error } = await supabase
-        .from("project_tenants")
+        .from('project_tenants')
         .select(`
           unit_number,
           project:project_id (
@@ -45,243 +46,350 @@ export function TenantDashboard() {
             status,
             access_code,
             created_at,
-            updated_at,
-            description,
             start_date,
             end_date,
-            project_code,
+            description,
             contractor:contractor_id (
               id,
+              full_name,
               email,
-              full_name
+              phone
             )
           )
         `)
-        .eq("tenant_id", profile.id);
+        .eq('tenant_id', user.id);
 
       if (error) {
-        console.error("Error fetching tenant projects:", error);
-        toast.error("שגיאה בטעינת הפרויקטים");
+        console.error('Error fetching tenant projects:', error);
         throw error;
       }
 
-      console.log('Tenant projects data:', data);
+      console.log('Tenant projects fetched successfully:', data);
       return data || [];
     },
-    enabled: !!profile?.id,
+    enabled: !!user?.id,
   });
 
-  // שאילתא לקבלת מספר פניות שירות פתוחות
-  const { data: openServiceRequests } = useQuery({
-    queryKey: ["open-service-requests", profile?.id],
+  // שאילתה לקבלת מספר בקשות השירות לכל פרויקט
+  const { data: serviceRequestCounts } = useQuery({
+    queryKey: ['service-request-counts', user?.id],
     queryFn: async () => {
-      if (!profile?.id) return [];
+      if (!user?.id || !projects?.length) return {};
 
+      const projectIds = projects.map(p => p.project?.id).filter(Boolean);
+      
       const { data, error } = await supabase
-        .from("service_requests")
-        .select("id, status, project_id")
-        .eq("tenant_id", profile.id)
-        .in("status", ["pending", "in_progress"]);
+        .from('service_requests')
+        .select('project_id, status')
+        .eq('tenant_id', user.id)
+        .in('project_id', projectIds);
 
       if (error) {
-        console.error("Error fetching service requests:", error);
-        throw error;
+        console.error('Error fetching service request counts:', error);
+        return {};
       }
 
-      return data || [];
+      // ספירת בקשות לפי פרויקט וסטטוס
+      const counts: Record<string, { total: number; pending: number; inProgress: number; completed: number }> = {};
+      
+      data?.forEach(request => {
+        if (!counts[request.project_id]) {
+          counts[request.project_id] = { total: 0, pending: 0, inProgress: 0, completed: 0 };
+        }
+        counts[request.project_id].total++;
+        switch (request.status) {
+          case 'pending':
+            counts[request.project_id].pending++;
+            break;
+          case 'in_progress':
+            counts[request.project_id].inProgress++;
+            break;
+          case 'completed':
+            counts[request.project_id].completed++;
+            break;
+        }
+      });
+
+      return counts;
     },
-    enabled: !!profile?.id,
+    enabled: !!user?.id && !!projects?.length,
   });
 
-  // מיפוי מספר פניות פתוחות לפי פרויקט
-  const openRequestsByProject = openServiceRequests?.reduce((acc, request) => {
-    acc[request.project_id] = (acc[request.project_id] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>) || {};
-
-  // פונקציה שמחליטה איזה דיאלוג להציג
-  const handleDialogOpen = (dialogName: string, projectId?: string) => {
-    setSelectedProjectId(projectId);
-    setActiveDialog(dialogName);
+  const handleJoinProjectSuccess = () => {
+    refetchProjects();
+    toast.success('הצטרפת לפרויקט בהצלחה!');
   };
 
-  // סגירת דיאלוגים
-  const handleCloseDialog = () => {
-    setActiveDialog(null);
-    setSelectedProjectId(undefined);
+  const getStatusBadge = (status: string) => {
+    const statusMap = {
+      planning: { label: 'בתכנון', variant: 'secondary' as const },
+      active: { label: 'פעיל', variant: 'default' as const },
+      completed: { label: 'הושלם', variant: 'outline' as const },
+      paused: { label: 'מושהה', variant: 'destructive' as const },
+    };
+    
+    const statusInfo = statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };
+    return <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>;
   };
 
-  // מידע על הפרויקט הנבחר
-  const selectedProject = selectedProjectId
-    ? tenantProjects?.find(tp => tp.project?.id === selectedProjectId)?.project
-    : undefined;
-
-  // מצב טעינה
-  if (isLoading) {
+  if (projectsLoading) {
     return (
-      <div className="container max-w-4xl mx-auto p-4">
-        <div className="flex justify-center items-center h-40">
-          <Spinner />
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center h-64">
+            <div className="flex items-center gap-2">
+              <RefreshCw className="h-6 w-6 animate-spin text-blue-600" />
+              <span className="text-lg">טוען פרויקטים...</span>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
-  // מצב שגיאה
-  if (error) {
+  if (projectsError) {
+    console.error('Projects error:', projectsError);
     return (
-      <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-        <Card className="p-8 text-center">
-          <div className="flex flex-col items-center justify-center gap-4">
-            <div className="text-red-500 p-2 rounded-full bg-red-100">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+              <h2 className="text-xl font-semibold text-gray-900 mb-2">שגיאה בטעינת הפרויקטים</h2>
+              <p className="text-gray-600 mb-4">לא הצלחנו לטעון את הפרויקטים שלך</p>
+              <Button onClick={() => refetchProjects()}>נסה שוב</Button>
             </div>
-            <h2 className="text-xl font-medium">שגיאה בטעינת הנתונים</h2>
-            <p className="text-muted-foreground mb-4">
-              התרחשה שגיאה בטעינת הפרויקטים. אנא נסה שוב מאוחר יותר.
-            </p>
-            <Button onClick={() => window.location.reload()}>נסה שוב</Button>
           </div>
-        </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">שלום {profile?.full_name || 'דייר/ת יקר/ה'}</h1>
-        <Button
-          onClick={() => handleDialogOpen("joinProject")}
-          className="flex items-center gap-2"
-        >
-          <Plus className="h-4 w-4" />
-          הצטרף לפרויקט
-        </Button>
+    <div className="min-h-screen bg-gray-50" dir="rtl">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-blue-600 p-2 rounded-lg">
+                <Home className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">דשבורד דייר</h1>
+                <p className="text-gray-600">שלום, {profile?.full_name || user?.email}</p>
+              </div>
+            </div>
+            <Button variant="outline" onClick={signOut}>
+              יציאה
+            </Button>
+          </div>
+        </div>
       </div>
 
-      {tenantProjects?.length === 0 ? (
-        <Card className="p-8 text-center">
-          <div className="flex flex-col items-center justify-center gap-4">
-            <Building className="h-12 w-12 text-muted-foreground" />
-            <h2 className="text-xl font-medium">לא נמצאו פרויקטים משויכים</h2>
-            <p className="text-muted-foreground mb-4">
-              אינך משויך/ת לאף פרויקט כעת. אנא צור/י קשר עם הקבלן או איש התחזוקה לקבלת קוד גישה.
-            </p>
-            <Button
-              onClick={() => handleDialogOpen("joinProject")}
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">פרויקטים פעילים</CardTitle>
+              <Building2 className="h-4 w-4 text-blue-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{projects?.length || 0}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">בקשות שירות פתוחות</CardTitle>
+              <AlertCircle className="h-4 w-4 text-orange-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {Object.values(serviceRequestCounts || {}).reduce((total, counts) => total + counts.pending + counts.inProgress, 0)}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">בקשות שירות הושלמו</CardTitle>
+              <Users className="h-4 w-4 text-green-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {Object.values(serviceRequestCounts || {}).reduce((total, counts) => total + counts.completed, 0)}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Projects Section */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-semibold text-gray-900">הפרויקטים שלי</h2>
+            <Button 
+              onClick={() => setJoinProjectOpen(true)}
               className="flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />
-              הצטרף לפרויקט עכשיו
+              הצטרף לפרויקט
             </Button>
           </div>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {tenantProjects?.map((tp) => {
-            if (!tp.project) return null;
-            
-            return (
-              <Card key={tp.project.id} className="p-5">
-                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                  <div>
-                    <h2 className="text-xl font-semibold">{tp.project.name}</h2>
-                    <p className="text-muted-foreground">{tp.project.address}</p>
-                    {tp.unit_number && (
-                      <p className="text-sm mt-1">דירה מס׳: {tp.unit_number}</p>
-                    )}
-                    {tp.project.contractor && (
-                      <p className="text-sm text-muted-foreground mt-1">
-                        קבלן: {tp.project.contractor.full_name || tp.project.contractor.email}
-                      </p>
-                    )}
-                  </div>
 
-                  {openRequestsByProject[tp.project.id] > 0 && (
-                    <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
-                      {openRequestsByProject[tp.project.id]} פניות פתוחות
-                    </div>
-                  )}
-                </div>
+          {!projects || projects.length === 0 ? (
+            <Card>
+              <CardContent className="text-center py-12">
+                <Building2 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">אין פרויקטים משויכים</h3>
+                <p className="text-gray-600 mb-6">עדיין לא שויכת לאף פרויקט. צור קשר עם הקבלן שלך לקבלת קוד גישה.</p>
+                <Button onClick={() => setJoinProjectOpen(true)}>
+                  הצטרף לפרויקט
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {projects.map((projectTenant) => {
+                const project = projectTenant.project;
+                if (!project) return null;
 
-                <Separator className="my-4" />
+                const requestCounts = serviceRequestCounts?.[project.id] || { total: 0, pending: 0, inProgress: 0, completed: 0 };
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => handleDialogOpen("serviceRequest", tp.project.id)}
-                    className="flex items-center gap-2"
-                  >
-                    <Wrench className="h-4 w-4" />
-                    פנייה חדשה
-                  </Button>
+                return (
+                  <Card key={project.id} className="hover:shadow-lg transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg mb-2">{project.name}</CardTitle>
+                          <CardDescription className="flex items-center gap-2 mb-2">
+                            <Home className="h-4 w-4" />
+                            {project.address}
+                          </CardDescription>
+                          {projectTenant.unit_number && (
+                            <CardDescription className="flex items-center gap-2">
+                              <Users className="h-4 w-4" />
+                              יחידה: {projectTenant.unit_number}
+                            </CardDescription>
+                          )}
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          {getStatusBadge(project.status)}
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {project.description && (
+                          <p className="text-sm text-gray-600">{project.description}</p>
+                        )}
+                        
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <Calendar className="h-4 w-4" />
+                          נוצר: {new Date(project.created_at).toLocaleDateString('he-IL')}
+                        </div>
 
-                  <Button
-                    variant="outline"
-                    onClick={() => handleDialogOpen("viewRequests", tp.project.id)}
-                    className="flex items-center gap-2"
-                  >
-                    <FileText className="h-4 w-4" />
-                    הפניות שלי
-                  </Button>
+                        {project.contractor && (
+                          <div className="text-sm text-gray-600">
+                            <div className="font-medium">קבלן: {project.contractor.full_name}</div>
+                            <div>דוא"ל: {project.contractor.email}</div>
+                            {project.contractor.phone && (
+                              <div>טלפון: {project.contractor.phone}</div>
+                            )}
+                          </div>
+                        )}
 
-                  <Button
-                    variant="outline"
-                    onClick={() => handleDialogOpen("announcements", tp.project.id)}
-                    className="flex items-center gap-2"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    הודעות מהקבלן
-                  </Button>
-                </div>
-              </Card>
-            );
-          })}
+                        {requestCounts.total > 0 && (
+                          <div className="bg-gray-50 p-3 rounded-lg">
+                            <div className="text-sm font-medium mb-2">בקשות שירות:</div>
+                            <div className="grid grid-cols-3 gap-2 text-xs">
+                              <div className="text-center">
+                                <div className="font-medium text-orange-600">{requestCounts.pending}</div>
+                                <div>ממתינות</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="font-medium text-blue-600">{requestCounts.inProgress}</div>
+                                <div>בטיפול</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="font-medium text-green-600">{requestCounts.completed}</div>
+                                <div>הושלמו</div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setSelectedProjectId(project.id);
+                              setCreateRequestOpen(true);
+                            }}
+                            className="flex-1"
+                          >
+                            בקשת שירות
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedProjectId(project.id);
+                              setViewRequestsOpen(true);
+                            }}
+                            className="flex-1"
+                          >
+                            הבקשות שלי
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedProjectId(project.id);
+                              setViewAnnouncementsOpen(true);
+                            }}
+                            className="flex-1"
+                          >
+                            הודעות
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
-      {/* דיאלוגים */}
-      {activeDialog === "serviceRequest" && selectedProject && (
-        <CreateServiceRequestDialog
-          open={true}
-          onOpenChange={() => handleCloseDialog()}
-          projects={[selectedProject]}
-          onRequestCreated={() => {
-            handleCloseDialog();
-            // Optionally refresh the data
-          }}
-        />
-      )}
+      {/* Dialogs */}
+      <CreateServiceRequestDialog
+        open={createRequestOpen}
+        onOpenChange={setCreateRequestOpen}
+        projectId={selectedProjectId}
+      />
 
-      {activeDialog === "viewRequests" && selectedProjectId && (
-        <ViewServiceRequestsDialog
-          isOpen={true}
-          onClose={() => handleCloseDialog()}
-          projectId={selectedProjectId}
-        />
-      )}
+      <ViewServiceRequestsDialog
+        open={viewRequestsOpen}
+        onOpenChange={setViewRequestsOpen}
+        projectId={selectedProjectId}
+      />
 
-      {activeDialog === "announcements" && selectedProjectId && (
-        <ViewAnnouncementsDialog
-          isOpen={true}
-          onClose={() => handleCloseDialog()}
-          projectId={selectedProjectId}
-        />
-      )}
+      <ViewAnnouncementsDialog
+        open={viewAnnouncementsOpen}
+        onOpenChange={setViewAnnouncementsOpen}
+        projectId={selectedProjectId}
+      />
 
-      {activeDialog === "joinProject" && (
-        <JoinProjectDialog
-          open={true}
-          onOpenChange={() => handleCloseDialog()}
-          onProjectJoined={() => {
-            handleCloseDialog();
-            refetch(); // רענון רשימת הפרויקטים
-          }}
-        />
-      )}
+      <JoinProjectDialog
+        open={joinProjectOpen}
+        onOpenChange={setJoinProjectOpen}
+        onSuccess={handleJoinProjectSuccess}
+      />
     </div>
   );
-}
+};
 
 export default TenantDashboard;

@@ -41,47 +41,63 @@ const Auth = () => {
           toast.success('התחברות בוצעה בהצלחה!');
         }
       } else {
+        // תהליך הרשמה
         if (!fullName.trim()) {
           setError('שם מלא נדרש');
           return;
         }
 
-        // Validate project code for tenants
+        // אימות קוד פרויקט עבור דיירים
         if (role === 'tenant' && !projectCode.trim()) {
           setError('קוד פרויקט נדרש עבור דיירים');
           return;
         }
 
-        // Validate project code format (6 characters)
         if (role === 'tenant' && projectCode.length !== 6) {
           setError('קוד פרויקט חייב להכיל 6 תווים');
           return;
         }
 
-        console.log('Attempting signup for:', email, 'role:', role, 'projectCode:', projectCode);
+        console.log('Starting signup process for:', email, 'role:', role);
+
+        let projectData = null;
         
-        // Validate project code and get project info for tenants
-        let projectInfo = null;
-        if (role === 'tenant' && projectCode) {
+        // בדיקת קוד פרויקט עבור דיירים
+        if (role === 'tenant' && projectCode.trim()) {
           console.log('Validating project code:', projectCode);
-          const { data: projectData, error: projectError } = await supabase
-            .from('projects')
-            .select('id, contractor_id, name')
-            .eq('access_code', projectCode.toUpperCase())
+          
+          const { data: codeData, error: codeError } = await supabase
+            .from('project_codes')
+            .select(`
+              project_id,
+              code,
+              is_active,
+              expires_at,
+              project:project_id(id, name, address, contractor_id)
+            `)
+            .eq('code', projectCode.trim().toUpperCase())
+            .eq('is_active', true)
             .single();
 
-          if (projectError || !projectData) {
-            console.error('Project validation error:', projectError);
-            setError('קוד פרויקט לא תקין');
+          if (codeError || !codeData) {
+            console.error('Project code validation error:', codeError);
+            setError('קוד פרויקט לא תקין או לא פעיל');
             return;
           }
 
-          projectInfo = projectData;
-          console.log('Project validated:', projectInfo);
+          // בדיקת תוקף הקוד
+          if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
+            setError('קוד פרויקט פג תוקף');
+            return;
+          }
+
+          projectData = codeData;
+          console.log('Project code validated successfully:', projectData);
         }
 
-        // Sign up with automatic verification
-        const { data: signupData, error: signupError } = await supabase.auth.signUp({
+        // רישום המשתמש ללא דרישת אימות דוא"ל
+        console.log('Creating user account...');
+        const { data: authData, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password: password,
           options: {
@@ -97,49 +113,65 @@ const Auth = () => {
           }
         });
 
-        if (signupError) {
-          console.error('Signup error:', signupError);
-          if (signupError.message?.includes('User already registered')) {
+        if (signUpError || !authData.user) {
+          console.error('Signup error:', signUpError);
+          if (signUpError?.message?.includes('User already registered')) {
             setError('המשתמש כבר רשום במערכת');
-          } else if (signupError.message?.includes('duplicate key value')) {
-            setError('המשתמש כבר רשום במערכת');
-          } else if (signupError.message?.includes('Invalid') && signupError.message?.includes('project code')) {
-            setError('קוד פרויקט לא תקין או פג תוקף');
           } else {
-            setError(signupError.message || 'שגיאה ברישום');
+            setError(signUpError?.message || 'שגיאה בהרשמה');
           }
-          toast.error('שגיאה ברישום');
+          toast.error('שגיאה בהרשמה');
           return;
         }
 
-        console.log('User created successfully:', signupData.user?.id);
+        console.log('User created successfully:', authData.user.id);
 
-        // For tenants, create project-tenant link
-        if (role === 'tenant' && projectInfo && signupData.user) {
+        // יצירת פרופיל ידנית (כדי לוודא שהוא נוצר)
+        console.log('Creating user profile...');
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .insert({
+            id: authData.user.id,
+            email: email.trim(),
+            full_name: fullName.trim(),
+            role: role,
+          });
+
+        if (profileError) {
+          console.error('Error creating profile:', profileError);
+          // לא חוסמים את התהליך עבור שגיאת פרופיל כיוון שיש trigger
+          console.warn('Profile creation error (may be handled by trigger):', profileError);
+        } else {
+          console.log('Profile created successfully');
+        }
+
+        // שיוך דייר לפרויקט
+        if (role === 'tenant' && projectData) {
           console.log("Creating project tenant link:", {
-            project_id: projectInfo.id,
-            tenant_id: signupData.user.id,
+            project_id: projectData.project_id,
+            tenant_id: authData.user.id,
             unit_number: unitNumber?.trim() || null
           });
 
           const { error: tenantProjectError } = await supabase
             .from("project_tenants")
             .insert({
-              project_id: projectInfo.id,
-              tenant_id: signupData.user.id,
+              project_id: projectData.project_id,
+              tenant_id: authData.user.id,
               unit_number: unitNumber?.trim() || null,
             });
 
           if (tenantProjectError) {
             console.error("Error linking tenant to project:", tenantProjectError);
-            // Don't block signup for this error, just log it
+            // לא חוסמים את התהליך, אבל מתריעים
             console.warn('Failed to link tenant to project, but user was created successfully');
           } else {
             console.log('Tenant successfully linked to project');
           }
         }
 
-        // Auto-login after successful signup
+        // כניסה אוטומטית לאחר הרשמה מוצלחת
+        console.log('Attempting auto-login...');
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password: password,
@@ -151,15 +183,17 @@ const Auth = () => {
           toast.error('אנא התחבר ידנית');
           setIsLogin(true);
         } else {
+          console.log('Auto-login successful');
           toast.success('הרישום הושלם בהצלחה! מתחבר אוטומטית...');
-          // Reset form
+          
+          // איפוס הטופס
           setEmail('');
           setPassword('');
           setFullName('');
           setProjectCode('');
           setUnitNumber('');
           
-          // Redirect will happen automatically via useAuth
+          // הניווט יתבצע אוטומטית דרך useAuth
         }
       }
     } catch (err) {
@@ -281,7 +315,6 @@ const Auth = () => {
                     value={role} 
                     onValueChange={(value: 'contractor' | 'tenant') => {
                       setRole(value);
-                      // Clear project-related fields when switching to contractor
                       if (value === 'contractor') {
                         setProjectCode('');
                         setUnitNumber('');
@@ -309,7 +342,6 @@ const Auth = () => {
                   </Select>
                 </div>
 
-                {/* Project code fields - only show for tenants */}
                 {role === 'tenant' && (
                   <>
                     <div className="space-y-2">
