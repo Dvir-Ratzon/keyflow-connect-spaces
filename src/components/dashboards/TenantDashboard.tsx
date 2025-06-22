@@ -1,4 +1,3 @@
-
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,10 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Building2, Home, Calendar, Users, Plus, AlertCircle, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { CreateServiceRequestDialog } from '@/components/dialogs/CreateServiceRequestDialog';
+import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
 import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
 import { ViewAnnouncementsDialog } from '@/components/dialogs/ViewAnnouncementsDialog';
-import { JoinProjectDialog } from '@/components/dialogs/JoinProjectDialog';
+import JoinProjectDialog from '@/components/dialogs/JoinProjectDialog';
 import { toast } from 'sonner';
 
 const TenantDashboard = () => {
@@ -368,25 +367,26 @@ const TenantDashboard = () => {
       <CreateServiceRequestDialog
         open={createRequestOpen}
         onOpenChange={setCreateRequestOpen}
-        projectId={selectedProjectId}
+        projects={projects?.map(p => p.project).filter(Boolean) || []}
+        onRequestCreated={() => refetchProjects()}
       />
 
       <ViewServiceRequestsDialog
-        open={viewRequestsOpen}
-        onOpenChange={setViewRequestsOpen}
+        isOpen={viewRequestsOpen}
+        onClose={() => setViewRequestsOpen(false)}
         projectId={selectedProjectId}
       />
 
       <ViewAnnouncementsDialog
-        open={viewAnnouncementsOpen}
-        onOpenChange={setViewAnnouncementsOpen}
+        isOpen={viewAnnouncementsOpen}
+        onClose={() => setViewAnnouncementsOpen(false)}
         projectId={selectedProjectId}
       />
 
       <JoinProjectDialog
         open={joinProjectOpen}
         onOpenChange={setJoinProjectOpen}
-        onSuccess={handleJoinProjectSuccess}
+        onProjectJoined={handleJoinProjectSuccess}
       />
     </div>
   );
