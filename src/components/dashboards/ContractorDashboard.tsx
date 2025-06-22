@@ -12,9 +12,7 @@ import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
 
-type Project = Database['public']['Tables']['projects']['Row'] & {
-  project_codes?: { code: string }[];
-};
+type Project = Database['public']['Tables']['projects']['Row'];
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
 const ContractorDashboard = () => {
@@ -46,13 +44,10 @@ const ContractorDashboard = () => {
     try {
       console.log('Fetching projects for contractor:', profile.id);
       
-      // Fetch projects - the simplified RLS policy will automatically filter by contractor_id
+      // Fetch projects - simplified query without project_codes join
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
-        .select(`
-          *,
-          project_codes(code)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (projectsError) {
@@ -255,7 +250,8 @@ const ContractorDashboard = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {projects.map((project) => {
                   const statusInfo = getStatusBadge(project.status || 'planning');
-                  const projectCode = project.project_codes?.[0]?.code || project.access_code;
+                  // Use only access_code from projects table
+                  const projectCode = project.access_code;
                   return (
                     <Card key={project.id} className="hover:shadow-md transition-shadow">
                       <CardHeader className="pb-3">

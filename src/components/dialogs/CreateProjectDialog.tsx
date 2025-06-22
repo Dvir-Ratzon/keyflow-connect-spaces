@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -69,14 +68,14 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       // Generate unique access code
       const accessCode = generateAccessCode();
       
-      // Insert project with explicit contractor_id - this will work with the new simplified RLS
+      // Insert project with access_code only - no need for project_codes table
       const { data: project, error: projectError } = await supabase
         .from('projects')
         .insert({
           name: formData.name.trim(),
           description: formData.description.trim() || null,
           address: formData.address.trim(),
-          contractor_id: profile.id, // This matches the RLS policy exactly
+          contractor_id: profile.id,
           access_code: accessCode,
           status: 'planning',
         })
@@ -89,20 +88,6 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       }
 
       console.log('Project created successfully:', project);
-
-      // Insert project code
-      const { error: codeError } = await supabase
-        .from('project_codes')
-        .insert({
-          project_id: project.id,
-          code: accessCode,
-        });
-
-      if (codeError) {
-        console.error('Error creating project code:', codeError);
-        // Don't fail the whole process if code creation fails
-        toast.error('פרויקט נוצר אבל היה בעיה ביצירת הקוד');
-      }
 
       // Set the project code for display
       setProjectCode(accessCode);
