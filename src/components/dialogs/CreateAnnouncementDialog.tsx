@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -8,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { Database } from '@/integrations/supabase/types';
 
 type Project = Database['public']['Tables']['projects']['Row'];
@@ -51,9 +50,8 @@ const CreateAnnouncementDialog = ({
 
       if (error) throw error;
 
-      toast({
-        title: 'הודעה נוצרה בהצלחה',
-        description: 'הודעתך נשלחה לכל הדיירים בפרויקט',
+      toast.success('הודעה נוצרה בהצלחה', {
+        description: 'הודעתך נשלחה לכל הדיירים בפרויקט'
       });
 
       setFormData({ title: '', content: '', project_id: '' });
@@ -61,11 +59,7 @@ const CreateAnnouncementDialog = ({
       onAnnouncementCreated();
     } catch (error) {
       console.error('Error creating announcement:', error);
-      toast({
-        title: 'שגיאה',
-        description: 'אירעה שגיאה ביצירת ההודעה',
-        variant: 'destructive',
-      });
+      toast.error('אירעה שגיאה ביצירת ההודעה');
     } finally {
       setLoading(false);
     }

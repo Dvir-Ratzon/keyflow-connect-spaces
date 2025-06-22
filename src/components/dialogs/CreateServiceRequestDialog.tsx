@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -8,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { Upload, X } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 
@@ -54,11 +53,7 @@ const CreateServiceRequestDialog = ({
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        toast({
-          title: 'שגיאה',
-          description: 'גודל הקובץ חייב להיות קטן מ-5MB',
-          variant: 'destructive',
-        });
+        toast.error('גודל הקובץ חייב להיות קטן מ-5MB');
         return;
       }
 
@@ -97,11 +92,7 @@ const CreateServiceRequestDialog = ({
       return data.publicUrl;
     } catch (error) {
       console.error('Error uploading image:', error);
-      toast({
-        title: 'שגיאה',
-        description: 'אירעה שגיאה בהעלאת התמונה',
-        variant: 'destructive',
-      });
+      toast.error('אירעה שגיאה בהעלאת התמונה');
       return null;
     } finally {
       setUploadingImage(false);
@@ -141,9 +132,8 @@ const CreateServiceRequestDialog = ({
 
       if (error) throw error;
 
-      toast({
-        title: 'קריאת שירות נוצרה',
-        description: 'הקריאה נשלחה בהצלחה לקבלן',
+      toast.success('קריאת שירות נוצרה', {
+        description: 'הקריאה נשלחה בהצלחה לקבלן'
       });
 
       setFormData({
@@ -158,11 +148,7 @@ const CreateServiceRequestDialog = ({
       onRequestCreated();
     } catch (error) {
       console.error('Error creating service request:', error);
-      toast({
-        title: 'שגיאה',
-        description: 'אירעה שגיאה ביצירת הקריאה',
-        variant: 'destructive',
-      });
+      toast.error('אירעה שגיאה ביצירת הקריאה');
     } finally {
       setLoading(false);
     }

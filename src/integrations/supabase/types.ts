@@ -54,6 +54,94 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          announcement_notifications: boolean
+          created_at: string
+          email_notifications: boolean
+          id: string
+          project_updates: boolean
+          push_notifications: boolean
+          service_request_updates: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          announcement_notifications?: boolean
+          created_at?: string
+          email_notifications?: boolean
+          id?: string
+          project_updates?: boolean
+          push_notifications?: boolean
+          service_request_updates?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_notifications?: boolean
+          created_at?: string
+          email_notifications?: boolean
+          id?: string
+          project_updates?: boolean
+          push_notifications?: boolean
+          service_request_updates?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          related_id: string | null
+          title: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          related_id?: string | null
+          title: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_id?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string | null

@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import TenantSidebar from '@/components/ui/TenantSidebar';
 import ContractorSidebar from '@/components/ui/ContractorSidebar';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -77,6 +78,9 @@ const Layout = ({ children, title }: LayoutProps) => {
             </div>
 
             <div className="flex flex-row-reverse items-center gap-4">
+              {/* Notification Bell */}
+              <NotificationBell />
+              
               <div className="text-right">
                 <p className="text-sm font-medium text-gray-900 text-right">{profile?.full_name}</p>
                 <div className="flex flex-row-reverse items-center gap-1 text-xs text-gray-500">
