@@ -318,10 +318,6 @@ export type Database = {
         Args: { code: string }
         Returns: boolean
       }
-      user_role_simple: {
-        Args: { check_user_id: string }
-        Returns: string
-      }
       validate_project_code: {
         Args: { code: string }
         Returns: {
