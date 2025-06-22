@@ -95,13 +95,13 @@ const Auth = () => {
           console.log('Project code validated successfully:', projectData);
         }
 
-        // רישום המשתמש ללא דרישת אימות דוא"ל
+        // רישום המשתמש ללא אימות דוא"ל
         console.log('Creating user account...');
         const { data: authData, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password: password,
           options: {
-            // ביטול דרישת אימות דוא"ל על ידי הגדרת emailRedirectTo לא תקף
+            // ביטול שליחת מייל אימות
             emailRedirectTo: undefined,
             data: {
               full_name: fullName.trim(),
@@ -127,7 +127,7 @@ const Auth = () => {
 
         console.log('User created successfully:', authData.user.id);
 
-        // יצירת פרופיל ידנית (כדי לוודא שהוא נוצר)
+        // יצירת פרופיל ידנית
         console.log('Creating user profile...');
         const { error: profileError } = await supabase
           .from('profiles')
@@ -140,7 +140,6 @@ const Auth = () => {
 
         if (profileError) {
           console.error('Error creating profile:', profileError);
-          // לא חוסמים את התהליך עבור שגיאת פרופיל כיוון שיש trigger
           console.warn('Profile creation error (may be handled by trigger):', profileError);
         } else {
           console.log('Profile created successfully');
@@ -164,7 +163,6 @@ const Auth = () => {
 
           if (tenantProjectError) {
             console.error("Error linking tenant to project:", tenantProjectError);
-            // לא חוסמים את התהליך, אבל מתריעים
             console.warn('Failed to link tenant to project, but user was created successfully');
           } else {
             console.log('Tenant successfully linked to project');
