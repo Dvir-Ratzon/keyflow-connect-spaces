@@ -53,23 +53,23 @@ const AppRoutes = () => {
   }
 
   // Redirect authenticated users to appropriate dashboard
-  const getDashboardComponent = () => {
+  const getDashboardRoutes = () => {
     console.log("Determining dashboard for role:", profile?.role);
     switch (profile?.role) {
       case 'contractor':
-        return <ContractorDashboard />;
+        return <Route path="/*" element={<ContractorDashboard />} />;
       case 'tenant':
-        return <TenantDashboard />;
+        return <Route path="/*" element={<TenantDashboard />} />;
       case 'admin':
-        return <AdminDashboard />;
+        return <Route path="/*" element={<AdminDashboard />} />;
       default:
-        return <TenantDashboard />;
+        return <Route path="/*" element={<TenantDashboard />} />;
     }
   };
 
   return (
     <Routes>
-      <Route path="/" element={getDashboardComponent()} />
+      {getDashboardRoutes()}
       <Route path="/admin/sync-codes" element={
         profile?.role === 'admin' || profile?.role === 'contractor' ? (
           <SyncCodesPage />
@@ -78,7 +78,6 @@ const AppRoutes = () => {
         )
       } />
       <Route path="/auth" element={<Navigate to="/" replace />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

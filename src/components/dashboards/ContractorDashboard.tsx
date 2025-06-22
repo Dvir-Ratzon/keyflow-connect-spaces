@@ -2,6 +2,11 @@
 import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebar from '@/components/ui/ContractorSidebar';
+import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
+import ContractorTenantsPage from '@/components/contractor/ContractorTenantsPage';
+import ContractorServiceRequestsPage from '@/components/contractor/ContractorServiceRequestsPage';
+import ContractorAnnouncementsPage from '@/components/contractor/ContractorAnnouncementsPage';
+import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPage';
 
 const ContractorDashboard = () => {
   return (
@@ -13,36 +18,11 @@ const ContractorDashboard = () => {
         <main className="p-4 md:p-8">
           <Routes>
             <Route path="/" element={<ContractorHomePage />} />
-            <Route path="/projects" element={
-              <div className="p-6 text-center">
-                <h2 className="text-2xl font-bold text-right">פרויקטים</h2>
-                <p className="text-gray-600 mt-2 text-right">דף פרויקטים - בפיתוח</p>
-              </div>
-            } />
-            <Route path="/tenants" element={
-              <div className="p-6 text-center">
-                <h2 className="text-2xl font-bold text-right">דיירים</h2>
-                <p className="text-gray-600 mt-2 text-right">דף דיירים - בפיתוח</p>
-              </div>
-            } />
-            <Route path="/service-requests" element={
-              <div className="p-6 text-center">
-                <h2 className="text-2xl font-bold text-right">פניות שירות</h2>
-                <p className="text-gray-600 mt-2 text-right">דף פניות שירות - בפיתוח</p>
-              </div>
-            } />
-            <Route path="/announcements" element={
-              <div className="p-6 text-center">
-                <h2 className="text-2xl font-bold text-right">הודעות כלליות</h2>
-                <p className="text-gray-600 mt-2 text-right">דף הודעות - בפיתוח</p>
-              </div>
-            } />
-            <Route path="/settings" element={
-              <div className="p-6 text-center">
-                <h2 className="text-2xl font-bold text-right">הגדרות</h2>
-                <p className="text-gray-600 mt-2 text-right">דף הגדרות - בפיתוח</p>
-              </div>
-            } />
+            <Route path="/projects" element={<ContractorProjectsPage />} />
+            <Route path="/tenants" element={<ContractorTenantsPage />} />
+            <Route path="/service-requests" element={<ContractorServiceRequestsPage />} />
+            <Route path="/announcements" element={<ContractorAnnouncementsPage />} />
+            <Route path="/settings" element={<ContractorSettingsPage />} />
           </Routes>
         </main>
       </div>

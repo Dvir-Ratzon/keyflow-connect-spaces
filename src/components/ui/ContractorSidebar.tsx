@@ -12,7 +12,8 @@ import {
   Users, 
   Settings as SettingsIcon,
   MessageSquare, 
-  LogOut 
+  LogOut,
+  FileText
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -33,27 +34,32 @@ const ContractorSidebar = () => {
   const links = [
     {
       label: "דף הבית",
-      href: "/contractor",
+      href: "/",
       icon: <LayoutDashboard className="h-5 w-5" />,
     },
     {
       label: "פרויקטים",
-      href: "/contractor/projects",
+      href: "/projects",
       icon: <Building className="h-5 w-5" />,
     },
     {
       label: "דיירים",
-      href: "/contractor/tenants",
+      href: "/tenants",
       icon: <Users className="h-5 w-5" />,
     },
     {
+      label: "פניות שירות",
+      href: "/service-requests",
+      icon: <FileText className="h-5 w-5" />,
+    },
+    {
       label: "הודעות כלליות",
-      href: "/contractor/announcements",
+      href: "/announcements",
       icon: <MessageSquare className="h-5 w-5" />,
     },
     {
       label: "הגדרות",
-      href: "/contractor/settings",
+      href: "/settings",
       icon: <SettingsIcon className="h-5 w-5" />,
     },
   ];
