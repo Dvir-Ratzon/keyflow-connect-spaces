@@ -13,6 +13,7 @@ interface Project {
   access_code: string;
   status: string;
   description?: string;
+  project_codes?: { code: string }[];
 }
 
 interface ProjectCardProps {
@@ -23,7 +24,7 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project, onManageTenants, onViewServiceRequests, onCreateAnnouncement }: ProjectCardProps) => {
-  const projectCode = project.access_code;
+  const projectCode = project.project_codes?.[0]?.code || project.access_code;
   const [isExpanded, setIsExpanded] = useState(false);
   
   // הוסף סטטוס עם צבע מתאים לפי סטטוס הפרויקט

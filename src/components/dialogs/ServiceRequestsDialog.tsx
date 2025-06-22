@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar, User } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Project {
   id: string;
@@ -192,7 +193,7 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
           <TabsContent value={activeTab} className="flex-1 overflow-hidden">
             {isLoading ? (
               <div className="flex justify-center items-center h-40">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <Spinner />
               </div>
             ) : filteredRequests.length === 0 ? (
               <div className="text-center p-10 border border-dashed rounded-lg">
