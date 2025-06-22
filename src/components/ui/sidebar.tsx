@@ -172,7 +172,7 @@ export const SidebarLink = ({
   };
 
   // Ensure label is always a string
-  const labelText = typeof link.label === 'string' ? link.label : String(link.label);
+  const labelText: string = typeof link.label === 'string' ? link.label : String(link.label);
 
   const linkContent = (
     <>
@@ -180,15 +180,15 @@ export const SidebarLink = ({
       {animate ? (
         <AnimatePresence mode="wait">
           {open && (
-            <motion.span
+            <motion.div
               className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0 text-right"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
             >
-              {labelText}
-            </motion.span>
+              <span>{labelText}</span>
+            </motion.div>
           )}
         </AnimatePresence>
       ) : (
