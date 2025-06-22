@@ -12,13 +12,19 @@ import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
 import ProjectCard from '@/components/cards/ProjectCard';
 import { ServiceRequestsDialog } from '@/components/dialogs/ServiceRequestsDialog';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
+import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
+import { useQuery } from '@tanstack/react-query';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
+interface ProjectWithCode extends Project {
+  active_code?: string;
+  code_exists?: boolean;
+}
+
 const ContractorDashboard = () => {
   const { profile } = useAuth();
-  const [projects, setProjects] = useState<Project[]>([]);
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
   const [stats, setStats] = useState({
     totalProjects: 0,
@@ -31,35 +37,70 @@ const ContractorDashboard = () => {
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
   const [showServiceRequests, setShowServiceRequests] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [isCodeDialogOpen, setIsCodeDialogOpen] = useState(false);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  const fetchData = async () => {
-    if (!profile?.id) {
-      console.log('No profile ID available');
-      return;
-    }
-
-    if (profile.role !== 'contractor') {
-      console.log('User is not a contractor');
-      return;
-    }
-
-    try {
-      console.log('Fetching projects for contractor:', profile.id);
+  // שליפת פרויקטים עם הקודים הפעילים
+  const { data: projectsWithActiveCodes = [], isLoading, refetch } = useQuery({
+    queryKey: ["contractor-projects-with-codes", profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return [];
       
-      // Fetch projects - simplified query without project_codes join
-      const { data: projectsData, error: projectsError } = await supabase
-        .from('projects')
-        .select('*')
+      console.log('Fetching projects with active codes for contractor:', profile.id);
+      
+      // שליפת הפרויקטים של הקבלן
+      const { data: projects, error: projectsError } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("contractor_id", profile.id)
         .order('created_at', { ascending: false });
-
+        
       if (projectsError) {
         console.error('Error fetching projects:', projectsError);
         throw projectsError;
       }
+      
+      console.log('Fetched projects:', projects);
+      
+      // עבור כל פרויקט, שליפת הקוד הפעיל האחרון
+      const projectsWithCodes = await Promise.all(
+        (projects || []).map(async (project) => {
+          const { data: codes, error: codesError } = await supabase
+            .from("project_codes")
+            .select("*")
+            .eq("project_id", project.id)
+            .eq("is_active", true)
+            .order("created_at", { ascending: false })
+            .limit(1);
+            
+          if (codesError) {
+            console.error("Error fetching project code:", codesError);
+          }
+          
+          const activeCode = codes && codes.length > 0 ? codes[0].code : project.access_code;
+          
+          return {
+            ...project,
+            active_code: activeCode,
+            code_exists: codes && codes.length > 0
+          } as ProjectWithCode;
+        })
+      );
+      
+      console.log('Projects with active codes:', projectsWithCodes);
+      return projectsWithCodes;
+    },
+    enabled: !!profile?.id && profile.role === 'contractor',
+  });
 
-      console.log('Fetched projects:', projectsData);
+  const fetchServiceRequests = async () => {
+    if (!profile?.id || profile.role !== 'contractor') {
+      return;
+    }
 
+    try {
+      console.log('Fetching service requests for contractor:', profile.id);
+      
       // Fetch service requests for this contractor
       const { data: requestsData, error: requestsError } = await supabase
         .from('service_requests')
@@ -73,7 +114,7 @@ const ContractorDashboard = () => {
       }
 
       // Fetch tenant count for contractor's projects
-      const projectIds = projectsData?.map(p => p.id) || [];
+      const projectIds = projectsWithActiveCodes?.map(p => p.id) || [];
       let totalTenants = 0;
       
       if (projectIds.length > 0) {
@@ -89,12 +130,11 @@ const ContractorDashboard = () => {
         }
       }
 
-      setProjects(projectsData || []);
       setServiceRequests(requestsData || []);
 
       // Calculate stats
-      const totalProjects = projectsData?.length || 0;
-      const activeProjects = projectsData?.filter(p => p.status === 'active').length || 0;
+      const totalProjects = projectsWithActiveCodes?.length || 0;
+      const activeProjects = projectsWithActiveCodes?.filter(p => p.status === 'active').length || 0;
       const pendingRequests = requestsData?.filter(r => r.status === 'pending').length || 0;
       const completedRequests = requestsData?.filter(r => r.status === 'completed').length || 0;
 
@@ -108,18 +148,14 @@ const ContractorDashboard = () => {
       
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
-      // Show user-friendly error message
-      if (error && typeof error === 'object' && 'message' in error) {
-        console.error('Database error:', error.message);
-      }
-    } finally {
-      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, [profile?.id, profile?.role]);
+    if (projectsWithActiveCodes.length > 0) {
+      fetchServiceRequests();
+    }
+  }, [projectsWithActiveCodes, profile?.id, profile?.role]);
 
   const handleManageTenants = (project: Project) => {
     // TODO: Implement tenant management
@@ -136,7 +172,17 @@ const ContractorDashboard = () => {
     setShowCreateAnnouncement(true);
   };
 
-  if (loading) {
+  const handleGenerateCode = (project: Project) => {
+    setActiveProject(project);
+    setIsCodeDialogOpen(true);
+  };
+
+  const handleRefreshData = () => {
+    refetch();
+    fetchServiceRequests();
+  };
+
+  if (isLoading) {
     return (
       <Layout title="לוח בקרה - קבלן">
         <div className="animate-pulse space-y-6">
@@ -226,7 +272,7 @@ const ContractorDashboard = () => {
             onClick={() => setShowCreateAnnouncement(true)} 
             variant="outline" 
             className="flex-1"
-            disabled={projects.length === 0}
+            disabled={projectsWithActiveCodes.length === 0}
           >
             <MessageSquare className="mr-2 h-4 w-4" />
             שלח הודעה
@@ -236,8 +282,8 @@ const ContractorDashboard = () => {
         {/* Service Requests Table */}
         <ServiceRequestsTable
           requests={serviceRequests}
-          projects={projects}
-          onRequestsUpdate={fetchData}
+          projects={projectsWithActiveCodes}
+          onRequestsUpdate={handleRefreshData}
           isContractor={true}
         />
 
@@ -252,7 +298,7 @@ const ContractorDashboard = () => {
             </div>
           </CardHeader>
           <CardContent>
-            {projects.length === 0 ? (
+            {projectsWithActiveCodes.length === 0 ? (
               <div className="text-center py-12">
                 <Building2 className="mx-auto h-12 w-12 text-gray-400" />
                 <h3 className="mt-2 text-sm font-semibold text-gray-900">אין פרויקטים</h3>
@@ -266,13 +312,15 @@ const ContractorDashboard = () => {
               </div>
             ) : (
               <div className="space-y-4">
-                {projects.map((project) => (
+                {projectsWithActiveCodes.map((project) => (
                   <ProjectCard
                     key={project.id}
                     project={project}
                     onManageTenants={handleManageTenants}
                     onViewServiceRequests={handleViewServiceRequests}
                     onCreateAnnouncement={handleCreateAnnouncement}
+                    onGenerateCode={handleGenerateCode}
+                    activeCode={project.active_code}
                   />
                 ))}
               </div>
@@ -290,8 +338,8 @@ const ContractorDashboard = () => {
       <CreateAnnouncementDialog
         open={showCreateAnnouncement}
         onOpenChange={setShowCreateAnnouncement}
-        projects={projects}
-        onAnnouncementCreated={fetchData}
+        projects={projectsWithActiveCodes}
+        onAnnouncementCreated={handleRefreshData}
       />
 
       <ServiceRequestsDialog
@@ -302,6 +350,17 @@ const ContractorDashboard = () => {
           setSelectedProject(null);
         }}
       />
+
+      {isCodeDialogOpen && activeProject && (
+        <CreateProjectCodeDialog
+          isOpen={isCodeDialogOpen}
+          onClose={() => {
+            setIsCodeDialogOpen(false);
+            setActiveProject(null);
+          }}
+          project={activeProject}
+        />
+      )}
     </Layout>
   );
 };

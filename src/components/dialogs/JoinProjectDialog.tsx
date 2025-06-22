@@ -31,29 +31,48 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       return;
     }
 
+    if (accessCode.trim().length !== 6) {
+      toast.error('קוד גישה חייב להכיל 6 תווים');
+      return;
+    }
+
     setLoading(true);
     try {
       console.log('Attempting to join project with code:', accessCode);
       
-      // First, find the project by access code using the projects table directly
-      const { data: projectData, error: projectError } = await supabase
-        .from('projects')
+      // בדיקת קוד גישה מול טבלת project_codes
+      const { data: projectCodeData, error: projectCodeError } = await supabase
+        .from('project_codes')
         .select(`
-          id,
-          name,
-          address,
-          contractor_id
+          project_id,
+          code,
+          is_active,
+          expires_at,
+          project:project_id(id, name, address, contractor_id)
         `)
-        .eq('access_code', accessCode.trim().toUpperCase())
+        .eq('code', accessCode.trim().toUpperCase())
+        .eq('is_active', true)
         .single();
 
-      if (projectError || !projectData) {
-        console.error('Project code validation error:', projectError);
-        toast.error('קוד גישה לא תקין');
+      if (projectCodeError || !projectCodeData) {
+        console.error('Project code validation error:', projectCodeError);
+        toast.error('קוד גישה לא תקין או לא פעיל');
         return;
       }
 
-      console.log('Project code validated successfully:', projectData);
+      // בדיקת תוקף הקוד
+      if (projectCodeData.expires_at && new Date(projectCodeData.expires_at) < new Date()) {
+        toast.error('קוד גישה פג תוקף');
+        return;
+      }
+
+      console.log('Project code validated successfully:', projectCodeData);
+
+      const projectData = projectCodeData.project;
+      if (!projectData) {
+        toast.error('פרויקט לא נמצא');
+        return;
+      }
 
       // Check if already joined
       const { data: existing } = await supabase

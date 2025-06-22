@@ -65,6 +65,7 @@ const Auth = () => {
         if (role === 'tenant' && projectCode.trim()) {
           console.log('Validating project code:', projectCode);
           
+          // שינוי: בדיקה מול טבלת project_codes במקום projects
           const { data: codeData, error: codeError } = await supabase
             .from('project_codes')
             .select(`
