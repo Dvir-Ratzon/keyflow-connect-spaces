@@ -6,7 +6,6 @@ import {
   Users, 
   MessageSquare, 
   AlertTriangle, 
-  QrCode, 
   Trash2,
   Calendar,
   MapPin
@@ -22,7 +21,6 @@ interface ProjectCardProps {
   onManageTenants: (project: Project) => void;
   onViewServiceRequests: (project: Project) => void;
   onCreateAnnouncement: (project: Project) => void;
-  onGenerateCode: (project: Project) => void;
   onDeleteProject?: (project: Project) => void;
   activeCode?: string;
 }
@@ -32,7 +30,6 @@ const ProjectCard = ({
   onManageTenants, 
   onViewServiceRequests, 
   onCreateAnnouncement, 
-  onGenerateCode,
   onDeleteProject,
   activeCode 
 }: ProjectCardProps) => {
@@ -95,7 +92,7 @@ const ProjectCard = ({
       </CardHeader>
       
       <CardContent>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
           <Button
             variant="outline"
             size="sm"
@@ -124,16 +121,6 @@ const ProjectCard = ({
           >
             <MessageSquare className="h-4 w-4" />
             הודעה
-          </Button>
-          
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onGenerateCode(project)}
-            className="flex items-center gap-2 text-sm"
-          >
-            <QrCode className="h-4 w-4" />
-            קוד חדש
           </Button>
         </div>
 

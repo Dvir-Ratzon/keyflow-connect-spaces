@@ -28,10 +28,12 @@ interface TenantWithProject {
 const ContractorTenantsPage = () => {
   const { profile } = useAuth();
 
-  const { data: tenants = [], isLoading } = useQuery({
+  const { data: tenants = [], isLoading, error } = useQuery({
     queryKey: ["contractor-tenants", profile?.id],
     queryFn: async (): Promise<TenantWithProject[]> => {
       if (!profile?.id) return [];
+      
+      console.log('Fetching tenants for contractor:', profile.id);
       
       const { data, error } = await supabase
         .from('project_tenants')
@@ -43,13 +45,13 @@ const ContractorTenantsPage = () => {
             email,
             phone
           ),
-          project:projects!project_tenants_project_id_fkey(
+          project:projects(
             id,
             name,
             address
           )
         `)
-        .eq('projects.contractor_id', profile.id)
+        .eq('project.contractor_id', profile.id)
         .order('joined_at', { ascending: false });
 
       if (error) {
@@ -57,6 +59,7 @@ const ContractorTenantsPage = () => {
         throw error;
       }
 
+      console.log('Fetched tenants data:', data);
       return data || [];
     },
     enabled: !!profile?.id && profile.role === 'contractor',
@@ -75,6 +78,23 @@ const ContractorTenantsPage = () => {
     return (
       <div className="flex justify-center items-center h-64">
         <Spinner />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6" dir="rtl">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
+          <p className="text-gray-600 mt-2">רשימת הדיירים בכל הפרויקטים שלך</p>
+        </div>
+        <Card className="text-center py-12">
+          <CardContent>
+            <p className="text-red-600">שגיאה בטעינת נתוני הדיירים</p>
+            <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
