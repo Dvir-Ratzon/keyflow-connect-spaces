@@ -12,6 +12,8 @@ const ContractorDashboard = () => {
         <AppSidebar />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b">
+            <SidebarTrigger className="mr-2" />
+            <Separator orientation="vertical" className="h-4" />
             <div className="text-lg font-semibold text-right flex-1">
               לוח בקרה - קבלן
             </div>

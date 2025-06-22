@@ -14,7 +14,6 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarSeparator,
-  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
@@ -95,16 +94,13 @@ export function AppSidebar() {
   return (
     <Sidebar side="right" className="border-l border-sidebar-border">
       <SidebarHeader className="p-4 text-right">
-        <div className="flex items-center justify-between">
-          <div className="text-right">
-            <h2 className="text-lg font-semibold text-sidebar-foreground">
-              לוח בקרה
-            </h2>
-            <p className="text-sm text-sidebar-foreground/70">
-              קבלן
-            </p>
-          </div>
-          <SidebarTrigger className="mr-2" />
+        <div className="text-right">
+          <h2 className="text-lg font-semibold text-sidebar-foreground">
+            לוח בקרה
+          </h2>
+          <p className="text-sm text-sidebar-foreground/70">
+            קבלן
+          </p>
         </div>
       </SidebarHeader>
 
