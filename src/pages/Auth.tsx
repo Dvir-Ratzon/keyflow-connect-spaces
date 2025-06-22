@@ -51,6 +51,12 @@ const Auth = () => {
           return;
         }
 
+        // Validate project code format (6 characters)
+        if (role === 'tenant' && projectCode.length !== 6) {
+          setError('קוד פרויקט חייב להכיל 6 תווים');
+          return;
+        }
+
         console.log('Attempting signup for:', email, 'role:', role, 'projectCode:', projectCode);
         
         // Prepare signup data with project code
@@ -70,8 +76,8 @@ const Auth = () => {
             setError('המשתמש כבר רשום במערכת');
           } else if (error.message?.includes('duplicate key value')) {
             setError('המשתמש כבר רשום במערכת');
-          } else if (error.message?.includes('Invalid project code')) {
-            setError('קוד פרויקט לא תקין');
+          } else if (error.message?.includes('Invalid') && error.message?.includes('project code')) {
+            setError('קוד פרויקט לא תקין או פג תוקף');
           } else {
             setError(error.message || 'שגיאה ברישום');
           }
@@ -244,12 +250,12 @@ const Auth = () => {
                         value={projectCode}
                         onChange={(e) => setProjectCode(e.target.value.toUpperCase())}
                         required
-                        className="text-right font-mono text-center"
-                        placeholder="XXX-XXX"
-                        maxLength={7}
+                        className="text-right font-mono text-center tracking-widest"
+                        placeholder="ABC123"
+                        maxLength={6}
                         disabled={isSubmitting}
                       />
-                      <p className="text-xs text-gray-500">הכנס את קוד הגישה שקיבלת מהקבלן</p>
+                      <p className="text-xs text-gray-500">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="unitNumber">מספר יחידה (אופציונלי)</Label>
