@@ -195,10 +195,13 @@ export function TenantDashboard() {
       {/* דיאלוגים */}
       {activeDialog === "serviceRequest" && selectedProject && (
         <CreateServiceRequestDialog
-          isOpen={true}
-          onClose={handleCloseDialog}
-          project={selectedProject}
-          unitNumber={selectedUnitNumber}
+          open={true}
+          onOpenChange={() => handleCloseDialog()}
+          projects={[selectedProject]}
+          onRequestCreated={() => {
+            handleCloseDialog();
+            // Optionally refresh the data
+          }}
         />
       )}
     </div>
