@@ -117,14 +117,14 @@ const TenantDashboard = () => {
     return (
       <div
         className={cn(
-          "rounded-md flex flex-col md:flex-row bg-gray-100 dark:bg-neutral-800 w-full flex-1 mx-auto border border-neutral-200 dark:border-neutral-700 overflow-hidden",
-          "h-screen"
+          "flex bg-gray-100 dark:bg-neutral-800 w-full mx-auto border border-neutral-200 dark:border-neutral-700",
+          "h-screen overflow-hidden"
         )}
         dir="rtl"
       >
         <TenantSidebar />
-        <main className="flex flex-1">
-          <div className="p-2 md:p-10 rounded-tl-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 flex flex-col gap-2 flex-1 w-full h-full">
+        <main className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 p-2 md:p-10 rounded-tl-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 overflow-y-auto">
             <div className="flex justify-center items-center h-40">
               <Spinner />
             </div>
@@ -139,14 +139,14 @@ const TenantDashboard = () => {
     return (
       <div
         className={cn(
-          "rounded-md flex flex-col md:flex-row bg-gray-100 dark:bg-neutral-800 w-full flex-1 mx-auto border border-neutral-200 dark:border-neutral-700 overflow-hidden",
-          "h-screen"
+          "flex bg-gray-100 dark:bg-neutral-800 w-full mx-auto border border-neutral-200 dark:border-neutral-700",
+          "h-screen overflow-hidden"
         )}
         dir="rtl"
       >
         <TenantSidebar />
-        <main className="flex flex-1">
-          <div className="p-2 md:p-10 rounded-tl-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 flex flex-col gap-2 flex-1 w-full h-full">
+        <main className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 p-2 md:p-10 rounded-tl-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 overflow-y-auto">
             <div className="container max-w-4xl mx-auto p-4">
               <Card className="p-8 text-center">
                 <div className="flex flex-col items-center justify-center gap-4">
@@ -170,14 +170,14 @@ const TenantDashboard = () => {
   return (
     <div
       className={cn(
-        "rounded-md flex flex-col md:flex-row bg-gray-100 dark:bg-neutral-800 w-full flex-1 mx-auto border border-neutral-200 dark:border-neutral-700 overflow-hidden",
-        "h-screen"
+        "flex bg-gray-100 dark:bg-neutral-800 w-full mx-auto border border-neutral-200 dark:border-neutral-700",
+        "h-screen overflow-hidden"
       )}
       dir="rtl"
     >
       <TenantSidebar />
-      <main className="flex flex-1">
-        <div className="p-2 md:p-10 rounded-tl-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 flex flex-col gap-2 flex-1 w-full h-full">
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 p-2 md:p-10 rounded-tl-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 overflow-y-auto">
           <div className="container max-w-4xl mx-auto" dir="rtl">
             <div className="mb-6">
               <h1 className="text-2xl font-bold">שלום {profile?.full_name?.split(' ')[0] || 'דייר/ת יקר/ה'}</h1>
