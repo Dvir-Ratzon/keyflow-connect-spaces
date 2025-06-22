@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -95,14 +94,11 @@ const Auth = () => {
           console.log('Project code validated successfully:', projectData);
         }
 
-        // רישום המשתמש ללא אימות דוא"ל
-        console.log('Creating user account...');
-        const { data: authData, error: signUpError } = await supabase.auth.signUp({
+        // הגדרת אפשרויות רישום - ללא אימות מייל עבור דיירים
+        const signUpOptions = {
           email: email.trim(),
           password: password,
           options: {
-            // ביטול שליחת מייל אימות
-            emailRedirectTo: undefined,
             data: {
               full_name: fullName.trim(),
               role: role,
@@ -110,9 +106,15 @@ const Auth = () => {
                 project_code: projectCode.toUpperCase(),
                 unit_number: unitNumber 
               })
-            }
+            },
+            // לא לשלוח מייל אימות עבור דיירים
+            emailRedirectTo: role === 'tenant' ? undefined : `${window.location.origin}/`
           }
-        });
+        };
+
+        // רישום המשתמש
+        console.log('Creating user account...');
+        const { data: authData, error: signUpError } = await supabase.auth.signUp(signUpOptions);
 
         if (signUpError || !authData.user) {
           console.error('Signup error:', signUpError);
@@ -169,30 +171,44 @@ const Auth = () => {
           }
         }
 
-        // כניסה אוטומטית לאחר הרשמה מוצלחת
-        console.log('Attempting auto-login...');
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password: password,
-        });
+        // כניסה אוטומטית לאחר הרשמה (מבוצע רק עבור דיירים)
+        if (role === 'tenant') {
+          console.log('Attempting auto-login for tenant...');
+          try {
+            const { error: signInError } = await supabase.auth.signInWithPassword({
+              email: email.trim(),
+              password: password,
+            });
 
-        if (signInError) {
-          console.error('Error auto-signing in:', signInError);
-          setError('הרישום הושלם אך התרחשה שגיאה בהתחברות האוטומטית. אנא התחבר ידנית.');
-          toast.error('אנא התחבר ידנית');
-          setIsLogin(true);
+            if (signInError) {
+              // אם הכניסה האוטומטית נכשלה, מעבירים לדף ההתחברות
+              console.error('Error auto-signing in:', signInError);
+              setError('הרישום הושלם אך התרחשה שגיאה בהתחברות האוטומטית. אנא התחבר ידנית.');
+              toast.success('הרישום הושלם בהצלחה! אנא התחבר למערכת');
+              setIsLogin(true);
+            } else {
+              // אם הכניסה האוטומטית הצליחה, מעבירים לדשבורד
+              console.log('Auto-login successful for tenant');
+              toast.success('הרישום והכניסה הושלמו בהצלחה!');
+              
+              // איפוס הטופס
+              setEmail('');
+              setPassword('');
+              setFullName('');
+              setProjectCode('');
+              setUnitNumber('');
+              
+              // הניווט יתבצע אוטומטית דרך useAuth
+            }
+          } catch (err) {
+            console.error("Error auto-signing in:", err);
+            toast.success('הרישום הושלם בהצלחה! אנא התחבר למערכת');
+            setIsLogin(true);
+          }
         } else {
-          console.log('Auto-login successful');
-          toast.success('הרישום הושלם בהצלחה! מתחבר אוטומטית...');
-          
-          // איפוס הטופס
-          setEmail('');
-          setPassword('');
-          setFullName('');
-          setProjectCode('');
-          setUnitNumber('');
-          
-          // הניווט יתבצע אוטומטית דרך useAuth
+          // עבור קבלנים - הרישום הרגיל עם אימות מייל
+          toast.success('הרישום הושלם בהצלחה! בדוק את המייל שלך לאימות');
+          setIsLogin(true);
         }
       }
     } catch (err) {
