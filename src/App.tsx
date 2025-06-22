@@ -84,10 +84,6 @@ const AppRoutes = () => {
 };
 
 function App() {
-  useEffect(() => {
-    console.log("App initialized");
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
