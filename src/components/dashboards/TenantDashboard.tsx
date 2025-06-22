@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
-import { CreateServiceRequestDialog } from "@/components/dialogs/CreateServiceRequestDialog";
+import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
 import { Building, FileText, MessageSquare, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
