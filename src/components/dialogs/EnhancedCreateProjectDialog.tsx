@@ -71,6 +71,8 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
     try {
       const accessCode = generateAccessCode();
       
+      console.log('Creating project for contractor:', profile.id);
+      
       // יצירת הפרויקט
       const { data: project, error: projectError } = await supabase
         .from("projects")
@@ -89,9 +91,30 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
         console.error("Error creating project:", projectError);
         throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message}`);
       }
+
+      console.log('Project created successfully:', project);
+
+      // יצירת קוד הפרויקט בטבלה הנפרדת
+      const { error: codeError } = await supabase
+        .from('project_codes')
+        .insert({
+          project_id: project.id,
+          code: accessCode,
+          is_active: true,
+        });
+
+      if (codeError) {
+        console.error('Error creating project code:', codeError);
+      } else {
+        console.log('Project code created successfully in project_codes table');
+      }
+      
+      // רענון הנתונים ברשימת הפרויקטים
+      await queryClient.invalidateQueries({ 
+        queryKey: ["contractor-projects-with-codes", profile.id] 
+      });
       
       toast.success("הפרויקט נוצר בהצלחה!");
-      queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
       
       // איפוס הטופס וסגירת הדיאלוג
       setFormData({
@@ -128,6 +151,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
               placeholder="הזן את שם הפרויקט"
               required
               className="text-right"
+              disabled={isLoading}
             />
           </div>
           
@@ -141,6 +165,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
               placeholder="הזן את כתובת הפרויקט"
               required
               className="text-right"
+              disabled={isLoading}
             />
           </div>
           
@@ -154,6 +179,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
               placeholder="תיאור קצר של הפרויקט (אופציונלי)"
               rows={3}
               className="text-right"
+              disabled={isLoading}
             />
           </div>
 
@@ -162,6 +188,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
             <Select
               value={formData.status}
               onValueChange={(value) => handleSelectChange("status", value)}
+              disabled={isLoading}
             >
               <SelectTrigger>
                 <SelectValue placeholder="בחר סטטוס" />
