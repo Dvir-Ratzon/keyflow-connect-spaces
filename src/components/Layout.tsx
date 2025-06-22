@@ -6,6 +6,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Building2, Users, Settings, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import TenantSidebar from '@/components/ui/TenantSidebar';
+import ContractorSidebar from '@/components/ui/ContractorSidebar';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -41,25 +43,35 @@ const Layout = ({ children, title }: LayoutProps) => {
     }
   };
 
+  // Show appropriate sidebar based on role
+  const showSidebar = profile?.role === 'contractor' || profile?.role === 'tenant';
+  const sidebarWidth = showSidebar ? 'md:mr-64' : '';
+
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
+      {/* Render appropriate sidebar based on role */}
+      {profile?.role === 'tenant' && <TenantSidebar />}
+      {profile?.role === 'contractor' && <ContractorSidebar />}
+
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-4 py-3">
+      <header className={`bg-white border-b border-gray-200 px-4 py-3 ${sidebarWidth}`}>
         <div className="flex flex-row-reverse items-center justify-between">
           <div className="flex flex-row-reverse items-center gap-4">
-            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="sm" className="md:hidden">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-80" dir="rtl">
-                <div className="py-4">
-                  <h2 className="text-lg font-semibold mb-4 text-right">תפריט</h2>
-                  {/* Mobile menu content can be added here */}
-                </div>
-              </SheetContent>
-            </Sheet>
+            {!showSidebar && (
+              <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="sm" className="md:hidden">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-80" dir="rtl">
+                  <div className="py-4">
+                    <h2 className="text-lg font-semibold mb-4 text-right">תפריט</h2>
+                    {/* Mobile menu content can be added here */}
+                  </div>
+                </SheetContent>
+              </Sheet>
+            )}
             <h1 className="text-xl font-semibold text-gray-900 text-right">{title}</h1>
           </div>
 
@@ -93,7 +105,7 @@ const Layout = ({ children, title }: LayoutProps) => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-6">
+      <main className={`container mx-auto px-4 py-6 ${sidebarWidth}`}>
         {children}
       </main>
     </div>
