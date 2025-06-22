@@ -184,7 +184,7 @@ export const SidebarLink = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
             >
-              {link.label}
+              {link.label as React.ReactNode}
             </motion.span>
           )}
         </AnimatePresence>
