@@ -38,11 +38,12 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
 
     setLoading(true);
     try {
-      console.log('Attempting to join project with code:', accessCode);
+      console.log('DEBUG: Attempting to join project with code:', accessCode.trim().toUpperCase());
       
       let projectData = null;
       
       // ניסיון ראשון - בדיקה בטבלת project_codes
+      console.log('DEBUG: Searching in project_codes table...');
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
@@ -56,26 +57,32 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         .eq('is_active', true)
         .maybeSingle();
 
+      console.log('DEBUG: project_codes search result:', codeData, 'error:', codeError);
+
       if (codeData && codeData.project) {
         // בדיקת תוקף הקוד
         if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
+          console.log('DEBUG: Code found but expired:', codeData.expires_at);
           toast.error('קוד גישה פג תוקף');
           return;
         }
         
         projectData = codeData.project;
-        console.log('Project code found in project_codes table:', projectData);
+        console.log('DEBUG: Project code found in project_codes table:', projectData);
       } else {
         // נסיון שני - בדיקה בטבלת projects (לתאימות לאחור)
+        console.log('DEBUG: Not found in project_codes, searching in projects table...');
         const { data: projectFromAccessCode, error: projectAccessError } = await supabase
           .from('projects')
           .select('id, name, address, contractor_id')
           .eq('access_code', accessCode.trim().toUpperCase())
           .maybeSingle();
           
+        console.log('DEBUG: projects search result:', projectFromAccessCode, 'error:', projectAccessError);
+          
         if (projectFromAccessCode) {
           projectData = projectFromAccessCode;
-          console.log('Project code found in projects table, synchronizing...');
+          console.log('DEBUG: Project code found in projects table, synchronizing...');
           
           // יצירת רשומה חדשה בטבלת project_codes לסנכרון
           const { error: createCodeError } = await supabase
@@ -87,23 +94,24 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
             });
           
           if (createCodeError) {
-            console.error('Error synchronizing project code:', createCodeError);
+            console.error('DEBUG: Error synchronizing project code:', createCodeError);
             // ניתן להמשיך בכל זאת כי מצאנו פרויקט תקין
           } else {
-            console.log('Successfully synchronized project code to project_codes table');
+            console.log('DEBUG: Successfully synchronized project code to project_codes table');
           }
         }
       }
 
       if (!projectData) {
-        console.error('Project code validation failed for code:', accessCode);
+        console.log('DEBUG: Project code validation failed for code:', accessCode.trim().toUpperCase());
         toast.error('קוד גישה לא תקין או לא פעיל');
         return;
       }
 
-      console.log('Project code validated successfully:', projectData);
+      console.log('DEBUG: Project code validated successfully:', projectData);
 
       // Check if already joined
+      console.log('DEBUG: Checking if tenant is already associated with project:', projectData.id);
       const { data: existing } = await supabase
         .from('project_tenants')
         .select('id')
@@ -111,12 +119,21 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         .eq('tenant_id', profile.id)
         .maybeSingle();
 
+      console.log('DEBUG: Existing relationship check:', existing);
+
       if (existing) {
+        console.log('DEBUG: Already associated with this project');
         toast.error('אתה כבר רשום לפרויקט הזה');
         return;
       }
 
       // Join the project
+      console.log('DEBUG: Joining project with data:', {
+        project_id: projectData.id,
+        tenant_id: profile.id,
+        unit_number: unitNumber.trim() || null
+      });
+      
       const { error } = await supabase
         .from('project_tenants')
         .insert({
@@ -126,12 +143,12 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         });
 
       if (error) {
-        console.error('Error joining project:', error);
+        console.error('DEBUG: Error joining project:', error);
         toast.error('שגיאה בהצטרפות לפרויקט');
         return;
       }
 
-      console.log('Successfully joined project');
+      console.log('DEBUG: Successfully joined project');
       toast.success(`הצטרפת בהצלחה לפרויקט "${projectData.name}"`);
       
       // Refresh the tenant projects query
@@ -145,7 +162,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       setAccessCode('');
       setUnitNumber('');
     } catch (error) {
-      console.error('Error joining project:', error);
+      console.error('DEBUG: Error joining project:', error);
       toast.error('שגיאה בהצטרפות לפרויקט');
     } finally {
       setLoading(false);
