@@ -174,18 +174,23 @@ export const SidebarLink = ({
   const linkContent = (
     <>
       {link.icon}
-      <motion.span
-        className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0 text-right"
-        animate={animate ? {
-          display: open ? "inline-block" : "none",
-          opacity: open ? 1 : 0,
-        } : {
-          display: "inline-block",
-          opacity: 1,
-        }}
-      >
-        {link.label}
-      </motion.span>
+      {animate ? (
+        <motion.span
+          className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0 text-right"
+          initial={false}
+          animate={{
+            display: open ? "inline-block" : "none",
+            opacity: open ? 1 : 0,
+          }}
+          transition={{ duration: 0.2 }}
+        >
+          {link.label}
+        </motion.span>
+      ) : (
+        <span className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0 text-right">
+          {link.label}
+        </span>
+      )}
     </>
   );
 
