@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +10,6 @@ import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
 import ProjectCard from '@/components/cards/ProjectCard';
 import { ServiceRequestsDialog } from '@/components/dialogs/ServiceRequestsDialog';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
-import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
 import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -38,8 +36,6 @@ const ContractorHomePage = () => {
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
   const [showServiceRequests, setShowServiceRequests] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isCodeDialogOpen, setIsCodeDialogOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
@@ -169,11 +165,6 @@ const ContractorHomePage = () => {
   const handleCreateAnnouncement = (project: Project) => {
     setSelectedProject(project);
     setShowCreateAnnouncement(true);
-  };
-
-  const handleGenerateCode = (project: Project) => {
-    setActiveProject(project);
-    setIsCodeDialogOpen(true);
   };
 
   const handleDeleteProject = (project: Project) => {
@@ -327,7 +318,6 @@ const ContractorHomePage = () => {
                   onManageTenants={handleManageTenants}
                   onViewServiceRequests={handleViewServiceRequests}
                   onCreateAnnouncement={handleCreateAnnouncement}
-                  onGenerateCode={handleGenerateCode}
                   onDeleteProject={handleDeleteProject}
                   activeCode={project.active_code}
                 />
@@ -358,17 +348,6 @@ const ContractorHomePage = () => {
           setSelectedProject(null);
         }}
       />
-
-      {isCodeDialogOpen && activeProject && (
-        <CreateProjectCodeDialog
-          isOpen={isCodeDialogOpen}
-          onClose={() => {
-            setIsCodeDialogOpen(false);
-            setActiveProject(null);
-          }}
-          project={activeProject}
-        />
-      )}
 
       <DeleteProjectDialog
         project={projectToDelete}
