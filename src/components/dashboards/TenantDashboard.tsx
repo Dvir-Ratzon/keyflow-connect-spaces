@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,6 +105,9 @@ const TenantDashboard = () => {
   const selectedUnitNumber = selectedProjectId
     ? tenantProjects?.find((tp: any) => tp.project?.id === selectedProjectId)?.unit_number
     : undefined;
+
+  // Convert tenantProjects to the format expected by CreateServiceRequestDialog
+  const projectsForDialog = tenantProjects?.map((tp: any) => tp.project).filter(Boolean) || [];
 
   // מצב טעינה
   if (isLoading) {
@@ -234,27 +236,30 @@ const TenantDashboard = () => {
         />
       )}
       
-      {activeDialog === "serviceRequest" && selectedProject && (
+      {activeDialog === "serviceRequest" && (
         <CreateServiceRequestDialog
           open={true}
           onOpenChange={handleCloseDialog}
-          project={selectedProject}
-          unitNumber={selectedUnitNumber}
+          projects={projectsForDialog}
+          onRequestCreated={() => {
+            refetch();
+            handleCloseDialog();
+          }}
         />
       )}
 
       {activeDialog === "viewRequests" && selectedProjectId && (
         <ViewServiceRequestsDialog
-          open={true}
-          onOpenChange={handleCloseDialog}
+          isOpen={true}
+          onClose={handleCloseDialog}
           projectId={selectedProjectId}
         />
       )}
 
       {activeDialog === "announcements" && selectedProjectId && (
         <ViewAnnouncementsDialog
-          open={true}
-          onOpenChange={handleCloseDialog}
+          isOpen={true}
+          onClose={handleCloseDialog}
           projectId={selectedProjectId}
         />
       )}
