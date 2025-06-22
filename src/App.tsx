@@ -9,6 +9,7 @@ import Auth from '@/pages/Auth';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
+import { SyncCodesPage } from '@/components/pages/SyncCodesPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -69,6 +70,13 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={getDashboardComponent()} />
+      <Route path="/admin/sync-codes" element={
+        profile?.role === 'admin' || profile?.role === 'contractor' ? (
+          <SyncCodesPage />
+        ) : (
+          <Navigate to="/" replace />
+        )
+      } />
       <Route path="/auth" element={<Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
