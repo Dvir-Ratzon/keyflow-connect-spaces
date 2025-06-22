@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface CreateProjectDialogProps {
   open: boolean;
@@ -18,6 +20,7 @@ interface CreateProjectDialogProps {
 
 const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreateProjectDialogProps) => {
   const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [projectCode, setProjectCode] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -69,7 +72,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       const accessCode = generateAccessCode();
       
       // Insert project with access_code only - no need for project_codes table
-      const { data: project, error: projectError } = await supabase
+      const { data: projectData, error: projectError } = await supabase
         .from('projects')
         .insert({
           name: formData.name.trim(),
@@ -79,7 +82,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
           access_code: accessCode,
           status: 'planning',
         })
-        .select()
+        .select('id, created_at')
         .single();
 
       if (projectError) {
@@ -87,7 +90,37 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
         throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message}`);
       }
 
-      console.log('Project created successfully:', project);
+      console.log('Project created successfully:', projectData);
+
+      // עדכון React Query Cache עם הפרויקט החדש
+      queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes", profile.id] });
+      
+      // עדכון מיידי של ה-cache עם הפרויקט החדש
+      queryClient.setQueryData(
+        ["contractor-projects-with-codes", profile.id],
+        (oldData: any[] = []) => {
+          // הכנת אובייקט הפרויקט החדש בפורמט התואם את המבנה בדשבורד
+          const newProject = {
+            id: projectData.id,
+            name: formData.name.trim(),
+            description: formData.description.trim() || null,
+            address: formData.address.trim(),
+            contractor_id: profile.id,
+            status: 'planning',
+            access_code: accessCode,
+            active_code: accessCode,
+            code_exists: false,
+            created_at: projectData.created_at || new Date().toISOString(),
+            updated_at: projectData.created_at || new Date().toISOString(),
+            start_date: null,
+            end_date: null,
+            project_code: null
+          };
+          
+          // החזרת מערך מעודכן עם הפרויקט החדש בתחילתו
+          return [newProject, ...oldData];
+        }
+      );
 
       // Set the project code for display
       setProjectCode(accessCode);
