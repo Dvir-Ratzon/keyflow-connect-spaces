@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -38,46 +39,58 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
     }
   };
 
+  const generateAccessCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let result = '';
+    for (let i = 0; i < 6; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
     if (!profile?.id) {
       toast.error('לא ניתן לזהות את המשתמש');
       return;
     }
 
-    setLoading(true);
-    try {
-      console.log('Creating project with contractor_id:', profile.id);
-      
-      // Generate access code for legacy compatibility
-      const { data: accessCodeResult, error: accessCodeError } = await supabase.rpc('generate_access_code');
-      
-      if (accessCodeError) {
-        console.error('Error generating access code:', accessCodeError);
-        throw accessCodeError;
-      }
+    if (profile.role !== 'contractor') {
+      toast.error('רק קבלנים יכולים ליצור פרויקטים');
+      return;
+    }
 
-      const { data: project, error } = await supabase
+    setLoading(true);
+    
+    try {
+      console.log('Creating project for contractor:', profile.id);
+      
+      // Generate unique access code
+      const accessCode = generateAccessCode();
+      
+      // Insert project
+      const { data: project, error: projectError } = await supabase
         .from('projects')
         .insert({
-          name: formData.name,
-          description: formData.description,
-          address: formData.address,
+          name: formData.name.trim(),
+          description: formData.description.trim() || null,
+          address: formData.address.trim(),
           contractor_id: profile.id,
-          access_code: accessCodeResult,
+          access_code: accessCode,
           status: 'planning',
         })
         .select()
         .single();
 
-      if (error) {
-        console.error('Error creating project:', error);
-        throw error;
+      if (projectError) {
+        console.error('Error creating project:', projectError);
+        throw projectError;
       }
 
       console.log('Project created successfully:', project);
 
-      // Get the generated project code from the trigger
+      // Get the generated project code from trigger
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select('code')
@@ -86,10 +99,12 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
 
       if (codeError) {
         console.error('Error fetching project code:', codeError);
-        throw codeError;
+        // Fallback to access code if project code fetch fails
+        setProjectCode(accessCode);
+      } else {
+        setProjectCode(codeData.code);
       }
 
-      setProjectCode(codeData.code);
       toast.success('הפרויקט נוצר בהצלחה!');
       onProjectCreated();
       
@@ -99,9 +114,10 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
         description: '',
         address: '',
       });
-    } catch (error) {
+      
+    } catch (error: any) {
       console.error('Error creating project:', error);
-      toast.error('שגיאה ביצירת הפרויקט');
+      toast.error(error.message || 'שגיאה ביצירת הפרויקט');
     } finally {
       setLoading(false);
     }
@@ -109,14 +125,25 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
 
   const handleClose = () => {
     setProjectCode('');
+    setCopied(false);
+    setFormData({
+      name: '',
+      description: '',
+      address: '',
+    });
     onOpenChange(false);
   };
 
-  // Reset project code when dialog closes
+  // Reset state when dialog closes
   useEffect(() => {
     if (!open) {
       setProjectCode('');
       setCopied(false);
+      setFormData({
+        name: '',
+        description: '',
+        address: '',
+      });
     }
   }, [open]);
 
@@ -163,7 +190,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">שם הפרויקט</Label>
+              <Label htmlFor="name">שם הפרויקט *</Label>
               <Input
                 id="name"
                 value={formData.name}
@@ -171,11 +198,12 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
                 placeholder="הכנס שם פרויקט"
                 required
                 className="text-right"
+                disabled={loading}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="address">כתובת</Label>
+              <Label htmlFor="address">כתובת *</Label>
               <Input
                 id="address"
                 value={formData.address}
@@ -183,6 +211,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
                 placeholder="הכנס כתובת"
                 required
                 className="text-right"
+                disabled={loading}
               />
             </div>
 
@@ -195,14 +224,24 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
                 placeholder="תיאור הפרויקט"
                 className="text-right"
                 rows={3}
+                disabled={loading}
               />
             </div>
 
             <div className="flex justify-end gap-2 pt-4">
-              <Button type="button" variant="outline" onClick={handleClose}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={handleClose}
+                disabled={loading}
+              >
                 ביטול
               </Button>
-              <Button type="submit" disabled={loading}>
+              <Button 
+                type="submit" 
+                disabled={loading}
+                className="min-w-[100px]"
+              >
                 {loading ? 'יוצר...' : 'צור פרויקט'}
               </Button>
             </div>

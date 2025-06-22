@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -32,7 +33,10 @@ const ContractorDashboard = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
-    if (!profile?.id) return;
+    if (!profile?.id) {
+      console.log('No profile ID available');
+      return;
+    }
 
     try {
       console.log('Fetching projects for contractor:', profile.id);
@@ -54,7 +58,7 @@ const ContractorDashboard = () => {
 
       console.log('Fetched projects:', projectsData);
 
-      // Fetch service requests
+      // Fetch service requests for this contractor
       const { data: requestsData, error: requestsError } = await supabase
         .from('service_requests')
         .select('*')
@@ -66,14 +70,21 @@ const ContractorDashboard = () => {
         throw requestsError;
       }
 
-      // Fetch tenant count
-      const { data: tenantCount, error: tenantError } = await supabase
-        .from('project_tenants')
-        .select('tenant_id', { count: 'exact' })
-        .in('project_id', projectsData?.map(p => p.id) || []);
+      // Fetch tenant count for contractor's projects
+      const projectIds = projectsData?.map(p => p.id) || [];
+      let totalTenants = 0;
+      
+      if (projectIds.length > 0) {
+        const { count, error: tenantError } = await supabase
+          .from('project_tenants')
+          .select('*', { count: 'exact', head: true })
+          .in('project_id', projectIds);
 
-      if (tenantError) {
-        console.error('Error fetching tenant count:', tenantError);
+        if (tenantError) {
+          console.error('Error fetching tenant count:', tenantError);
+        } else {
+          totalTenants = count || 0;
+        }
       }
 
       setProjects(projectsData || []);
@@ -84,7 +95,6 @@ const ContractorDashboard = () => {
       const activeProjects = projectsData?.filter(p => p.status === 'active').length || 0;
       const pendingRequests = requestsData?.filter(r => r.status === 'pending').length || 0;
       const completedRequests = requestsData?.filter(r => r.status === 'completed').length || 0;
-      const totalTenants = tenantCount?.length || 0;
 
       setStats({
         totalProjects,
@@ -93,8 +103,9 @@ const ContractorDashboard = () => {
         completedRequests,
         totalTenants,
       });
+      
     } catch (error) {
-      console.error('Error fetching data:', error);
+      console.error('Error fetching dashboard data:', error);
     } finally {
       setLoading(false);
     }
