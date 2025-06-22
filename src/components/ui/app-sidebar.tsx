@@ -1,78 +1,20 @@
 
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+"use client";
+import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Building2, Users, AlertTriangle, MessageSquare, Settings, LogOut } from "lucide-react";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarSeparator,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
-// פריטי התפריט
-const menuItems = [
-  {
-    title: "דף הבית",
-    url: "/",
-    icon: Home,
-  },
-  {
-    title: "פרויקטים",
-    url: "/projects",
-    icon: Building2,
-  },
-  {
-    title: "דיירים", 
-    url: "/tenants",
-    icon: Users,
-  },
-  {
-    title: "פניות שירות",
-    url: "/service-requests", 
-    icon: AlertTriangle,
-  },
-  {
-    title: "הודעות כלליות",
-    url: "/announcements",
-    icon: MessageSquare,
-  },
-  {
-    title: "הגדרות",
-    url: "/settings",
-    icon: Settings,
-  },
-];
-
 export function AppSidebar() {
-  const { state } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, signOut } = useAuth();
   const { toast } = useToast();
-  const currentPath = location.pathname;
-
-  const isActive = (path: string) => {
-    if (path === "/") {
-      return currentPath === "/";
-    }
-    return currentPath.startsWith(path);
-  };
-
-  const getNavClasses = (path: string) => {
-    return isActive(path) 
-      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" 
-      : "hover:bg-sidebar-accent/50";
-  };
+  const [open, setOpen] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -91,73 +33,109 @@ export function AppSidebar() {
     }
   };
 
+  const links = [
+    {
+      label: "דף הבית",
+      href: "/",
+      icon: (
+        <Home className="text-neutral-700 dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "פרויקטים",
+      href: "/projects",
+      icon: (
+        <Building2 className="text-neutral-700 dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "דיירים",
+      href: "/tenants",
+      icon: (
+        <Users className="text-neutral-700 dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "פניות שירות",
+      href: "/service-requests",
+      icon: (
+        <AlertTriangle className="text-neutral-700 dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "הודעות כלליות",
+      href: "/announcements",
+      icon: (
+        <MessageSquare className="text-neutral-700 dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "הגדרות",
+      href: "/settings",
+      icon: (
+        <Settings className="text-neutral-700 dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+  ];
+
   return (
-    <Sidebar side="right" className="border-l border-sidebar-border">
-      <SidebarHeader className="p-4 text-right">
-        <div className="text-right">
-          <h2 className="text-lg font-semibold text-sidebar-foreground">
-            לוח בקרה
-          </h2>
-          <p className="text-sm text-sidebar-foreground/70">
-            קבלן
-          </p>
-        </div>
-      </SidebarHeader>
-
-      <SidebarSeparator />
-
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-right">ניווט ראשי</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <Link 
-                      to={item.url} 
-                      className={`${getNavClasses(item.url)} text-right flex-row-reverse justify-start`}
-                    >
-                      <span className="mr-0 ml-2 text-right">{item.title}</span>
-                      <item.icon className="h-4 w-4" />
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter className="p-4">
-        <div className="space-y-4">
-          {/* User Info */}
-          <div className="text-right">
-            <div className="text-sm font-medium text-sidebar-foreground">
-              {profile?.full_name || 'קבלן'}
-            </div>
-            <div className="text-xs text-sidebar-foreground/70">
-              {profile?.email}
-            </div>
+    <Sidebar open={open} setOpen={setOpen}>
+      <SidebarBody className="justify-between gap-10">
+        <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
+          {open ? <Logo /> : <LogoIcon />}
+          <div className="mt-8 flex flex-col gap-2">
+            {links.map((link, idx) => (
+              <SidebarLink key={idx} link={link} />
+            ))}
           </div>
-          
-          <SidebarSeparator />
-          
-          {/* Logout Button */}
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                onClick={handleLogout}
-                className="text-right flex-row-reverse justify-start hover:bg-destructive/10 hover:text-destructive"
-                tooltip="התנתק"
-              >
-                <span className="mr-0 ml-2 text-right">התנתק</span>
-                <LogOut className="h-4 w-4" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
         </div>
-      </SidebarFooter>
+        <div className="flex flex-col gap-2">
+          <SidebarLink
+            link={{
+              label: profile?.full_name || 'קבלן',
+              href: "#",
+              icon: (
+                <div className="h-7 w-7 flex-shrink-0 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white text-sm font-medium">
+                  {(profile?.full_name || 'ק').charAt(0)}
+                </div>
+              ),
+            }}
+          />
+          <SidebarLink
+            link={{
+              label: "התנתק",
+              href: "#",
+              icon: (
+                <LogOut className="text-red-500 h-5 w-5 flex-shrink-0" />
+              ),
+              onClick: handleLogout,
+            }}
+          />
+        </div>
+      </SidebarBody>
     </Sidebar>
   );
 }
+
+export const Logo = () => {
+  return (
+    <div className="font-normal flex space-x-2 items-center text-sm text-black py-1 relative z-20 text-right">
+      <motion.span
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="font-medium text-black dark:text-white whitespace-pre"
+      >
+        לוח בקרה - קבלן
+      </motion.span>
+      <div className="h-5 w-6 bg-black dark:bg-white rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
+    </div>
+  );
+};
+
+export const LogoIcon = () => {
+  return (
+    <div className="font-normal flex space-x-2 items-center text-sm text-black py-1 relative z-20">
+      <div className="h-5 w-6 bg-black dark:bg-white rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
+    </div>
+  );
+};
