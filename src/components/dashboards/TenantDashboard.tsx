@@ -1,10 +1,11 @@
+
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building2, Home, Calendar, Users, Plus, AlertCircle, RefreshCw } from 'lucide-react';
+import { Building2, Home, Calendar, Users, Plus, AlertCircle, RefreshCw, Wrench, FileText, MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
 import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
@@ -14,10 +15,7 @@ import { toast } from 'sonner';
 
 const TenantDashboard = () => {
   const { user, profile, signOut } = useAuth();
-  const [createRequestOpen, setCreateRequestOpen] = useState(false);
-  const [viewRequestsOpen, setViewRequestsOpen] = useState(false);
-  const [viewAnnouncementsOpen, setViewAnnouncementsOpen] = useState(false);
-  const [joinProjectOpen, setJoinProjectOpen] = useState(false);
+  const [activeDialog, setActiveDialog] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
 
   console.log('TenantDashboard - User:', user?.id, 'Profile:', profile);
@@ -119,6 +117,16 @@ const TenantDashboard = () => {
   const handleJoinProjectSuccess = () => {
     refetchProjects();
     toast.success('הצטרפת לפרויקט בהצלחה!');
+  };
+
+  const handleDialogOpen = (dialogName: string, projectId?: string) => {
+    setSelectedProjectId(projectId || '');
+    setActiveDialog(dialogName);
+  };
+
+  const handleCloseDialog = () => {
+    setActiveDialog(null);
+    setSelectedProjectId('');
   };
 
   const getStatusBadge = (status: string) => {
@@ -231,7 +239,7 @@ const TenantDashboard = () => {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-semibold text-gray-900">הפרויקטים שלי</h2>
             <Button 
-              onClick={() => setJoinProjectOpen(true)}
+              onClick={() => handleDialogOpen('joinProject')}
               className="flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />
@@ -245,7 +253,7 @@ const TenantDashboard = () => {
                 <Building2 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">אין פרויקטים משויכים</h3>
                 <p className="text-gray-600 mb-6">עדיין לא שויכת לאף פרויקט. צור קשר עם הקבלן שלך לקבלת קוד גישה.</p>
-                <Button onClick={() => setJoinProjectOpen(true)}>
+                <Button onClick={() => handleDialogOpen('joinProject')}>
                   הצטרף לפרויקט
                 </Button>
               </CardContent>
@@ -324,34 +332,28 @@ const TenantDashboard = () => {
                         <div className="flex gap-2">
                           <Button
                             size="sm"
-                            onClick={() => {
-                              setSelectedProjectId(project.id);
-                              setCreateRequestOpen(true);
-                            }}
-                            className="flex-1"
+                            onClick={() => handleDialogOpen('serviceRequest', project.id)}
+                            className="flex-1 flex items-center gap-1"
                           >
+                            <Wrench className="h-3 w-3" />
                             בקשת שירות
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => {
-                              setSelectedProjectId(project.id);
-                              setViewRequestsOpen(true);
-                            }}
-                            className="flex-1"
+                            onClick={() => handleDialogOpen('viewRequests', project.id)}
+                            className="flex-1 flex items-center gap-1"
                           >
+                            <FileText className="h-3 w-3" />
                             הבקשות שלי
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => {
-                              setSelectedProjectId(project.id);
-                              setViewAnnouncementsOpen(true);
-                            }}
-                            className="flex-1"
+                            onClick={() => handleDialogOpen('announcements', project.id)}
+                            className="flex-1 flex items-center gap-1"
                           >
+                            <MessageSquare className="h-3 w-3" />
                             הודעות
                           </Button>
                         </div>
@@ -366,30 +368,38 @@ const TenantDashboard = () => {
       </div>
 
       {/* Dialogs */}
-      <CreateServiceRequestDialog
-        open={createRequestOpen}
-        onOpenChange={setCreateRequestOpen}
-        projects={projects?.map(p => p.project).filter(Boolean) || []}
-        onRequestCreated={() => refetchProjects()}
-      />
+      {activeDialog === 'joinProject' && (
+        <JoinProjectDialog
+          open={true}
+          onOpenChange={handleCloseDialog}
+          onProjectJoined={handleJoinProjectSuccess}
+        />
+      )}
 
-      <ViewServiceRequestsDialog
-        isOpen={viewRequestsOpen}
-        onClose={() => setViewRequestsOpen(false)}
-        projectId={selectedProjectId}
-      />
+      {activeDialog === 'serviceRequest' && selectedProjectId && (
+        <CreateServiceRequestDialog
+          open={true}
+          onOpenChange={handleCloseDialog}
+          projects={projects?.map(p => p.project).filter(Boolean) || []}
+          onRequestCreated={() => refetchProjects()}
+        />
+      )}
 
-      <ViewAnnouncementsDialog
-        isOpen={viewAnnouncementsOpen}
-        onClose={() => setViewAnnouncementsOpen(false)}
-        projectId={selectedProjectId}
-      />
+      {activeDialog === 'viewRequests' && selectedProjectId && (
+        <ViewServiceRequestsDialog
+          isOpen={true}
+          onClose={handleCloseDialog}
+          projectId={selectedProjectId}
+        />
+      )}
 
-      <JoinProjectDialog
-        open={joinProjectOpen}
-        onOpenChange={setJoinProjectOpen}
-        onProjectJoined={handleJoinProjectSuccess}
-      />
+      {activeDialog === 'announcements' && selectedProjectId && (
+        <ViewAnnouncementsDialog
+          isOpen={true}
+          onClose={handleCloseDialog}
+          projectId={selectedProjectId}
+        />
+      )}
     </div>
   );
 };
