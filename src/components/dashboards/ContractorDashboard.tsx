@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,6 +12,7 @@ import ProjectCard from '@/components/cards/ProjectCard';
 import { ServiceRequestsDialog } from '@/components/dialogs/ServiceRequestsDialog';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
+import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
 import { useQuery } from '@tanstack/react-query';
 
 type Project = Database['public']['Tables']['projects']['Row'];
@@ -39,6 +39,8 @@ const ContractorDashboard = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isCodeDialogOpen, setIsCodeDialogOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
   // שליפת פרויקטים עם הקודים הפעילים
   const { data: projectsWithActiveCodes = [], isLoading, refetch } = useQuery({
@@ -175,6 +177,16 @@ const ContractorDashboard = () => {
   const handleGenerateCode = (project: Project) => {
     setActiveProject(project);
     setIsCodeDialogOpen(true);
+  };
+
+  const handleDeleteProject = (project: Project) => {
+    setProjectToDelete(project);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleProjectDeleted = () => {
+    refetch();
+    fetchServiceRequests();
   };
 
   const handleRefreshData = () => {
@@ -320,6 +332,7 @@ const ContractorDashboard = () => {
                     onViewServiceRequests={handleViewServiceRequests}
                     onCreateAnnouncement={handleCreateAnnouncement}
                     onGenerateCode={handleGenerateCode}
+                    onDeleteProject={handleDeleteProject}
                     activeCode={project.active_code}
                   />
                 ))}
@@ -361,6 +374,16 @@ const ContractorDashboard = () => {
           project={activeProject}
         />
       )}
+
+      <DeleteProjectDialog
+        project={projectToDelete}
+        isOpen={isDeleteDialogOpen}
+        onClose={() => {
+          setIsDeleteDialogOpen(false);
+          setProjectToDelete(null);
+        }}
+        onProjectDeleted={handleProjectDeleted}
+      />
     </Layout>
   );
 };

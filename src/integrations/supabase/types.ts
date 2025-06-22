@@ -302,6 +302,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_project_cascade: {
+        Args: { project_id_param: string }
+        Returns: undefined
+      }
       generate_access_code: {
         Args: Record<PropertyKey, never>
         Returns: string
