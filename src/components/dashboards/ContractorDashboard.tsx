@@ -5,10 +5,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Building2, Users, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Plus, Building2, Users, AlertTriangle, CheckCircle2, MessageSquare } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import Layout from '@/components/Layout';
 import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
+import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
+import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
@@ -22,8 +24,10 @@ const ContractorDashboard = () => {
     activeProjects: 0,
     pendingRequests: 0,
     completedRequests: 0,
+    totalTenants: 0,
   });
   const [showCreateProject, setShowCreateProject] = useState(false);
+  const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
@@ -44,6 +48,12 @@ const ContractorDashboard = () => {
         .eq('contractor_id', profile.id)
         .order('created_at', { ascending: false });
 
+      // Fetch tenant count
+      const { data: tenantCount } = await supabase
+        .from('project_tenants')
+        .select('tenant_id', { count: 'exact' })
+        .in('project_id', projectsData?.map(p => p.id) || []);
+
       setProjects(projectsData || []);
       setServiceRequests(requestsData || []);
 
@@ -52,12 +62,14 @@ const ContractorDashboard = () => {
       const activeProjects = projectsData?.filter(p => p.status === 'active').length || 0;
       const pendingRequests = requestsData?.filter(r => r.status === 'pending').length || 0;
       const completedRequests = requestsData?.filter(r => r.status === 'completed').length || 0;
+      const totalTenants = tenantCount?.length || 0;
 
       setStats({
         totalProjects,
         activeProjects,
         pendingRequests,
         completedRequests,
+        totalTenants,
       });
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -84,8 +96,8 @@ const ContractorDashboard = () => {
     return (
       <Layout title="לוח בקרה - קבלן">
         <div className="animate-pulse space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {[...Array(4)].map((_, i) => (
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+            {[...Array(5)].map((_, i) => (
               <div key={i} className="h-32 bg-gray-200 rounded-lg"></div>
             ))}
           </div>
@@ -98,7 +110,7 @@ const ContractorDashboard = () => {
     <Layout title="לוח בקרה - קבלן">
       <div className="space-y-6">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">סה"כ פרויקטים</CardTitle>
@@ -132,13 +144,48 @@ const ContractorDashboard = () => {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">קריאות שטופלו</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <CheckCircle2 className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.completedRequests}</div>
+              <div className="text-2xl font-bold text-blue-600">{stats.completedRequests}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">דיירים</CardTitle>
+              <Users className="h-4 w-4 text-purple-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-purple-600">{stats.totalTenants}</div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Quick Actions */}
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Button onClick={() => setShowCreateProject(true)} className="flex-1">
+            <Plus className="mr-2 h-4 w-4" />
+            פרויקט חדש
+          </Button>
+          <Button 
+            onClick={() => setShowCreateAnnouncement(true)} 
+            variant="outline" 
+            className="flex-1"
+            disabled={projects.length === 0}
+          >
+            <MessageSquare className="mr-2 h-4 w-4" />
+            שלח הודעה
+          </Button>
+        </div>
+
+        {/* Service Requests Table */}
+        <ServiceRequestsTable
+          requests={serviceRequests}
+          projects={projects}
+          onRequestsUpdate={fetchData}
+          isContractor={true}
+        />
 
         {/* Projects Section */}
         <Card>
@@ -148,10 +195,6 @@ const ContractorDashboard = () => {
                 <CardTitle>הפרויקטים שלי</CardTitle>
                 <CardDescription>נהל את הפרויקטים שלך ובקר את הסטטוס</CardDescription>
               </div>
-              <Button onClick={() => setShowCreateProject(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                פרויקט חדש
-              </Button>
             </div>
           </CardHeader>
           <CardContent>
@@ -195,44 +238,19 @@ const ContractorDashboard = () => {
             )}
           </CardContent>
         </Card>
-
-        {/* Recent Service Requests */}
-        <Card>
-          <CardHeader>
-            <CardTitle>קריאות שירות אחרונות</CardTitle>
-            <CardDescription>קריאות שירות שנפתחו לאחרונה בפרויקטים שלך</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {serviceRequests.length === 0 ? (
-              <div className="text-center py-8">
-                <AlertTriangle className="mx-auto h-8 w-8 text-gray-400" />
-                <p className="mt-2 text-sm text-gray-500">אין קריאות שירות עדיין</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {serviceRequests.slice(0, 5).map((request) => (
-                  <div key={request.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex-1">
-                      <h4 className="font-medium">{request.title}</h4>
-                      <p className="text-sm text-gray-600 mt-1">{request.category}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={request.status === 'pending' ? 'destructive' : 'default'}>
-                        {request.status === 'pending' ? 'ממתין' : request.status}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
 
       <CreateProjectDialog 
         open={showCreateProject} 
         onOpenChange={setShowCreateProject}
         onProjectCreated={fetchData}
+      />
+
+      <CreateAnnouncementDialog
+        open={showCreateAnnouncement}
+        onOpenChange={setShowCreateAnnouncement}
+        projects={projects}
+        onAnnouncementCreated={fetchData}
       />
     </Layout>
   );

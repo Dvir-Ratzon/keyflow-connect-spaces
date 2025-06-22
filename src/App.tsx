@@ -8,6 +8,7 @@ import Index from '@/pages/Index';
 import Auth from '@/pages/Auth';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
+import AdminDashboard from '@/components/dashboards/AdminDashboard';
 
 const queryClient = new QueryClient();
 
@@ -39,8 +40,7 @@ const AppRoutes = () => {
       case 'tenant':
         return <TenantDashboard />;
       case 'admin':
-        // For now, admins see contractor dashboard
-        return <ContractorDashboard />;
+        return <AdminDashboard />;
       default:
         return <TenantDashboard />;
     }
