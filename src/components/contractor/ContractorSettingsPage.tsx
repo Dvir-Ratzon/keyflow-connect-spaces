@@ -11,19 +11,31 @@ import { Settings, User, Building2, Bell, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
+interface ExtendedProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  phone?: string;
+  role: 'admin' | 'contractor' | 'tenant';
+  company_name?: string;
+  created_at: string;
+  updated_at: string;
+}
+
 const ContractorSettingsPage = () => {
   const { profile, signOut } = useAuth();
+  const extendedProfile = profile as ExtendedProfile;
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    full_name: profile?.full_name || '',
-    email: profile?.email || '',
-    phone: profile?.phone || '',
-    company_name: profile?.company_name || '',
+    full_name: extendedProfile?.full_name || '',
+    email: extendedProfile?.email || '',
+    phone: extendedProfile?.phone || '',
+    company_name: extendedProfile?.company_name || '',
   });
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profile?.id) return;
+    if (!extendedProfile?.id) return;
 
     setLoading(true);
     try {
@@ -34,7 +46,7 @@ const ContractorSettingsPage = () => {
           phone: formData.phone,
           company_name: formData.company_name,
         })
-        .eq('id', profile.id);
+        .eq('id', extendedProfile.id);
 
       if (error) throw error;
 
@@ -77,7 +89,7 @@ const ContractorSettingsPage = () => {
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
               <AvatarFallback className="bg-blue-600 text-white text-lg">
-                {profile?.full_name ? getInitials(profile.full_name) : 'U'}
+                {extendedProfile?.full_name ? getInitials(extendedProfile.full_name) : 'U'}
               </AvatarFallback>
             </Avatar>
             <div>

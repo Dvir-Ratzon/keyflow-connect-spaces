@@ -144,6 +144,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          company_name: string | null
           created_at: string | null
           email: string
           full_name: string
@@ -153,6 +154,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          company_name?: string | null
           created_at?: string | null
           email: string
           full_name: string
@@ -162,6 +164,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          company_name?: string | null
           created_at?: string | null
           email?: string
           full_name?: string
