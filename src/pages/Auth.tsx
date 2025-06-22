@@ -60,6 +60,26 @@ const Auth = () => {
 
         console.log('Attempting signup for:', email, 'role:', role, 'projectCode:', projectCode);
         
+        // Validate project code and get project info for tenants
+        let projectInfo = null;
+        if (role === 'tenant' && projectCode) {
+          console.log('Validating project code:', projectCode);
+          const { data: projectData, error: projectError } = await supabase
+            .from('projects')
+            .select('id, contractor_id, name')
+            .eq('access_code', projectCode.toUpperCase())
+            .single();
+
+          if (projectError || !projectData) {
+            console.error('Project validation error:', projectError);
+            setError('קוד פרויקט לא תקין');
+            return;
+          }
+
+          projectInfo = projectData;
+          console.log('Project validated:', projectInfo);
+        }
+
         // Sign up with automatic verification
         const { data: signupData, error: signupError } = await supabase.auth.signUp({
           email: email.trim(),
@@ -90,6 +110,33 @@ const Auth = () => {
           }
           toast.error('שגיאה ברישום');
           return;
+        }
+
+        console.log('User created successfully:', signupData.user?.id);
+
+        // For tenants, create project-tenant link
+        if (role === 'tenant' && projectInfo && signupData.user) {
+          console.log("Creating project tenant link:", {
+            project_id: projectInfo.id,
+            tenant_id: signupData.user.id,
+            unit_number: unitNumber?.trim() || null
+          });
+
+          const { error: tenantProjectError } = await supabase
+            .from("project_tenants")
+            .insert({
+              project_id: projectInfo.id,
+              tenant_id: signupData.user.id,
+              unit_number: unitNumber?.trim() || null,
+            });
+
+          if (tenantProjectError) {
+            console.error("Error linking tenant to project:", tenantProjectError);
+            // Don't block signup for this error, just log it
+            console.warn('Failed to link tenant to project, but user was created successfully');
+          } else {
+            console.log('Tenant successfully linked to project');
+          }
         }
 
         // Auto-login after successful signup

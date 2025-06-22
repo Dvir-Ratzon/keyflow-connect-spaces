@@ -10,10 +10,29 @@ import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+    },
+    mutations: {
+      onError: (error) => {
+        console.error("Global mutation error:", error);
+      }
+    }
+  }
+});
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
+
+  useEffect(() => {
+    console.log("App component mounted");
+    console.log("User:", user?.id);
+    console.log("Profile:", profile);
+  }, [user, profile]);
 
   if (loading) {
     return (
@@ -34,6 +53,7 @@ const AppRoutes = () => {
 
   // Redirect authenticated users to appropriate dashboard
   const getDashboardComponent = () => {
+    console.log("Determining dashboard for role:", profile?.role);
     switch (profile?.role) {
       case 'contractor':
         return <ContractorDashboard />;
@@ -56,6 +76,10 @@ const AppRoutes = () => {
 };
 
 function App() {
+  useEffect(() => {
+    console.log("App initialized");
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Router>

@@ -10,7 +10,8 @@ import { Spinner } from "@/components/ui/spinner";
 import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
 import { ViewServiceRequestsDialog } from "@/components/dialogs/ViewServiceRequestsDialog";
 import { ViewAnnouncementsDialog } from "@/components/dialogs/ViewAnnouncementsDialog";
-import { Building, FileText, MessageSquare, Wrench } from "lucide-react";
+import JoinProjectDialog from "@/components/dialogs/JoinProjectDialog";
+import { Building, FileText, MessageSquare, Wrench, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 export function TenantDashboard() {
@@ -22,10 +23,13 @@ export function TenantDashboard() {
   console.log("TenantDashboard rendering, profile:", profile);
 
   // טעינת פרויקטים משויכים לדייר
-  const { data: tenantProjects, isLoading, error } = useQuery({
+  const { data: tenantProjects, isLoading, error, refetch } = useQuery({
     queryKey: ["tenant-projects", profile?.id],
     queryFn: async () => {
-      if (!profile?.id) return [];
+      if (!profile?.id) {
+        console.log('No profile ID available');
+        return [];
+      }
 
       console.log('Fetching projects for tenant:', profile.id);
 
@@ -145,7 +149,16 @@ export function TenantDashboard() {
 
   return (
     <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-      <h1 className="text-2xl font-bold mb-6">שלום {profile?.full_name || 'דייר/ת יקר/ה'}</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">שלום {profile?.full_name || 'דייר/ת יקר/ה'}</h1>
+        <Button
+          onClick={() => handleDialogOpen("joinProject")}
+          className="flex items-center gap-2"
+        >
+          <Plus className="h-4 w-4" />
+          הצטרף לפרויקט
+        </Button>
+      </div>
 
       {tenantProjects?.length === 0 ? (
         <Card className="p-8 text-center">
@@ -155,6 +168,13 @@ export function TenantDashboard() {
             <p className="text-muted-foreground mb-4">
               אינך משויך/ת לאף פרויקט כעת. אנא צור/י קשר עם הקבלן או איש התחזוקה לקבלת קוד גישה.
             </p>
+            <Button
+              onClick={() => handleDialogOpen("joinProject")}
+              className="flex items-center gap-2"
+            >
+              <Plus className="h-4 w-4" />
+              הצטרף לפרויקט עכשיו
+            </Button>
           </div>
         </Card>
       ) : (
@@ -247,6 +267,17 @@ export function TenantDashboard() {
           isOpen={true}
           onClose={() => handleCloseDialog()}
           projectId={selectedProjectId}
+        />
+      )}
+
+      {activeDialog === "joinProject" && (
+        <JoinProjectDialog
+          open={true}
+          onOpenChange={() => handleCloseDialog()}
+          onProjectJoined={() => {
+            handleCloseDialog();
+            refetch(); // רענון רשימת הפרויקטים
+          }}
         />
       )}
     </div>
