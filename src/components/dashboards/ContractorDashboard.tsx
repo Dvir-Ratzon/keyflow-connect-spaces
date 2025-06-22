@@ -38,10 +38,15 @@ const ContractorDashboard = () => {
       return;
     }
 
+    if (profile.role !== 'contractor') {
+      console.log('User is not a contractor');
+      return;
+    }
+
     try {
       console.log('Fetching projects for contractor:', profile.id);
       
-      // Fetch projects - the RLS policy will automatically filter by contractor_id
+      // Fetch projects - the simplified RLS policy will automatically filter by contractor_id
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
         .select(`
@@ -105,6 +110,10 @@ const ContractorDashboard = () => {
       
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
+      // Show user-friendly error message
+      if (error && typeof error === 'object' && 'message' in error) {
+        console.error('Database error:', error.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -112,7 +121,7 @@ const ContractorDashboard = () => {
 
   useEffect(() => {
     fetchData();
-  }, [profile?.id]);
+  }, [profile?.id, profile?.role]);
 
   const getStatusBadge = (status: string) => {
     const statusMap = {

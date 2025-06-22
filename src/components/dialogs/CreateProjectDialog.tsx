@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -55,6 +56,11 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       return;
     }
 
+    if (profile.role !== 'contractor') {
+      toast.error('רק קבלנים יכולים ליצור פרויקטים');
+      return;
+    }
+
     setLoading(true);
     
     try {
@@ -63,14 +69,14 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       // Generate unique access code
       const accessCode = generateAccessCode();
       
-      // Insert project with explicit contractor_id
+      // Insert project with explicit contractor_id - this will work with the new simplified RLS
       const { data: project, error: projectError } = await supabase
         .from('projects')
         .insert({
           name: formData.name.trim(),
           description: formData.description.trim() || null,
           address: formData.address.trim(),
-          contractor_id: profile.id, // Explicit contractor assignment
+          contractor_id: profile.id, // This matches the RLS policy exactly
           access_code: accessCode,
           status: 'planning',
         })
