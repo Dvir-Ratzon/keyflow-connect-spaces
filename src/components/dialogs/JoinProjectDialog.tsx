@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface JoinProjectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onProjectJoined: () => void;
+  onProjectJoined?: () => void;
 }
 
 const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectDialogProps) => {
@@ -19,32 +20,56 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
   const [loading, setLoading] = useState(false);
   const [accessCode, setAccessCode] = useState('');
   const [unitNumber, setUnitNumber] = useState('');
+  const queryClient = useQueryClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile?.id) return;
 
+    if (!accessCode.trim()) {
+      toast.error('יש להזין קוד גישה');
+      return;
+    }
+
     setLoading(true);
     try {
+      console.log('Attempting to join project with code:', accessCode);
+      
       // First, find the project by access code
-      const { data: project, error: projectError } = await supabase
-        .from('projects')
-        .select('id, name')
-        .eq('access_code', accessCode.toUpperCase())
+      const { data: projectCodeData, error: projectCodeError } = await supabase
+        .from('project_codes')
+        .select(`
+          project_id,
+          code,
+          is_active,
+          expires_at,
+          project:project_id(id, name, address, contractor_id)
+        `)
+        .eq('code', accessCode.trim().toUpperCase())
+        .eq('is_active', true)
         .single();
 
-      if (projectError || !project) {
-        toast.error('קוד גישה לא נמצא');
+      if (projectCodeError || !projectCodeData) {
+        console.error('Project code validation error:', projectCodeError);
+        toast.error('קוד גישה לא תקין או לא פעיל');
         return;
       }
+
+      // Check if code has expired
+      if (projectCodeData.expires_at && new Date(projectCodeData.expires_at) < new Date()) {
+        toast.error('קוד גישה פג תוקף');
+        return;
+      }
+
+      console.log('Project code validated successfully:', projectCodeData);
 
       // Check if already joined
       const { data: existing } = await supabase
         .from('project_tenants')
         .select('id')
-        .eq('project_id', project.id)
+        .eq('project_id', projectCodeData.project_id)
         .eq('tenant_id', profile.id)
-        .single();
+        .maybeSingle();
 
       if (existing) {
         toast.error('אתה כבר רשום לפרויקט הזה');
@@ -55,15 +80,27 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       const { error } = await supabase
         .from('project_tenants')
         .insert({
-          project_id: project.id,
+          project_id: projectCodeData.project_id,
           tenant_id: profile.id,
-          unit_number: unitNumber || null,
+          unit_number: unitNumber.trim() || null,
         });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error joining project:', error);
+        toast.error('שגיאה בהצטרפות לפרויקט');
+        return;
+      }
 
-      toast.success(`הצטרפת בהצלחה לפרויקט "${project.name}"`);
-      onProjectJoined();
+      console.log('Successfully joined project');
+      toast.success(`הצטרפת בהצלחה לפרויקט "${projectCodeData.project.name}"`);
+      
+      // Refresh the tenant projects query
+      queryClient.invalidateQueries({ queryKey: ["tenant-projects"] });
+      
+      if (onProjectJoined) {
+        onProjectJoined();
+      }
+      
       onOpenChange(false);
       setAccessCode('');
       setUnitNumber('');
@@ -89,12 +126,13 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
               id="accessCode"
               value={accessCode}
               onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
-              placeholder="XXX-XXX"
+              placeholder="הזן את קוד הגישה שקיבלת מהקבלן"
               required
               className="text-right font-mono text-center"
-              maxLength={7}
+              maxLength={6}
+              disabled={loading}
             />
-            <p className="text-xs text-gray-500">הכנס את קוד הגישה שקיבלת מהקבלן</p>
+            <p className="text-xs text-gray-500">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
           </div>
 
           <div className="space-y-2">
@@ -105,11 +143,12 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
               onChange={(e) => setUnitNumber(e.target.value)}
               placeholder="דירה 5, חנות 2, וכו'"
               className="text-right"
+              disabled={loading}
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
               ביטול
             </Button>
             <Button type="submit" disabled={loading}>
