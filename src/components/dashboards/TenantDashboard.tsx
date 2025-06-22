@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,7 @@ import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceReques
 import { ViewServiceRequestsDialog } from "@/components/dialogs/ViewServiceRequestsDialog";
 import { ViewAnnouncementsDialog } from "@/components/dialogs/ViewAnnouncementsDialog";
 import JoinProjectDialog from "@/components/dialogs/JoinProjectDialog";
+import Layout from "@/components/Layout";
 
 const TenantDashboard = () => {
   const { user, profile, signOut } = useAuth();
@@ -113,158 +115,162 @@ const TenantDashboard = () => {
   // מצב טעינה
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-40">
-        <Spinner />
-      </div>
+      <Layout title="הפרויקטים שלי">
+        <div className="flex justify-center items-center h-40">
+          <Spinner />
+        </div>
+      </Layout>
     );
   }
   
   // מצב שגיאה
   if (error) {
     return (
-      <div className="container max-w-4xl mx-auto p-4">
-        <Card className="p-8 text-center">
-          <div className="flex flex-col items-center justify-center gap-4">
-            <div className="text-red-500 p-2 rounded-full bg-red-100">
-              <AlertCircle className="h-6 w-6" />
+      <Layout title="הפרויקטים שלי">
+        <div className="container max-w-4xl mx-auto p-4">
+          <Card className="p-8 text-center">
+            <div className="flex flex-col items-center justify-center gap-4">
+              <div className="text-red-500 p-2 rounded-full bg-red-100">
+                <AlertCircle className="h-6 w-6" />
+              </div>
+              <h2 className="text-xl font-medium">שגיאה בטעינת הנתונים</h2>
+              <p className="text-muted-foreground mb-4">
+                התרחשה שגיאה בטעינת הפרויקטים. אנא נסה שוב מאוחר יותר.
+              </p>
+              <Button onClick={() => refetch()}>נסה שוב</Button>
             </div>
-            <h2 className="text-xl font-medium">שגיאה בטעינת הנתונים</h2>
-            <p className="text-muted-foreground mb-4">
-              התרחשה שגיאה בטעינת הפרויקטים. אנא נסה שוב מאוחר יותר.
-            </p>
-            <Button onClick={() => refetch()}>נסה שוב</Button>
-          </div>
-        </Card>
-      </div>
+          </Card>
+        </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-      <h1 className="text-2xl font-bold mb-6">שלום {profile?.full_name?.split(' ')[0] || 'דייר/ת יקר/ה'}</h1>
+    <Layout title={`שלום ${profile?.full_name?.split(' ')[0] || 'דייר/ת יקר/ה'}`}>
+      <div className="container max-w-4xl mx-auto" dir="rtl">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl">הפרויקטים שלי</h2>
+          <Button onClick={() => handleDialogOpen("joinProject")} variant="outline">
+            <Plus className="h-4 w-4 ml-2" />
+            הצטרף לפרויקט
+          </Button>
+        </div>
 
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl">הפרויקטים שלי</h2>
-        <Button onClick={() => handleDialogOpen("joinProject")} variant="outline">
-          <Plus className="h-4 w-4 ml-2" />
-          הצטרף לפרויקט
-        </Button>
-      </div>
+        {(!tenantProjects || tenantProjects.length === 0) ? (
+          <Card className="p-8 text-center">
+            <div className="flex flex-col items-center justify-center gap-4">
+              <Building className="h-12 w-12 text-muted-foreground" />
+              <h2 className="text-xl font-medium">לא נמצאו פרויקטים משויכים</h2>
+              <p className="text-muted-foreground mb-4">
+                אינך משויך/ת לאף פרויקט כעת. לחץ על "הצטרף לפרויקט" והזן קוד גישה שקיבלת מהקבלן.
+              </p>
+              <Button onClick={() => handleDialogOpen("joinProject")}>
+                <Plus className="h-4 w-4 ml-2" />
+                הצטרף לפרויקט
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            {tenantProjects.map((tp: any) => (
+              <Card key={tp.project?.id} className="p-5">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                  <div>
+                    <h2 className="text-xl font-semibold">{tp.project?.name}</h2>
+                    <p className="text-muted-foreground">{tp.project?.address}</p>
+                    {tp.unit_number && (
+                      <p className="text-sm mt-1">דירה מס׳: {tp.unit_number}</p>
+                    )}
+                    {tp.project?.contractor && (
+                      <p className="text-sm text-muted-foreground mt-1">
+                        קבלן: {tp.project.contractor.full_name}
+                      </p>
+                    )}
+                  </div>
 
-      {(!tenantProjects || tenantProjects.length === 0) ? (
-        <Card className="p-8 text-center">
-          <div className="flex flex-col items-center justify-center gap-4">
-            <Building className="h-12 w-12 text-muted-foreground" />
-            <h2 className="text-xl font-medium">לא נמצאו פרויקטים משויכים</h2>
-            <p className="text-muted-foreground mb-4">
-              אינך משויך/ת לאף פרויקט כעת. לחץ על "הצטרף לפרויקט" והזן קוד גישה שקיבלת מהקבלן.
-            </p>
-            <Button onClick={() => handleDialogOpen("joinProject")}>
-              <Plus className="h-4 w-4 ml-2" />
-              הצטרף לפרויקט
-            </Button>
-          </div>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {tenantProjects.map((tp: any) => (
-            <Card key={tp.project?.id} className="p-5">
-              <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                <div>
-                  <h2 className="text-xl font-semibold">{tp.project?.name}</h2>
-                  <p className="text-muted-foreground">{tp.project?.address}</p>
-                  {tp.unit_number && (
-                    <p className="text-sm mt-1">דירה מס׳: {tp.unit_number}</p>
-                  )}
-                  {tp.project?.contractor && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      קבלן: {tp.project.contractor.full_name}
-                    </p>
+                  {openRequestsByProject[tp.project?.id] > 0 && (
+                    <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+                      {openRequestsByProject[tp.project?.id]} פניות פתוחות
+                    </div>
                   )}
                 </div>
 
-                {openRequestsByProject[tp.project?.id] > 0 && (
-                  <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
-                    {openRequestsByProject[tp.project?.id]} פניות פתוחות
-                  </div>
-                )}
-              </div>
+                <Separator className="my-4" />
 
-              <Separator className="my-4" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleDialogOpen("serviceRequest", tp.project?.id)}
+                    className="flex items-center gap-2"
+                  >
+                    <Wrench className="h-4 w-4" />
+                    פנייה חדשה
+                  </Button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => handleDialogOpen("serviceRequest", tp.project?.id)}
-                  className="flex items-center gap-2"
-                >
-                  <Wrench className="h-4 w-4" />
-                  פנייה חדשה
-                </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleDialogOpen("viewRequests", tp.project?.id)}
+                    className="flex items-center gap-2"
+                  >
+                    <FileText className="h-4 w-4" />
+                    הפניות שלי
+                  </Button>
 
-                <Button
-                  variant="outline"
-                  onClick={() => handleDialogOpen("viewRequests", tp.project?.id)}
-                  className="flex items-center gap-2"
-                >
-                  <FileText className="h-4 w-4" />
-                  הפניות שלי
-                </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleDialogOpen("announcements", tp.project?.id)}
+                    className="flex items-center gap-2"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    הודעות מהקבלן
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
 
-                <Button
-                  variant="outline"
-                  onClick={() => handleDialogOpen("announcements", tp.project?.id)}
-                  className="flex items-center gap-2"
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  הודעות מהקבלן
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
+        {/* דיאלוגים */}
+        {activeDialog === "joinProject" && (
+          <JoinProjectDialog
+            open={true}
+            onOpenChange={handleCloseDialog}
+            onProjectJoined={() => {
+              refetch();
+              handleCloseDialog();
+            }}
+          />
+        )}
+        
+        {activeDialog === "serviceRequest" && (
+          <CreateServiceRequestDialog
+            open={true}
+            onOpenChange={handleCloseDialog}
+            projects={projectsForDialog}
+            onRequestCreated={() => {
+              refetch();
+              handleCloseDialog();
+            }}
+          />
+        )}
 
-      {/* דיאלוגים */}
-      {activeDialog === "joinProject" && (
-        <JoinProjectDialog
-          open={true}
-          onOpenChange={handleCloseDialog}
-          onProjectJoined={() => {
-            refetch();
-            handleCloseDialog();
-          }}
-        />
-      )}
-      
-      {activeDialog === "serviceRequest" && (
-        <CreateServiceRequestDialog
-          open={true}
-          onOpenChange={handleCloseDialog}
-          projects={projectsForDialog}
-          onRequestCreated={() => {
-            refetch();
-            handleCloseDialog();
-          }}
-        />
-      )}
+        {activeDialog === "viewRequests" && selectedProjectId && (
+          <ViewServiceRequestsDialog
+            isOpen={true}
+            onClose={handleCloseDialog}
+            projectId={selectedProjectId}
+          />
+        )}
 
-      {activeDialog === "viewRequests" && selectedProjectId && (
-        <ViewServiceRequestsDialog
-          isOpen={true}
-          onClose={handleCloseDialog}
-          projectId={selectedProjectId}
-        />
-      )}
-
-      {activeDialog === "announcements" && selectedProjectId && (
-        <ViewAnnouncementsDialog
-          isOpen={true}
-          onClose={handleCloseDialog}
-          projectId={selectedProjectId}
-        />
-      )}
-    </div>
+        {activeDialog === "announcements" && selectedProjectId && (
+          <ViewAnnouncementsDialog
+            isOpen={true}
+            onClose={handleCloseDialog}
+            projectId={selectedProjectId}
+          />
+        )}
+      </div>
+    </Layout>
   );
 };
 
