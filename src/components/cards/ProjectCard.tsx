@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Copy, Key, ChevronUp, ChevronDown, Users, Wrench, Megaphone } from 'lucide-react';
+import { Copy, Key, ChevronUp, ChevronDown, Users, Wrench, Megaphone, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Project {
@@ -17,14 +17,23 @@ interface Project {
 }
 
 interface ProjectCardProps {
-  project: Project;
+  project: Project & { active_code?: string };
   onManageTenants: (project: Project) => void;
   onViewServiceRequests: (project: Project) => void;
   onCreateAnnouncement: (project: Project) => void;
+  onGenerateCode: (project: Project) => void;
+  activeCode?: string;
 }
 
-const ProjectCard = ({ project, onManageTenants, onViewServiceRequests, onCreateAnnouncement }: ProjectCardProps) => {
-  const projectCode = project.project_codes?.[0]?.code || project.access_code;
+const ProjectCard = ({ 
+  project, 
+  onManageTenants, 
+  onViewServiceRequests, 
+  onCreateAnnouncement, 
+  onGenerateCode,
+  activeCode
+}: ProjectCardProps) => {
+  const projectCode = activeCode || project.active_code || project.project_codes?.[0]?.code || project.access_code;
   const [isExpanded, setIsExpanded] = useState(false);
   
   // הוסף סטטוס עם צבע מתאים לפי סטטוס הפרויקט
@@ -78,6 +87,18 @@ const ProjectCard = ({ project, onManageTenants, onViewServiceRequests, onCreate
               }}
             >
               <Copy className="h-4 w-4" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onGenerateCode(project);
+              }}
+              title="צור קוד גישה חדש"
+            >
+              <RefreshCw className="h-4 w-4" />
             </Button>
           </div>
         </div>
