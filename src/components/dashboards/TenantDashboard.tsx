@@ -8,6 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
+import { ViewServiceRequestsDialog } from "@/components/dialogs/ViewServiceRequestsDialog";
+import { ViewAnnouncementsDialog } from "@/components/dialogs/ViewAnnouncementsDialog";
 import { Building, FileText, MessageSquare, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
@@ -209,6 +211,22 @@ export function TenantDashboard() {
             handleCloseDialog();
             // Optionally refresh the data
           }}
+        />
+      )}
+
+      {activeDialog === "viewRequests" && selectedProjectId && (
+        <ViewServiceRequestsDialog
+          isOpen={true}
+          onClose={() => handleCloseDialog()}
+          projectId={selectedProjectId}
+        />
+      )}
+
+      {activeDialog === "announcements" && selectedProjectId && (
+        <ViewAnnouncementsDialog
+          isOpen={true}
+          onClose={() => handleCloseDialog()}
+          projectId={selectedProjectId}
         />
       )}
     </div>
