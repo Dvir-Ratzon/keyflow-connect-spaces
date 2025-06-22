@@ -17,12 +17,12 @@ interface TenantWithProject {
     full_name: string;
     email: string;
     phone?: string;
-  };
+  } | null;
   project: {
     id: string;
     name: string;
     address: string;
-  };
+  } | null;
 }
 
 const ContractorTenantsPage = () => {
@@ -45,7 +45,7 @@ const ContractorTenantsPage = () => {
             email,
             phone
           ),
-          project:projects(
+          project:projects!project_tenants_project_id_fkey(
             id,
             name,
             address
@@ -60,7 +60,14 @@ const ContractorTenantsPage = () => {
       }
 
       console.log('Fetched tenants data:', data);
-      return data || [];
+      
+      // Filter out entries where tenant or project data is missing
+      const validTenants = (data || []).filter(
+        (tenantData): tenantData is TenantWithProject => 
+          tenantData.tenant !== null && tenantData.project !== null
+      );
+      
+      return validTenants;
     },
     enabled: !!profile?.id && profile.role === 'contractor',
   });
@@ -126,13 +133,13 @@ const ContractorTenantsPage = () => {
             <Card key={tenantData.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{tenantData.tenant.full_name}</CardTitle>
+                  <CardTitle className="text-lg">{tenantData.tenant?.full_name || 'שם לא זמין'}</CardTitle>
                   <Badge variant="secondary">דייר</Badge>
                 </div>
                 <CardDescription className="text-right">
                   <div className="flex items-center gap-2">
                     <Building2 className="h-4 w-4" />
-                    {tenantData.project.name}
+                    {tenantData.project?.name || 'פרויקט לא זמין'}
                   </div>
                 </CardDescription>
               </CardHeader>
@@ -140,10 +147,10 @@ const ContractorTenantsPage = () => {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm">
                     <Mail className="h-4 w-4 text-gray-500" />
-                    <span className="text-gray-600" dir="ltr">{tenantData.tenant.email}</span>
+                    <span className="text-gray-600" dir="ltr">{tenantData.tenant?.email || 'אימייל לא זמין'}</span>
                   </div>
                   
-                  {tenantData.tenant.phone && (
+                  {tenantData.tenant?.phone && (
                     <div className="flex items-center gap-2 text-sm">
                       <Phone className="h-4 w-4 text-gray-500" />
                       <span className="text-gray-600" dir="ltr">{tenantData.tenant.phone}</span>
@@ -151,7 +158,7 @@ const ContractorTenantsPage = () => {
                   )}
                   
                   <div className="pt-2 border-t text-sm text-gray-500">
-                    <div>כתובת: {tenantData.project.address}</div>
+                    <div>כתובת: {tenantData.project?.address || 'כתובת לא זמינה'}</div>
                     <div>הצטרף: {formatDate(tenantData.joined_at)}</div>
                   </div>
                 </div>
