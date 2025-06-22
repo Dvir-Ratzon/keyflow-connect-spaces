@@ -38,7 +38,7 @@ export const NotificationsList = ({ onNotificationClick }: NotificationsListProp
           <Button 
             variant="ghost" 
             size="sm" 
-            onClick={markAllAsRead}
+            onClick={() => markAllAsRead()}
             className="text-xs"
           >
             <CheckCheck className="h-3 w-3 ml-1" />
