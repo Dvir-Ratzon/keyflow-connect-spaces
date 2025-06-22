@@ -4,7 +4,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Plus, Building2, Users, AlertTriangle, CheckCircle2, MessageSquare } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
@@ -216,172 +215,170 @@ const ContractorHomePage = () => {
   }
 
   return (
-    <ScrollArea className="h-full w-full">
-      <div className="space-y-6 p-6" dir="rtl">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">סה"כ פרויקטים</CardTitle>
-              <Building2 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalProjects}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">פרויקטים פעילים</CardTitle>
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.activeProjects}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">קריאות ממתינות</CardTitle>
-              <AlertTriangle className="h-4 w-4 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-600">{stats.pendingRequests}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">קריאות שטופלו</CardTitle>
-              <CheckCircle2 className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{stats.completedRequests}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">דיירים</CardTitle>
-              <Users className="h-4 w-4 text-purple-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-purple-600">{stats.totalTenants}</div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Button onClick={() => setShowCreateProject(true)} className="flex-1">
-            <Plus className="ml-2 h-4 w-4" />
-            פרויקט חדש
-          </Button>
-          <Button 
-            onClick={() => setShowCreateAnnouncement(true)} 
-            variant="outline" 
-            className="flex-1"
-            disabled={projectsWithActiveCodes.length === 0}
-          >
-            <MessageSquare className="ml-2 h-4 w-4" />
-            שלח הודעה
-          </Button>
-        </div>
-
-        {/* Service Requests Table */}
-        <ServiceRequestsTable
-          requests={serviceRequests}
-          projects={projectsWithActiveCodes}
-          onRequestsUpdate={handleRefreshData}
-          isContractor={true}
-        />
-
-        {/* Projects Section */}
+    <div className="space-y-6 p-6" dir="rtl">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>הפרויקטים שלי</CardTitle>
-                <CardDescription>נהל את הפרויקטים שלך ובקר את הסטטוס</CardDescription>
-              </div>
-            </div>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">סה"כ פרויקטים</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {projectsWithActiveCodes.length === 0 ? (
-              <div className="text-center py-12">
-                <Building2 className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-sm font-semibold text-gray-900">אין פרויקטים</h3>
-                <p className="mt-1 text-sm text-gray-500">התחל על ידי יצירת הפרויקט הראשון שלך</p>
-                <div className="mt-6">
-                  <Button onClick={() => setShowCreateProject(true)}>
-                    <Plus className="ml-2 h-4 w-4" />
-                    פרויקט חדש
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {projectsWithActiveCodes.map((project) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    onManageTenants={handleManageTenants}
-                    onViewServiceRequests={handleViewServiceRequests}
-                    onCreateAnnouncement={handleCreateAnnouncement}
-                    onGenerateCode={handleGenerateCode}
-                    onDeleteProject={handleDeleteProject}
-                    activeCode={project.active_code}
-                  />
-                ))}
-              </div>
-            )}
+            <div className="text-2xl font-bold">{stats.totalProjects}</div>
           </CardContent>
         </Card>
 
-        <EnhancedCreateProjectDialog 
-          isOpen={showCreateProject} 
-          onClose={() => setShowCreateProject(false)}
-          profile={profile}
-        />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">פרויקטים פעילים</CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{stats.activeProjects}</div>
+          </CardContent>
+        </Card>
 
-        <CreateAnnouncementDialog
-          open={showCreateAnnouncement}
-          onOpenChange={setShowCreateAnnouncement}
-          projects={projectsWithActiveCodes}
-          onAnnouncementCreated={handleRefreshData}
-        />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">קריאות ממתינות</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-orange-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-orange-600">{stats.pendingRequests}</div>
+          </CardContent>
+        </Card>
 
-        <ServiceRequestsDialog
-          project={selectedProject}
-          isOpen={showServiceRequests}
-          onClose={() => {
-            setShowServiceRequests(false);
-            setSelectedProject(null);
-          }}
-        />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">קריאות שטופלו</CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">{stats.completedRequests}</div>
+          </CardContent>
+        </Card>
 
-        {isCodeDialogOpen && activeProject && (
-          <CreateProjectCodeDialog
-            isOpen={isCodeDialogOpen}
-            onClose={() => {
-              setIsCodeDialogOpen(false);
-              setActiveProject(null);
-            }}
-            project={activeProject}
-          />
-        )}
-
-        <DeleteProjectDialog
-          project={projectToDelete}
-          isOpen={isDeleteDialogOpen}
-          onClose={() => {
-            setIsDeleteDialogOpen(false);
-            setProjectToDelete(null);
-          }}
-          onProjectDeleted={handleProjectDeleted}
-        />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">דיירים</CardTitle>
+            <Users className="h-4 w-4 text-purple-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-purple-600">{stats.totalTenants}</div>
+          </CardContent>
+        </Card>
       </div>
-    </ScrollArea>
+
+      {/* Quick Actions */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <Button onClick={() => setShowCreateProject(true)} className="flex-1">
+          <Plus className="ml-2 h-4 w-4" />
+          פרויקט חדש
+        </Button>
+        <Button 
+          onClick={() => setShowCreateAnnouncement(true)} 
+          variant="outline" 
+          className="flex-1"
+          disabled={projectsWithActiveCodes.length === 0}
+        >
+          <MessageSquare className="ml-2 h-4 w-4" />
+          שלח הודעה
+        </Button>
+      </div>
+
+      {/* Service Requests Table */}
+      <ServiceRequestsTable
+        requests={serviceRequests}
+        projects={projectsWithActiveCodes}
+        onRequestsUpdate={handleRefreshData}
+        isContractor={true}
+      />
+
+      {/* Projects Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>הפרויקטים שלי</CardTitle>
+              <CardDescription>נהל את הפרויקטים שלך ובקר את הסטטוס</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {projectsWithActiveCodes.length === 0 ? (
+            <div className="text-center py-12">
+              <Building2 className="mx-auto h-12 w-12 text-gray-400" />
+              <h3 className="mt-2 text-sm font-semibold text-gray-900">אין פרויקטים</h3>
+              <p className="mt-1 text-sm text-gray-500">התחל על ידי יצירת הפרויקט הראשון שלך</p>
+              <div className="mt-6">
+                <Button onClick={() => setShowCreateProject(true)}>
+                  <Plus className="ml-2 h-4 w-4" />
+                  פרויקט חדש
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {projectsWithActiveCodes.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onManageTenants={handleManageTenants}
+                  onViewServiceRequests={handleViewServiceRequests}
+                  onCreateAnnouncement={handleCreateAnnouncement}
+                  onGenerateCode={handleGenerateCode}
+                  onDeleteProject={handleDeleteProject}
+                  activeCode={project.active_code}
+                />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <EnhancedCreateProjectDialog 
+        isOpen={showCreateProject} 
+        onClose={() => setShowCreateProject(false)}
+        profile={profile}
+      />
+
+      <CreateAnnouncementDialog
+        open={showCreateAnnouncement}
+        onOpenChange={setShowCreateAnnouncement}
+        projects={projectsWithActiveCodes}
+        onAnnouncementCreated={handleRefreshData}
+      />
+
+      <ServiceRequestsDialog
+        project={selectedProject}
+        isOpen={showServiceRequests}
+        onClose={() => {
+          setShowServiceRequests(false);
+          setSelectedProject(null);
+        }}
+      />
+
+      {isCodeDialogOpen && activeProject && (
+        <CreateProjectCodeDialog
+          isOpen={isCodeDialogOpen}
+          onClose={() => {
+            setIsCodeDialogOpen(false);
+            setActiveProject(null);
+          }}
+          project={activeProject}
+        />
+      )}
+
+      <DeleteProjectDialog
+        project={projectToDelete}
+        isOpen={isDeleteDialogOpen}
+        onClose={() => {
+          setIsDeleteDialogOpen(false);
+          setProjectToDelete(null);
+        }}
+        onProjectDeleted={handleProjectDeleted}
+      />
+    </div>
   );
 };
 
