@@ -40,7 +40,9 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
             email,
             full_name
           ),
-          project_tenants!inner(unit_number)
+          project_tenant:project_tenants!service_requests_tenant_id_fkey(
+            unit_number
+          )
         `)
         .eq("project_id", project.id)
         .order("created_at", { ascending: false });
@@ -219,8 +221,8 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
                           <User className="h-4 w-4 text-muted-foreground" />
                           <span>
                             <span className="font-medium">דייר:</span> {getTenantName(request.tenant)}
-                            {request.project_tenants?.[0]?.unit_number && 
-                              ` (דירה ${request.project_tenants[0].unit_number})`
+                            {request.project_tenant?.unit_number && 
+                              ` (דירה ${request.project_tenant.unit_number})`
                             }
                           </span>
                         </div>
