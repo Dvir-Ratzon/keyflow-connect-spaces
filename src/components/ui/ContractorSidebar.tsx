@@ -1,4 +1,5 @@
 
+// Enhanced contractor sidebar with proper navigation and active state highlighting
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -6,14 +7,14 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { 
-  LayoutDashboard, 
+  Home,
   Menu,
-  Building, 
+  Building2, 
   Users, 
-  Settings as SettingsIcon,
-  MessageSquare, 
+  Settings,
+  Bell, 
   LogOut,
-  FileText
+  Wrench
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -35,12 +36,17 @@ const ContractorSidebar = () => {
     {
       label: "דף הבית",
       href: "/",
-      icon: <LayoutDashboard className="h-5 w-5" />,
+      icon: <Home className="h-5 w-5" />,
     },
     {
       label: "פרויקטים",
       href: "/projects",
-      icon: <Building className="h-5 w-5" />,
+      icon: <Building2 className="h-5 w-5" />,
+    },
+    {
+      label: "קריאות שירות",
+      href: "/service-requests",
+      icon: <Wrench className="h-5 w-5" />,
     },
     {
       label: "דיירים",
@@ -48,60 +54,73 @@ const ContractorSidebar = () => {
       icon: <Users className="h-5 w-5" />,
     },
     {
-      label: "פניות שירות",
-      href: "/service-requests",
-      icon: <FileText className="h-5 w-5" />,
-    },
-    {
       label: "הודעות כלליות",
       href: "/announcements",
-      icon: <MessageSquare className="h-5 w-5" />,
+      icon: <Bell className="h-5 w-5" />,
     },
     {
       label: "הגדרות",
       href: "/settings",
-      icon: <SettingsIcon className="h-5 w-5" />,
+      icon: <Settings className="h-5 w-5" />,
     },
   ];
 
-  const isActive = (href: string) => location.pathname === href;
+  const isActive = (href: string) => {
+    if (href === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(href);
+  };
 
   return (
     <>
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:right-0 md:bg-white md:border-l md:border-gray-200" dir="rtl">
+      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:right-0 md:bg-white md:border-l md:border-gray-200 md:shadow-sm" dir="rtl">
         <div className="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
-          <div className="flex items-center flex-shrink-0 px-4">
-            <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">ק</span>
+          {/* Brand */}
+          <div className="flex items-center flex-shrink-0 px-4 mb-8">
+            <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-lg">ק</span>
             </div>
-            <span className="mr-2 text-lg font-semibold text-gray-900">לוח בקרה קבלן</span>
+            <div className="mr-3 text-right">
+              <span className="text-xl font-bold text-gray-900 block">KeyFlow</span>
+              <span className="text-sm text-gray-500">לוח בקרה קבלן</span>
+            </div>
           </div>
-          <nav className="mt-8 flex-1 px-2 space-y-1">
+
+          {/* Navigation */}
+          <nav className="mt-4 flex-1 px-2 space-y-2">
             {links.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
                 className={cn(
-                  "group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors",
+                  "group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200",
                   isActive(link.href)
-                    ? "bg-blue-100 text-blue-900"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    ? "bg-blue-50 text-blue-700 shadow-sm border-r-4 border-blue-600"
+                    : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                 )}
               >
-                <span className="ml-3">{link.icon}</span>
-                {link.label}
+                <span className={cn(
+                  "ml-3 transition-colors",
+                  isActive(link.href) ? "text-blue-600" : "text-gray-500 group-hover:text-gray-700"
+                )}>
+                  {link.icon}
+                </span>
+                <span className="font-medium">{link.label}</span>
               </Link>
             ))}
           </nav>
-          <div className="flex-shrink-0 px-2">
+
+          {/* Logout */}
+          <div className="flex-shrink-0 px-2 mt-4">
             <Button
               onClick={handleLogout}
               variant="ghost"
-              className="group flex items-center w-full px-2 py-2 text-sm font-medium text-red-600 rounded-md hover:bg-red-50"
+              className="group flex items-center w-full px-3 py-3 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50 hover:text-red-700 transition-all duration-200"
             >
               <LogOut className="h-5 w-5 ml-3" />
-              התנתק
+              <span className="font-medium">התנתק</span>
             </Button>
           </div>
         </div>
@@ -111,44 +130,57 @@ const ContractorSidebar = () => {
       <div className="md:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="sm" className="fixed top-4 right-4 z-50">
+            <Button variant="ghost" size="sm" className="fixed top-4 right-4 z-50 bg-white shadow-md">
               <Menu className="h-6 w-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-80" dir="rtl">
+          <SheetContent side="right" className="w-80 p-0" dir="rtl">
             <div className="flex flex-col h-full">
-              <div className="flex items-center mb-8">
-                <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">ק</span>
+              {/* Mobile Brand */}
+              <div className="flex items-center p-6 border-b border-gray-200">
+                <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">ק</span>
                 </div>
-                <span className="mr-2 text-lg font-semibold text-gray-900">לוח בקרה קבלן</span>
+                <div className="mr-3 text-right">
+                  <span className="text-xl font-bold text-gray-900 block">KeyFlow</span>
+                  <span className="text-sm text-gray-500">לוח בקרה קבלן</span>
+                </div>
               </div>
-              <nav className="flex-1 space-y-2">
+
+              {/* Mobile Navigation */}
+              <nav className="flex-1 px-4 py-4 space-y-2">
                 {links.map((link) => (
                   <Link
                     key={link.href}
                     to={link.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                      "group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200",
                       isActive(link.href)
-                        ? "bg-blue-100 text-blue-900"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                        ? "bg-blue-50 text-blue-700 shadow-sm border-r-4 border-blue-600"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                     )}
                   >
-                    <span className="ml-3">{link.icon}</span>
-                    {link.label}
+                    <span className={cn(
+                      "ml-3 transition-colors",
+                      isActive(link.href) ? "text-blue-600" : "text-gray-500 group-hover:text-gray-700"
+                    )}>
+                      {link.icon}
+                    </span>
+                    <span className="font-medium">{link.label}</span>
                   </Link>
                 ))}
               </nav>
-              <div className="pt-4 border-t border-gray-200">
+
+              {/* Mobile Logout */}
+              <div className="p-4 border-t border-gray-200">
                 <Button
                   onClick={handleLogout}
                   variant="ghost"
-                  className="group flex items-center w-full px-3 py-2 text-sm font-medium text-red-600 rounded-md hover:bg-red-50"
+                  className="group flex items-center w-full px-3 py-3 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50 hover:text-red-700 transition-all duration-200"
                 >
                   <LogOut className="h-5 w-5 ml-3" />
-                  התנתק
+                  <span className="font-medium">התנתק</span>
                 </Button>
               </div>
             </div>

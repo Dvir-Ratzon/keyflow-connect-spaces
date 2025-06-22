@@ -12,6 +12,7 @@ interface TenantWithProject {
   tenant_id: string;
   project_id: string;
   joined_at: string;
+  unit_number?: string;
   tenant: {
     id: string;
     full_name: string;
@@ -63,7 +64,7 @@ const ContractorTenantsPage = () => {
       
       // Filter out entries where tenant or project data is missing
       const validTenants = (data || []).filter(
-        (tenantData): tenantData is TenantWithProject => 
+        (tenantData: any): tenantData is TenantWithProject => 
           tenantData.tenant !== null && tenantData.project !== null
       );
       

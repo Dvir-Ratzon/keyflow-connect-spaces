@@ -1,332 +1,169 @@
+
+// Main contractor dashboard home page with redesigned layout and modular components
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Plus, Building2, Users, AlertTriangle, CheckCircle2, MessageSquare } from 'lucide-react';
-import { Database } from '@/integrations/supabase/types';
-import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
-import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
-import ProjectCard from '@/components/cards/ProjectCard';
-import { ServiceRequestsDialog } from '@/components/dialogs/ServiceRequestsDialog';
-import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
-import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
-type Project = Database['public']['Tables']['projects']['Row'];
-type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+// Modular components
+import WelcomeHeader from './dashboard/WelcomeHeader';
+import MetricsCards from './dashboard/MetricsCards';
+import QuickActions from './dashboard/QuickActions';
+import ProjectsList from './dashboard/ProjectsList';
 
-interface ProjectWithCode extends Project {
-  active_code?: string;
-  code_exists?: boolean;
+// Dialogs
+import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
+import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
+
+interface Project {
+  id: string;
+  name: string;
+  address: string;
+  created_at: string;
+  status: 'planning' | 'active' | 'completed' | 'cancelled';
+  contractor_id: string;
 }
 
-interface DashboardStats {
-  totalProjects: number;
-  activeProjects: number;
-  pendingRequests: number;
-  completedRequests: number;
-  totalTenants: number;
+interface ServiceRequest {
+  id: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  project_id: string;
 }
 
 const ContractorHomePage = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
+  
+  // Dialog states
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
-  const [showServiceRequests, setShowServiceRequests] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
-  // שליפת פרויקטים עם הקודים הפעילים
-  const { data: projectsWithActiveCodes = [], isLoading: projectsLoading } = useQuery({
-    queryKey: ["contractor-projects-with-codes", profile?.id],
-    queryFn: async (): Promise<ProjectWithCode[]> => {
+  // Fetch projects data
+  const { data: projects = [], isLoading: projectsLoading } = useQuery({
+    queryKey: ["contractor-projects", profile?.id],
+    queryFn: async (): Promise<Project[]> => {
       if (!profile?.id) return [];
       
-      console.log('Fetching projects with active codes for contractor:', profile.id);
-      
-      // שליפת הפרויקטים של הקבלן
-      const { data: projects, error: projectsError } = await supabase
+      const { data, error } = await supabase
         .from("projects")
         .select("*")
         .eq("contractor_id", profile.id)
         .order('created_at', { ascending: false });
         
-      if (projectsError) {
-        console.error('Error fetching projects:', projectsError);
-        throw projectsError;
+      if (error) {
+        console.error('Error fetching projects:', error);
+        throw error;
       }
       
-      console.log('Fetched projects:', projects);
-      
-      // עבור כל פרויקט, שליפת הקוד הפעיל האחרון
-      const projectsWithCodes = await Promise.all(
-        (projects || []).map(async (project): Promise<ProjectWithCode> => {
-          const { data: codes, error: codesError } = await supabase
-            .from("project_codes")
-            .select("*")
-            .eq("project_id", project.id)
-            .eq("is_active", true)
-            .order("created_at", { ascending: false })
-            .limit(1);
-            
-          if (codesError) {
-            console.error("Error fetching project code:", codesError);
-          }
-          
-          const activeCode = codes && codes.length > 0 ? codes[0].code : project.access_code;
-          
-          return {
-            ...project,
-            active_code: activeCode,
-            code_exists: codes && codes.length > 0
-          };
-        })
-      );
-      
-      console.log('Projects with active codes:', projectsWithCodes);
-      return projectsWithCodes;
+      return data || [];
     },
     enabled: !!profile?.id && profile.role === 'contractor',
   });
 
-  // שליפת פניות שירות
+  // Fetch service requests data
   const { data: serviceRequests = [], isLoading: requestsLoading } = useQuery({
     queryKey: ["contractor-service-requests", profile?.id],
     queryFn: async (): Promise<ServiceRequest[]> => {
-      if (!profile?.id || profile.role !== 'contractor') {
-        return [];
-      }
+      if (!profile?.id) return [];
 
-      console.log('Fetching service requests for contractor:', profile.id);
-      
-      const { data: requestsData, error: requestsError } = await supabase
+      const { data, error } = await supabase
         .from('service_requests')
-        .select('*')
-        .eq('contractor_id', profile.id)
-        .order('created_at', { ascending: false });
+        .select('id, status, priority, project_id')
+        .eq('contractor_id', profile.id);
 
-      if (requestsError) {
-        console.error('Error fetching service requests:', requestsError);
-        throw requestsError;
+      if (error) {
+        console.error('Error fetching service requests:', error);
+        throw error;
       }
 
-      return requestsData || [];
+      return data || [];
     },
     enabled: !!profile?.id && profile.role === 'contractor',
   });
 
-  // שליפת מספר דיירים
+  // Fetch tenants count
   const { data: totalTenants = 0 } = useQuery({
-    queryKey: ["contractor-tenants-count", profile?.id, projectsWithActiveCodes],
+    queryKey: ["contractor-tenants-count", profile?.id, projects],
     queryFn: async (): Promise<number> => {
-      const projectIds = projectsWithActiveCodes?.map(p => p.id) || [];
+      const projectIds = projects.map(p => p.id);
       
       if (projectIds.length === 0) {
         return 0;
       }
 
-      const { count, error: tenantError } = await supabase
+      const { count, error } = await supabase
         .from('project_tenants')
         .select('*', { count: 'exact', head: true })
         .in('project_id', projectIds);
 
-      if (tenantError) {
-        console.error('Error fetching tenant count:', tenantError);
-        throw tenantError;
+      if (error) {
+        console.error('Error fetching tenant count:', error);
+        throw error;
       }
 
       return count || 0;
     },
-    enabled: projectsWithActiveCodes.length > 0,
+    enabled: projects.length > 0,
   });
 
-  // חישוב סטטיסטיקות
-  const stats: DashboardStats = {
-    totalProjects: projectsWithActiveCodes?.length || 0,
-    activeProjects: projectsWithActiveCodes?.filter(p => p.status === 'active').length || 0,
-    pendingRequests: serviceRequests?.filter(r => r.status === 'pending').length || 0,
-    completedRequests: serviceRequests?.filter(r => r.status === 'completed').length || 0,
-    totalTenants,
-  };
-
-  const handleManageTenants = (project: Project) => {
-    // TODO: Implement tenant management
-    console.log('Manage tenants for project:', project.name);
-  };
-
-  const handleViewServiceRequests = (project: Project) => {
-    setSelectedProject(project);
-    setShowServiceRequests(true);
-  };
-
-  const handleCreateAnnouncement = (project: Project) => {
-    setSelectedProject(project);
-    setShowCreateAnnouncement(true);
-  };
-
-  const handleDeleteProject = (project: Project) => {
-    setProjectToDelete(project);
-    setIsDeleteDialogOpen(true);
-  };
-
-  const handleProjectDeleted = () => {
-    queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
-    queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
-    queryClient.invalidateQueries({ queryKey: ["contractor-tenants-count"] });
+  // Calculate metrics
+  const metricsData = {
+    activeProjects: projects.filter(p => p.status === 'active').length,
+    openRequests: serviceRequests.filter(r => r.status === 'pending').length,
+    urgentRequests: serviceRequests.filter(r => r.priority === 'urgent').length,
+    connectedTenants: totalTenants,
+    unreadAnnouncements: 0 // TODO: Implement when announcements read status is added
   };
 
   const handleRefreshData = () => {
-    queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
+    queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
     queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
     queryClient.invalidateQueries({ queryKey: ["contractor-tenants-count"] });
+  };
+
+  const handleProjectCreated = () => {
+    handleRefreshData();
+    setShowCreateProject(false);
+    toast.success('פרויקט נוצר בהצלחה!');
+  };
+
+  const handleAnnouncementCreated = () => {
+    setShowCreateAnnouncement(false);
+    toast.success('הודעה נשלחה בהצלחה!');
   };
 
   const isLoading = projectsLoading || requestsLoading;
 
-  if (isLoading) {
-    return (
-      <div className="animate-pulse space-y-6 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-32 bg-gray-200 rounded-lg"></div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-gray-500">שגיאה בטעינת פרופיל המשתמש</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6 p-6" dir="rtl">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">סה"כ פרויקטים</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalProjects}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">פרויקטים פעילים</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">{stats.activeProjects}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">קריאות ממתינות</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-orange-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">{stats.pendingRequests}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">קריאות שטופלו</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{stats.completedRequests}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">דיירים</CardTitle>
-            <Users className="h-4 w-4 text-purple-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-purple-600">{stats.totalTenants}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <Button onClick={() => setShowCreateProject(true)} className="flex-1">
-          <Plus className="ml-2 h-4 w-4" />
-          פרויקט חדש
-        </Button>
-        <Button 
-          onClick={() => setShowCreateAnnouncement(true)} 
-          variant="outline" 
-          className="flex-1"
-          disabled={projectsWithActiveCodes.length === 0}
-        >
-          <MessageSquare className="ml-2 h-4 w-4" />
-          שלח הודעה
-        </Button>
-      </div>
-
-      {/* Service Requests Table */}
-      <ServiceRequestsTable
-        requests={serviceRequests}
-        projects={projectsWithActiveCodes}
-        onRequestsUpdate={handleRefreshData}
-        isContractor={true}
+    <div className="space-y-8 p-6" dir="rtl">
+      {/* Welcome Header */}
+      <WelcomeHeader 
+        contractorName={profile?.full_name} 
+        isLoading={!profile} 
       />
 
-      {/* Projects Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>הפרויקטים שלי</CardTitle>
-              <CardDescription>נהל את הפרויקטים שלך ובקר את הסטטוס</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {projectsWithActiveCodes.length === 0 ? (
-            <div className="text-center py-12">
-              <Building2 className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-semibold text-gray-900">אין פרויקטים</h3>
-              <p className="mt-1 text-sm text-gray-500">התחל על ידי יצירת הפרויקט הראשון שלך</p>
-              <div className="mt-6">
-                <Button onClick={() => setShowCreateProject(true)}>
-                  <Plus className="ml-2 h-4 w-4" />
-                  פרויקט חדש
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {projectsWithActiveCodes.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onManageTenants={handleManageTenants}
-                  onViewServiceRequests={handleViewServiceRequests}
-                  onCreateAnnouncement={handleCreateAnnouncement}
-                  onDeleteProject={handleDeleteProject}
-                  activeCode={project.active_code}
-                />
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* Key Metrics */}
+      <MetricsCards 
+        data={metricsData} 
+        isLoading={isLoading} 
+      />
 
+      {/* Quick Actions */}
+      <QuickActions 
+        onCreateProject={() => setShowCreateProject(true)}
+        onSendAnnouncement={() => setShowCreateAnnouncement(true)}
+      />
+
+      {/* Projects List */}
+      <ProjectsList 
+        projects={projects}
+        isLoading={projectsLoading}
+        onCreateProject={() => setShowCreateProject(true)}
+      />
+
+      {/* Dialogs */}
       <EnhancedCreateProjectDialog 
         isOpen={showCreateProject} 
         onClose={() => setShowCreateProject(false)}
@@ -336,27 +173,8 @@ const ContractorHomePage = () => {
       <CreateAnnouncementDialog
         open={showCreateAnnouncement}
         onOpenChange={setShowCreateAnnouncement}
-        projects={projectsWithActiveCodes}
-        onAnnouncementCreated={handleRefreshData}
-      />
-
-      <ServiceRequestsDialog
-        project={selectedProject}
-        isOpen={showServiceRequests}
-        onClose={() => {
-          setShowServiceRequests(false);
-          setSelectedProject(null);
-        }}
-      />
-
-      <DeleteProjectDialog
-        project={projectToDelete}
-        isOpen={isDeleteDialogOpen}
-        onClose={() => {
-          setIsDeleteDialogOpen(false);
-          setProjectToDelete(null);
-        }}
-        onProjectDeleted={handleProjectDeleted}
+        projects={projects}
+        onAnnouncementCreated={handleAnnouncementCreated}
       />
     </div>
   );
