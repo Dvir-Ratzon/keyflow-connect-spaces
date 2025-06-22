@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -127,14 +126,14 @@ const TenantDashboard = () => {
   if (error) {
     return (
       <Layout title="הפרויקטים שלי">
-        <div className="container max-w-4xl mx-auto p-4">
+        <div className="container max-w-4xl mx-auto p-4" dir="rtl">
           <Card className="p-8 text-center">
             <div className="flex flex-col items-center justify-center gap-4">
               <div className="text-red-500 p-2 rounded-full bg-red-100">
                 <AlertCircle className="h-6 w-6" />
               </div>
-              <h2 className="text-xl font-medium">שגיאה בטעינת הנתונים</h2>
-              <p className="text-muted-foreground mb-4">
+              <h2 className="text-xl font-medium text-right">שגיאה בטעינת הנתונים</h2>
+              <p className="text-muted-foreground mb-4 text-right">
                 התרחשה שגיאה בטעינת הפרויקטים. אנא נסה שוב מאוחר יותר.
               </p>
               <Button onClick={() => refetch()}>נסה שוב</Button>
@@ -148,8 +147,8 @@ const TenantDashboard = () => {
   return (
     <Layout title={`שלום ${profile?.full_name?.split(' ')[0] || 'דייר/ת יקר/ה'}`}>
       <div className="container max-w-4xl mx-auto" dir="rtl">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl">הפרויקטים שלי</h2>
+        <div className="flex flex-row-reverse justify-between items-center mb-6">
+          <h2 className="text-xl text-right">הפרויקטים שלי</h2>
           <Button onClick={() => handleDialogOpen("joinProject")} variant="outline">
             <Plus className="h-4 w-4 ml-2" />
             הצטרף לפרויקט
@@ -160,8 +159,8 @@ const TenantDashboard = () => {
           <Card className="p-8 text-center">
             <div className="flex flex-col items-center justify-center gap-4">
               <Building className="h-12 w-12 text-muted-foreground" />
-              <h2 className="text-xl font-medium">לא נמצאו פרויקטים משויכים</h2>
-              <p className="text-muted-foreground mb-4">
+              <h2 className="text-xl font-medium text-right">לא נמצאו פרויקטים משויכים</h2>
+              <p className="text-muted-foreground mb-4 text-right">
                 אינך משויך/ת לאף פרויקט כעת. לחץ על "הצטרף לפרויקט" והזן קוד גישה שקיבלת מהקבלן.
               </p>
               <Button onClick={() => handleDialogOpen("joinProject")}>
@@ -175,21 +174,21 @@ const TenantDashboard = () => {
             {tenantProjects.map((tp: any) => (
               <Card key={tp.project?.id} className="p-5">
                 <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                  <div>
-                    <h2 className="text-xl font-semibold">{tp.project?.name}</h2>
-                    <p className="text-muted-foreground">{tp.project?.address}</p>
+                  <div className="text-right">
+                    <h2 className="text-xl font-semibold text-right">{tp.project?.name}</h2>
+                    <p className="text-muted-foreground text-right">{tp.project?.address}</p>
                     {tp.unit_number && (
-                      <p className="text-sm mt-1">דירה מס׳: {tp.unit_number}</p>
+                      <p className="text-sm mt-1 text-right">דירה מס׳: {tp.unit_number}</p>
                     )}
                     {tp.project?.contractor && (
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <p className="text-sm text-muted-foreground mt-1 text-right">
                         קבלן: {tp.project.contractor.full_name}
                       </p>
                     )}
                   </div>
 
                   {openRequestsByProject[tp.project?.id] > 0 && (
-                    <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+                    <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium text-right">
                       {openRequestsByProject[tp.project?.id]} פניות פתוחות
                     </div>
                   )}
@@ -201,7 +200,7 @@ const TenantDashboard = () => {
                   <Button
                     variant="outline"
                     onClick={() => handleDialogOpen("serviceRequest", tp.project?.id)}
-                    className="flex items-center gap-2"
+                    className="flex flex-row-reverse items-center gap-2 text-right"
                   >
                     <Wrench className="h-4 w-4" />
                     פנייה חדשה
@@ -210,7 +209,7 @@ const TenantDashboard = () => {
                   <Button
                     variant="outline"
                     onClick={() => handleDialogOpen("viewRequests", tp.project?.id)}
-                    className="flex items-center gap-2"
+                    className="flex flex-row-reverse items-center gap-2 text-right"
                   >
                     <FileText className="h-4 w-4" />
                     הפניות שלי
@@ -219,7 +218,7 @@ const TenantDashboard = () => {
                   <Button
                     variant="outline"
                     onClick={() => handleDialogOpen("announcements", tp.project?.id)}
-                    className="flex items-center gap-2"
+                    className="flex flex-row-reverse items-center gap-2 text-right"
                   >
                     <MessageSquare className="h-4 w-4" />
                     הודעות מהקבלן
