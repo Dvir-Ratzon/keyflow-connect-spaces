@@ -19,29 +19,56 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<'contractor' | 'tenant'>('tenant');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsSubmitting(true);
 
-    if (isLogin) {
-      const { error } = await signIn(email, password);
-      if (error) {
-        setError(error.message);
-        toast.error('שגיאה בהתחברות');
-      }
-    } else {
-      if (!fullName.trim()) {
-        setError('שם מלא נדרש');
-        return;
-      }
-      const { error } = await signUp(email, password, fullName, role);
-      if (error) {
-        setError(error.message);
-        toast.error('שגיאה ברישום');
+    try {
+      if (isLogin) {
+        console.log('Attempting login for:', email);
+        const { error } = await signIn(email, password);
+        if (error) {
+          console.error('Login error:', error);
+          setError(error.message || 'שגיאה בהתחברות');
+          toast.error('שגיאה בהתחברות');
+        } else {
+          toast.success('התחברות בוצעה בהצלחה!');
+        }
       } else {
-        toast.success('הרישום הושלם בהצלחה! בדוק את המייל שלך לאימות');
+        if (!fullName.trim()) {
+          setError('שם מלא נדרש');
+          return;
+        }
+        
+        console.log('Attempting signup for:', email, 'role:', role);
+        const { error } = await signUp(email, password, fullName, role);
+        if (error) {
+          console.error('Signup error:', error);
+          if (error.message?.includes('User already registered')) {
+            setError('המשתמש כבר רשום במערכת');
+          } else if (error.message?.includes('duplicate key value')) {
+            setError('המשתמש כבר רשום במערכת');
+          } else {
+            setError(error.message || 'שגיאה ברישום');
+          }
+          toast.error('שגיאה ברישום');
+        } else {
+          toast.success('הרישום הושלם בהצלחה! בדוק את המייל שלך לאימות');
+          setEmail('');
+          setPassword('');
+          setFullName('');
+          setIsLogin(true);
+        }
       }
+    } catch (err) {
+      console.error('Unexpected error:', err);
+      setError('שגיאה בלתי צפויה');
+      toast.error('שגיאה בלתי צפויה');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -60,7 +87,10 @@ const Auth = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={(value) => setIsLogin(value === 'login')}>
+          <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={(value) => {
+            setIsLogin(value === 'login');
+            setError('');
+          }}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">התחברות</TabsTrigger>
               <TabsTrigger value="signup">הרשמה</TabsTrigger>
@@ -78,6 +108,7 @@ const Auth = () => {
                     required
                     className="text-right"
                     placeholder="example@email.com"
+                    disabled={isSubmitting}
                   />
                 </div>
                 <div className="space-y-2">
@@ -90,6 +121,7 @@ const Auth = () => {
                     required
                     className="text-right"
                     placeholder="••••••••"
+                    disabled={isSubmitting}
                   />
                 </div>
                 {error && (
@@ -97,8 +129,8 @@ const Auth = () => {
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? 'מתחבר...' : 'התחבר'}
+                <Button type="submit" className="w-full" disabled={loading || isSubmitting}>
+                  {isSubmitting ? 'מתחבר...' : 'התחבר'}
                 </Button>
               </form>
             </TabsContent>
@@ -115,6 +147,7 @@ const Auth = () => {
                     required
                     className="text-right"
                     placeholder="שם פרטי ומשפחה"
+                    disabled={isSubmitting}
                   />
                 </div>
                 <div className="space-y-2">
@@ -127,6 +160,7 @@ const Auth = () => {
                     required
                     className="text-right"
                     placeholder="example@email.com"
+                    disabled={isSubmitting}
                   />
                 </div>
                 <div className="space-y-2">
@@ -139,11 +173,16 @@ const Auth = () => {
                     required
                     className="text-right"
                     placeholder="••••••••"
+                    disabled={isSubmitting}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="role">סוג משתמש</Label>
-                  <Select value={role} onValueChange={(value: 'contractor' | 'tenant') => setRole(value)}>
+                  <Select 
+                    value={role} 
+                    onValueChange={(value: 'contractor' | 'tenant') => setRole(value)}
+                    disabled={isSubmitting}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -168,8 +207,8 @@ const Auth = () => {
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? 'נרשם...' : 'הירשם'}
+                <Button type="submit" className="w-full" disabled={loading || isSubmitting}>
+                  {isSubmitting ? 'נרשם...' : 'הירשם'}
                 </Button>
               </form>
             </TabsContent>
