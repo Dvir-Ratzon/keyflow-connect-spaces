@@ -34,6 +34,13 @@ export function TenantDashboard() {
             address,
             contractor_id,
             status,
+            access_code,
+            created_at,
+            updated_at,
+            description,
+            start_date,
+            end_date,
+            project_code,
             contractor:contractor_id (
               id,
               email,
