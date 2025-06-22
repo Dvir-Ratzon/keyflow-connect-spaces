@@ -81,7 +81,7 @@ const Layout = ({ children, title }: LayoutProps) => {
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 bg-white" align="end" dir="rtl">
+              <DropdownMenuContent className="w-56 bg-white" align="end">
                 <DropdownMenuItem onClick={signOut} className="text-right">
                   <LogOut className="ml-2 h-4 w-4" />
                   <span className="text-right">התנתק</span>
