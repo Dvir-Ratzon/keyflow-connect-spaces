@@ -1,17 +1,18 @@
 
-import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Building2, Home, Calendar, Users, Plus, AlertCircle, RefreshCw, Wrench, FileText, MessageSquare } from 'lucide-react';
-import { useState } from 'react';
-import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
-import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
-import { ViewAnnouncementsDialog } from '@/components/dialogs/ViewAnnouncementsDialog';
-import JoinProjectDialog from '@/components/dialogs/JoinProjectDialog';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Building, FileText, MessageSquare, Wrench, Building2, Home, Calendar, Users, Plus, AlertCircle, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
+import { ViewServiceRequestsDialog } from "@/components/dialogs/ViewServiceRequestsDialog";
+import { ViewAnnouncementsDialog } from "@/components/dialogs/ViewAnnouncementsDialog";
+import JoinProjectDialog from "@/components/dialogs/JoinProjectDialog";
 
 const TenantDashboard = () => {
   const { user, profile, signOut } = useAuth();

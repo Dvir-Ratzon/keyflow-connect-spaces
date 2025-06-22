@@ -101,7 +101,8 @@ const Auth = () => {
           email: email.trim(),
           password: password,
           options: {
-            emailRedirectTo: `${window.location.origin}/`,
+            // ביטול דרישת אימות דוא"ל על ידי הגדרת emailRedirectTo לא תקף
+            emailRedirectTo: undefined,
             data: {
               full_name: fullName.trim(),
               role: role,
