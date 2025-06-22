@@ -39,9 +39,6 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
             id,
             email,
             full_name
-          ),
-          project_tenant:project_tenants!service_requests_tenant_id_fkey(
-            unit_number
           )
         `)
         .eq("project_id", project.id)
@@ -52,7 +49,24 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
         throw error;
       }
       
-      return data || [];
+      // Get unit numbers separately for each request
+      const requestsWithUnits = await Promise.all(
+        (data || []).map(async (request) => {
+          const { data: unitData } = await supabase
+            .from("project_tenants")
+            .select("unit_number")
+            .eq("tenant_id", request.tenant_id)
+            .eq("project_id", project.id)
+            .single();
+          
+          return {
+            ...request,
+            unit_number: unitData?.unit_number || null
+          };
+        })
+      );
+      
+      return requestsWithUnits;
     },
     enabled: !!project?.id && isOpen,
   });
@@ -221,8 +235,8 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
                           <User className="h-4 w-4 text-muted-foreground" />
                           <span>
                             <span className="font-medium">דייר:</span> {getTenantName(request.tenant)}
-                            {request.project_tenant?.unit_number && 
-                              ` (דירה ${request.project_tenant.unit_number})`
+                            {request.unit_number && 
+                              ` (דירה ${request.unit_number})`
                             }
                           </span>
                         </div>
