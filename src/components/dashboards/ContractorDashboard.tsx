@@ -41,14 +41,13 @@ const ContractorDashboard = () => {
     try {
       console.log('Fetching projects for contractor:', profile.id);
       
-      // Fetch projects with project codes
+      // Fetch projects - the RLS policy will automatically filter by contractor_id
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
         .select(`
           *,
           project_codes(code)
         `)
-        .eq('contractor_id', profile.id)
         .order('created_at', { ascending: false });
 
       if (projectsError) {

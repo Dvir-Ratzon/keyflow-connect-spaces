@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -56,11 +55,6 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       return;
     }
 
-    if (profile.role !== 'contractor') {
-      toast.error('רק קבלנים יכולים ליצור פרויקטים');
-      return;
-    }
-
     setLoading(true);
     
     try {
@@ -69,14 +63,14 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       // Generate unique access code
       const accessCode = generateAccessCode();
       
-      // Insert project
+      // Insert project with explicit contractor_id
       const { data: project, error: projectError } = await supabase
         .from('projects')
         .insert({
           name: formData.name.trim(),
           description: formData.description.trim() || null,
           address: formData.address.trim(),
-          contractor_id: profile.id,
+          contractor_id: profile.id, // Explicit contractor assignment
           access_code: accessCode,
           status: 'planning',
         })
@@ -85,26 +79,28 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
 
       if (projectError) {
         console.error('Error creating project:', projectError);
-        throw projectError;
+        throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message}`);
       }
 
       console.log('Project created successfully:', project);
 
-      // Get the generated project code from trigger
-      const { data: codeData, error: codeError } = await supabase
+      // Insert project code
+      const { error: codeError } = await supabase
         .from('project_codes')
-        .select('code')
-        .eq('project_id', project.id)
-        .single();
+        .insert({
+          project_id: project.id,
+          code: accessCode,
+        });
 
       if (codeError) {
-        console.error('Error fetching project code:', codeError);
-        // Fallback to access code if project code fetch fails
-        setProjectCode(accessCode);
-      } else {
-        setProjectCode(codeData.code);
+        console.error('Error creating project code:', codeError);
+        // Don't fail the whole process if code creation fails
+        toast.error('פרויקט נוצר אבל היה בעיה ביצירת הקוד');
       }
 
+      // Set the project code for display
+      setProjectCode(accessCode);
+      
       toast.success('הפרויקט נוצר בהצלחה!');
       onProjectCreated();
       
