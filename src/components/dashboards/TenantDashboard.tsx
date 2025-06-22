@@ -57,6 +57,7 @@ export function TenantDashboard() {
 
       if (error) {
         console.error("Error fetching tenant projects:", error);
+        toast.error("שגיאה בטעינת הפרויקטים");
         throw error;
       }
 
@@ -64,10 +65,6 @@ export function TenantDashboard() {
       return data || [];
     },
     enabled: !!profile?.id,
-    onError: (err) => {
-      console.error("Query error:", err);
-      toast.error("שגיאה בטעינת הפרויקטים");
-    }
   });
 
   // שאילתא לקבלת מספר פניות שירות פתוחות
