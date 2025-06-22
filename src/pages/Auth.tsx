@@ -65,7 +65,7 @@ const Auth = () => {
         if (role === 'tenant' && projectCode.trim()) {
           console.log('Validating project code:', projectCode);
           
-          // שינוי: בדיקה מול טבלת project_codes במקום projects
+          // בדיקה ראשונה בטבלת project_codes
           const { data: codeData, error: codeError } = await supabase
             .from('project_codes')
             .select(`
@@ -77,21 +77,57 @@ const Auth = () => {
             `)
             .eq('code', projectCode.trim().toUpperCase())
             .eq('is_active', true)
-            .single();
+            .maybeSingle();
 
-          if (codeError || !codeData) {
-            console.error('Project code validation error:', codeError);
-            setError('קוד פרויקט לא תקין או לא פעיל');
-            return;
+          if (codeData && codeData.project) {
+            // בדיקת תוקף הקוד
+            if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
+              setError('קוד פרויקט פג תוקף');
+              return;
+            }
+            
+            projectData = codeData;
+            console.log('Project code found in project_codes table:', projectData);
+          } else {
+            // בדיקה נוספת בטבלת projects
+            const { data: projectFromAccessCode, error: projectAccessError } = await supabase
+              .from('projects')
+              .select('id, name, address, contractor_id')
+              .eq('access_code', projectCode.trim().toUpperCase())
+              .maybeSingle();
+              
+            if (!projectFromAccessCode) {
+              console.error('Project code validation error - not found in either table');
+              setError('קוד פרויקט לא תקין או לא פעיל');
+              return;
+            }
+            
+            console.log('Project code found in projects table, synchronizing...');
+            
+            // יצירת רשומה חדשה בטבלת project_codes לסנכרון
+            const { error: createCodeError } = await supabase
+              .from('project_codes')
+              .insert({
+                project_id: projectFromAccessCode.id,
+                code: projectCode.trim().toUpperCase(),
+                is_active: true
+              });
+              
+            if (createCodeError) {
+              console.error('Error synchronizing project code:', createCodeError);
+              // ניתן להמשיך בכל זאת
+            } else {
+              console.log('Successfully synchronized project code to project_codes table');
+            }
+            
+            // שימוש בנתונים מהפרויקט שנמצא
+            projectData = {
+              project_id: projectFromAccessCode.id,
+              code: projectCode.trim().toUpperCase(),
+              project: projectFromAccessCode
+            };
           }
 
-          // בדיקת תוקף הקוד
-          if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
-            setError('קוד פרויקט פג תוקף');
-            return;
-          }
-
-          projectData = codeData;
           console.log('Project code validated successfully:', projectData);
         }
 

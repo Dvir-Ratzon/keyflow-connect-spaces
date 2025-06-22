@@ -40,8 +40,10 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
     try {
       console.log('Attempting to join project with code:', accessCode);
       
-      // בדיקת קוד גישה מול טבלת project_codes
-      const { data: projectCodeData, error: projectCodeError } = await supabase
+      let projectData = null;
+      
+      // ניסיון ראשון - בדיקה בטבלת project_codes
+      const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
           project_id,
@@ -52,27 +54,54 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         `)
         .eq('code', accessCode.trim().toUpperCase())
         .eq('is_active', true)
-        .single();
+        .maybeSingle();
 
-      if (projectCodeError || !projectCodeData) {
-        console.error('Project code validation error:', projectCodeError);
+      if (codeData && codeData.project) {
+        // בדיקת תוקף הקוד
+        if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
+          toast.error('קוד גישה פג תוקף');
+          return;
+        }
+        
+        projectData = codeData.project;
+        console.log('Project code found in project_codes table:', projectData);
+      } else {
+        // נסיון שני - בדיקה בטבלת projects (לתאימות לאחור)
+        const { data: projectFromAccessCode, error: projectAccessError } = await supabase
+          .from('projects')
+          .select('id, name, address, contractor_id')
+          .eq('access_code', accessCode.trim().toUpperCase())
+          .maybeSingle();
+          
+        if (projectFromAccessCode) {
+          projectData = projectFromAccessCode;
+          console.log('Project code found in projects table, synchronizing...');
+          
+          // יצירת רשומה חדשה בטבלת project_codes לסנכרון
+          const { error: createCodeError } = await supabase
+            .from('project_codes')
+            .insert({
+              project_id: projectFromAccessCode.id,
+              code: accessCode.trim().toUpperCase(),
+              is_active: true
+            });
+          
+          if (createCodeError) {
+            console.error('Error synchronizing project code:', createCodeError);
+            // ניתן להמשיך בכל זאת כי מצאנו פרויקט תקין
+          } else {
+            console.log('Successfully synchronized project code to project_codes table');
+          }
+        }
+      }
+
+      if (!projectData) {
+        console.error('Project code validation failed for code:', accessCode);
         toast.error('קוד גישה לא תקין או לא פעיל');
         return;
       }
 
-      // בדיקת תוקף הקוד
-      if (projectCodeData.expires_at && new Date(projectCodeData.expires_at) < new Date()) {
-        toast.error('קוד גישה פג תוקף');
-        return;
-      }
-
-      console.log('Project code validated successfully:', projectCodeData);
-
-      const projectData = projectCodeData.project;
-      if (!projectData) {
-        toast.error('פרויקט לא נמצא');
-        return;
-      }
+      console.log('Project code validated successfully:', projectData);
 
       // Check if already joined
       const { data: existing } = await supabase

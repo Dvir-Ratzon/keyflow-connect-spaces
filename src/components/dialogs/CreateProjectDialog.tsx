@@ -71,7 +71,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       // Generate unique access code
       const accessCode = generateAccessCode();
       
-      // Insert project with access_code only - no need for project_codes table
+      // Insert project with access_code
       const { data: projectData, error: projectError } = await supabase
         .from('projects')
         .insert({
@@ -91,6 +91,22 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
       }
 
       console.log('Project created successfully:', projectData);
+
+      // יצירת רשומה בטבלת project_codes לסנכרון
+      const { error: codeError } = await supabase
+        .from('project_codes')
+        .insert({
+          project_id: projectData.id,
+          code: accessCode,
+          is_active: true,
+        });
+
+      if (codeError) {
+        console.error('Error creating project code:', codeError);
+        // ניתן להמשיך גם אם נכשל, כי הקוד קיים בשדה access_code
+      } else {
+        console.log('Project code created successfully in project_codes table');
+      }
 
       // עדכון React Query Cache עם הפרויקט החדש
       queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes", profile.id] });
