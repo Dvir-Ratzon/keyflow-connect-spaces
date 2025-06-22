@@ -95,7 +95,7 @@ export const DesktopSidebar = ({
         className
       )}
       animate={animate ? {
-        width: open ? "300px" : "60px",
+        scaleX: open ? 1 : 0.2,
       } : undefined}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
@@ -184,7 +184,7 @@ export const SidebarLink = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
             >
-              <span>{link.label}</span>
+              <span>{String(link.label)}</span>
             </motion.div>
           )}
         </AnimatePresence>
