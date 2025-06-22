@@ -18,8 +18,11 @@ export function TenantDashboard() {
   const [activeDialog, setActiveDialog] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | undefined>();
 
+  // הוספת לוגים לבדיקת תהליך הטעינה
+  console.log("TenantDashboard rendering, profile:", profile);
+
   // טעינת פרויקטים משויכים לדייר
-  const { data: tenantProjects, isLoading } = useQuery({
+  const { data: tenantProjects, isLoading, error } = useQuery({
     queryKey: ["tenant-projects", profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
@@ -61,6 +64,10 @@ export function TenantDashboard() {
       return data || [];
     },
     enabled: !!profile?.id,
+    onError: (err) => {
+      console.error("Query error:", err);
+      toast.error("שגיאה בטעינת הפרויקטים");
+    }
   });
 
   // שאילתא לקבלת מספר פניות שירות פתוחות
@@ -108,17 +115,33 @@ export function TenantDashboard() {
     ? tenantProjects?.find(tp => tp.project?.id === selectedProjectId)?.project
     : undefined;
 
-  // מספר דירה של הדייר בפרויקט הנבחר
-  const selectedUnitNumber = selectedProjectId
-    ? tenantProjects?.find(tp => tp.project?.id === selectedProjectId)?.unit_number
-    : undefined;
-
+  // מצב טעינה
   if (isLoading) {
     return (
       <div className="container max-w-4xl mx-auto p-4">
         <div className="flex justify-center items-center h-40">
           <Spinner />
         </div>
+      </div>
+    );
+  }
+
+  // מצב שגיאה
+  if (error) {
+    return (
+      <div className="container max-w-4xl mx-auto p-4" dir="rtl">
+        <Card className="p-8 text-center">
+          <div className="flex flex-col items-center justify-center gap-4">
+            <div className="text-red-500 p-2 rounded-full bg-red-100">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            </div>
+            <h2 className="text-xl font-medium">שגיאה בטעינת הנתונים</h2>
+            <p className="text-muted-foreground mb-4">
+              התרחשה שגיאה בטעינת הפרויקטים. אנא נסה שוב מאוחר יותר.
+            </p>
+            <Button onClick={() => window.location.reload()}>נסה שוב</Button>
+          </div>
+        </Card>
       </div>
     );
   }

@@ -10,9 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Building2, Users, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 const Auth = () => {
-  const { signIn, signUp, loading } = useAuth();
+  const { signIn, loading } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,37 +60,59 @@ const Auth = () => {
 
         console.log('Attempting signup for:', email, 'role:', role, 'projectCode:', projectCode);
         
-        // Prepare signup data with project code
-        const signupData = {
-          full_name: fullName,
-          role: role,
-          ...(role === 'tenant' && projectCode && { 
-            project_code: projectCode.toUpperCase(),
-            unit_number: unitNumber 
-          })
-        };
+        // Sign up with automatic verification
+        const { data: signupData, error: signupError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password: password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/`,
+            data: {
+              full_name: fullName.trim(),
+              role: role,
+              ...(role === 'tenant' && projectCode && { 
+                project_code: projectCode.toUpperCase(),
+                unit_number: unitNumber 
+              })
+            }
+          }
+        });
 
-        const { error } = await signUp(email, password, fullName, role, signupData);
-        if (error) {
-          console.error('Signup error:', error);
-          if (error.message?.includes('User already registered')) {
+        if (signupError) {
+          console.error('Signup error:', signupError);
+          if (signupError.message?.includes('User already registered')) {
             setError('המשתמש כבר רשום במערכת');
-          } else if (error.message?.includes('duplicate key value')) {
+          } else if (signupError.message?.includes('duplicate key value')) {
             setError('המשתמש כבר רשום במערכת');
-          } else if (error.message?.includes('Invalid') && error.message?.includes('project code')) {
+          } else if (signupError.message?.includes('Invalid') && signupError.message?.includes('project code')) {
             setError('קוד פרויקט לא תקין או פג תוקף');
           } else {
-            setError(error.message || 'שגיאה ברישום');
+            setError(signupError.message || 'שגיאה ברישום');
           }
           toast.error('שגיאה ברישום');
+          return;
+        }
+
+        // Auto-login after successful signup
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password: password,
+        });
+
+        if (signInError) {
+          console.error('Error auto-signing in:', signInError);
+          setError('הרישום הושלם אך התרחשה שגיאה בהתחברות האוטומטית. אנא התחבר ידנית.');
+          toast.error('אנא התחבר ידנית');
+          setIsLogin(true);
         } else {
-          toast.success('הרישום הושלם בהצלחה! בדוק את המייל שלך לאימות');
+          toast.success('הרישום הושלם בהצלחה! מתחבר אוטומטית...');
+          // Reset form
           setEmail('');
           setPassword('');
           setFullName('');
           setProjectCode('');
           setUnitNumber('');
-          setIsLogin(true);
+          
+          // Redirect will happen automatically via useAuth
         }
       }
     } catch (err) {
