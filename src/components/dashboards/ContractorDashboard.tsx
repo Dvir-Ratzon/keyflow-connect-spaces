@@ -1,0 +1,241 @@
+
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Plus, Building2, Users, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Database } from '@/integrations/supabase/types';
+import Layout from '@/components/Layout';
+import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
+
+type Project = Database['public']['Tables']['projects']['Row'];
+type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+
+const ContractorDashboard = () => {
+  const { profile } = useAuth();
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
+  const [stats, setStats] = useState({
+    totalProjects: 0,
+    activeProjects: 0,
+    pendingRequests: 0,
+    completedRequests: 0,
+  });
+  const [showCreateProject, setShowCreateProject] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const fetchData = async () => {
+    if (!profile?.id) return;
+
+    try {
+      // Fetch projects
+      const { data: projectsData } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('contractor_id', profile.id)
+        .order('created_at', { ascending: false });
+
+      // Fetch service requests
+      const { data: requestsData } = await supabase
+        .from('service_requests')
+        .select('*')
+        .eq('contractor_id', profile.id)
+        .order('created_at', { ascending: false });
+
+      setProjects(projectsData || []);
+      setServiceRequests(requestsData || []);
+
+      // Calculate stats
+      const totalProjects = projectsData?.length || 0;
+      const activeProjects = projectsData?.filter(p => p.status === 'active').length || 0;
+      const pendingRequests = requestsData?.filter(r => r.status === 'pending').length || 0;
+      const completedRequests = requestsData?.filter(r => r.status === 'completed').length || 0;
+
+      setStats({
+        totalProjects,
+        activeProjects,
+        pendingRequests,
+        completedRequests,
+      });
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [profile?.id]);
+
+  const getStatusBadge = (status: string) => {
+    const statusMap = {
+      planning: { label: 'תכנון', variant: 'secondary' as const },
+      active: { label: 'פעיל', variant: 'default' as const },
+      completed: { label: 'הושלם', variant: 'success' as const },
+      paused: { label: 'מושהה', variant: 'destructive' as const },
+    };
+    return statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };
+  };
+
+  if (loading) {
+    return (
+      <Layout title="לוח בקרה - קבלן">
+        <div className="animate-pulse space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-32 bg-gray-200 rounded-lg"></div>
+            ))}
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout title="לוח בקרה - קבלן">
+      <div className="space-y-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">סה"כ פרויקטים</CardTitle>
+              <Building2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalProjects}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">פרויקטים פעילים</CardTitle>
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-green-600">{stats.activeProjects}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">קריאות ממתינות</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-orange-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-orange-600">{stats.pendingRequests}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">קריאות שטופלו</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.completedRequests}</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Projects Section */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>הפרויקטים שלי</CardTitle>
+                <CardDescription>נהל את הפרויקטים שלך ובקר את הסטטוס</CardDescription>
+              </div>
+              <Button onClick={() => setShowCreateProject(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                פרויקט חדש
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {projects.length === 0 ? (
+              <div className="text-center py-12">
+                <Building2 className="mx-auto h-12 w-12 text-gray-400" />
+                <h3 className="mt-2 text-sm font-semibold text-gray-900">אין פרויקטים</h3>
+                <p className="mt-1 text-sm text-gray-500">התחל על ידי יצירת הפרויקט הראשון שלך</p>
+                <div className="mt-6">
+                  <Button onClick={() => setShowCreateProject(true)}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    פרויקט חדש
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {projects.map((project) => {
+                  const statusInfo = getStatusBadge(project.status || 'planning');
+                  return (
+                    <Card key={project.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg">{project.name}</CardTitle>
+                          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                        </div>
+                        <CardDescription className="line-clamp-2">
+                          {project.description || 'אין תיאור'}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2 text-sm text-gray-600">
+                          <div>📍 {project.address}</div>
+                          <div>🔑 קוד גישה: <span className="font-mono">{project.access_code}</span></div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Recent Service Requests */}
+        <Card>
+          <CardHeader>
+            <CardTitle>קריאות שירות אחרונות</CardTitle>
+            <CardDescription>קריאות שירות שנפתחו לאחרונה בפרויקטים שלך</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {serviceRequests.length === 0 ? (
+              <div className="text-center py-8">
+                <AlertTriangle className="mx-auto h-8 w-8 text-gray-400" />
+                <p className="mt-2 text-sm text-gray-500">אין קריאות שירות עדיין</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {serviceRequests.slice(0, 5).map((request) => (
+                  <div key={request.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex-1">
+                      <h4 className="font-medium">{request.title}</h4>
+                      <p className="text-sm text-gray-600 mt-1">{request.category}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={request.status === 'pending' ? 'destructive' : 'default'}>
+                        {request.status === 'pending' ? 'ממתין' : request.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <CreateProjectDialog 
+        open={showCreateProject} 
+        onOpenChange={setShowCreateProject}
+        onProjectCreated={fetchData}
+      />
+    </Layout>
+  );
+};
+
+export default ContractorDashboard;

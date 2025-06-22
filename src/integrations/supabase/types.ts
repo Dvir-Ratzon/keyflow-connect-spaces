@@ -9,16 +9,239 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string | null
+          email: string
+          full_name: string
+          id: string
+          phone: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          full_name: string
+          id: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      project_tenants: {
+        Row: {
+          id: string
+          joined_at: string | null
+          project_id: string
+          tenant_id: string
+          unit_number: string | null
+        }
+        Insert: {
+          id?: string
+          joined_at?: string | null
+          project_id: string
+          tenant_id: string
+          unit_number?: string | null
+        }
+        Update: {
+          id?: string
+          joined_at?: string | null
+          project_id?: string
+          tenant_id?: string
+          unit_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_tenants_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_tenants_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          access_code: string
+          address: string
+          contractor_id: string
+          created_at: string | null
+          description: string | null
+          end_date: string | null
+          id: string
+          name: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["project_status"] | null
+          updated_at: string | null
+        }
+        Insert: {
+          access_code: string
+          address: string
+          contractor_id: string
+          created_at?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"] | null
+          updated_at?: string | null
+        }
+        Update: {
+          access_code?: string
+          address?: string
+          contractor_id?: string
+          created_at?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name?: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"] | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_requests: {
+        Row: {
+          assigned_to: string | null
+          category: string
+          completed_at: string | null
+          contractor_id: string
+          created_at: string | null
+          description: string
+          id: string
+          priority:
+            | Database["public"]["Enums"]["service_request_priority"]
+            | null
+          project_id: string
+          status: Database["public"]["Enums"]["service_request_status"] | null
+          tenant_id: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          category: string
+          completed_at?: string | null
+          contractor_id: string
+          created_at?: string | null
+          description: string
+          id?: string
+          priority?:
+            | Database["public"]["Enums"]["service_request_priority"]
+            | null
+          project_id: string
+          status?: Database["public"]["Enums"]["service_request_status"] | null
+          tenant_id: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          category?: string
+          completed_at?: string | null
+          contractor_id?: string
+          created_at?: string | null
+          description?: string
+          id?: string
+          priority?:
+            | Database["public"]["Enums"]["service_request_priority"]
+            | null
+          project_id?: string
+          status?: Database["public"]["Enums"]["service_request_status"] | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_requests_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_access_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_user_role: {
+        Args: { user_id: string }
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
+      is_admin: {
+        Args: { user_id: string }
+        Returns: boolean
+      }
+      is_contractor: {
+        Args: { user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      project_status: "planning" | "active" | "completed" | "paused"
+      service_request_priority: "low" | "medium" | "high" | "urgent"
+      service_request_status:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+      user_role: "admin" | "contractor" | "tenant"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -133,6 +356,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      project_status: ["planning", "active", "completed", "paused"],
+      service_request_priority: ["low", "medium", "high", "urgent"],
+      service_request_status: [
+        "pending",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ],
+      user_role: ["admin", "contractor", "tenant"],
+    },
   },
 } as const
