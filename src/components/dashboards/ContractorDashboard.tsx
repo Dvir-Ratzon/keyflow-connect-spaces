@@ -2,7 +2,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/ui/app-sidebar';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 
@@ -13,9 +12,7 @@ const ContractorDashboard = () => {
         <AppSidebar />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b">
-            <SidebarTrigger className="ml-auto" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <div className="text-lg font-semibold">
+            <div className="text-lg font-semibold text-right flex-1">
               לוח בקרה - קבלן
             </div>
           </header>
