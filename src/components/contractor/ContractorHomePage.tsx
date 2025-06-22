@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +13,7 @@ import { ServiceRequestsDialog } from '@/components/dialogs/ServiceRequestsDialo
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
 import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
@@ -23,16 +23,17 @@ interface ProjectWithCode extends Project {
   code_exists?: boolean;
 }
 
+interface DashboardStats {
+  totalProjects: number;
+  activeProjects: number;
+  pendingRequests: number;
+  completedRequests: number;
+  totalTenants: number;
+}
+
 const ContractorHomePage = () => {
   const { profile } = useAuth();
-  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
-  const [stats, setStats] = useState({
-    totalProjects: 0,
-    activeProjects: 0,
-    pendingRequests: 0,
-    completedRequests: 0,
-    totalTenants: 0,
-  });
+  const queryClient = useQueryClient();
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
   const [showServiceRequests, setShowServiceRequests] = useState(false);
@@ -43,9 +44,9 @@ const ContractorHomePage = () => {
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
   // שליפת פרויקטים עם הקודים הפעילים
-  const { data: projectsWithActiveCodes = [], isLoading, refetch } = useQuery({
+  const { data: projectsWithActiveCodes = [], isLoading: projectsLoading } = useQuery({
     queryKey: ["contractor-projects-with-codes", profile?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<ProjectWithCode[]> => {
       if (!profile?.id) return [];
       
       console.log('Fetching projects with active codes for contractor:', profile.id);
@@ -66,7 +67,7 @@ const ContractorHomePage = () => {
       
       // עבור כל פרויקט, שליפת הקוד הפעיל האחרון
       const projectsWithCodes = await Promise.all(
-        (projects || []).map(async (project) => {
+        (projects || []).map(async (project): Promise<ProjectWithCode> => {
           const { data: codes, error: codesError } = await supabase
             .from("project_codes")
             .select("*")
@@ -85,7 +86,7 @@ const ContractorHomePage = () => {
             ...project,
             active_code: activeCode,
             code_exists: codes && codes.length > 0
-          } as ProjectWithCode;
+          };
         })
       );
       
@@ -95,15 +96,16 @@ const ContractorHomePage = () => {
     enabled: !!profile?.id && profile.role === 'contractor',
   });
 
-  const fetchServiceRequests = async () => {
-    if (!profile?.id || profile.role !== 'contractor') {
-      return;
-    }
+  // שליפת פניות שירות
+  const { data: serviceRequests = [], isLoading: requestsLoading } = useQuery({
+    queryKey: ["contractor-service-requests", profile?.id],
+    queryFn: async (): Promise<ServiceRequest[]> => {
+      if (!profile?.id || profile.role !== 'contractor') {
+        return [];
+      }
 
-    try {
       console.log('Fetching service requests for contractor:', profile.id);
       
-      // Fetch service requests for this contractor
       const { data: requestsData, error: requestsError } = await supabase
         .from('service_requests')
         .select('*')
@@ -115,49 +117,44 @@ const ContractorHomePage = () => {
         throw requestsError;
       }
 
-      // Fetch tenant count for contractor's projects
-      const projectIds = projectsWithActiveCodes?.map(p => p.id) || [];
-      let totalTenants = 0;
-      
-      if (projectIds.length > 0) {
-        const { count, error: tenantError } = await supabase
-          .from('project_tenants')
-          .select('*', { count: 'exact', head: true })
-          .in('project_id', projectIds);
+      return requestsData || [];
+    },
+    enabled: !!profile?.id && profile.role === 'contractor',
+  });
 
-        if (tenantError) {
-          console.error('Error fetching tenant count:', tenantError);
-        } else {
-          totalTenants = count || 0;
-        }
+  // שליפת מספר דיירים
+  const { data: totalTenants = 0 } = useQuery({
+    queryKey: ["contractor-tenants-count", profile?.id, projectsWithActiveCodes],
+    queryFn: async (): Promise<number> => {
+      const projectIds = projectsWithActiveCodes?.map(p => p.id) || [];
+      
+      if (projectIds.length === 0) {
+        return 0;
       }
 
-      setServiceRequests(requestsData || []);
+      const { count, error: tenantError } = await supabase
+        .from('project_tenants')
+        .select('*', { count: 'exact', head: true })
+        .in('project_id', projectIds);
 
-      // Calculate stats
-      const totalProjects = projectsWithActiveCodes?.length || 0;
-      const activeProjects = projectsWithActiveCodes?.filter(p => p.status === 'active').length || 0;
-      const pendingRequests = requestsData?.filter(r => r.status === 'pending').length || 0;
-      const completedRequests = requestsData?.filter(r => r.status === 'completed').length || 0;
+      if (tenantError) {
+        console.error('Error fetching tenant count:', tenantError);
+        throw tenantError;
+      }
 
-      setStats({
-        totalProjects,
-        activeProjects,
-        pendingRequests,
-        completedRequests,
-        totalTenants,
-      });
-      
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-    }
+      return count || 0;
+    },
+    enabled: projectsWithActiveCodes.length > 0,
+  });
+
+  // חישוב סטטיסטיקות
+  const stats: DashboardStats = {
+    totalProjects: projectsWithActiveCodes?.length || 0,
+    activeProjects: projectsWithActiveCodes?.filter(p => p.status === 'active').length || 0,
+    pendingRequests: serviceRequests?.filter(r => r.status === 'pending').length || 0,
+    completedRequests: serviceRequests?.filter(r => r.status === 'completed').length || 0,
+    totalTenants,
   };
-
-  useEffect(() => {
-    if (projectsWithActiveCodes.length > 0) {
-      fetchServiceRequests();
-    }
-  }, [projectsWithActiveCodes, profile?.id, profile?.role]);
 
   const handleManageTenants = (project: Project) => {
     // TODO: Implement tenant management
@@ -185,14 +182,18 @@ const ContractorHomePage = () => {
   };
 
   const handleProjectDeleted = () => {
-    refetch();
-    fetchServiceRequests();
+    queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
+    queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
+    queryClient.invalidateQueries({ queryKey: ["contractor-tenants-count"] });
   };
 
   const handleRefreshData = () => {
-    refetch();
-    fetchServiceRequests();
+    queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
+    queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
+    queryClient.invalidateQueries({ queryKey: ["contractor-tenants-count"] });
   };
+
+  const isLoading = projectsLoading || requestsLoading;
 
   if (isLoading) {
     return (
