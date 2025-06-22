@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
@@ -26,9 +25,6 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
     name: '',
     description: '',
     address: '',
-    status: 'planning' as const,
-    startDate: '',
-    endDate: '',
   });
 
   const copyToClipboard = async (text: string) => {
@@ -67,11 +63,9 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
           name: formData.name,
           description: formData.description,
           address: formData.address,
-          contractor_id: profile.id, // Explicitly set contractor_id to current user
+          contractor_id: profile.id,
           access_code: accessCodeResult,
-          status: formData.status,
-          start_date: formData.startDate || null,
-          end_date: formData.endDate || null,
+          status: 'planning',
         })
         .select()
         .single();
@@ -104,9 +98,6 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
         name: '',
         description: '',
         address: '',
-        status: 'planning',
-        startDate: '',
-        endDate: '',
       });
     } catch (error) {
       console.error('Error creating project:', error);
@@ -205,42 +196,6 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
                 className="text-right"
                 rows={3}
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="status">סטטוס</Label>
-              <Select value={formData.status} onValueChange={(value: any) => setFormData({ ...formData, status: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="planning">תכנון</SelectItem>
-                  <SelectItem value="active">פעיל</SelectItem>
-                  <SelectItem value="paused">מושהה</SelectItem>
-                  <SelectItem value="completed">הושלם</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="startDate">תאריך התחלה</Label>
-                <Input
-                  id="startDate"
-                  type="date"
-                  value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="endDate">תאריך סיום</Label>
-                <Input
-                  id="endDate"
-                  type="date"
-                  value={formData.endDate}
-                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                />
-              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4">
