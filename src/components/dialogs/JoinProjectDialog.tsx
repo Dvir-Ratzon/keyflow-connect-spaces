@@ -42,8 +42,17 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       
       let projectData = null;
       
-      // ניסיון ראשון - בדיקה בטבלת project_codes
+      // ניסיון ראשון - בדיקה מפורטת בטבלת project_codes
       console.log('DEBUG: Searching in project_codes table...');
+      
+      // קודם בואו נבדוק אם יש בכלל רשומות בטבלה
+      const { data: allCodes, error: allCodesError } = await supabase
+        .from('project_codes')
+        .select('code, is_active, project_id')
+        .limit(10);
+      
+      console.log('DEBUG: Sample codes in project_codes table:', allCodes, 'error:', allCodesError);
+      
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
@@ -70,8 +79,17 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         projectData = codeData.project;
         console.log('DEBUG: Project code found in project_codes table:', projectData);
       } else {
-        // נסיון שני - בדיקה בטבלת projects (לתאימות לאחור)
+        // נסיון שני - בדיקה מפורטת בטבלת projects
         console.log('DEBUG: Not found in project_codes, searching in projects table...');
+        
+        // קודם בואו נבדוק אם יש בכלל רשומות בטבלה
+        const { data: allProjects, error: allProjectsError } = await supabase
+          .from('projects')
+          .select('access_code, name')
+          .limit(10);
+        
+        console.log('DEBUG: Sample projects in projects table:', allProjects, 'error:', allProjectsError);
+        
         const { data: projectFromAccessCode, error: projectAccessError } = await supabase
           .from('projects')
           .select('id, name, address, contractor_id')
