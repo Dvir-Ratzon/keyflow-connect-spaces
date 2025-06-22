@@ -174,15 +174,15 @@ export const SidebarLink = ({
   const linkContent = (
     <>
       {link.icon}
-      <motion.div
-        animate={{
+      <div
+        style={{
           display: animate ? (open ? "inline-block" : "none") : "inline-block",
           opacity: animate ? (open ? 1 : 0) : 1,
         }}
         className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0 text-right"
       >
         {link.label}
-      </motion.div>
+      </div>
     </>
   );
 
