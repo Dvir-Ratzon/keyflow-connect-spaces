@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Building, FileText, MessageSquare, Wrench, Plus, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { Spinner } from "@/components/ui/spinner";
 import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
 import { ViewServiceRequestsDialog } from "@/components/dialogs/ViewServiceRequestsDialog";
 import { ViewAnnouncementsDialog } from "@/components/dialogs/ViewAnnouncementsDialog";
@@ -114,7 +114,7 @@ const TenantDashboard = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-40">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <Spinner />
       </div>
     );
   }

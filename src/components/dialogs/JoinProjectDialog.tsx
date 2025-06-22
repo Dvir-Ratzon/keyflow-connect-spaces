@@ -35,39 +35,31 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
     try {
       console.log('Attempting to join project with code:', accessCode);
       
-      // First, find the project by access code
-      const { data: projectCodeData, error: projectCodeError } = await supabase
-        .from('project_codes')
+      // First, find the project by access code using the projects table directly
+      const { data: projectData, error: projectError } = await supabase
+        .from('projects')
         .select(`
-          project_id,
-          code,
-          is_active,
-          expires_at,
-          project:project_id(id, name, address, contractor_id)
+          id,
+          name,
+          address,
+          contractor_id
         `)
-        .eq('code', accessCode.trim().toUpperCase())
-        .eq('is_active', true)
+        .eq('access_code', accessCode.trim().toUpperCase())
         .single();
 
-      if (projectCodeError || !projectCodeData) {
-        console.error('Project code validation error:', projectCodeError);
-        toast.error('קוד גישה לא תקין או לא פעיל');
+      if (projectError || !projectData) {
+        console.error('Project code validation error:', projectError);
+        toast.error('קוד גישה לא תקין');
         return;
       }
 
-      // Check if code has expired
-      if (projectCodeData.expires_at && new Date(projectCodeData.expires_at) < new Date()) {
-        toast.error('קוד גישה פג תוקף');
-        return;
-      }
-
-      console.log('Project code validated successfully:', projectCodeData);
+      console.log('Project code validated successfully:', projectData);
 
       // Check if already joined
       const { data: existing } = await supabase
         .from('project_tenants')
         .select('id')
-        .eq('project_id', projectCodeData.project_id)
+        .eq('project_id', projectData.id)
         .eq('tenant_id', profile.id)
         .maybeSingle();
 
@@ -80,7 +72,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       const { error } = await supabase
         .from('project_tenants')
         .insert({
-          project_id: projectCodeData.project_id,
+          project_id: projectData.id,
           tenant_id: profile.id,
           unit_number: unitNumber.trim() || null,
         });
@@ -92,7 +84,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       }
 
       console.log('Successfully joined project');
-      toast.success(`הצטרפת בהצלחה לפרויקט "${projectCodeData.project.name}"`);
+      toast.success(`הצטרפת בהצלחה לפרויקט "${projectData.name}"`);
       
       // Refresh the tenant projects query
       queryClient.invalidateQueries({ queryKey: ["tenant-projects"] });
