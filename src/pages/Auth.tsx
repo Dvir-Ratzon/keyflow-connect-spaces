@@ -18,6 +18,8 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<'contractor' | 'tenant'>('tenant');
+  const [projectCode, setProjectCode] = useState('');
+  const [unitNumber, setUnitNumber] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -42,15 +44,34 @@ const Auth = () => {
           setError('שם מלא נדרש');
           return;
         }
+
+        // Validate project code for tenants
+        if (role === 'tenant' && !projectCode.trim()) {
+          setError('קוד פרויקט נדרש עבור דיירים');
+          return;
+        }
+
+        console.log('Attempting signup for:', email, 'role:', role, 'projectCode:', projectCode);
         
-        console.log('Attempting signup for:', email, 'role:', role);
-        const { error } = await signUp(email, password, fullName, role);
+        // Prepare signup data with project code
+        const signupData = {
+          full_name: fullName,
+          role: role,
+          ...(role === 'tenant' && projectCode && { 
+            project_code: projectCode.toUpperCase(),
+            unit_number: unitNumber 
+          })
+        };
+
+        const { error } = await signUp(email, password, fullName, role, signupData);
         if (error) {
           console.error('Signup error:', error);
           if (error.message?.includes('User already registered')) {
             setError('המשתמש כבר רשום במערכת');
           } else if (error.message?.includes('duplicate key value')) {
             setError('המשתמש כבר רשום במערכת');
+          } else if (error.message?.includes('Invalid project code')) {
+            setError('קוד פרויקט לא תקין');
           } else {
             setError(error.message || 'שגיאה ברישום');
           }
@@ -60,6 +81,8 @@ const Auth = () => {
           setEmail('');
           setPassword('');
           setFullName('');
+          setProjectCode('');
+          setUnitNumber('');
           setIsLogin(true);
         }
       }
@@ -180,7 +203,14 @@ const Auth = () => {
                   <Label htmlFor="role">סוג משתמש</Label>
                   <Select 
                     value={role} 
-                    onValueChange={(value: 'contractor' | 'tenant') => setRole(value)}
+                    onValueChange={(value: 'contractor' | 'tenant') => {
+                      setRole(value);
+                      // Clear project-related fields when switching to contractor
+                      if (value === 'contractor') {
+                        setProjectCode('');
+                        setUnitNumber('');
+                      }
+                    }}
                     disabled={isSubmitting}
                   >
                     <SelectTrigger>
@@ -202,6 +232,40 @@ const Auth = () => {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Project code fields - only show for tenants */}
+                {role === 'tenant' && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="projectCode">קוד פרויקט *</Label>
+                      <Input
+                        id="projectCode"
+                        type="text"
+                        value={projectCode}
+                        onChange={(e) => setProjectCode(e.target.value.toUpperCase())}
+                        required
+                        className="text-right font-mono text-center"
+                        placeholder="XXX-XXX"
+                        maxLength={7}
+                        disabled={isSubmitting}
+                      />
+                      <p className="text-xs text-gray-500">הכנס את קוד הגישה שקיבלת מהקבלן</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="unitNumber">מספר יחידה (אופציונלי)</Label>
+                      <Input
+                        id="unitNumber"
+                        type="text"
+                        value={unitNumber}
+                        onChange={(e) => setUnitNumber(e.target.value)}
+                        className="text-right"
+                        placeholder="דירה 5, חנות 2, וכו'"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                  </>
+                )}
+
                 {error && (
                   <Alert variant="destructive">
                     <AlertDescription>{error}</AlertDescription>

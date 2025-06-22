@@ -12,7 +12,7 @@ interface AuthContextType {
   profile: Profile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string, fullName: string, role: 'contractor' | 'tenant') => Promise<{ error: any }>;
+  signUp: (email: string, password: string, fullName: string, role: 'contractor' | 'tenant', additionalData?: any) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -118,21 +118,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const signUp = async (email: string, password: string, fullName: string, role: 'contractor' | 'tenant') => {
+  const signUp = async (
+    email: string, 
+    password: string, 
+    fullName: string, 
+    role: 'contractor' | 'tenant',
+    additionalData?: any
+  ) => {
     try {
       cleanupAuthState();
       
-      console.log('Starting signup for:', email, 'with role:', role);
+      console.log('Starting signup for:', email, 'with role:', role, 'additionalData:', additionalData);
+      
+      // Prepare user metadata
+      const userData = {
+        full_name: fullName,
+        role: role,
+        ...additionalData
+      };
       
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/`,
-          data: {
-            full_name: fullName,
-            role: role
-          }
+          data: userData
         }
       });
       

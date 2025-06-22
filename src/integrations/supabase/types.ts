@@ -133,6 +133,7 @@ export type Database = {
           end_date: string | null
           id: string
           name: string
+          project_code: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["project_status"] | null
           updated_at: string | null
@@ -146,6 +147,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           name: string
+          project_code?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["project_status"] | null
           updated_at?: string | null
@@ -159,6 +161,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           name?: string
+          project_code?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["project_status"] | null
           updated_at?: string | null
@@ -279,6 +282,13 @@ export type Database = {
       is_contractor: {
         Args: { user_id: string }
         Returns: boolean
+      }
+      validate_project_code: {
+        Args: { code: string }
+        Returns: {
+          project_id: string
+          contractor_id: string
+        }[]
       }
     }
     Enums: {
