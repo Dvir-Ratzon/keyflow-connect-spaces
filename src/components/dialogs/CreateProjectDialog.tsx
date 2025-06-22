@@ -44,20 +44,31 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profile?.id) return;
+    if (!profile?.id) {
+      toast.error('לא ניתן לזהות את המשתמש');
+      return;
+    }
 
     setLoading(true);
     try {
-      const accessCode = await supabase.rpc('generate_access_code');
+      console.log('Creating project with contractor_id:', profile.id);
       
+      // Generate access code for legacy compatibility
+      const { data: accessCodeResult, error: accessCodeError } = await supabase.rpc('generate_access_code');
+      
+      if (accessCodeError) {
+        console.error('Error generating access code:', accessCodeError);
+        throw accessCodeError;
+      }
+
       const { data: project, error } = await supabase
         .from('projects')
         .insert({
           name: formData.name,
           description: formData.description,
           address: formData.address,
-          contractor_id: profile.id,
-          access_code: accessCode.data,
+          contractor_id: profile.id, // Explicitly set contractor_id to current user
+          access_code: accessCodeResult,
           status: formData.status,
           start_date: formData.startDate || null,
           end_date: formData.endDate || null,
@@ -65,16 +76,24 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error creating project:', error);
+        throw error;
+      }
 
-      // Get the generated project code
+      console.log('Project created successfully:', project);
+
+      // Get the generated project code from the trigger
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select('code')
         .eq('project_id', project.id)
         .single();
 
-      if (codeError) throw codeError;
+      if (codeError) {
+        console.error('Error fetching project code:', codeError);
+        throw codeError;
+      }
 
       setProjectCode(codeData.code);
       toast.success('הפרויקט נוצר בהצלחה!');

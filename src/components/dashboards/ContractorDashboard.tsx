@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,7 +11,9 @@ import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 import ServiceRequestsTable from '@/components/tables/ServiceRequestsTable';
 
-type Project = Database['public']['Tables']['projects']['Row'];
+type Project = Database['public']['Tables']['projects']['Row'] & {
+  project_codes?: { code: string }[];
+};
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
 const ContractorDashboard = () => {
@@ -34,25 +35,46 @@ const ContractorDashboard = () => {
     if (!profile?.id) return;
 
     try {
-      // Fetch projects
-      const { data: projectsData } = await supabase
+      console.log('Fetching projects for contractor:', profile.id);
+      
+      // Fetch projects with project codes
+      const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
-        .select('*')
+        .select(`
+          *,
+          project_codes(code)
+        `)
         .eq('contractor_id', profile.id)
         .order('created_at', { ascending: false });
 
+      if (projectsError) {
+        console.error('Error fetching projects:', projectsError);
+        throw projectsError;
+      }
+
+      console.log('Fetched projects:', projectsData);
+
       // Fetch service requests
-      const { data: requestsData } = await supabase
+      const { data: requestsData, error: requestsError } = await supabase
         .from('service_requests')
         .select('*')
         .eq('contractor_id', profile.id)
         .order('created_at', { ascending: false });
 
+      if (requestsError) {
+        console.error('Error fetching service requests:', requestsError);
+        throw requestsError;
+      }
+
       // Fetch tenant count
-      const { data: tenantCount } = await supabase
+      const { data: tenantCount, error: tenantError } = await supabase
         .from('project_tenants')
         .select('tenant_id', { count: 'exact' })
         .in('project_id', projectsData?.map(p => p.id) || []);
+
+      if (tenantError) {
+        console.error('Error fetching tenant count:', tenantError);
+      }
 
       setProjects(projectsData || []);
       setServiceRequests(requestsData || []);
@@ -214,6 +236,7 @@ const ContractorDashboard = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {projects.map((project) => {
                   const statusInfo = getStatusBadge(project.status || 'planning');
+                  const projectCode = project.project_codes?.[0]?.code || project.access_code;
                   return (
                     <Card key={project.id} className="hover:shadow-md transition-shadow">
                       <CardHeader className="pb-3">
@@ -228,7 +251,7 @@ const ContractorDashboard = () => {
                       <CardContent>
                         <div className="space-y-2 text-sm text-gray-600">
                           <div>📍 {project.address}</div>
-                          <div>🔑 קוד גישה: <span className="font-mono">{project.access_code}</span></div>
+                          <div>🔑 קוד גישה: <span className="font-mono">{projectCode}</span></div>
                         </div>
                       </CardContent>
                     </Card>
