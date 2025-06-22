@@ -74,7 +74,7 @@ const ContractorDashboard = () => {
     const statusMap = {
       planning: { label: 'תכנון', variant: 'secondary' as const },
       active: { label: 'פעיל', variant: 'default' as const },
-      completed: { label: 'הושלם', variant: 'success' as const },
+      completed: { label: 'הושלם', variant: 'secondary' as const },
       paused: { label: 'מושהה', variant: 'destructive' as const },
     };
     return statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };

@@ -71,7 +71,7 @@ const TenantDashboard = () => {
     const statusMap = {
       pending: { label: 'ממתין', variant: 'destructive' as const, icon: Clock },
       in_progress: { label: 'בטיפול', variant: 'default' as const, icon: AlertTriangle },
-      completed: { label: 'הושלם', variant: 'success' as const, icon: CheckCircle2 },
+      completed: { label: 'הושלם', variant: 'secondary' as const, icon: CheckCircle2 },
       cancelled: { label: 'בוטל', variant: 'secondary' as const, icon: AlertTriangle },
     };
     return statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const, icon: AlertTriangle };
@@ -236,7 +236,7 @@ const TenantDashboard = () => {
                         <p className="text-sm text-gray-600 mb-2">{request.description}</p>
                         <div className="flex items-center gap-4 text-xs text-gray-500">
                           <span>קטגוריה: {request.category}</span>
-                          <Badge variant={priorityInfo.variant} size="sm">
+                          <Badge variant={priorityInfo.variant}>
                             {priorityInfo.label}
                           </Badge>
                           <span>נפתח: {new Date(request.created_at).toLocaleDateString('he-IL')}</span>
