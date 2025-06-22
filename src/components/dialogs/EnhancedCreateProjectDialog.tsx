@@ -28,7 +28,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
     name: "",
     description: "",
     address: "",
-    status: "planning",
+    status: "planning" as "planning" | "active" | "paused" | "completed",
   });
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

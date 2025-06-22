@@ -57,7 +57,7 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
 
   // מוטציה לעדכון סטטוס פנייה
   const updateServiceRequestStatus = useMutation({
-    mutationFn: async ({ requestId, status }: { requestId: string; status: string }) => {
+    mutationFn: async ({ requestId, status }: { requestId: string; status: "pending" | "in_progress" | "completed" | "cancelled" }) => {
       const { error } = await supabase
         .from("service_requests")
         .update({ status })
@@ -81,8 +81,8 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
   }) || [];
 
   // פונקציה לשינוי סטטוס פנייה
-  const handleStatusChange = (requestId: string, newStatus: string) => {
-    updateServiceRequestStatus.mutate({ requestId, newStatus });
+  const handleStatusChange = (requestId: string, newStatus: "pending" | "in_progress" | "completed" | "cancelled") => {
+    updateServiceRequestStatus.mutate({ requestId, status: newStatus });
   };
 
   // פונקציה להצגת שם דייר
@@ -160,7 +160,7 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col" dir="rtl">
+      <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle>פניות שירות - {project?.name}</DialogTitle>
         </DialogHeader>
@@ -199,7 +199,7 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
                         
                         <Select
                           value={request.status}
-                          onValueChange={(value) => handleStatusChange(request.id, value)}
+                          onValueChange={(value) => handleStatusChange(request.id, value as "pending" | "in_progress" | "completed" | "cancelled")}
                           disabled={updateServiceRequestStatus.isPending}
                         >
                           <SelectTrigger className="w-32">
@@ -236,7 +236,7 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
                       </div>
                       
                       <div className="mt-4">
-                        <p className="font-medium">{request.title}</p>
+                        <p className="font-medium">תיאור הפנייה:</p>
                         <div className="bg-muted p-2 rounded mt-1 whitespace-pre-wrap">
                           {request.description || "ללא תיאור"}
                         </div>
