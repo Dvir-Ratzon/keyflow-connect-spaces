@@ -181,7 +181,7 @@ export const SidebarLink = ({
         }}
         className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0 text-right"
       >
-        <span>{link.label}</span>
+        {link.label}
       </motion.div>
     </>
   );
