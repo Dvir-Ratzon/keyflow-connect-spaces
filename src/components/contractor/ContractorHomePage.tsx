@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import WelcomeHeader from './dashboard/WelcomeHeader';
 import MetricsCards from './dashboard/MetricsCards';
 import QuickActions from './dashboard/QuickActions';
-import ProjectsList from './dashboard/ProjectsList';
+import RecentActivity from './dashboard/RecentActivity';
 
 // Dialogs
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
@@ -161,45 +161,52 @@ const ContractorHomePage = () => {
   const isLoading = projectsLoading || requestsLoading;
 
   return (
-    <div className="space-y-8 p-6" dir="rtl">
-      {/* Welcome Header */}
-      <WelcomeHeader 
-        contractorName={profile?.full_name} 
-        isLoading={!profile} 
-      />
+    <div className="min-h-screen bg-gray-50" dir="rtl">
+      <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+        {/* Welcome Header */}
+        <WelcomeHeader 
+          contractorName={profile?.full_name} 
+          isLoading={!profile} 
+        />
 
-      {/* Key Metrics */}
-      <MetricsCards 
-        data={metricsData} 
-        isLoading={isLoading} 
-      />
+        {/* Key Metrics */}
+        <MetricsCards 
+          data={metricsData} 
+          isLoading={isLoading} 
+        />
 
-      {/* Quick Actions */}
-      <QuickActions 
-        onCreateProject={() => setShowCreateProject(true)}
-        onSendAnnouncement={() => setShowCreateAnnouncement(true)}
-      />
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Quick Actions - Full width on mobile, 2/3 on desktop */}
+          <div className="lg:col-span-2">
+            <QuickActions 
+              onCreateProject={() => setShowCreateProject(true)}
+              onSendAnnouncement={() => setShowCreateAnnouncement(true)}
+            />
+          </div>
 
-      {/* Projects List */}
-      <ProjectsList 
-        projects={projects}
-        isLoading={projectsLoading}
-        onCreateProject={() => setShowCreateProject(true)}
-      />
+          {/* Recent Activity - 1/3 on desktop */}
+          <div className="lg:col-span-1">
+            <RecentActivity 
+              isLoading={isLoading}
+            />
+          </div>
+        </div>
 
-      {/* Dialogs */}
-      <EnhancedCreateProjectDialog 
-        isOpen={showCreateProject} 
-        onClose={() => setShowCreateProject(false)}
-        profile={profile}
-      />
+        {/* Dialogs */}
+        <EnhancedCreateProjectDialog 
+          isOpen={showCreateProject} 
+          onClose={() => setShowCreateProject(false)}
+          profile={profile}
+        />
 
-      <CreateAnnouncementDialog
-        open={showCreateAnnouncement}
-        onOpenChange={setShowCreateAnnouncement}
-        projects={projects}
-        onAnnouncementCreated={handleAnnouncementCreated}
-      />
+        <CreateAnnouncementDialog
+          open={showCreateAnnouncement}
+          onOpenChange={setShowCreateAnnouncement}
+          projects={projects}
+          onAnnouncementCreated={handleAnnouncementCreated}
+        />
+      </div>
     </div>
   );
 };

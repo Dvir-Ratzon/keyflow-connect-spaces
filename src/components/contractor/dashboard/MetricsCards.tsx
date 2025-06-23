@@ -1,8 +1,7 @@
 
 // Component for displaying key metrics cards on contractor dashboard
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Building2, Users, Wrench, Bell } from 'lucide-react';
+import { Building2, Users, Wrench, Bell, AlertTriangle } from 'lucide-react';
 
 interface MetricsData {
   activeProjects: number;
@@ -22,54 +21,49 @@ const MetricsCards = ({ data, isLoading }: MetricsCardsProps) => {
     {
       title: 'פרויקטים פעילים',
       value: data.activeProjects,
-      icon: <Building2 className="h-5 w-5" />,
-      badge: 'ירוק',
-      badgeVariant: 'default' as const,
-      color: 'text-green-600'
+      icon: <Building2 className="h-6 w-6" />,
+      color: 'text-emerald-600',
+      bgColor: 'bg-emerald-50'
     },
     {
       title: 'קריאות פתוחות',
       value: data.openRequests,
-      icon: <Wrench className="h-5 w-5" />,
-      badge: 'כתום',
-      badgeVariant: 'secondary' as const,
-      color: 'text-orange-600'
+      icon: <Wrench className="h-6 w-6" />,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50'
     },
     {
       title: 'קריאות דחופות',
       value: data.urgentRequests,
-      icon: <Wrench className="h-5 w-5" />,
-      badge: 'אדום',
-      badgeVariant: 'destructive' as const,
-      color: 'text-red-600'
+      icon: <AlertTriangle className="h-6 w-6" />,
+      color: 'text-red-600',
+      bgColor: 'bg-red-50'
     },
     {
       title: 'דיירים מחוברים',
       value: data.connectedTenants,
-      icon: <Users className="h-5 w-5" />,
-      badge: 'סגול',
-      badgeVariant: 'outline' as const,
-      color: 'text-purple-600'
+      icon: <Users className="h-6 w-6" />,
+      color: 'text-purple-600',
+      bgColor: 'bg-purple-50'
     },
     {
-      title: 'הודעות לא נקראו',
+      title: 'הודעות חדשות',
       value: data.unreadAnnouncements,
-      icon: <Bell className="h-5 w-5" />,
-      badge: 'כחול',
-      badgeVariant: 'secondary' as const,
-      color: 'text-blue-600'
+      icon: <Bell className="h-6 w-6" />,
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50'
     }
   ];
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
         {[...Array(5)].map((_, i) => (
           <Card key={i} className="animate-pulse">
-            <CardHeader className="pb-3">
+            <CardHeader className="pb-2">
               <div className="h-4 bg-gray-200 rounded w-20"></div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <div className="h-8 bg-gray-200 rounded w-12"></div>
             </CardContent>
           </Card>
@@ -79,25 +73,24 @@ const MetricsCards = ({ data, isLoading }: MetricsCardsProps) => {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
       {metrics.map((metric, index) => (
-        <Card key={index} className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">
+        <Card key={index} className="hover:shadow-lg transition-all duration-200 border-0 shadow-sm">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <div className={`p-2 rounded-lg ${metric.bgColor}`}>
+                <div className={metric.color}>
+                  {metric.icon}
+                </div>
+              </div>
+            </div>
+            <CardTitle className="text-sm font-medium text-gray-600 leading-tight">
               {metric.title}
             </CardTitle>
-            <div className={metric.color}>
-              {metric.icon}
-            </div>
           </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between">
-              <div className={`text-2xl font-bold ${metric.color}`}>
-                {metric.value}
-              </div>
-              <Badge variant={metric.badgeVariant} className="text-xs">
-                {metric.badge}
-              </Badge>
+          <CardContent className="pt-0">
+            <div className={`text-2xl font-bold ${metric.color}`}>
+              {metric.value}
             </div>
           </CardContent>
         </Card>
