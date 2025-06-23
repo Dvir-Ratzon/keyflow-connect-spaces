@@ -12,6 +12,7 @@ import {
   Wrench, 
   MessageSquare, 
   FileText,
+  User,
   LogOut 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -55,6 +56,11 @@ const TenantSidebar = () => {
       label: "היסטוריה",
       href: "/tenant/history",
       icon: <FileText className="h-5 w-5" />,
+    },
+    {
+      label: "פרופיל",
+      href: "/tenant/profile",
+      icon: <User className="h-5 w-5" />,
     },
   ];
 
