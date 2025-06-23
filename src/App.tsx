@@ -30,38 +30,48 @@ const queryClient = new QueryClient({
   }
 });
 
-// Helper function to check if URL contains reset password tokens
+// Enhanced function to check if URL contains reset password tokens
 const hasResetPasswordTokens = () => {
   const hashParams = new URLSearchParams(window.location.hash.substring(1));
-  const access_token = hashParams.get('access_token');
-  const token_type = hashParams.get('token_type');
+  const searchParams = new URLSearchParams(window.location.search);
   
-  console.log('Checking for reset password tokens:', {
-    hasHash: !!window.location.hash,
-    hasAccessToken: !!access_token,
-    tokenType: token_type
-  });
+  // Check both hash and search params for tokens
+  const access_token = hashParams.get('access_token') || searchParams.get('access_token');
+  const token_type = hashParams.get('token_type') || searchParams.get('token_type');
+  const type = hashParams.get('type') || searchParams.get('type');
   
-  return !!(access_token && token_type);
+  console.log('=== RESET TOKEN CHECK ===');
+  console.log('Current URL:', window.location.href);
+  console.log('Hash:', window.location.hash);
+  console.log('Search:', window.location.search);
+  console.log('Access token present:', !!access_token);
+  console.log('Token type:', token_type);
+  console.log('Type param:', type);
+  console.log('========================');
+  
+  // Return true if we have an access_token (main requirement for reset)
+  return !!access_token || type === 'recovery';
 };
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
 
   useEffect(() => {
-    console.log("App component mounted");
+    console.log("=== APP ROUTES DEBUG ===");
     console.log("Current URL:", window.location.href);
     console.log("Current pathname:", window.location.pathname);
     console.log("Hash:", window.location.hash);
-    console.log("User:", user?.id);
-    console.log("Profile:", profile);
-    console.log("Loading:", loading);
+    console.log("Search:", window.location.search);
+    console.log("User ID:", user?.id);
+    console.log("Profile role:", profile?.role);
+    console.log("Loading state:", loading);
     console.log("Has reset tokens:", hasResetPasswordTokens());
+    console.log("=======================");
   }, [user, profile, loading]);
 
-  // If we're on reset-password path OR have reset password tokens, always show reset password page
-  if (window.location.pathname === '/reset-password' || hasResetPasswordTokens()) {
-    console.log("Reset password route detected or tokens found, showing reset password page");
+  // PRIORITY 1: Check for reset password tokens FIRST, regardless of loading state
+  if (hasResetPasswordTokens()) {
+    console.log("🔄 RESET PASSWORD TOKENS DETECTED - Showing reset password page");
     return (
       <Routes>
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -70,8 +80,20 @@ const AppRoutes = () => {
     );
   }
 
+  // PRIORITY 2: Handle explicit reset password path
+  if (window.location.pathname === '/reset-password') {
+    console.log("🔄 RESET PASSWORD PATH DETECTED");
+    return (
+      <Routes>
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/reset-password" replace />} />
+      </Routes>
+    );
+  }
+
+  // PRIORITY 3: Show loading state
   if (loading) {
-    console.log("App is loading...");
+    console.log("⏳ APP IS LOADING...");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -79,10 +101,11 @@ const AppRoutes = () => {
     );
   }
 
-  console.log("User authentication status:", !!user);
+  console.log("👤 User authentication status:", !!user);
 
+  // PRIORITY 4: Handle unauthenticated users
   if (!user) {
-    console.log("No user found, showing auth routes");
+    console.log("🚫 NO USER - Showing auth routes");
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -95,7 +118,7 @@ const AppRoutes = () => {
     );
   }
 
-  console.log("User found, role:", profile?.role);
+  console.log("✅ USER AUTHENTICATED - Role:", profile?.role);
 
   // Determine the default redirect based on role
   const getDefaultRedirect = () => {
@@ -111,6 +134,7 @@ const AppRoutes = () => {
     }
   };
 
+  // PRIORITY 5: Handle authenticated users
   return (
     <Routes>
       {/* Dashboard routes based on role */}
