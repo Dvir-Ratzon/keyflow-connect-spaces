@@ -29,16 +29,21 @@ const ResetPassword = () => {
         console.log('Current URL:', window.location.href);
         console.log('Hash:', window.location.hash);
         
-        // Parse tokens from URL hash
+        // Parse tokens from URL hash - Supabase sends both access_token and refresh_token
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const access_token = hashParams.get('access_token');
         const refresh_token = hashParams.get('refresh_token') || '';
+        const token_type = hashParams.get('token_type');
+        const type = hashParams.get('type');
         
         console.log('Access token found:', !!access_token);
         console.log('Refresh token found:', !!refresh_token);
+        console.log('Token type:', token_type);
+        console.log('Type:', type);
 
-        if (access_token) {
-          console.log('Setting session with tokens...');
+        if (access_token && type === 'recovery') {
+          console.log('Setting session with recovery tokens...');
+          
           // Set the session with the tokens from the email link
           const { data, error } = await supabase.auth.setSession({
             access_token,
@@ -50,11 +55,20 @@ const ResetPassword = () => {
             setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
           } else {
             console.log('Session set successfully:', data);
-            setIsValidSession(true);
+            
+            // Verify the session was actually set
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (sessionData.session) {
+              console.log('Session verification successful');
+              setIsValidSession(true);
+            } else {
+              console.error('Session verification failed');
+              setError('שגיאה בבדיקת הפעלת הסיסמה');
+            }
           }
         } else {
-          console.log('No access token found in URL');
-          setError('קישור איפוס הסיסמה לא תקין');
+          console.log('No valid recovery tokens found in URL');
+          setError('קישור איפוס הסיסמה לא תקין או חסר');
         }
       } catch (err) {
         console.error('Error in handlePasswordReset:', err);
@@ -90,16 +104,26 @@ const ResetPassword = () => {
 
     try {
       console.log('Updating user password...');
+      
+      // First verify we still have a valid session
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        throw new Error('Session expired, please request a new password reset');
+      }
+
       const { error } = await supabase.auth.updateUser({
         password: password
       });
 
       if (error) {
-        setError('שגיאה בעדכון הסיסמה');
+        setError('שגיאה בעדכון הסיסמה: ' + error.message);
         console.error('Password update error:', error);
       } else {
         console.log('Password updated successfully');
         toast.success('הסיסמה עודכנה בהצלחה!');
+        
+        // Sign out the user to clear the recovery session
+        await supabase.auth.signOut();
         
         // Redirect to login page
         setTimeout(() => {
@@ -108,7 +132,7 @@ const ResetPassword = () => {
       }
     } catch (err) {
       console.error('Unexpected error:', err);
-      setError('שגיאה בלתי צפויה');
+      setError('שגיאה בלתי צפויה: ' + (err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -119,7 +143,7 @@ const ResetPassword = () => {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">טוען...</p>
+          <p className="text-gray-600">בודק תוקף הקישור...</p>
         </div>
       </div>
     );
