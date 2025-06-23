@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -149,6 +150,18 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           {loading ? 'נרשם...' : 'הירשם'}
         </Button>
       </form>
+
+      <div className="mt-4 text-center">
+        <p className="text-sm text-gray-600">
+          קבלן? 
+          <Link 
+            to="/signup-contractor" 
+            className="text-blue-600 hover:text-blue-500 underline mr-1"
+          >
+            לחץ כאן להרשמה
+          </Link>
+        </p>
+      </div>
     </div>
   );
 };
