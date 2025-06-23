@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -21,7 +20,7 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       retry: 1,
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 5,
     },
     mutations: {
       onError: (error) => {
@@ -40,7 +39,6 @@ const AppRoutes = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       console.log("Auth event:", event);
       if (event === "PASSWORD_RECOVERY") {
-        console.log("Password recovery event detected");
         setIsPasswordRecovery(true);
       } else if (event === "SIGNED_OUT") {
         setIsPasswordRecovery(false);
@@ -52,21 +50,9 @@ const AppRoutes = () => {
     };
   }, []);
 
-  useEffect(() => {
-    console.log("=== APP ROUTES DEBUG ===");
-    console.log("Current URL:", window.location.href);
-    console.log("Current pathname:", window.location.pathname);
-    console.log("Hash:", window.location.hash);
-    console.log("Search:", window.location.search);
-    console.log("User ID:", user?.id);
-    console.log("Profile role:", profile?.role);
-    console.log("Loading state:", loading);
-    console.log("Is password recovery:", isPasswordRecovery);
-    console.log("=======================");
-  }, [user, profile, loading, isPasswordRecovery]);
+  const isOnResetPasswordPage = location.pathname === "/reset-password";
 
   if (loading) {
-    console.log("⏳ AUTH LOADING - Showing spinner");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -74,12 +60,7 @@ const AppRoutes = () => {
     );
   }
 
-  console.log("👤 User authentication status:", !!user);
-
-  const isOnResetPasswordPage = location.pathname === "/reset-password";
-
   if (!user) {
-    console.log("🚫 NO USER - Showing auth routes");
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -91,8 +72,6 @@ const AppRoutes = () => {
       </Routes>
     );
   }
-
-  console.log("✅ USER AUTHENTICATED - Role:", profile?.role);
 
   const getDefaultRedirect = () => {
     switch (profile?.role) {
@@ -109,16 +88,11 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      {/* Reset password route - ALWAYS accessible, even when authenticated */}
       <Route path="/reset-password" element={<ResetPassword />} />
-      
-      {/* Dashboard routes based on role */}
       {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
       {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
       {!profile?.role && <Route path="/tenant/*" element={<TenantDashboard />} />}
-      
-      {/* Admin sync codes page */}
       <Route path="/admin/sync-codes" element={
         profile?.role === 'admin' || profile?.role === 'contractor' ? (
           <SyncCodesPage />
@@ -126,27 +100,30 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      
-      {/* Auth routes - redirect authenticated users to their dashboard unless on reset-password or during password recovery */}
       <Route path="/auth" element={
-        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+        (isOnResetPasswordPage || isPasswordRecovery)
+          ? <ResetPassword />
+          : <Navigate to={getDefaultRedirect()} replace />
       } />
       <Route path="/signup-contractor" element={
-        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+        (isOnResetPasswordPage || isPasswordRecovery)
+          ? <ResetPassword />
+          : <Navigate to={getDefaultRedirect()} replace />
       } />
       <Route path="/login-contractor" element={
-        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+        (isOnResetPasswordPage || isPasswordRecovery)
+          ? <ResetPassword />
+          : <Navigate to={getDefaultRedirect()} replace />
       } />
-      <Route path="/forgot-password" element={
-        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
-      } />
-      
-      {/* Default redirects - don't redirect if on reset-password page or during password recovery */}
       <Route path="/" element={
-        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+        (isOnResetPasswordPage || isPasswordRecovery)
+          ? <ResetPassword />
+          : <Navigate to={getDefaultRedirect()} replace />
       } />
       <Route path="*" element={
-        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+        (isOnResetPasswordPage || isPasswordRecovery)
+          ? <ResetPassword />
+          : <Navigate to={getDefaultRedirect()} replace />
       } />
     </Routes>
   );
