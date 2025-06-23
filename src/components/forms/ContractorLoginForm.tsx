@@ -67,6 +67,15 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
+          
+          <div className="text-right mt-2">
+            <Link 
+              to="/forgot-password" 
+              className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
+            >
+              שכחתי את הסיסמה
+            </Link>
+          </div>
         </div>
       </div>
 
