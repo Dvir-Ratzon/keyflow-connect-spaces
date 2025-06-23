@@ -37,6 +37,7 @@ const AppRoutes = () => {
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      console.log("Auth event:", event);
       if (event === "PASSWORD_RECOVERY") {
         setIsPasswordRecovery(true);
       } else if (event === "SIGNED_OUT") {
@@ -49,7 +50,7 @@ const AppRoutes = () => {
     };
   }, []);
 
-  const isOnResetPasswordPage = location.pathname === "/reset-password";
+  const isOnResetPasswordPage = window.location.href.includes("/reset-password") || isPasswordRecovery;
 
   if (loading) {
     return (
@@ -59,7 +60,7 @@ const AppRoutes = () => {
     );
   }
 
-  if (!user && !isPasswordRecovery && !isOnResetPasswordPage) {
+  if (!user && !isPasswordRecovery) {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -99,31 +100,7 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      <Route path="/auth" element={
-        (isOnResetPasswordPage || isPasswordRecovery)
-          ? <ResetPassword />
-          : <Navigate to={getDefaultRedirect()} replace />
-      } />
-      <Route path="/signup-contractor" element={
-        (isOnResetPasswordPage || isPasswordRecovery)
-          ? <ResetPassword />
-          : <Navigate to={getDefaultRedirect()} replace />
-      } />
-      <Route path="/login-contractor" element={
-        (isOnResetPasswordPage || isPasswordRecovery)
-          ? <ResetPassword />
-          : <Navigate to={getDefaultRedirect()} replace />
-      } />
-      <Route path="/" element={
-        (isOnResetPasswordPage || isPasswordRecovery)
-          ? <ResetPassword />
-          : <Navigate to={getDefaultRedirect()} replace />
-      } />
-      <Route path="*" element={
-        (isOnResetPasswordPage || isPasswordRecovery)
-          ? <ResetPassword />
-          : <Navigate to={getDefaultRedirect()} replace />
-      } />
+      <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
   );
 };
