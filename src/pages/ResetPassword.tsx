@@ -28,25 +28,32 @@ const ResetPassword = () => {
         console.log('Reset password page loaded');
         console.log('Current URL:', window.location.href);
         console.log('Hash:', window.location.hash);
+        console.log('Search params:', window.location.search);
         
-        // Parse tokens from URL hash - Supabase sends both access_token and refresh_token
+        // Parse tokens from URL - Supabase can send either in hash or search params
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        const access_token = hashParams.get('access_token');
-        const refresh_token = hashParams.get('refresh_token') || '';
-        const token_type = hashParams.get('token_type');
-        const type = hashParams.get('type');
+        const searchParams = new URLSearchParams(window.location.search);
+        
+        // Try to get token from either location
+        const access_token = hashParams.get('access_token') || searchParams.get('access_token');
+        const refresh_token = hashParams.get('refresh_token') || searchParams.get('refresh_token') || '';
+        const token = hashParams.get('token') || searchParams.get('token');
+        const type = hashParams.get('type') || searchParams.get('type');
         
         console.log('Access token found:', !!access_token);
+        console.log('Token found:', !!token);
         console.log('Refresh token found:', !!refresh_token);
-        console.log('Token type:', token_type);
         console.log('Type:', type);
 
-        if (access_token && type === 'recovery') {
+        // Handle both token formats
+        let finalAccessToken = access_token || token;
+        
+        if (finalAccessToken && type === 'recovery') {
           console.log('Setting session with recovery tokens...');
           
           // Set the session with the tokens from the email link
           const { data, error } = await supabase.auth.setSession({
-            access_token,
+            access_token: finalAccessToken,
             refresh_token
           });
 
@@ -68,6 +75,7 @@ const ResetPassword = () => {
           }
         } else {
           console.log('No valid recovery tokens found in URL');
+          console.log('Available params:', { access_token, token, type });
           setError('קישור איפוס הסיסמה לא תקין או חסר');
         }
       } catch (err) {

@@ -42,14 +42,9 @@ const AppRoutes = () => {
     console.log("=======================");
   }, [user, profile, loading]);
 
-  // Handle reset password route - always allow access
+  // Always allow access to reset password page - regardless of auth state
   if (window.location.pathname === '/reset-password') {
-    return (
-      <Routes>
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<Navigate to="/reset-password" replace />} />
-      </Routes>
-    );
+    return <ResetPassword />;
   }
 
   // Show loading state while auth is initializing
