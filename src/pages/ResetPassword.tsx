@@ -18,39 +18,58 @@ const ResetPassword = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check if we have an access token in the URL hash
-    const hash = window.location.hash;
-    const urlParams = new URLSearchParams(window.location.search);
-    
-    console.log('ResetPassword - Hash:', hash);
-    console.log('ResetPassword - Search:', window.location.search);
-    
-    // Check for access token in hash or recovery type in search params
-    const hasAccessToken = hash.includes('access_token=');
-    const isRecoveryType = urlParams.get('type') === 'recovery';
-    
-    if (hasAccessToken || isRecoveryType) {
-      console.log('Token found, setting hasToken to true');
-      setHasToken(true);
+    const handlePasswordRecovery = async () => {
+      // Check URL parameters for recovery token
+      const urlParams = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
       
-      if (hasAccessToken) {
-        // Extract tokens from hash and set them in the session
+      console.log('URL search params:', window.location.search);
+      console.log('URL hash:', hash);
+      
+      // Check for access_token in hash
+      if (hash.includes('access_token=')) {
+        console.log('Found access token in hash');
         const hashParams = new URLSearchParams(hash.substring(1));
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
+        const type = hashParams.get('type');
         
-        if (accessToken) {
-          console.log('Setting session with tokens');
-          supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken || '',
-          });
+        console.log('Token type:', type);
+        console.log('Access token exists:', !!accessToken);
+        
+        if (accessToken && type === 'recovery') {
+          try {
+            // Set the session with the recovery tokens
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken || '',
+            });
+            
+            if (error) {
+              console.error('Session error:', error);
+              setError('הקישור אינו תקין או שפג תוקפו');
+            } else {
+              console.log('Session set successfully:', data);
+              setHasToken(true);
+            }
+          } catch (err) {
+            console.error('Error setting session:', err);
+            setError('הקישור אינו תקין או שפג תוקפו');
+          }
         }
       }
-    } else {
-      console.log('No recovery token found');
-      setError('הקישור אינו תקין או שפג תוקפו');
-    }
+      // Check for type=recovery in search params
+      else if (urlParams.get('type') === 'recovery') {
+        console.log('Found recovery type in search params');
+        setHasToken(true);
+      }
+      else {
+        console.log('No recovery token found');
+        setError('הקישור אינו תקין או שפג תוקפו');
+      }
+    };
+
+    handlePasswordRecovery();
   }, []);
 
   const handleReset = async (e: React.FormEvent) => {
@@ -75,6 +94,7 @@ const ResetPassword = () => {
     setError('');
 
     try {
+      console.log('Updating password...');
       const { error } = await supabase.auth.updateUser({ 
         password: newPassword 
       });
@@ -88,10 +108,11 @@ const ResetPassword = () => {
         }
         toast.error('שגיאה באיפוס הסיסמה');
       } else {
+        console.log('Password updated successfully');
         setSuccess(true);
         toast.success('הסיסמה אופסה בהצלחה');
         
-        // Clear URL hash
+        // Clear URL hash and search params
         window.history.replaceState({}, document.title, window.location.pathname);
         
         // Redirect to login after 3 seconds
