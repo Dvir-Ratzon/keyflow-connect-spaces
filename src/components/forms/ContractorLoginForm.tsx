@@ -6,8 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 
 interface ContractorLoginFormProps {
   onSubmit: (data: { email: string; password: string }) => Promise<void>;
@@ -19,37 +17,10 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSubmit({ email, password });
-  };
-
-  const handleForgotPassword = async () => {
-    if (!email.trim()) {
-      toast.error('אנא הכנס כתובת דוא"ל קודם');
-      return;
-    }
-
-    setResetLoading(true);
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`
-      });
-
-      if (error) {
-        toast.error('שגיאה בשליחת קישור איפוס הסיסמה');
-        console.error('Reset password error:', error);
-      } else {
-        toast.success('קישור לאיפוס סיסמה נשלח לכתובת האימייל שלך');
-      }
-    } catch (err) {
-      toast.error('שגיאה בלתי צפויה');
-      console.error('Unexpected error:', err);
-    } finally {
-      setResetLoading(false);
-    }
   };
 
   return (
@@ -114,14 +85,12 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
       </Button>
 
       <div className="text-center">
-        <button
-          type="button"
-          onClick={handleForgotPassword}
-          disabled={resetLoading}
+        <Link
+          to="/forgot-password?type=contractor"
           className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
         >
-          {resetLoading ? 'שולח...' : 'שכחתי סיסמה'}
-        </button>
+          שכחתי סיסמה
+        </Link>
       </div>
     </form>
   );

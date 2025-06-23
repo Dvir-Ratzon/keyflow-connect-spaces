@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,13 +8,15 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { ArrowRight, Mail } from 'lucide-react';
+import { User, Wrench, ArrowRight } from 'lucide-react';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [searchParams] = useSearchParams();
+  const userType = searchParams.get('type') || 'tenant';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,8 +29,13 @@ const ForgotPassword = () => {
     setError('');
 
     try {
+      // Use the current domain with the correct reset password path
+      const redirectTo = `${window.location.origin}/reset-password?type=${userType}`;
+
+      console.log('Sending reset password email with redirectTo:', redirectTo);
+
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password'
+        redirectTo
       });
 
       if (error) {
@@ -46,18 +53,22 @@ const ForgotPassword = () => {
     }
   };
 
+  const Icon = userType === 'contractor' ? Wrench : User;
+  const backLink = userType === 'contractor' ? '/login-contractor' : '/auth';
+  const pageTitle = userType === 'contractor' ? 'קבלנים' : 'דיירים';
+
   if (sent) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="flex items-center justify-center mb-6">
-              <div className="p-4 rounded-2xl shadow-lg bg-green-500">
-                <Mail className="h-10 w-10 text-white" />
+              <div className={`p-4 rounded-2xl shadow-lg ${userType === 'contractor' ? 'bg-blue-500' : 'bg-green-500'}`}>
+                <Icon className="h-10 w-10 text-white" />
               </div>
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">הודעה נשלחה</h1>
-            <p className="text-gray-600">KeyFlow</p>
+            <p className="text-gray-600">{pageTitle}</p>
           </div>
           
           <Card className="shadow-xl border-0 bg-white">
@@ -77,7 +88,7 @@ const ForgotPassword = () => {
                 </p>
               </div>
               
-              <Link to="/auth">
+              <Link to={backLink}>
                 <Button className="w-full" variant="outline">
                   <ArrowRight className="w-4 h-4 ml-2" />
                   חזור לעמוד ההתחברות
@@ -95,12 +106,12 @@ const ForgotPassword = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-6">
-            <div className="p-4 rounded-2xl shadow-lg bg-blue-500">
-              <Mail className="h-10 w-10 text-white" />
+            <div className={`p-4 rounded-2xl shadow-lg ${userType === 'contractor' ? 'bg-blue-500' : 'bg-green-500'}`}>
+              <Icon className="h-10 w-10 text-white" />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">שכחת סיסמה?</h1>
-          <p className="text-gray-600">KeyFlow</p>
+          <p className="text-gray-600">{pageTitle}</p>
           <p className="text-sm text-gray-500 mt-1">
             אנא הזן את כתובת האימייל שלך ונשלח לך קישור לאיפוס הסיסמה
           </p>
@@ -119,7 +130,7 @@ const ForgotPassword = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
+                  className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
                   placeholder="example@email.com"
                   disabled={loading}
                   dir="rtl"
@@ -134,7 +145,11 @@ const ForgotPassword = () => {
 
               <Button 
                 type="submit" 
-                className="w-full h-12 text-white font-medium rounded-lg bg-blue-500 hover:bg-blue-600"
+                className={`w-full h-12 text-white font-medium rounded-lg ${
+                  userType === 'contractor' 
+                    ? 'bg-blue-500 hover:bg-blue-600' 
+                    : 'bg-green-500 hover:bg-green-600'
+                }`}
                 disabled={loading}
               >
                 {loading ? 'שולח...' : 'שלח קישור לאיפוס'}
@@ -142,7 +157,7 @@ const ForgotPassword = () => {
 
               <div className="text-center">
                 <Link 
-                  to="/auth"
+                  to={backLink}
                   className="text-sm text-gray-500 hover:text-gray-700 underline"
                 >
                   חזור לעמוד ההתחברות

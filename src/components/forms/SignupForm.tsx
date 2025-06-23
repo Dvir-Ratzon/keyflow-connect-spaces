@@ -28,7 +28,6 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [fullName, setFullName] = useState('');
   const [projectCode, setProjectCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,27 +47,22 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      toast.error('אנא הכנס כתובת דוא"ל קודם');
+      toast.error('אנא הכנס כתובת דוא"ל');
       return;
     }
 
-    setResetLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`
+        redirectTo: `${window.location.origin}/auth`,
       });
 
       if (error) {
-        toast.error('שגיאה בשליחת קישור איפוס הסיסמה');
-        console.error('Reset password error:', error);
+        toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
       } else {
-        toast.success('קישור לאיפוס סיסמה נשלח לכתובת האימייל שלך');
+        toast.success('הודעת איפוס סיסמה נשלחה לדוא"ל שלך');
       }
     } catch (err) {
-      toast.error('שגיאה בלתי צפויה');
-      console.error('Unexpected error:', err);
-    } finally {
-      setResetLoading(false);
+      toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
     }
   };
 
@@ -169,24 +163,13 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         {loading ? 'נרשם...' : 'התחבר כדייר'}
       </Button>
 
-      <div className="text-center space-y-3">
-        <button
-          type="button"
-          onClick={handleForgotPassword}
-          disabled={resetLoading}
-          className="text-sm text-gray-500 hover:text-gray-700 underline"
+      <div className="text-center">
+        <Link 
+          to="/signup-contractor" 
+          className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
         >
-          {resetLoading ? 'שולח...' : 'שכחתי סיסמה'}
-        </button>
-        
-        <div>
-          <Link 
-            to="/signup-contractor" 
-            className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
-          >
-            אתה קבלן? לחץ כאן להרשמה
-          </Link>
-        </div>
+          אתה קבלן? לחץ כאן להרשמה
+        </Link>
       </div>
     </form>
   );
