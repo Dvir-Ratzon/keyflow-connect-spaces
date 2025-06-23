@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { KeyRound } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
@@ -37,45 +37,59 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4" dir="rtl">
-      <Card className="w-full max-w-md">
-        <div className="text-center pt-6 pb-4">
-          <div className="flex items-center justify-center mb-4">
-            <div className="bg-blue-600 p-3 rounded-lg">
-              <KeyRound className="h-8 w-8 text-white" />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
+      <div className="w-full max-w-md">
+        {/* Header with logo and title */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-6">
+            <div className="bg-green-500 p-4 rounded-2xl shadow-lg">
+              <User className="h-10 w-10 text-white" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">KeyFlow</h1>
-          <p className="text-sm text-gray-600 mt-2">
-            מערכת ניהול נכסים לקבלנים ודיירים
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
+          <p className="text-gray-600">דיירים</p>
+          <p className="text-sm text-gray-500 mt-1">
+            התחבר לחשבון הדייר שלך
           </p>
         </div>
         
-        <CardContent>
-          <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="login">התחברות</TabsTrigger>
-              <TabsTrigger value="signup">הרשמה</TabsTrigger>
-            </TabsList>
+        <Card className="shadow-xl border-0 bg-white">
+          <CardContent className="p-8">
+            <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
+              <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
+                <TabsTrigger 
+                  value="login" 
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  התחברות
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="signup"
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  הרשמה
+                </TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="login">
-              <LoginForm 
-                onSubmit={onLoginSubmit}
-                loading={loading || isSubmitting}
-                error={error}
-              />
-            </TabsContent>
+              <TabsContent value="login">
+                <LoginForm 
+                  onSubmit={onLoginSubmit}
+                  loading={loading || isSubmitting}
+                  error={error}
+                />
+              </TabsContent>
 
-            <TabsContent value="signup">
-              <SignupForm 
-                onSubmit={onSignupSubmit}
-                loading={loading || isSubmitting}
-                error={error}
-              />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+              <TabsContent value="signup">
+                <SignupForm 
+                  onSubmit={onSignupSubmit}
+                  loading={loading || isSubmitting}
+                  error={error}
+                />
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { Eye, EyeOff } from 'lucide-react';
 
 interface SignupFormProps {
   onSubmit: (data: {
@@ -26,9 +27,14 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [projectCode, setProjectCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!fullName.trim() || !email.trim() || !password.trim() || !projectCode.trim()) {
+      toast.error('נא למלא את כל השדות');
+      return;
+    }
     await onSubmit({
       email,
       password,
@@ -61,77 +67,79 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">ברוך הבא! הירשם כדייר</h2>
-        <p className="text-sm text-gray-600">צור חשבון חדש במערכת</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="fullName" className="text-right block">שם מלא</Label>
+          <Label htmlFor="fullName" className="text-right block text-sm font-medium text-gray-700">
+            שם מלא
+          </Label>
           <Input
             id="fullName"
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            className="text-right"
-            placeholder="שם פרטי ומשפחה"
+            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500"
+            placeholder="הקלד את השם שלך כאן..."
             disabled={loading}
             dir="rtl"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-right block">דוא"ל</Label>
+          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700">
+            כתובת אימייל
+          </Label>
           <Input
             id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="text-right"
-            placeholder="example@email.com"
+            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500"
+            placeholder="הקלד את האימייל שלך כאן..."
             disabled={loading}
             dir="rtl"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password" className="text-right block">סיסמה</Label>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="text-right"
-            placeholder="••••••••"
-            disabled={loading}
-            dir="rtl"
-          />
-          <div className="text-left">
+          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
+            סיסמה
+          </Label>
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10"
+              placeholder="הקלד את הסיסמה שלך כאן..."
+              disabled={loading}
+              dir="rtl"
+            />
             <button
               type="button"
-              onClick={handleForgotPassword}
-              className="text-sm text-blue-600 hover:text-blue-500 underline"
-              disabled={loading}
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
-              שכחתי סיסמה?
+              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="projectCode" className="text-right block">קוד פרויקט *</Label>
+          <Label htmlFor="projectCode" className="text-right block text-sm font-medium text-gray-700">
+            קוד פרויקט *
+          </Label>
           <Input
             id="projectCode"
             type="text"
             value={projectCode}
             onChange={(e) => setProjectCode(e.target.value.toUpperCase())}
             required
-            className="text-right font-mono text-center tracking-widest"
+            className="text-center h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 font-mono tracking-widest"
             placeholder="ABC123"
             maxLength={6}
             disabled={loading}
@@ -139,29 +147,36 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           />
           <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
         </div>
+      </div>
 
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription className="text-right">{error}</AlertDescription>
-          </Alert>
-        )}
+      {error && (
+        <Alert variant="destructive" className="text-right">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'נרשם...' : 'הירשם'}
-        </Button>
-      </form>
+      <Button 
+        type="submit" 
+        className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg" 
+        disabled={loading}
+      >
+        {loading ? 'נרשם...' : 'התחבר כדייר'}
+      </Button>
 
-      <div className="mt-4 text-center">
+      <div className="text-center">
         <p className="text-sm text-gray-600">
-          קבלן? 
-          <Link 
-            to="/signup-contractor" 
-            className="text-blue-600 hover:text-blue-500 underline mr-1"
-          >
-            לחץ כאן להרשמה
-          </Link>
+          עדיין אין לך חשבון?
         </p>
       </div>
-    </div>
+
+      <div className="text-center">
+        <Link 
+          to="/signup-contractor" 
+          className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
+        >
+          הירשם כאן
+        </Link>
+      </div>
+    </form>
   );
 };
