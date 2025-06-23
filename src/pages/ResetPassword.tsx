@@ -32,12 +32,12 @@ const ResetPassword = () => {
         // Parse tokens from URL hash
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const access_token = hashParams.get('access_token');
-        const refresh_token = hashParams.get('refresh_token');
+        const refresh_token = hashParams.get('refresh_token') || '';
         
         console.log('Access token found:', !!access_token);
         console.log('Refresh token found:', !!refresh_token);
 
-        if (access_token && refresh_token) {
+        if (access_token) {
           // Set the session with the tokens from the email link
           const { data, error } = await supabase.auth.setSession({
             access_token,
