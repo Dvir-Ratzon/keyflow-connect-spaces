@@ -29,21 +29,24 @@ const ForgotPassword = () => {
     setError('');
 
     try {
-      const redirectTo = userType === 'contractor' 
-        ? `${window.location.origin}/reset-password?type=contractor`
-        : `${window.location.origin}/reset-password?type=tenant`;
+      // Use the exact URL you configured in Supabase
+      const redirectTo = `https://keyflow-connect-spaces.lovable.app/reset-password?type=${userType}`;
+
+      console.log('Sending reset email with redirectTo:', redirectTo);
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo
       });
 
       if (error) {
+        console.error('Reset password error:', error);
         setError('שגיאה בשליחת הודעת איפוס סיסמה');
       } else {
         setSent(true);
         toast.success('הודעת איפוס סיסמה נשלחה לדוא"ל שלך');
       }
     } catch (err) {
+      console.error('Unexpected error:', err);
       setError('שגיאה בשליחת הודעת איפוס סיסמה');
     } finally {
       setLoading(false);
