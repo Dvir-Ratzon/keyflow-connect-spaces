@@ -26,8 +26,11 @@ const ResetPassword = () => {
   useEffect(() => {
     const handlePasswordReset = async () => {
       try {
+        console.log('Reset password page loaded');
         console.log('Current URL:', window.location.href);
         console.log('Hash:', window.location.hash);
+        console.log('Search params:', window.location.search);
+        console.log('User type from params:', userType);
         
         // Parse tokens from URL hash
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
@@ -38,6 +41,7 @@ const ResetPassword = () => {
         console.log('Refresh token found:', !!refresh_token);
 
         if (access_token) {
+          console.log('Setting session with tokens...');
           // Set the session with the tokens from the email link
           const { data, error } = await supabase.auth.setSession({
             access_token,
@@ -52,6 +56,7 @@ const ResetPassword = () => {
             setIsValidSession(true);
           }
         } else {
+          console.log('No access token found in URL');
           setError('קישור איפוס הסיסמה לא תקין');
         }
       } catch (err) {
@@ -63,7 +68,7 @@ const ResetPassword = () => {
     };
 
     handlePasswordReset();
-  }, []);
+  }, [userType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,6 +92,7 @@ const ResetPassword = () => {
     setError('');
 
     try {
+      console.log('Updating user password...');
       const { error } = await supabase.auth.updateUser({
         password: password
       });
@@ -95,10 +101,13 @@ const ResetPassword = () => {
         setError('שגיאה בעדכון הסיסמה');
         console.error('Password update error:', error);
       } else {
+        console.log('Password updated successfully');
         toast.success('הסיסמה עודכנה בהצלחה!');
         
-        // Redirect to appropriate login page
+        // Redirect to appropriate login page based on user type
         const redirectTo = userType === 'contractor' ? '/login-contractor' : '/auth';
+        console.log('Redirecting to:', redirectTo);
+        
         setTimeout(() => {
           navigate(redirectTo);
         }, 1500);

@@ -60,21 +60,6 @@ const AppRoutes = () => {
     );
   }
 
-  // Redirect authenticated users to appropriate dashboard
-  const getDashboardRoutes = () => {
-    console.log("Determining dashboard for role:", profile?.role);
-    switch (profile?.role) {
-      case 'contractor':
-        return <Route path="/contractor/*" element={<ContractorDashboard />} />;
-      case 'tenant':
-        return <Route path="/tenant/*" element={<TenantDashboard />} />;
-      case 'admin':
-        return <Route path="/admin/*" element={<AdminDashboard />} />;
-      default:
-        return <Route path="/tenant/*" element={<TenantDashboard />} />;
-    }
-  };
-
   // Determine the default redirect based on role
   const getDefaultRedirect = () => {
     switch (profile?.role) {
@@ -91,7 +76,13 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      {getDashboardRoutes()}
+      {/* Dashboard routes based on role */}
+      {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
+      {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
+      {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
+      {!profile?.role && <Route path="/tenant/*" element={<TenantDashboard />} />}
+      
+      {/* Admin sync codes page */}
       <Route path="/admin/sync-codes" element={
         profile?.role === 'admin' || profile?.role === 'contractor' ? (
           <SyncCodesPage />
@@ -99,11 +90,17 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
+      
+      {/* Auth routes - redirect authenticated users to their dashboard */}
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/reset-password" element={<Navigate to={getDefaultRedirect()} replace />} />
+      
+      {/* Reset password - allow access even for authenticated users */}
+      <Route path="/reset-password" element={<ResetPassword />} />
+      
+      {/* Default redirects */}
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
