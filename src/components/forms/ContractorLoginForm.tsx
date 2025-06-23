@@ -86,10 +86,10 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
 
       <div className="text-center">
         <Link
-          to="/forgot-password"
+          to="/forgot-password?type=contractor"
           className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
         >
-          שכחתי את הסיסמה
+          שכחתי סיסמה
         </Link>
       </div>
     </form>

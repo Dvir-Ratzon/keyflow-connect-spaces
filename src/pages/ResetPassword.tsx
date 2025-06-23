@@ -1,6 +1,5 @@
-
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { User, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { User, Wrench, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 const ResetPassword = () => {
   const [password, setPassword] = useState('');
@@ -19,25 +18,36 @@ const ResetPassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
   const [sessionLoading, setSessionLoading] = useState(true);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const userType = searchParams.get('type') || 'tenant';
 
   useEffect(() => {
     const handlePasswordReset = async () => {
       try {
+        console.log('=== RESET PASSWORD DEBUG ===');
         console.log('Reset password page loaded');
         console.log('Current URL:', window.location.href);
+        console.log('Hash:', window.location.hash);
+        console.log('Search params:', window.location.search);
+        console.log('User type from params:', userType);
+        console.log('Full search params object:', Object.fromEntries(searchParams.entries()));
         
         // Parse tokens from URL hash
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const access_token = hashParams.get('access_token');
         const refresh_token = hashParams.get('refresh_token') || '';
-        const type = hashParams.get('type');
+        const token_type = hashParams.get('token_type');
+        const expires_in = hashParams.get('expires_in');
         
+        console.log('Hash params:', Object.fromEntries(hashParams.entries()));
         console.log('Access token found:', !!access_token);
-        console.log('Type:', type);
+        console.log('Refresh token found:', !!refresh_token);
+        console.log('Token type:', token_type);
+        console.log('Expires in:', expires_in);
 
-        if (access_token && type === 'recovery') {
-          console.log('Setting session with recovery tokens...');
+        if (access_token) {
+          console.log('Setting session with tokens...');
           // Set the session with the tokens from the email link
           const { data, error } = await supabase.auth.setSession({
             access_token,
@@ -52,8 +62,18 @@ const ResetPassword = () => {
             setIsValidSession(true);
           }
         } else {
-          console.log('No valid recovery tokens found');
-          setError('קישור איפוס הסיסמה לא תקין');
+          console.log('No access token found in URL');
+          console.log('Checking for existing session...');
+          
+          // Check if there's already a valid session
+          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+          if (session && !sessionError) {
+            console.log('Found existing session:', session);
+            setIsValidSession(true);
+          } else {
+            console.log('No valid session found');
+            setError('קישור איפוס הסיסמה לא תקין');
+          }
         }
       } catch (err) {
         console.error('Error in handlePasswordReset:', err);
@@ -64,7 +84,7 @@ const ResetPassword = () => {
     };
 
     handlePasswordReset();
-  }, []);
+  }, [userType, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,9 +120,12 @@ const ResetPassword = () => {
         console.log('Password updated successfully');
         toast.success('הסיסמה עודכנה בהצלחה!');
         
-        // Redirect to login page after successful reset
+        // Redirect to appropriate login page based on user type
+        const redirectTo = userType === 'contractor' ? '/login-contractor' : '/auth';
+        console.log('Redirecting to:', redirectTo);
+        
         setTimeout(() => {
-          navigate('/auth');
+          navigate(redirectTo);
         }, 1500);
       }
     } catch (err) {
@@ -113,11 +136,15 @@ const ResetPassword = () => {
     }
   };
 
+  const Icon = userType === 'contractor' ? Wrench : User;
+  const backLink = userType === 'contractor' ? '/login-contractor' : '/auth';
+  const pageTitle = userType === 'contractor' ? 'קבלנים' : 'דיירים';
+
   if (sessionLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">טוען...</p>
         </div>
       </div>
@@ -143,14 +170,12 @@ const ResetPassword = () => {
                 </p>
               </div>
               
-              <Button 
-                onClick={() => navigate('/auth')}
-                className="w-full" 
-                variant="outline"
-              >
-                <ArrowRight className="w-4 h-4 ml-2" />
-                חזור לעמוד ההתחברות
-              </Button>
+              <Link to={backLink}>
+                <Button className="w-full" variant="outline">
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                  חזור לעמוד ההתחברות
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </div>
@@ -163,12 +188,12 @@ const ResetPassword = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-6">
-            <div className="bg-green-500 p-4 rounded-2xl shadow-lg">
-              <User className="h-10 w-10 text-white" />
+            <div className={`p-4 rounded-2xl shadow-lg ${userType === 'contractor' ? 'bg-blue-500' : 'bg-green-500'}`}>
+              <Icon className="h-10 w-10 text-white" />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
-          <p className="text-gray-600">KeyFlow</p>
+          <p className="text-gray-600">{pageTitle}</p>
           <p className="text-sm text-gray-500 mt-1">
             הכנס סיסמה חדשה לחשבון שלך
           </p>
@@ -205,7 +230,7 @@ const ResetPassword = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword" className="text-right block text-sm font-medium text-gray-700">
-                  אישור סיסמה
+                  אימוד סיסמה
                 </Label>
                 <div className="relative">
                   <Input
@@ -237,21 +262,23 @@ const ResetPassword = () => {
 
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
+                className={`w-full h-12 text-white font-medium rounded-lg ${
+                  userType === 'contractor' 
+                    ? 'bg-blue-500 hover:bg-blue-600' 
+                    : 'bg-green-500 hover:bg-green-600'
+                }`}
                 disabled={loading}
               >
                 {loading ? 'מעדכן...' : 'עדכן סיסמה'}
               </Button>
 
               <div className="text-center">
-                <Button 
-                  type="button"
-                  onClick={() => navigate('/auth')}
-                  variant="link"
-                  className="text-sm text-gray-500 hover:text-gray-700"
+                <Link 
+                  to={backLink}
+                  className="text-sm text-gray-500 hover:text-gray-700 underline"
                 >
                   חזור לעמוד ההתחברות
-                </Button>
+                </Link>
               </div>
             </form>
           </CardContent>
