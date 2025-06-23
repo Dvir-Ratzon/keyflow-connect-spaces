@@ -83,15 +83,6 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
       >
         {loading ? 'מתחבר...' : 'התחבר כקבלן'}
       </Button>
-
-      <div className="text-center">
-        <Link
-          to="/forgot-password?type=contractor"
-          className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
-        >
-          שכחתי סיסמה
-        </Link>
-      </div>
     </form>
   );
 };

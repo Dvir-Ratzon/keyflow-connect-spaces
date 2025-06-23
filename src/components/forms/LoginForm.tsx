@@ -84,14 +84,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
         {loading ? 'מתחבר...' : 'התחבר כדייר'}
       </Button>
 
-      <div className="text-center space-y-3">
-        <Link
-          to="/forgot-password?type=tenant"
-          className="text-sm text-gray-500 hover:text-gray-700 underline block"
-        >
-          שכחתי סיסמה
-        </Link>
-        
+      <div className="text-center">
         <Link 
           to="/login-contractor" 
           className="text-sm text-green-600 hover:text-green-500 underline font-medium block"
