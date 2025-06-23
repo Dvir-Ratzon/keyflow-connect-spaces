@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -62,7 +61,6 @@ const Auth = () => {
             project_code: data.projectCode,
             unit_number: data.unitNumber,
           },
-          emailRedirectTo: `${window.location.origin}/auth`
         }
       });
 

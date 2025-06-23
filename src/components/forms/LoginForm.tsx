@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface LoginFormProps {
   onSubmit: (data: { email: string; password: string }) => Promise<void>;
@@ -17,10 +19,37 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSubmit({ email, password });
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      toast.error('אנא הכנס כתובת דוא"ל קודם');
+      return;
+    }
+
+    setResetLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`
+      });
+
+      if (error) {
+        toast.error('שגיאה בשליחת קישור איפוס הסיסמה');
+        console.error('Reset password error:', error);
+      } else {
+        toast.success('קישור לאיפוס סיסמה נשלח לכתובת האימייל שלך');
+      }
+    } catch (err) {
+      toast.error('שגיאה בלתי צפויה');
+      console.error('Unexpected error:', err);
+    } finally {
+      setResetLoading(false);
+    }
   };
 
   return (
@@ -85,12 +114,14 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
       </Button>
 
       <div className="text-center space-y-3">
-        <Link
-          to="/forgot-password?type=tenant"
-          className="text-sm text-gray-500 hover:text-gray-700 underline block"
+        <button
+          type="button"
+          onClick={handleForgotPassword}
+          disabled={resetLoading}
+          className="text-sm text-gray-500 hover:text-gray-700 underline block w-full"
         >
-          שכחתי סיסמה
-        </Link>
+          {resetLoading ? 'שולח...' : 'שכחתי סיסמה'}
+        </button>
         
         <Link 
           to="/login-contractor" 
