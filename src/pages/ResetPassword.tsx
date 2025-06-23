@@ -17,81 +17,62 @@ const ResetPassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [sessionSet, setSessionSet] = useState(false);
+  const [isReady, setIsReady] = useState(false);
   const [isValidating, setIsValidating] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const setSession = async () => {
+    const handleAuthRecovery = async () => {
       try {
-        console.log('Current URL:', window.location.href);
-        console.log('Hash:', window.location.hash);
-        console.log('Search:', window.location.search);
-
-        // Get tokens from URL hash (primary method)
-        const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
-        const type = hashParams.get('type');
-
-        // Also check URL search params as fallback
-        const urlParams = new URLSearchParams(window.location.search);
-        const accessTokenFromParams = urlParams.get('access_token');
-        const refreshTokenFromParams = urlParams.get('refresh_token');
-        const typeFromParams = urlParams.get('type');
-
-        const token = accessToken || accessTokenFromParams;
-        const refresh = refreshToken || refreshTokenFromParams;
-        const tokenType = type || typeFromParams;
-
-        console.log('Token data:', { 
-          token: !!token, 
-          refresh: !!refresh, 
-          type: tokenType,
-          hasHash: !!window.location.hash,
-          hasSearch: !!window.location.search
-        });
-
-        // Check if this is a recovery type token
-        if (tokenType !== 'recovery') {
-          console.log('Invalid token type:', tokenType);
-          setError('קישור לא תקין. נא לבקש קישור איפוס חדש.');
+        console.log('Starting auth recovery check...');
+        
+        // Wait for auth state to be ready
+        const { data: { session } } = await supabase.auth.getSession();
+        console.log('Current session:', session);
+        
+        if (session?.user) {
+          console.log('User is authenticated, ready for password reset');
+          setIsReady(true);
           setIsValidating(false);
           return;
         }
 
-        if (token && refresh) {
-          console.log('Setting session with tokens...');
-          
-          const { data, error } = await supabase.auth.setSession({
-            access_token: token,
-            refresh_token: refresh
-          });
+        // Listen for auth state changes
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+          async (event, session) => {
+            console.log('Auth state change:', event, session?.user?.id);
+            
+            if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session?.user)) {
+              console.log('Password recovery event detected');
+              setIsReady(true);
+              setIsValidating(false);
+            } else if (event === 'SIGNED_OUT') {
+              console.log('User signed out');
+              setError('הקישור פג תוקף. נא לבקש קישור חדש.');
+              setIsValidating(false);
+            }
+          }
+        );
 
-          if (error) {
-            console.error('Error setting session:', error);
+        // Set a timeout to handle cases where no auth event occurs
+        setTimeout(() => {
+          if (!isReady) {
+            console.log('Timeout reached, no valid session found');
             setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
             setIsValidating(false);
-            return;
           }
+        }, 10000);
 
-          console.log('Session set successfully:', data);
-          setSessionSet(true);
-          setIsValidating(false);
-        } else {
-          console.error('Missing tokens in URL');
-          setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
-          setIsValidating(false);
-        }
+        return () => subscription.unsubscribe();
       } catch (err) {
-        console.error('Error in setSession:', err);
+        console.error('Error in auth recovery:', err);
         setError('שגיאה בטעינת הדף. נא לנסות שוב.');
         setIsValidating(false);
       }
     };
 
-    setSession();
-  }, []);
+    handleAuthRecovery();
+  }, [isReady]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,7 +132,7 @@ const ResetPassword = () => {
     );
   }
 
-  if (error && !sessionSet) {
+  if (error && !isReady) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
