@@ -99,11 +99,12 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
+      {/* Allow reset-password for authenticated users too */}
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/reset-password" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>

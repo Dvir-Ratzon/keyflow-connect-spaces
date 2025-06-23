@@ -29,18 +29,36 @@ const ResetPassword = () => {
     // Check for password recovery session
     const checkSession = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        console.log('Current session:', session);
+        console.log('Checking for recovery session...');
         
-        // Check if this is a password recovery session
-        if (session?.user) {
-          setValidToken(true);
-        } else {
-          // Check URL parameters for access_token and type=recovery
-          const accessToken = searchParams.get('access_token');
-          const type = searchParams.get('type');
+        // First check if there's an access token in the URL
+        const accessToken = searchParams.get('access_token');
+        const refreshToken = searchParams.get('refresh_token');
+        const type = searchParams.get('type');
+        
+        console.log('URL params:', { accessToken: accessToken ? 'present' : 'missing', refreshToken: refreshToken ? 'present' : 'missing', type });
+        
+        if (accessToken && refreshToken) {
+          console.log('Setting session from URL tokens...');
+          // Set the session using the tokens from URL
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
           
-          if (accessToken && type === 'recovery') {
+          if (error) {
+            console.error('Error setting session:', error);
+            setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
+          } else {
+            console.log('Session set successfully:', data);
+            setValidToken(true);
+          }
+        } else {
+          // Check if this is a password recovery session
+          const { data: { session } } = await supabase.auth.getSession();
+          console.log('Current session:', session);
+          
+          if (session?.user) {
             setValidToken(true);
           } else {
             setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
@@ -58,6 +76,8 @@ const ResetPassword = () => {
 
     // Listen for auth state changes during password recovery
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Auth state change event:', event, session?.user?.id);
+      
       if (event === 'PASSWORD_RECOVERY') {
         console.log('Password recovery event detected');
         setValidToken(true);
