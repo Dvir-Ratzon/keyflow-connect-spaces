@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -46,58 +45,88 @@ const ResetPassword = () => {
           type = searchParams.get('type');
         }
         
+        console.log('=== TOKEN DETAILS ===');
         console.log('Access token found:', !!access_token);
+        console.log('Access token length:', access_token?.length || 0);
+        console.log('Access token (first 20 chars):', access_token?.substring(0, 20) + '...');
         console.log('Refresh token found:', !!refresh_token);
+        console.log('Refresh token length:', refresh_token?.length || 0);
         console.log('Type:', type);
+        console.log('Current timestamp:', new Date().toISOString());
         
         if (access_token && type === 'recovery') {
+          console.log('=== ATTEMPTING SESSION SET ===');
           console.log('Setting session with recovery tokens...');
           
           // Set the session with the tokens from the email link
-          // Even if refresh_token is empty, try to proceed
           const { data, error } = await supabase.auth.setSession({
             access_token,
             refresh_token: refresh_token || ''
           });
 
+          console.log('=== SESSION SET RESPONSE ===');
+          console.log('Data:', data);
+          console.log('Error:', error);
+
           if (error) {
-            console.error('Error setting session:', error);
-            // Don't redirect - show user-friendly error message
-            if (error.message.includes('expired') || error.message.includes('invalid')) {
-              setError('הקישור לאיפוס הסיסמה פג תוקף או אינו תקין. אנא בקש קישור חדש.');
+            console.error('=== SESSION SET ERROR ===');
+            console.error('Error message:', error.message);
+            console.error('Error code:', error.status);
+            console.error('Full error:', error);
+            
+            // More specific error messages based on error type
+            if (error.message.includes('expired')) {
+              setError('הקישור לאיפוס הסיסמה פג תוקף. הקישורים תקפים לשעה אחת בלבד. אנא בקש קישור חדש.');
+            } else if (error.message.includes('invalid')) {
+              setError('הקישור לאיפוס הסיסמה אינו תקין. אנא בקש קישור חדש.');
+            } else if (error.message.includes('refresh_token')) {
+              setError('שגיאה בטוקן הרענון. אנא בקש קישור חדש לאיפוס הסיסמה.');
             } else {
-              setError('שגיאה בטעינת קישור איפוס הסיסמה. אנא נסה שוב או בקש קישור חדש.');
+              setError('שגיאה בטעינת קישור איפוס הסיסמה: ' + error.message);
             }
           } else {
-            console.log('Session set successfully:', data);
+            console.log('=== SESSION SET SUCCESS ===');
+            console.log('Session data:', data);
             
             // Verify the session was actually set
-            const { data: sessionData } = await supabase.auth.getSession();
+            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+            console.log('=== SESSION VERIFICATION ===');
+            console.log('Session verification data:', sessionData);
+            console.log('Session verification error:', sessionError);
+            
             if (sessionData.session) {
               console.log('Session verification successful');
+              console.log('User ID:', sessionData.session.user?.id);
+              console.log('User email:', sessionData.session.user?.email);
               setIsValidSession(true);
             } else {
-              console.error('Session verification failed');
+              console.error('Session verification failed - no session found');
               setError('שגיאה בבדיקת תוקף הקישור. אנא בקש קישור חדש לאיפוס הסיסמה.');
             }
           }
         } else {
-          console.log('No valid recovery tokens found in URL');
+          console.log('=== INVALID OR MISSING TOKENS ===');
           console.log('Available params - Hash:', Object.fromEntries(hashParams));
           console.log('Available params - Search:', Object.fromEntries(searchParams));
           
           if (!access_token) {
+            console.log('No access token found');
             setError('קישור איפוס הסיסמה אינו תקין או חסר פרטים. אנא בקש קישור חדש.');
           } else if (type !== 'recovery') {
+            console.log('Wrong type:', type);
             setError('סוג הקישור אינו תואם לאיפוס סיסמה. אנא בקש קישור חדש.');
           } else {
+            console.log('Unknown issue with tokens');
             setError('קישור איפוס הסיסמה לא תקין. אנא בקש קישור חדש.');
           }
         }
       } catch (err) {
+        console.error('=== UNEXPECTED ERROR ===');
         console.error('Error in handlePasswordReset:', err);
+        console.error('Error stack:', err instanceof Error ? err.stack : 'No stack trace');
         setError('שגיאה בטעינת עמוד איפוס הסיסמה. אנא רענן את הדף או בקש קישור חדש.');
       } finally {
+        console.log('=== RESET PASSWORD INIT COMPLETE ===');
         setSessionLoading(false);
       }
     };
@@ -127,11 +156,15 @@ const ResetPassword = () => {
     setError('');
 
     try {
+      console.log('=== PASSWORD UPDATE ATTEMPT ===');
       console.log('Updating user password...');
       
       // First verify we still have a valid session
       const { data: sessionData } = await supabase.auth.getSession();
+      console.log('Current session check:', !!sessionData.session);
+      
       if (!sessionData.session) {
+        console.error('No active session for password update');
         setError('הפעלת איפוס הסיסמה פגה. אנא בקש קישור חדש לאיפוס הסיסמה.');
         setLoading(false);
         return;
@@ -141,12 +174,15 @@ const ResetPassword = () => {
         password: password
       });
 
+      console.log('=== PASSWORD UPDATE RESPONSE ===');
+      console.log('Update error:', error);
+
       if (error) {
         console.error('Password update error:', error);
         if (error.message.includes('expired') || error.message.includes('invalid')) {
           setError('הפעלת איפוס הסיסמה פגה. אנא בקש קישור חדש לאיפוס הסיסמה.');
         } else {
-          setError('שגיאה בעדכון הסיסמה. אנא נסה שוב.');
+          setError('שגיאה בעדכון הסיסמה: ' + error.message);
         }
       } else {
         console.log('Password updated successfully');
@@ -161,6 +197,7 @@ const ResetPassword = () => {
         }, 1500);
       }
     } catch (err) {
+      console.error('=== PASSWORD UPDATE ERROR ===');
       console.error('Unexpected error:', err);
       setError('שגיאה בלתי צפויה בעדכון הסיסמה. אנא נסה שוב.');
     } finally {
@@ -169,6 +206,7 @@ const ResetPassword = () => {
   };
 
   const handleRetry = () => {
+    console.log('=== RETRY ATTEMPT ===');
     setError('');
     setSessionLoading(true);
     // Reload the page to retry the token validation
@@ -201,7 +239,7 @@ const ResetPassword = () => {
                 <h2 className="text-xl font-bold text-gray-900 mb-2">בעיה בקישור איפוס הסיסמה</h2>
                 <p className="text-gray-600 mb-4">{error}</p>
                 <p className="text-sm text-gray-500 mb-6">
-                  ייתכן שהקישור פג תוקף או שאינו תקין
+                  ייתכן שהקישור פג תוקף (תקף לשעה אחת בלבד) או שאינו תקין
                 </p>
               </div>
               
