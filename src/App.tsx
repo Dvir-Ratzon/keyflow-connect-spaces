@@ -1,5 +1,6 @@
+
 import { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { Toaster } from '@/components/ui/sonner';
@@ -33,6 +34,7 @@ const queryClient = new QueryClient({
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
@@ -50,7 +52,22 @@ const AppRoutes = () => {
     };
   }, []);
 
-  const isOnResetPasswordPage = window.location.href.includes("/reset-password") || isPasswordRecovery;
+  // Check for password recovery URL patterns and redirect
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const hash = window.location.hash;
+    
+    // Check if URL contains recovery parameters
+    const isRecoveryUrl = 
+      urlParams.get('type') === 'recovery' || 
+      hash.includes('access_token=') ||
+      hash.includes('type=recovery');
+    
+    if (isRecoveryUrl && location.pathname !== '/reset-password') {
+      console.log("Password recovery URL detected, redirecting to /reset-password");
+      navigate('/reset-password', { replace: true });
+    }
+  }, [location, navigate]);
 
   if (loading) {
     return (
@@ -60,7 +77,18 @@ const AppRoutes = () => {
     );
   }
 
-  if (!user && !isPasswordRecovery) {
+  const isOnResetPasswordPage = location.pathname === "/reset-password";
+  
+  // Check if current URL is a password recovery URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const hash = window.location.hash;
+  const isRecoveryUrl = 
+    urlParams.get('type') === 'recovery' || 
+    hash.includes('access_token=') ||
+    hash.includes('type=recovery') ||
+    isPasswordRecovery;
+
+  if (!user && !isRecoveryUrl) {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -88,11 +116,14 @@ const AppRoutes = () => {
 
   return (
     <Routes>
+      {/* Reset password route - ALWAYS accessible, including for unauthenticated users with recovery URLs */}
       <Route path="/reset-password" element={<ResetPassword />} />
+      
       {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
       {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
       {!profile?.role && <Route path="/tenant/*" element={<TenantDashboard />} />}
+      
       <Route path="/admin/sync-codes" element={
         profile?.role === 'admin' || profile?.role === 'contractor' ? (
           <SyncCodesPage />
@@ -100,7 +131,27 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
+      
+      {/* Auth routes - redirect to dashboard unless it's a recovery URL or on reset-password page */}
+      <Route path="/auth" element={
+        (isOnResetPasswordPage || isRecoveryUrl) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/signup-contractor" element={
+        (isOnResetPasswordPage || isRecoveryUrl) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/login-contractor" element={
+        (isOnResetPasswordPage || isRecoveryUrl) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/forgot-password" element={
+        (isOnResetPasswordPage || isRecoveryUrl) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      
+      <Route path="/" element={
+        (isOnResetPasswordPage || isRecoveryUrl) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="*" element={
+        (isOnResetPasswordPage || isRecoveryUrl) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
     </Routes>
   );
 };
