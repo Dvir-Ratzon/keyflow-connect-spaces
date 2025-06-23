@@ -58,6 +58,9 @@ const AppRoutes = () => {
 
   console.log("👤 User authentication status:", !!user);
 
+  // Check if user is on reset-password page to prevent unwanted redirects
+  const isOnResetPasswordPage = location.pathname === "/reset-password";
+
   // Handle unauthenticated users
   if (!user) {
     console.log("🚫 NO USER - Showing auth routes");
@@ -89,12 +92,12 @@ const AppRoutes = () => {
     }
   };
 
-  // Special handling for reset-password page - allow authenticated users to access it
-  const isOnResetPasswordPage = location.pathname === '/reset-password';
-
   // Handle authenticated users
   return (
     <Routes>
+      {/* Reset password route - ALWAYS accessible, even when authenticated */}
+      <Route path="/reset-password" element={<ResetPassword />} />
+      
       {/* Dashboard routes based on role */}
       {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
@@ -109,9 +112,6 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      
-      {/* Reset password page - always allow access even when authenticated */}
-      <Route path="/reset-password" element={<ResetPassword />} />
       
       {/* Auth routes - redirect authenticated users to their dashboard unless on reset-password */}
       <Route path="/auth" element={
