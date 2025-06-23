@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -117,19 +118,17 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
           className="text-sm text-gray-500 hover:text-gray-700 underline"
           disabled={loading}
         >
-          עדיין אין לך חשבון?
+          שכחתי סיסמה
         </button>
       </div>
 
       <div className="text-center">
-        <button
-          type="button"
-          onClick={handleForgotPassword}
+        <Link 
+          to="/login-contractor" 
           className="text-sm text-green-600 hover:text-green-500 underline font-medium"
-          disabled={loading}
         >
-          הירשם כאן
-        </button>
+          קבלן? התחבר כאן
+        </Link>
       </div>
     </form>
   );
