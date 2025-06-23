@@ -17,20 +17,52 @@ const ResetPassword = () => {
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isValidSession, setIsValidSession] = useState(false);
+  const [sessionLoading, setSessionLoading] = useState(true);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const userType = searchParams.get('type') || 'tenant';
 
   useEffect(() => {
-    // Listen for auth state changes to handle the reset password flow
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        // User clicked the reset link, ready to update password
-        console.log('Password recovery event detected');
-      }
-    });
+    const handlePasswordReset = async () => {
+      try {
+        console.log('Current URL:', window.location.href);
+        console.log('Hash:', window.location.hash);
+        
+        // Parse tokens from URL hash
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const access_token = hashParams.get('access_token');
+        const refresh_token = hashParams.get('refresh_token');
+        
+        console.log('Access token found:', !!access_token);
+        console.log('Refresh token found:', !!refresh_token);
 
-    return () => subscription.unsubscribe();
+        if (access_token && refresh_token) {
+          // Set the session with the tokens from the email link
+          const { data, error } = await supabase.auth.setSession({
+            access_token,
+            refresh_token
+          });
+
+          if (error) {
+            console.error('Error setting session:', error);
+            setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
+          } else {
+            console.log('Session set successfully:', data);
+            setIsValidSession(true);
+          }
+        } else {
+          setError('קישור איפוס הסיסמה לא תקין');
+        }
+      } catch (err) {
+        console.error('Error in handlePasswordReset:', err);
+        setError('שגיאה בטעינת עמוד איפוס הסיסמה');
+      } finally {
+        setSessionLoading(false);
+      }
+    };
+
+    handlePasswordReset();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -82,6 +114,49 @@ const ResetPassword = () => {
   const Icon = userType === 'contractor' ? Wrench : User;
   const backLink = userType === 'contractor' ? '/login-contractor' : '/auth';
   const pageTitle = userType === 'contractor' ? 'קבלנים' : 'דיירים';
+
+  if (sessionLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">טוען...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isValidSession) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
+        <div className="w-full max-w-md">
+          <Card className="shadow-xl border-0 bg-white">
+            <CardContent className="p-8 text-center">
+              <div className="mb-6">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">קישור לא תקין</h2>
+                <p className="text-gray-600 mb-4">{error}</p>
+                <p className="text-sm text-gray-500">
+                  אנא בקש קישור חדש לאיפוס סיסמה
+                </p>
+              </div>
+              
+              <Link to={backLink}>
+                <Button className="w-full" variant="outline">
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                  חזור לעמוד ההתחברות
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
