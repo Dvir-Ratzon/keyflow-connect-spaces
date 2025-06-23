@@ -4,13 +4,10 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavig
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { Toaster } from '@/components/ui/sonner';
-import { supabase } from '@/integrations/supabase/client';
 import Index from '@/pages/Index';
 import Auth from '@/pages/Auth';
 import ContractorSignup from '@/pages/ContractorSignup';
 import ContractorLogin from '@/pages/ContractorLogin';
-import ForgotPassword from '@/pages/ForgotPassword';
-import ResetPassword from '@/pages/ResetPassword';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
@@ -33,49 +30,6 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
-
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      console.log("Auth event:", event);
-      if (event === "PASSWORD_RECOVERY") {
-        setIsPasswordRecovery(true);
-      } else if (event === "SIGNED_OUT") {
-        setIsPasswordRecovery(false);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  // Check for password recovery URL patterns and redirect immediately
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const hash = window.location.hash;
-    
-    console.log("Checking URL for recovery params:", { search: window.location.search, hash });
-    
-    // Check if URL contains recovery parameters
-    const isRecoveryUrl = 
-      urlParams.get('type') === 'recovery' || 
-      hash.includes('access_token=') ||
-      hash.includes('type=recovery') ||
-      urlParams.get('error_description')?.includes('recovery') ||
-      location.search.includes('recovery');
-    
-    console.log("Is recovery URL:", isRecoveryUrl);
-    
-    if (isRecoveryUrl && location.pathname !== '/reset-password') {
-      console.log("Password recovery URL detected, redirecting to /reset-password");
-      // Preserve the URL parameters when redirecting
-      const newUrl = `/reset-password${window.location.search}${window.location.hash}`;
-      navigate(newUrl, { replace: true });
-    }
-  }, [location, navigate]);
 
   if (loading) {
     return (
@@ -85,34 +39,12 @@ const AppRoutes = () => {
     );
   }
 
-  // Check if current URL is a password recovery URL
-  const urlParams = new URLSearchParams(window.location.search);
-  const hash = window.location.hash;
-  const isRecoveryUrl = 
-    urlParams.get('type') === 'recovery' || 
-    hash.includes('access_token=') ||
-    hash.includes('type=recovery') ||
-    urlParams.get('error_description')?.includes('recovery') ||
-    location.search.includes('recovery') ||
-    isPasswordRecovery;
-
-  // If it's a recovery URL, always show reset password page
-  if (isRecoveryUrl) {
-    return (
-      <Routes>
-        <Route path="*" element={<ResetPassword />} />
-      </Routes>
-    );
-  }
-
   if (!user) {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
         <Route path="/signup-contractor" element={<ContractorSignup />} />
         <Route path="/login-contractor" element={<ContractorLogin />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -133,8 +65,6 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      <Route path="/reset-password" element={<ResetPassword />} />
-      
       {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
       {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
@@ -151,7 +81,6 @@ const AppRoutes = () => {
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
       
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
