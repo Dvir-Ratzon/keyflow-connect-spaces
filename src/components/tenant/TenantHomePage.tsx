@@ -157,6 +157,22 @@ const TenantHomePage = () => {
     );
   }
 
+  // Create a properly formatted project array for the dialog
+  const projectsForDialog = tenantProject?.project ? [{
+    id: tenantProject.project.id,
+    name: tenantProject.project.name,
+    address: tenantProject.project.address,
+    created_at: tenantProject.project.created_at || '',
+    updated_at: tenantProject.project.created_at || '',
+    contractor_id: tenantProject.project.contractor?.id || '',
+    access_code: '',
+    project_code: null,
+    description: null,
+    start_date: null,
+    end_date: null,
+    status: 'active' as const
+  }] : [];
+
   return (
     <Layout title="דף הבית">
       <div className="container max-w-6xl mx-auto p-4" dir="rtl">
@@ -354,7 +370,7 @@ const TenantHomePage = () => {
         <CreateServiceRequestDialog
           open={showCreateRequest}
           onOpenChange={setShowCreateRequest}
-          projects={tenantProject?.project ? [tenantProject.project] : []}
+          projects={projectsForDialog}
           onRequestCreated={() => {
             setShowCreateRequest(false);
             toast.success("הפנייה נוצרה בהצלחה!");
