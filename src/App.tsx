@@ -30,6 +30,21 @@ const queryClient = new QueryClient({
   }
 });
 
+// Helper function to check if URL contains reset password tokens
+const hasResetPasswordTokens = () => {
+  const hashParams = new URLSearchParams(window.location.hash.substring(1));
+  const access_token = hashParams.get('access_token');
+  const token_type = hashParams.get('token_type');
+  
+  console.log('Checking for reset password tokens:', {
+    hasHash: !!window.location.hash,
+    hasAccessToken: !!access_token,
+    tokenType: token_type
+  });
+  
+  return !!(access_token && token_type);
+};
+
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
 
@@ -37,14 +52,16 @@ const AppRoutes = () => {
     console.log("App component mounted");
     console.log("Current URL:", window.location.href);
     console.log("Current pathname:", window.location.pathname);
+    console.log("Hash:", window.location.hash);
     console.log("User:", user?.id);
     console.log("Profile:", profile);
     console.log("Loading:", loading);
+    console.log("Has reset tokens:", hasResetPasswordTokens());
   }, [user, profile, loading]);
 
-  // Special handling for reset password - allow access even during loading
-  if (window.location.pathname === '/reset-password') {
-    console.log("Reset password route detected, allowing access");
+  // If we're on reset-password path OR have reset password tokens, always show reset password page
+  if (window.location.pathname === '/reset-password' || hasResetPasswordTokens()) {
+    console.log("Reset password route detected or tokens found, showing reset password page");
     return (
       <Routes>
         <Route path="/reset-password" element={<ResetPassword />} />
