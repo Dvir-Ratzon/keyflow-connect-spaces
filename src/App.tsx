@@ -30,27 +30,53 @@ const queryClient = new QueryClient({
   }
 });
 
-// Enhanced function to check if URL contains reset password tokens
+// Comprehensive function to check if URL contains reset password tokens
 const hasResetPasswordTokens = () => {
+  const currentUrl = window.location.href;
   const hashParams = new URLSearchParams(window.location.hash.substring(1));
   const searchParams = new URLSearchParams(window.location.search);
   
-  // Check both hash and search params for tokens
+  // Check for all possible token formats that Supabase might send
   const access_token = hashParams.get('access_token') || searchParams.get('access_token');
+  const refresh_token = hashParams.get('refresh_token') || searchParams.get('refresh_token');
   const token_type = hashParams.get('token_type') || searchParams.get('token_type');
   const type = hashParams.get('type') || searchParams.get('type');
+  const error = hashParams.get('error') || searchParams.get('error');
+  const error_code = hashParams.get('error_code') || searchParams.get('error_code');
+  const error_description = hashParams.get('error_description') || searchParams.get('error_description');
   
-  console.log('=== RESET TOKEN CHECK ===');
-  console.log('Current URL:', window.location.href);
-  console.log('Hash:', window.location.hash);
-  console.log('Search:', window.location.search);
-  console.log('Access token present:', !!access_token);
-  console.log('Token type:', token_type);
-  console.log('Type param:', type);
-  console.log('========================');
+  // Check if this looks like a Supabase auth callback URL
+  const isSupabaseAuthUrl = currentUrl.includes('supabase') || 
+                           currentUrl.includes('access_token') || 
+                           currentUrl.includes('refresh_token') ||
+                           type === 'recovery' ||
+                           currentUrl.includes('type=recovery');
   
-  // Return true if we have an access_token (main requirement for reset)
-  return !!access_token || type === 'recovery';
+  console.log('=== COMPREHENSIVE RESET TOKEN CHECK ===');
+  console.log('Current URL:', currentUrl);
+  console.log('Hash fragment:', window.location.hash);
+  console.log('Search params:', window.location.search);
+  console.log('Parsed tokens:');
+  console.log('  - access_token:', access_token ? 'PRESENT' : 'MISSING');
+  console.log('  - refresh_token:', refresh_token ? 'PRESENT' : 'MISSING');
+  console.log('  - token_type:', token_type);
+  console.log('  - type:', type);
+  console.log('  - error:', error);
+  console.log('  - error_code:', error_code);
+  console.log('  - error_description:', error_description);
+  console.log('Is Supabase auth URL:', isSupabaseAuthUrl);
+  
+  // Determine if this is a reset password flow
+  const hasResetTokens = !!(
+    access_token ||                    // Primary token for auth
+    type === 'recovery' ||            // Explicit recovery type
+    (token_type && isSupabaseAuthUrl) // Token type with Supabase URL
+  );
+  
+  console.log('HAS RESET TOKENS:', hasResetTokens);
+  console.log('======================================');
+  
+  return hasResetTokens;
 };
 
 const AppRoutes = () => {
@@ -69,9 +95,11 @@ const AppRoutes = () => {
     console.log("=======================");
   }, [user, profile, loading]);
 
-  // PRIORITY 1: Check for reset password tokens FIRST, regardless of loading state
-  if (hasResetPasswordTokens()) {
-    console.log("🔄 RESET PASSWORD TOKENS DETECTED - Showing reset password page");
+  // HIGHEST PRIORITY: Check for reset password tokens FIRST
+  // This must happen before any other routing logic
+  const hasTokens = hasResetPasswordTokens();
+  if (hasTokens) {
+    console.log("🔄 RESET PASSWORD TOKENS DETECTED - Bypassing all other logic");
     return (
       <Routes>
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -82,7 +110,7 @@ const AppRoutes = () => {
 
   // PRIORITY 2: Handle explicit reset password path
   if (window.location.pathname === '/reset-password') {
-    console.log("🔄 RESET PASSWORD PATH DETECTED");
+    console.log("🔄 EXPLICIT RESET PASSWORD PATH");
     return (
       <Routes>
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -91,9 +119,9 @@ const AppRoutes = () => {
     );
   }
 
-  // PRIORITY 3: Show loading state
+  // PRIORITY 3: Show loading state while auth is initializing
   if (loading) {
-    console.log("⏳ APP IS LOADING...");
+    console.log("⏳ AUTH LOADING - Showing spinner");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
