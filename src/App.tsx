@@ -1,6 +1,6 @@
 
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { Toaster } from '@/components/ui/sonner';
@@ -32,6 +32,7 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
+  const location = useLocation();
 
   useEffect(() => {
     console.log("=== APP ROUTES DEBUG ===");
@@ -88,6 +89,9 @@ const AppRoutes = () => {
     }
   };
 
+  // Check if user is on reset-password page - if so, don't redirect them
+  const isOnResetPasswordPage = location.pathname === '/reset-password';
+
   // Handle authenticated users
   return (
     <Routes>
@@ -106,16 +110,30 @@ const AppRoutes = () => {
         )
       } />
       
-      {/* Auth routes - redirect authenticated users to their dashboard */}
-      <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/reset-password" element={<Navigate to={getDefaultRedirect()} replace />} />
+      {/* Reset password page - always allow access even when authenticated */}
+      <Route path="/reset-password" element={<ResetPassword />} />
       
-      {/* Default redirects */}
-      <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
+      {/* Auth routes - redirect authenticated users to their dashboard, unless they're on reset-password */}
+      <Route path="/auth" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/signup-contractor" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/login-contractor" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/forgot-password" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      
+      {/* Default redirects - don't redirect if on reset-password page */}
+      <Route path="/" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="*" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
     </Routes>
   );
 };
