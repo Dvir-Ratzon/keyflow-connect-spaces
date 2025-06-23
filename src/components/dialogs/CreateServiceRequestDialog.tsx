@@ -35,7 +35,6 @@ const CreateServiceRequestDialog = ({
     title: '',
     description: '',
     category: '',
-    priority: 'medium' as const,
     project_id: '',
   });
 
@@ -123,7 +122,7 @@ const CreateServiceRequestDialog = ({
           title: formData.title,
           description: formData.description,
           category: formData.category,
-          priority: formData.priority,
+          priority: 'medium', // Default priority - only contractor can change this
           project_id: formData.project_id,
           tenant_id: profile.id,
           contractor_id: project.contractor_id,
@@ -140,7 +139,6 @@ const CreateServiceRequestDialog = ({
         title: '',
         description: '',
         category: '',
-        priority: 'medium',
         project_id: '',
       });
       removeImage();
@@ -206,24 +204,6 @@ const CreateServiceRequestDialog = ({
                     {category}
                   </SelectItem>
                 ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="priority">עדיפות</Label>
-            <Select
-              value={formData.priority}
-              onValueChange={(value) => setFormData({ ...formData, priority: value as any })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="low">נמוכה</SelectItem>
-                <SelectItem value="medium">בינונית</SelectItem>
-                <SelectItem value="high">גבוהה</SelectItem>
-                <SelectItem value="urgent">דחופה</SelectItem>
               </SelectContent>
             </Select>
           </div>

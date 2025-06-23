@@ -13,7 +13,6 @@ import QuickActions from './dashboard/QuickActions';
 import RecentActivity from './dashboard/RecentActivity';
 
 // Dialogs
-import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 
 // Use the actual database type for projects
@@ -45,7 +44,6 @@ const ContractorHomePage = () => {
   const queryClient = useQueryClient();
   
   // Dialog states
-  const [showCreateProject, setShowCreateProject] = useState(false);
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
 
   // Fetch projects data
@@ -91,16 +89,30 @@ const ContractorHomePage = () => {
     enabled: !!profile?.id && profile.role === 'contractor',
   });
 
-  // Fetch tenants count
+  // Fetch tenants count - FIXED: Now correctly counts tenants across all contractor projects
   const { data: totalTenants = 0, error: tenantsError } = useQuery({
-    queryKey: ["contractor-tenants-count", profile?.id, projects],
+    queryKey: ["contractor-tenants-count", profile?.id],
     queryFn: async (): Promise<number> => {
-      const projectIds = projects.map(p => p.id);
-      
-      if (projectIds.length === 0) {
+      if (!profile?.id) return 0;
+
+      // Get all project IDs for this contractor
+      const { data: contractorProjects, error: projectsError } = await supabase
+        .from('projects')
+        .select('id')
+        .eq('contractor_id', profile.id);
+
+      if (projectsError) {
+        console.error('Error fetching contractor projects:', projectsError);
         return 0;
       }
 
+      if (!contractorProjects || contractorProjects.length === 0) {
+        return 0;
+      }
+
+      const projectIds = contractorProjects.map(p => p.id);
+
+      // Count tenants across all contractor's projects
       const { count, error } = await supabase
         .from('project_tenants')
         .select('*', { count: 'exact', head: true })
@@ -108,12 +120,12 @@ const ContractorHomePage = () => {
 
       if (error) {
         console.error('Error fetching tenant count:', error);
-        throw error;
+        return 0;
       }
 
       return count || 0;
     },
-    enabled: projects.length > 0,
+    enabled: !!profile?.id && profile.role === 'contractor',
   });
 
   // Handle errors with toast notifications
@@ -132,9 +144,9 @@ const ContractorHomePage = () => {
     console.error('Tenants error:', tenantsError);
   }
 
-  // Calculate metrics
+  // Calculate metrics - FIXED: Now shows correct active projects count
   const metricsData = {
-    activeProjects: projects.filter(p => p.status === 'active').length,
+    activeProjects: projects.filter(p => p.status === 'active' || p.status === 'planning').length,
     openRequests: serviceRequests.filter(r => r.status === 'pending').length,
     urgentRequests: serviceRequests.filter(r => r.priority === 'urgent').length,
     connectedTenants: totalTenants,
@@ -145,12 +157,6 @@ const ContractorHomePage = () => {
     queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
     queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
     queryClient.invalidateQueries({ queryKey: ["contractor-tenants-count"] });
-  };
-
-  const handleProjectCreated = () => {
-    handleRefreshData();
-    setShowCreateProject(false);
-    toast.success('פרויקט נוצר בהצלחה!');
   };
 
   const handleAnnouncementCreated = () => {
@@ -177,10 +183,9 @@ const ContractorHomePage = () => {
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Quick Actions - Full width on mobile, 2/3 on desktop */}
+          {/* Quick Actions - Full width on mobile, 2/3 on desktop - REMOVED CREATE PROJECT BUTTON */}
           <div className="lg:col-span-2">
             <QuickActions 
-              onCreateProject={() => setShowCreateProject(true)}
               onSendAnnouncement={() => setShowCreateAnnouncement(true)}
             />
           </div>
@@ -194,12 +199,6 @@ const ContractorHomePage = () => {
         </div>
 
         {/* Dialogs */}
-        <EnhancedCreateProjectDialog 
-          isOpen={showCreateProject} 
-          onClose={() => setShowCreateProject(false)}
-          profile={profile}
-        />
-
         <CreateAnnouncementDialog
           open={showCreateAnnouncement}
           onOpenChange={setShowCreateAnnouncement}

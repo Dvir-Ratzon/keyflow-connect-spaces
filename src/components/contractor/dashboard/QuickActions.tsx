@@ -2,31 +2,23 @@
 // Quick action buttons grid for contractor dashboard
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Folder, Wrench, Bell, Users, Zap } from 'lucide-react';
+import { Wrench, Bell, Users, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface QuickActionsProps {
-  onCreateProject: () => void;
   onSendAnnouncement: () => void;
 }
 
-const QuickActions = ({ onCreateProject, onSendAnnouncement }: QuickActionsProps) => {
+const QuickActions = ({ onSendAnnouncement }: QuickActionsProps) => {
   const navigate = useNavigate();
 
   const actions = [
     {
-      title: 'צור פרויקט',
-      icon: <Plus className="h-5 w-5" />,
-      onClick: onCreateProject,
-      variant: 'default' as const,
-      color: 'bg-blue-600 hover:bg-blue-700 text-white'
-    },
-    {
       title: 'קריאות שירות',
       icon: <Wrench className="h-5 w-5" />,
       onClick: () => navigate('/contractor/service-requests'),
-      variant: 'outline' as const,
-      color: 'border-blue-200 hover:bg-blue-50 text-blue-700'
+      variant: 'default' as const,
+      color: 'bg-blue-600 hover:bg-blue-700 text-white'
     },
     {
       title: 'שלח הודעה',
@@ -53,7 +45,7 @@ const QuickActions = ({ onCreateProject, onSendAnnouncement }: QuickActionsProps
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {actions.map((action, index) => (
             <Button
               key={index}
