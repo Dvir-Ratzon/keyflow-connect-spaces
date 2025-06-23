@@ -26,21 +26,26 @@ const ResetPassword = () => {
   const [validToken, setValidToken] = useState(false);
 
   useEffect(() => {
-    // Check for password recovery session
-    const checkSession = async () => {
+    const checkPasswordRecoveryToken = async () => {
       try {
-        console.log('Checking for recovery session...');
+        console.log('Checking for password recovery session...');
         
-        // First check if there's an access token in the URL
-        const accessToken = searchParams.get('access_token');
-        const refreshToken = searchParams.get('refresh_token');
-        const type = searchParams.get('type');
+        // Parse the URL hash for access_token and refresh_token
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const tokenType = hashParams.get('type');
         
-        console.log('URL params:', { accessToken: accessToken ? 'present' : 'missing', refreshToken: refreshToken ? 'present' : 'missing', type });
+        console.log('Hash params:', { 
+          accessToken: accessToken ? 'present' : 'missing', 
+          refreshToken: refreshToken ? 'present' : 'missing', 
+          tokenType 
+        });
         
-        if (accessToken && refreshToken) {
-          console.log('Setting session from URL tokens...');
-          // Set the session using the tokens from URL
+        if (accessToken && refreshToken && tokenType === 'recovery') {
+          console.log('Setting session from hash tokens...');
+          
+          // Set the session using the tokens from URL hash
           const { data, error } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken
@@ -50,42 +55,43 @@ const ResetPassword = () => {
             console.error('Error setting session:', error);
             setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
           } else {
-            console.log('Session set successfully:', data);
+            console.log('Session set successfully for password recovery');
             setValidToken(true);
           }
         } else {
-          // Check if this is a password recovery session
-          const { data: { session } } = await supabase.auth.getSession();
-          console.log('Current session:', session);
+          // Also check URL params as fallback
+          const urlAccessToken = searchParams.get('access_token');
+          const urlRefreshToken = searchParams.get('refresh_token');
+          const urlTokenType = searchParams.get('type');
           
-          if (session?.user) {
-            setValidToken(true);
+          if (urlAccessToken && urlRefreshToken) {
+            console.log('Setting session from URL params...');
+            const { data, error } = await supabase.auth.setSession({
+              access_token: urlAccessToken,
+              refresh_token: urlRefreshToken
+            });
+            
+            if (error) {
+              console.error('Error setting session:', error);
+              setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
+            } else {
+              console.log('Session set successfully from URL params');
+              setValidToken(true);
+            }
           } else {
+            console.log('No recovery tokens found in URL');
             setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
           }
         }
       } catch (err) {
-        console.error('Error checking session:', err);
+        console.error('Error checking recovery token:', err);
         setError('שגיאה בבדיקת הקישור');
       } finally {
         setChecking(false);
       }
     };
 
-    checkSession();
-
-    // Listen for auth state changes during password recovery
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('Auth state change event:', event, session?.user?.id);
-      
-      if (event === 'PASSWORD_RECOVERY') {
-        console.log('Password recovery event detected');
-        setValidToken(true);
-        setChecking(false);
-      }
-    });
-
-    return () => subscription.unsubscribe();
+    checkPasswordRecoveryToken();
   }, [searchParams]);
 
   const validatePassword = (pwd: string) => {
