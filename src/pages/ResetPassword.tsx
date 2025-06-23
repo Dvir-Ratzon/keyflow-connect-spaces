@@ -18,47 +18,75 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sessionSet, setSessionSet] = useState(false);
+  const [isValidating, setIsValidating] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const setSession = async () => {
       try {
-        // Get tokens from URL hash
+        console.log('Current URL:', window.location.href);
+        console.log('Hash:', window.location.hash);
+        console.log('Search:', window.location.search);
+
+        // Get tokens from URL hash (primary method)
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
+        const type = hashParams.get('type');
 
         // Also check URL search params as fallback
         const urlParams = new URLSearchParams(window.location.search);
         const accessTokenFromParams = urlParams.get('access_token');
         const refreshTokenFromParams = urlParams.get('refresh_token');
+        const typeFromParams = urlParams.get('type');
 
         const token = accessToken || accessTokenFromParams;
         const refresh = refreshToken || refreshTokenFromParams;
+        const tokenType = type || typeFromParams;
 
-        console.log('Tokens found:', { token: !!token, refresh: !!refresh });
+        console.log('Token data:', { 
+          token: !!token, 
+          refresh: !!refresh, 
+          type: tokenType,
+          hasHash: !!window.location.hash,
+          hasSearch: !!window.location.search
+        });
+
+        // Check if this is a recovery type token
+        if (tokenType !== 'recovery') {
+          console.log('Invalid token type:', tokenType);
+          setError('קישור לא תקין. נא לבקש קישור איפוס חדש.');
+          setIsValidating(false);
+          return;
+        }
 
         if (token && refresh) {
-          const { error } = await supabase.auth.setSession({
+          console.log('Setting session with tokens...');
+          
+          const { data, error } = await supabase.auth.setSession({
             access_token: token,
             refresh_token: refresh
           });
 
           if (error) {
             console.error('Error setting session:', error);
-            setError('קישור לא תקין או פג תוקף');
+            setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
+            setIsValidating(false);
             return;
           }
 
-          console.log('Session set successfully');
+          console.log('Session set successfully:', data);
           setSessionSet(true);
+          setIsValidating(false);
         } else {
-          console.error('No tokens found in URL');
-          setError('קישור לא תקין או פג תוקף');
+          console.error('Missing tokens in URL');
+          setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
+          setIsValidating(false);
         }
       } catch (err) {
         console.error('Error in setSession:', err);
-        setError('שגיאה בטעינת הדף');
+        setError('שגיאה בטעינת הדף. נא לנסות שוב.');
+        setIsValidating(false);
       }
     };
 
@@ -82,14 +110,18 @@ const ResetPassword = () => {
     setError('');
 
     try {
+      console.log('Updating password...');
+      
       const { error } = await supabase.auth.updateUser({
         password: password
       });
 
       if (error) {
+        console.error('Password update error:', error);
         throw error;
       }
 
+      console.log('Password updated successfully');
       toast.success('הסיסמה עודכנה בהצלחה!');
       
       // Sign out and redirect to login
@@ -108,12 +140,12 @@ const ResetPassword = () => {
     }
   };
 
-  if (!sessionSet && !error) {
+  if (isValidating) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">טוען...</p>
+          <p className="mt-4 text-gray-600">מאמת קישור...</p>
         </div>
       </div>
     );
@@ -123,6 +155,16 @@ const ResetPassword = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center mb-6">
+              <div className="bg-red-500 p-4 rounded-2xl shadow-lg">
+                <User className="h-10 w-10 text-white" />
+              </div>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">שגיאה</h1>
+            <p className="text-gray-600">קישור לא תקין או פג תוקף</p>
+          </div>
+          
           <Card className="shadow-xl border-0 bg-white">
             <CardContent className="p-8">
               <div className="text-center space-y-4">
@@ -135,6 +177,13 @@ const ResetPassword = () => {
                   className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
                 >
                   בקש קישור חדש
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => navigate('/auth')}
+                  className="w-full h-12 font-medium rounded-lg"
+                >
+                  חזור לדף ההתחברות
                 </Button>
               </div>
             </CardContent>
