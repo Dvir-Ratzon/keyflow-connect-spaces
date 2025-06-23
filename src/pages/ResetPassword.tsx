@@ -19,27 +19,24 @@ const ResetPassword = () => {
 
   useEffect(() => {
     const handlePasswordRecovery = async () => {
-      // Check URL parameters for recovery token
+      console.log('Full URL:', window.location.href);
+      console.log('Search params:', window.location.search);
+      console.log('Hash:', window.location.hash);
+      
       const urlParams = new URLSearchParams(window.location.search);
       const hash = window.location.hash;
       
-      console.log('URL search params:', window.location.search);
-      console.log('URL hash:', hash);
-      
       // Check for access_token in hash
       if (hash.includes('access_token=')) {
-        console.log('Found access token in hash');
         const hashParams = new URLSearchParams(hash.substring(1));
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
         const type = hashParams.get('type');
         
-        console.log('Token type:', type);
-        console.log('Access token exists:', !!accessToken);
+        console.log('Found tokens in hash:', { hasAccessToken: !!accessToken, type });
         
         if (accessToken && type === 'recovery') {
           try {
-            // Set the session with the recovery tokens
             const { data, error } = await supabase.auth.setSession({
               access_token: accessToken,
               refresh_token: refreshToken || '',
@@ -49,7 +46,7 @@ const ResetPassword = () => {
               console.error('Session error:', error);
               setError('הקישור אינו תקין או שפג תוקפו');
             } else {
-              console.log('Session set successfully:', data);
+              console.log('Session set successfully');
               setHasToken(true);
             }
           } catch (err) {
@@ -58,11 +55,17 @@ const ResetPassword = () => {
           }
         }
       }
-      // Check for type=recovery in search params
+      // Check for type=recovery in search params  
       else if (urlParams.get('type') === 'recovery') {
         console.log('Found recovery type in search params');
         setHasToken(true);
       }
+      // Check for error_description containing recovery
+      else if (urlParams.get('error_description')?.includes('recovery')) {
+        console.log('Found recovery in error description');
+        setError('הקישור אינו תקין או שפג תוקפו');
+      }
+      // If we're on reset-password page but no recovery tokens, show error
       else {
         console.log('No recovery token found');
         setError('הקישור אינו תקין או שפג תוקפו');
@@ -112,7 +115,7 @@ const ResetPassword = () => {
         setSuccess(true);
         toast.success('הסיסמה אופסה בהצלחה');
         
-        // Clear URL hash and search params
+        // Clear URL parameters
         window.history.replaceState({}, document.title, window.location.pathname);
         
         // Redirect to login after 3 seconds
