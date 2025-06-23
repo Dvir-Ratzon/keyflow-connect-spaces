@@ -35,11 +35,26 @@ const AppRoutes = () => {
 
   useEffect(() => {
     console.log("App component mounted");
+    console.log("Current URL:", window.location.href);
+    console.log("Current pathname:", window.location.pathname);
     console.log("User:", user?.id);
     console.log("Profile:", profile);
-  }, [user, profile]);
+    console.log("Loading:", loading);
+  }, [user, profile, loading]);
+
+  // Special handling for reset password - allow access even during loading
+  if (window.location.pathname === '/reset-password') {
+    console.log("Reset password route detected, allowing access");
+    return (
+      <Routes>
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/reset-password" replace />} />
+      </Routes>
+    );
+  }
 
   if (loading) {
+    console.log("App is loading...");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -47,7 +62,10 @@ const AppRoutes = () => {
     );
   }
 
+  console.log("User authentication status:", !!user);
+
   if (!user) {
+    console.log("No user found, showing auth routes");
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -59,6 +77,8 @@ const AppRoutes = () => {
       </Routes>
     );
   }
+
+  console.log("User found, role:", profile?.role);
 
   // Determine the default redirect based on role
   const getDefaultRedirect = () => {
@@ -91,14 +111,14 @@ const AppRoutes = () => {
         )
       } />
       
+      {/* Reset password - allow access for authenticated users too */}
+      <Route path="/reset-password" element={<ResetPassword />} />
+      
       {/* Auth routes - redirect authenticated users to their dashboard */}
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
-      
-      {/* Reset password - allow access even for authenticated users */}
-      <Route path="/reset-password" element={<ResetPassword />} />
       
       {/* Default redirects */}
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />

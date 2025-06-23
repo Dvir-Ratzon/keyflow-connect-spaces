@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,19 +25,26 @@ const ResetPassword = () => {
   useEffect(() => {
     const handlePasswordReset = async () => {
       try {
+        console.log('=== RESET PASSWORD DEBUG ===');
         console.log('Reset password page loaded');
         console.log('Current URL:', window.location.href);
         console.log('Hash:', window.location.hash);
         console.log('Search params:', window.location.search);
         console.log('User type from params:', userType);
+        console.log('Full search params object:', Object.fromEntries(searchParams.entries()));
         
         // Parse tokens from URL hash
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const access_token = hashParams.get('access_token');
         const refresh_token = hashParams.get('refresh_token') || '';
+        const token_type = hashParams.get('token_type');
+        const expires_in = hashParams.get('expires_in');
         
+        console.log('Hash params:', Object.fromEntries(hashParams.entries()));
         console.log('Access token found:', !!access_token);
         console.log('Refresh token found:', !!refresh_token);
+        console.log('Token type:', token_type);
+        console.log('Expires in:', expires_in);
 
         if (access_token) {
           console.log('Setting session with tokens...');
@@ -57,7 +63,17 @@ const ResetPassword = () => {
           }
         } else {
           console.log('No access token found in URL');
-          setError('קישור איפוס הסיסמה לא תקין');
+          console.log('Checking for existing session...');
+          
+          // Check if there's already a valid session
+          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+          if (session && !sessionError) {
+            console.log('Found existing session:', session);
+            setIsValidSession(true);
+          } else {
+            console.log('No valid session found');
+            setError('קישור איפוס הסיסמה לא תקין');
+          }
         }
       } catch (err) {
         console.error('Error in handlePasswordReset:', err);
@@ -68,7 +84,7 @@ const ResetPassword = () => {
     };
 
     handlePasswordReset();
-  }, [userType]);
+  }, [userType, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
