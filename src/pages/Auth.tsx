@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { KeyRound } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
@@ -39,20 +39,21 @@ const Auth = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4" dir="rtl">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
+        <div className="text-center pt-6 pb-4">
           <div className="flex items-center justify-center mb-4">
             <div className="bg-blue-600 p-3 rounded-lg">
               <KeyRound className="h-8 w-8 text-white" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold text-gray-900">KeyFlow</CardTitle>
-          <CardDescription>
+          <h1 className="text-2xl font-bold text-gray-900">KeyFlow</h1>
+          <p className="text-sm text-gray-600 mt-2">
             מערכת ניהול נכסים לקבלנים ודיירים
-          </CardDescription>
-        </CardHeader>
+          </p>
+        </div>
+        
         <CardContent>
           <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="login">התחברות</TabsTrigger>
               <TabsTrigger value="signup">הרשמה</TabsTrigger>
             </TabsList>
