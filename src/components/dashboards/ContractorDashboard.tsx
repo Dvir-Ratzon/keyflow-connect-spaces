@@ -23,6 +23,19 @@ const ContractorDashboard = () => {
             <Route path="/service-requests" element={<ContractorServiceRequestsPage />} />
             <Route path="/announcements" element={<ContractorAnnouncementsPage />} />
             <Route path="/settings" element={<ContractorSettingsPage />} />
+            {/* Catch-all route for 404 within contractor dashboard */}
+            <Route path="*" element={
+              <div className="text-center py-12" dir="rtl">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">דף לא נמצא</h2>
+                <p className="text-gray-600 mb-6">הדף שאתה מחפש לא קיים</p>
+                <button 
+                  onClick={() => window.location.href = '/contractor'} 
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  חזור לדף הבית
+                </button>
+              </div>
+            } />
           </Routes>
         </main>
       </div>

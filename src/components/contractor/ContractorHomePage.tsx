@@ -49,7 +49,7 @@ const ContractorHomePage = () => {
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
 
   // Fetch projects data
-  const { data: projects = [], isLoading: projectsLoading } = useQuery({
+  const { data: projects = [], isLoading: projectsLoading, error: projectsError } = useQuery({
     queryKey: ["contractor-projects", profile?.id],
     queryFn: async (): Promise<Project[]> => {
       if (!profile?.id) return [];
@@ -71,7 +71,7 @@ const ContractorHomePage = () => {
   });
 
   // Fetch service requests data
-  const { data: serviceRequests = [], isLoading: requestsLoading } = useQuery({
+  const { data: serviceRequests = [], isLoading: requestsLoading, error: requestsError } = useQuery({
     queryKey: ["contractor-service-requests", profile?.id],
     queryFn: async (): Promise<ServiceRequest[]> => {
       if (!profile?.id) return [];
@@ -92,7 +92,7 @@ const ContractorHomePage = () => {
   });
 
   // Fetch tenants count
-  const { data: totalTenants = 0 } = useQuery({
+  const { data: totalTenants = 0, error: tenantsError } = useQuery({
     queryKey: ["contractor-tenants-count", profile?.id, projects],
     queryFn: async (): Promise<number> => {
       const projectIds = projects.map(p => p.id);
@@ -115,6 +115,22 @@ const ContractorHomePage = () => {
     },
     enabled: projects.length > 0,
   });
+
+  // Handle errors with toast notifications
+  if (projectsError) {
+    toast.error('שגיאה בטעינת פרויקטים');
+    console.error('Projects error:', projectsError);
+  }
+  
+  if (requestsError) {
+    toast.error('שגיאה בטעינת קריאות שירות');
+    console.error('Service requests error:', requestsError);
+  }
+  
+  if (tenantsError) {
+    toast.error('שגיאה בטעינת נתוני דיירים');
+    console.error('Tenants error:', tenantsError);
+  }
 
   // Calculate metrics
   const metricsData = {

@@ -35,39 +35,39 @@ const ContractorSidebar = () => {
   const links = [
     {
       label: "דף הבית",
-      href: "/",
+      href: "/contractor",
       icon: <Home className="h-5 w-5" />,
     },
     {
       label: "פרויקטים",
-      href: "/projects",
+      href: "/contractor/projects",
       icon: <Building2 className="h-5 w-5" />,
     },
     {
       label: "קריאות שירות",
-      href: "/service-requests",
+      href: "/contractor/service-requests",
       icon: <Wrench className="h-5 w-5" />,
     },
     {
       label: "דיירים",
-      href: "/tenants",
+      href: "/contractor/tenants",
       icon: <Users className="h-5 w-5" />,
     },
     {
       label: "הודעות כלליות",
-      href: "/announcements",
+      href: "/contractor/announcements",
       icon: <Bell className="h-5 w-5" />,
     },
     {
       label: "הגדרות",
-      href: "/settings",
+      href: "/contractor/settings",
       icon: <Settings className="h-5 w-5" />,
     },
   ];
 
   const isActive = (href: string) => {
-    if (href === '/') {
-      return location.pathname === '/';
+    if (href === '/contractor') {
+      return location.pathname === '/contractor' || location.pathname === '/contractor/';
     }
     return location.pathname.startsWith(href);
   };

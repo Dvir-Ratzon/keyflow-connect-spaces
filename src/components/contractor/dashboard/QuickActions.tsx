@@ -23,13 +23,13 @@ const QuickActions = ({ onCreateProject, onSendAnnouncement }: QuickActionsProps
     {
       title: 'צפה בפרויקטים',
       icon: <Folder className="h-6 w-6" />,
-      onClick: () => navigate('/projects'),
+      onClick: () => navigate('/contractor/projects'),
       variant: 'outline' as const
     },
     {
       title: 'קריאות שירות',
       icon: <Wrench className="h-6 w-6" />,
-      onClick: () => navigate('/service-requests'),
+      onClick: () => navigate('/contractor/service-requests'),
       variant: 'outline' as const
     },
     {
@@ -41,7 +41,7 @@ const QuickActions = ({ onCreateProject, onSendAnnouncement }: QuickActionsProps
     {
       title: 'דיירים',
       icon: <Users className="h-6 w-6" />,
-      onClick: () => navigate('/tenants'),
+      onClick: () => navigate('/contractor/tenants'),
       variant: 'outline' as const
     }
   ];
