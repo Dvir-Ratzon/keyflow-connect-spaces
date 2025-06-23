@@ -57,13 +57,27 @@ const AppRoutes = () => {
     console.log("Determining dashboard for role:", profile?.role);
     switch (profile?.role) {
       case 'contractor':
-        return <Route path="/*" element={<ContractorDashboard />} />;
+        return <Route path="/contractor/*" element={<ContractorDashboard />} />;
       case 'tenant':
-        return <Route path="/*" element={<TenantDashboard />} />;
+        return <Route path="/tenant/*" element={<TenantDashboard />} />;
       case 'admin':
-        return <Route path="/*" element={<AdminDashboard />} />;
+        return <Route path="/admin/*" element={<AdminDashboard />} />;
       default:
-        return <Route path="/*" element={<TenantDashboard />} />;
+        return <Route path="/tenant/*" element={<TenantDashboard />} />;
+    }
+  };
+
+  // Determine the default redirect based on role
+  const getDefaultRedirect = () => {
+    switch (profile?.role) {
+      case 'contractor':
+        return '/contractor';
+      case 'tenant':
+        return '/tenant';
+      case 'admin':
+        return '/admin';
+      default:
+        return '/tenant';
     }
   };
 
@@ -77,7 +91,9 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      <Route path="/auth" element={<Navigate to="/" replace />} />
+      <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
+      <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
+      <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
   );
 };
