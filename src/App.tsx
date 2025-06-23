@@ -1,3 +1,4 @@
+
 import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -8,6 +9,7 @@ import ContractorSignup from '@/pages/ContractorSignup';
 import ContractorLogin from '@/pages/ContractorLogin';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
+import UpdatePassword from '@/pages/UpdatePassword';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
@@ -46,10 +48,11 @@ const AppRoutes = () => {
     );
   }
 
-  // Allow reset-password page for both authenticated and unauthenticated users
-  if (location.pathname === '/reset-password') {
+  // Allow update-password and reset-password pages for both authenticated and unauthenticated users
+  if (location.pathname === '/update-password' || location.pathname === '/reset-password') {
     return (
       <Routes>
+        <Route path="/update-password" element={<UpdatePassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
     );
@@ -63,6 +66,7 @@ const AppRoutes = () => {
         <Route path="/login-contractor" element={<ContractorLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/update-password" element={<UpdatePassword />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -107,7 +111,8 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      {/* Allow reset-password for authenticated users too */}
+      {/* Allow update-password and reset-password for authenticated users too */}
+      <Route path="/update-password" element={<UpdatePassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
