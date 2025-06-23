@@ -58,16 +58,16 @@ const Auth = () => {
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
                 <TabsTrigger 
-                  value="login" 
-                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                >
-                  התחברות
-                </TabsTrigger>
-                <TabsTrigger 
                   value="signup"
                   className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
                   הרשמה
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="login" 
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  התחברות
                 </TabsTrigger>
               </TabsList>
 

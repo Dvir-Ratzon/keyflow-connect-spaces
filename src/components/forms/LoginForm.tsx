@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 
 interface LoginFormProps {
@@ -22,32 +20,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      toast.error('נא למלא את כל השדות');
-      return;
-    }
     await onSubmit({ email, password });
-  };
-
-  const handleForgotPassword = async () => {
-    if (!email.trim()) {
-      toast.error('אנא הכנס כתובת דוא"ל');
-      return;
-    }
-
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth`,
-      });
-
-      if (error) {
-        toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
-      } else {
-        toast.success('הודעת איפוס סיסמה נשלחה לדוא"ל שלך');
-      }
-    } catch (err) {
-      toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
-    }
   };
 
   return (
@@ -111,21 +84,17 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
         {loading ? 'מתחבר...' : 'התחבר כדייר'}
       </Button>
 
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={handleForgotPassword}
-          className="text-sm text-gray-500 hover:text-gray-700 underline"
-          disabled={loading}
+      <div className="text-center space-y-3">
+        <Link
+          to="/forgot-password?type=tenant"
+          className="text-sm text-gray-500 hover:text-gray-700 underline block"
         >
           שכחתי סיסמה
-        </button>
-      </div>
-
-      <div className="text-center">
+        </Link>
+        
         <Link 
           to="/login-contractor" 
-          className="text-sm text-green-600 hover:text-green-500 underline font-medium"
+          className="text-sm text-green-600 hover:text-green-500 underline font-medium block"
         >
           קבלן? התחבר כאן
         </Link>
