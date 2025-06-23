@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,8 +28,8 @@ const ForgotPassword = () => {
     setError('');
 
     try {
-      // Use the exact URL you configured in Supabase
-      const redirectTo = `https://keyflow-connect-spaces.lovable.app/reset-password?type=${userType}`;
+      // Use the correct URL that matches our update-password page
+      const redirectTo = `${window.location.origin}/update-password?type=${userType}`;
 
       console.log('Sending reset email with redirectTo:', redirectTo);
 
