@@ -56,7 +56,7 @@ const Layout = ({ children, title }: LayoutProps) => {
       {/* Main content area with proper margin when sidebar is visible */}
       <div className={showSidebar ? "md:mr-64" : ""}>
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-4 py-3">
+        <header className="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-10">
           <div className="flex flex-row-reverse items-center justify-between">
             <div className="flex flex-row-reverse items-center gap-4">
               {!showSidebar && (
@@ -78,7 +78,7 @@ const Layout = ({ children, title }: LayoutProps) => {
             </div>
 
             <div className="flex flex-row-reverse items-center gap-4">
-              {/* Notification Bell */}
+              {/* Notification Bell - prominently displayed */}
               <NotificationBell />
               
               <div className="text-right">
@@ -110,7 +110,7 @@ const Layout = ({ children, title }: LayoutProps) => {
         </header>
 
         {/* Main Content */}
-        <main className="container mx-auto px-4 py-6">
+        <main className="container mx-auto px-4 py-6 max-w-full">
           {children}
         </main>
       </div>

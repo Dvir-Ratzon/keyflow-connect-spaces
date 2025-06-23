@@ -6,12 +6,10 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { 
-  LayoutDashboard, 
+  Home, 
   Menu,
-  Building, 
   Wrench, 
   MessageSquare, 
-  FileText,
   User,
   LogOut 
 } from 'lucide-react';
@@ -31,16 +29,12 @@ const TenantSidebar = () => {
     }
   };
 
+  // Simplified links - removed "הפרויקטים שלי" as tenants are tied to one project
   const links = [
     {
       label: "דף הבית",
       href: "/tenant",
-      icon: <LayoutDashboard className="h-5 w-5" />,
-    },
-    {
-      label: "הפרויקטים שלי",
-      href: "/tenant/projects",
-      icon: <Building className="h-5 w-5" />,
+      icon: <Home className="h-5 w-5" />,
     },
     {
       label: "פניות שירות",
@@ -51,11 +45,6 @@ const TenantSidebar = () => {
       label: "הודעות",
       href: "/tenant/announcements",
       icon: <MessageSquare className="h-5 w-5" />,
-    },
-    {
-      label: "היסטוריה",
-      href: "/tenant/history",
-      icon: <FileText className="h-5 w-5" />,
     },
     {
       label: "פרופיל",
@@ -72,10 +61,10 @@ const TenantSidebar = () => {
       <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:right-0 md:bg-white md:border-l md:border-gray-200" dir="rtl">
         <div className="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
           <div className="flex items-center flex-shrink-0 px-4">
-            <div className="h-8 w-8 bg-green-600 rounded-lg flex items-center justify-center">
+            <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">ד</span>
             </div>
-            <span className="mr-2 text-lg font-semibold text-gray-900">לוח בקרה דייר</span>
+            <span className="mr-2 text-lg font-semibold text-gray-900">דייר</span>
           </div>
           <nav className="mt-8 flex-1 px-2 space-y-1">
             {links.map((link) => (
@@ -85,7 +74,7 @@ const TenantSidebar = () => {
                 className={cn(
                   "group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors",
                   isActive(link.href)
-                    ? "bg-green-100 text-green-900"
+                    ? "bg-blue-100 text-blue-900"
                     : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                 )}
               >
@@ -118,10 +107,10 @@ const TenantSidebar = () => {
           <SheetContent side="right" className="w-80" dir="rtl">
             <div className="flex flex-col h-full">
               <div className="flex items-center mb-8">
-                <div className="h-8 w-8 bg-green-600 rounded-lg flex items-center justify-center">
+                <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-sm">ד</span>
                 </div>
-                <span className="mr-2 text-lg font-semibold text-gray-900">לוח בקרה דייר</span>
+                <span className="mr-2 text-lg font-semibold text-gray-900">דייר</span>
               </div>
               <nav className="flex-1 space-y-2">
                 {links.map((link) => (
@@ -132,7 +121,7 @@ const TenantSidebar = () => {
                     className={cn(
                       "group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
                       isActive(link.href)
-                        ? "bg-green-100 text-green-900"
+                        ? "bg-blue-100 text-blue-900"
                         : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                     )}
                   >

@@ -1,49 +1,80 @@
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { User, Mail, Phone, Save } from "lucide-react";
+import { User, Mail, Phone, Building, Calendar } from "lucide-react";
 import { toast } from "sonner";
+import { Spinner } from "@/components/ui/spinner";
 
 const TenantProfilePage = () => {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || "",
     phone: profile?.phone || "",
-    email: profile?.email || ""
   });
 
-  const updateProfileMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
-      if (!profile?.id) throw new Error("No profile ID");
+  // Get tenant project info
+  const { data: tenantProject } = useQuery({
+    queryKey: ["tenant-project-profile", profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return null;
 
+      const { data, error } = await supabase
+        .from("project_tenants")
+        .select(`
+          unit_number,
+          joined_at,
+          project:project_id (
+            name,
+            address,
+            contractor:contractor_id (
+              full_name,
+              email,
+              phone
+            )
+          )
+        `)
+        .eq("tenant_id", profile.id)
+        .single();
+
+      if (error) {
+        console.error("Error fetching tenant project:", error);
+        return null;
+      }
+      
+      return data;
+    },
+    enabled: !!profile?.id,
+  });
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: { full_name: string; phone: string }) => {
       const { error } = await supabase
         .from("profiles")
-        .update({
-          full_name: data.full_name,
-          phone: data.phone,
-          email: data.email
-        })
-        .eq("id", profile.id);
+        .update(data)
+        .eq("id", profile?.id);
 
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("הפרופיל עודכן בהצלחה");
       queryClient.invalidateQueries({ queryKey: ["profile"] });
+      toast.success("הפרופיל עודכן בהצלחה");
+      setIsEditing(false);
     },
     onError: (error) => {
-      console.error("Error updating profile:", error);
       toast.error("שגיאה בעדכון הפרופיל");
-    }
+      console.error("Error updating profile:", error);
+    },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -51,94 +82,167 @@ const TenantProfilePage = () => {
     updateProfileMutation.mutate(formData);
   };
 
-  const handleInputChange = (field: keyof typeof formData, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat("he-IL", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(date);
   };
 
+  if (!profile) {
+    return (
+      <Layout title="פרופיל">
+        <div className="flex justify-center items-center h-40">
+          <Spinner />
+        </div>
+      </Layout>
+    );
+  }
+
   return (
-    <Layout title="פרופיל אישי">
+    <Layout title="פרופיל">
       <div className="container max-w-2xl mx-auto p-4" dir="rtl">
-        <h1 className="text-2xl font-bold mb-6">פרופיל אישי</h1>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              פרטים אישיים
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="full_name">שם מלא</Label>
-                <Input
-                  id="full_name"
-                  value={formData.full_name}
-                  onChange={(e) => handleInputChange("full_name", e.target.value)}
-                  placeholder="הזן שם מלא"
-                  required
-                />
+        <div className="space-y-6">
+          {/* Personal Information */}
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-center">
+                <CardTitle className="flex items-center gap-2 text-right">
+                  <User className="h-5 w-5" />
+                  פרטים אישיים
+                </CardTitle>
+                <Button
+                  variant={isEditing ? "outline" : "default"}
+                  onClick={() => setIsEditing(!isEditing)}
+                >
+                  {isEditing ? "בטל" : "ערוך"}
+                </Button>
               </div>
+            </CardHeader>
+            <CardContent>
+              {isEditing ? (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <Label htmlFor="full_name" className="text-right">שם מלא</Label>
+                    <Input
+                      id="full_name"
+                      value={formData.full_name}
+                      onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                      className="text-right"
+                      required
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="phone" className="text-right">טלפון</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="text-right"
+                      dir="ltr"
+                    />
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">כתובת אימייל</Label>
-                <div className="relative">
-                  <Mail className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange("email", e.target.value)}
-                    placeholder="הזן כתובת אימייל"
-                    className="pr-10"
-                    required
-                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={updateProfileMutation.isPending}>
+                      {updateProfileMutation.isPending ? "שומר..." : "שמור"}
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => setIsEditing(false)}>
+                      בטל
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium">שם מלא:</span>
+                    <span>{profile.full_name}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium">אימייל:</span>
+                    <span dir="ltr">{profile.email}</span>
+                  </div>
+                  
+                  {profile.phone && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      <span className="font-medium">טלפון:</span>
+                      <span dir="ltr">{profile.phone}</span>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-3">
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium">נרשמת:</span>
+                    <span>{formatDate(profile.created_at)}</span>
+                  </div>
                 </div>
-              </div>
+              )}
+            </CardContent>
+          </Card>
 
-              <div className="space-y-2">
-                <Label htmlFor="phone">מספר טלפון</Label>
-                <div className="relative">
-                  <Phone className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
-                    placeholder="הזן מספר טלפון"
-                    className="pr-10"
-                  />
+          {/* Project Information */}
+          {tenantProject && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-right">
+                  <Building className="h-5 w-5" />
+                  פרטי הפרויקט
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-lg text-right">{tenantProject.project?.name}</h3>
+                  <p className="text-muted-foreground text-right">{tenantProject.project?.address}</p>
+                  {tenantProject.unit_number && (
+                    <p className="text-sm text-muted-foreground text-right">
+                      דירה מס׳ {tenantProject.unit_number}
+                    </p>
+                  )}
                 </div>
-              </div>
-
-              <Separator />
-
-              <Button 
-                type="submit" 
-                className="w-full"
-                disabled={updateProfileMutation.isPending}
-              >
-                <Save className="h-4 w-4 ml-2" />
-                {updateProfileMutation.isPending ? "שומר..." : "שמור שינויים"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>מידע על החשבון</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2 text-sm text-muted-foreground">
-              <p><strong>סוג המשתמש:</strong> דייר</p>
-              <p><strong>תאריך הצטרפות:</strong> {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('he-IL') : 'לא זמין'}</p>
-            </div>
-          </CardContent>
-        </Card>
+                
+                <Separator />
+                
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium">קבלן:</span>
+                    <span>{tenantProject.project?.contractor?.full_name}</span>
+                  </div>
+                  
+                  {tenantProject.project?.contractor?.email && (
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      <span className="font-medium">אימייל קבלן:</span>
+                      <span dir="ltr">{tenantProject.project.contractor.email}</span>
+                    </div>
+                  )}
+                  
+                  {tenantProject.project?.contractor?.phone && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      <span className="font-medium">טלפון קבלן:</span>
+                      <span dir="ltr">{tenantProject.project.contractor.phone}</span>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-3">
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium">הצטרפת לפרויקט:</span>
+                    <span>{formatDate(tenantProject.joined_at)}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </Layout>
   );
