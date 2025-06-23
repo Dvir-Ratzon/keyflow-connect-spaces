@@ -37,7 +37,6 @@ const AppRoutes = () => {
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      console.log("Auth event:", event);
       if (event === "PASSWORD_RECOVERY") {
         setIsPasswordRecovery(true);
       } else if (event === "SIGNED_OUT") {
@@ -60,7 +59,7 @@ const AppRoutes = () => {
     );
   }
 
-  if (!user) {
+  if (!user && !isPasswordRecovery && !isOnResetPasswordPage) {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
