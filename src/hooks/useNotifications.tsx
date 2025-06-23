@@ -1,6 +1,6 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ type Notification = Database['public']['Tables']['notifications']['Row'];
 export const useNotifications = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
+  const channelRef = useRef<any>(null);
 
   // Fetch notifications
   const { data: notifications = [], isLoading } = useQuery({
@@ -71,8 +72,16 @@ export const useNotifications = () => {
   useEffect(() => {
     if (!profile?.id) return;
 
+    // Clean up existing channel if it exists
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current);
+      channelRef.current = null;
+    }
+
+    // Create new channel with unique name
+    const channelName = `notifications-${profile.id}-${Date.now()}`;
     const channel = supabase
-      .channel('notifications')
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
@@ -96,8 +105,13 @@ export const useNotifications = () => {
       )
       .subscribe();
 
+    channelRef.current = channel;
+
     return () => {
-      supabase.removeChannel(channel);
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current);
+        channelRef.current = null;
+      }
     };
   }, [profile?.id, queryClient]);
 
