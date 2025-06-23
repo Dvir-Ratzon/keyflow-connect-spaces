@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +19,6 @@ const ResetPassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
   const [sessionLoading, setSessionLoading] = useState(true);
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -28,11 +27,11 @@ const ResetPassword = () => {
         console.log('Reset password page loaded');
         console.log('Current URL:', window.location.href);
         
-        // Parse tokens from URL hash or search params
+        // Parse tokens from URL hash
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        const access_token = hashParams.get('access_token') || searchParams.get('access_token');
-        const refresh_token = hashParams.get('refresh_token') || searchParams.get('refresh_token') || '';
-        const type = hashParams.get('type') || searchParams.get('type');
+        const access_token = hashParams.get('access_token');
+        const refresh_token = hashParams.get('refresh_token') || '';
+        const type = hashParams.get('type');
         
         console.log('Access token found:', !!access_token);
         console.log('Type:', type);
@@ -65,7 +64,7 @@ const ResetPassword = () => {
     };
 
     handlePasswordReset();
-  }, [searchParams]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,7 +168,7 @@ const ResetPassword = () => {
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
-          <p className="text-gray-600">דיירים</p>
+          <p className="text-gray-600">KeyFlow</p>
           <p className="text-sm text-gray-500 mt-1">
             הכנס סיסמה חדשה לחשבון שלך
           </p>
@@ -206,7 +205,7 @@ const ResetPassword = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword" className="text-right block text-sm font-medium text-gray-700">
-                  אימות סיסמה
+                  אישור סיסמה
                 </Label>
                 <div className="relative">
                   <Input
@@ -241,7 +240,7 @@ const ResetPassword = () => {
                 className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
                 disabled={loading}
               >
-                {loading ? 'מעדכן...' : 'אפס סיסמה'}
+                {loading ? 'מעדכן...' : 'עדכן סיסמה'}
               </Button>
 
               <div className="text-center">

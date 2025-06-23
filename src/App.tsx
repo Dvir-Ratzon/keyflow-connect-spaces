@@ -186,7 +186,7 @@ const AppRoutes = () => {
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       
       {/* Default redirects */}
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
