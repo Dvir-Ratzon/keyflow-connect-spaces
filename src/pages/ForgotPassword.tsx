@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,24 +29,21 @@ const ForgotPassword = () => {
     setError('');
 
     try {
-      // Use the correct URL that matches our update-password page
-      const redirectTo = `${window.location.origin}/update-password?type=${userType}`;
-
-      console.log('Sending reset email with redirectTo:', redirectTo);
+      const redirectTo = userType === 'contractor' 
+        ? `${window.location.origin}/reset-password?type=contractor`
+        : `${window.location.origin}/reset-password?type=tenant`;
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo
       });
 
       if (error) {
-        console.error('Reset password error:', error);
         setError('שגיאה בשליחת הודעת איפוס סיסמה');
       } else {
         setSent(true);
         toast.success('הודעת איפוס סיסמה נשלחה לדוא"ל שלך');
       }
     } catch (err) {
-      console.error('Unexpected error:', err);
       setError('שגיאה בשליחת הודעת איפוס סיסמה');
     } finally {
       setLoading(false);

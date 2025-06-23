@@ -1,14 +1,15 @@
+
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { Toaster } from '@/components/ui/sonner';
+import Index from '@/pages/Index';
 import Auth from '@/pages/Auth';
 import ContractorSignup from '@/pages/ContractorSignup';
 import ContractorLogin from '@/pages/ContractorLogin';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
-import UpdatePassword from '@/pages/UpdatePassword';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
@@ -31,7 +32,6 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
-  const location = useLocation();
 
   useEffect(() => {
     console.log("App component mounted");
@@ -47,17 +47,6 @@ const AppRoutes = () => {
     );
   }
 
-  // Allow update-password and reset-password pages for both authenticated and unauthenticated users
-  if (location.pathname === '/update-password' || location.pathname === '/reset-password') {
-    return (
-      <Routes>
-        <Route path="/update-password" element={<UpdatePassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<Navigate to="/auth" replace />} />
-      </Routes>
-    );
-  }
-
   if (!user) {
     return (
       <Routes>
@@ -66,7 +55,6 @@ const AppRoutes = () => {
         <Route path="/login-contractor" element={<ContractorLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/update-password" element={<UpdatePassword />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -111,13 +99,11 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      {/* Allow update-password and reset-password for authenticated users too */}
-      <Route path="/update-password" element={<UpdatePassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
+      <Route path="/reset-password" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
