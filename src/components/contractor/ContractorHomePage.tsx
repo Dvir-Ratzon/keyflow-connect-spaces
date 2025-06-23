@@ -16,13 +16,21 @@ import ProjectsList from './dashboard/ProjectsList';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 
+// Use the actual database type for projects
 interface Project {
   id: string;
   name: string;
   address: string;
   created_at: string;
-  status: 'planning' | 'active' | 'completed' | 'cancelled';
+  status: 'planning' | 'active' | 'completed' | 'paused';
   contractor_id: string;
+  access_code: string;
+  description: string | null;
+  end_date: string | null;
+  project_code: string | null;
+  start_date: string | null;
+  updated_at: string | null;
+  service_requests_count?: number;
 }
 
 interface ServiceRequest {

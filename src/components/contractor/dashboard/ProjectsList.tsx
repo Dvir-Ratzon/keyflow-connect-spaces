@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Building2, MapPin, Calendar, Wrench } from 'lucide-react';
+import { Building2, MapPin, Calendar, Wrench, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface Project {
@@ -11,7 +11,7 @@ interface Project {
   name: string;
   address: string;
   created_at: string;
-  status: 'planning' | 'active' | 'completed' | 'cancelled';
+  status: 'planning' | 'active' | 'completed' | 'paused';
   service_requests_count?: number;
 }
 
@@ -32,8 +32,8 @@ const ProjectsList = ({ projects, isLoading, onCreateProject }: ProjectsListProp
         return <Badge variant="secondary">בתכנון</Badge>;
       case 'completed':
         return <Badge className="bg-blue-100 text-blue-800">הושלם</Badge>;
-      case 'cancelled':
-        return <Badge variant="destructive">בוטל</Badge>;
+      case 'paused':
+        return <Badge variant="outline">מושהה</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
