@@ -22,57 +22,63 @@ const ResetPassword = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleAuthRecovery = async () => {
+    const handlePasswordReset = async () => {
       try {
-        console.log('Starting auth recovery check...');
+        console.log('Starting password reset validation...');
+        console.log('Current URL:', window.location.href);
         
-        // Wait for auth state to be ready
-        const { data: { session } } = await supabase.auth.getSession();
-        console.log('Current session:', session);
+        // Extract tokens from URL
+        const url = new URL(window.location.href);
+        const accessToken = url.searchParams.get('access_token') || url.hash.match(/access_token=([^&]+)/)?.[1];
+        const refreshToken = url.searchParams.get('refresh_token') || url.hash.match(/refresh_token=([^&]+)/)?.[1];
+        const type = url.searchParams.get('type') || url.hash.match(/type=([^&]+)/)?.[1];
         
-        if (session?.user) {
-          console.log('User is authenticated, ready for password reset');
-          setIsReady(true);
+        console.log('Extracted tokens:', { 
+          hasAccessToken: !!accessToken, 
+          hasRefreshToken: !!refreshToken, 
+          type 
+        });
+
+        if (!accessToken || type !== 'recovery') {
+          console.log('Missing required tokens or wrong type');
+          setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
           setIsValidating(false);
           return;
         }
 
-        // Listen for auth state changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-          async (event, session) => {
-            console.log('Auth state change:', event, session?.user?.id);
-            
-            if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session?.user)) {
-              console.log('Password recovery event detected');
-              setIsReady(true);
-              setIsValidating(false);
-            } else if (event === 'SIGNED_OUT') {
-              console.log('User signed out');
-              setError('הקישור פג תוקף. נא לבקש קישור חדש.');
-              setIsValidating(false);
-            }
-          }
-        );
+        // Set the session with the tokens
+        console.log('Setting session with tokens...');
+        const { data, error: sessionError } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken || ''
+        });
 
-        // Set a timeout to handle cases where no auth event occurs
-        setTimeout(() => {
-          if (!isReady) {
-            console.log('Timeout reached, no valid session found');
-            setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
-            setIsValidating(false);
-          }
-        }, 10000);
+        if (sessionError) {
+          console.error('Session error:', sessionError);
+          setError('קישור לא תקין או פג תוקף. נא לבקש קישור חדש.');
+          setIsValidating(false);
+          return;
+        }
 
-        return () => subscription.unsubscribe();
+        if (data.session && data.user) {
+          console.log('Session set successfully, user authenticated');
+          setIsReady(true);
+          setIsValidating(false);
+        } else {
+          console.log('No session or user after setting session');
+          setError('שגיאה בטעינת הפגישה. נא לנסות שוב.');
+          setIsValidating(false);
+        }
+
       } catch (err) {
-        console.error('Error in auth recovery:', err);
+        console.error('Error in password reset handling:', err);
         setError('שגיאה בטעינת הדף. נא לנסות שוב.');
         setIsValidating(false);
       }
     };
 
-    handleAuthRecovery();
-  }, [isReady]);
+    handlePasswordReset();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

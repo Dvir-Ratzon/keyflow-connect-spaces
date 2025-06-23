@@ -7,10 +7,12 @@ import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
+import { SupabaseConfigChecker } from '@/components/SupabaseConfigChecker';
 
 const Auth = () => {
   const { loading } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
+  const [showChecker, setShowChecker] = useState(false);
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
 
   const onLoginSubmit = async (data: { email: string; password: string }) => {
@@ -32,9 +34,32 @@ const Auth = () => {
   };
 
   const handleTabChange = (value: string) => {
+    if (value === 'checker') {
+      setShowChecker(true);
+      return;
+    }
+    setShowChecker(false);
     setIsLogin(value === 'login');
     clearError();
   };
+
+  if (showChecker) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
+        <div className="w-full max-w-4xl">
+          <div className="text-center mb-8">
+            <button
+              onClick={() => setShowChecker(false)}
+              className="text-green-600 hover:text-green-500 underline font-medium"
+            >
+              ← חזור לדף ההתחברות
+            </button>
+          </div>
+          <SupabaseConfigChecker />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
@@ -51,6 +76,12 @@ const Auth = () => {
           <p className="text-sm text-gray-500 mt-1">
             התחבר לחשבון הדייר שלך
           </p>
+          <button
+            onClick={() => setShowChecker(true)}
+            className="text-xs text-blue-600 hover:text-blue-500 underline mt-2"
+          >
+            בדוק תצורת Supabase
+          </button>
         </div>
         
         <Card className="shadow-xl border-0 bg-white">

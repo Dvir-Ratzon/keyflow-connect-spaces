@@ -22,14 +22,22 @@ const ForgotPassword = () => {
     setError('');
 
     try {
+      console.log('Sending password reset email to:', email);
+      console.log('Current origin:', window.location.origin);
+      
+      const redirectUrl = `${window.location.origin}/reset-password`;
+      console.log('Using redirect URL:', redirectUrl);
+
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password'
+        redirectTo: redirectUrl
       });
 
       if (error) {
+        console.error('Password reset error:', error);
         throw error;
       }
 
+      console.log('Password reset email sent successfully');
       setSuccess(true);
       toast.success('קישור לאיפוס סיסמה נשלח לאימייל שלך');
     } catch (err: any) {
