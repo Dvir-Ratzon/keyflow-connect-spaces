@@ -63,7 +63,6 @@ const AppRoutes = () => {
         <Route path="/auth" element={<Auth />} />
         <Route path="/signup-contractor" element={<ContractorSignup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -100,9 +99,6 @@ const AppRoutes = () => {
           <Navigate to="/" replace />
         )
       } />
-      
-      {/* Reset password - allow access for all users */}
-      <Route path="/reset-password" element={<ResetPassword />} />
       
       {/* Auth routes - redirect authenticated users to their dashboard */}
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
