@@ -89,7 +89,7 @@ const AppRoutes = () => {
     }
   };
 
-  // Check if user is on reset-password page - if so, don't redirect them
+  // Special handling for reset-password page - allow authenticated users to access it
   const isOnResetPasswordPage = location.pathname === '/reset-password';
 
   // Handle authenticated users
@@ -113,15 +113,27 @@ const AppRoutes = () => {
       {/* Reset password page - always allow access even when authenticated */}
       <Route path="/reset-password" element={<ResetPassword />} />
       
-      {/* Auth routes - redirect authenticated users to their dashboard */}
-      <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
+      {/* Auth routes - redirect authenticated users to their dashboard unless on reset-password */}
+      <Route path="/auth" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/signup-contractor" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/login-contractor" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/forgot-password" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
       
-      {/* Default redirects */}
-      <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
+      {/* Default redirects - don't redirect if on reset-password page */}
+      <Route path="/" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="*" element={
+        isOnResetPasswordPage ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
     </Routes>
   );
 };
