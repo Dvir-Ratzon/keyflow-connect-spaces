@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -32,7 +31,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
     
     // Validation
     if (!fullName.trim()) {
-      toast.error('נא למלא את השם המלא');
+      toast.error('נא למלא את שם החברה');
       return;
     }
     
@@ -60,33 +59,12 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
     });
   };
 
-  const handleForgotPassword = async () => {
-    if (!email.trim()) {
-      toast.error('אנא הכנס כתובת דוא"ל');
-      return;
-    }
-
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/login-contractor`,
-      });
-
-      if (error) {
-        toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
-      } else {
-        toast.success('הודעת איפוס סיסמה נשלחה לדוא"ל שלך');
-      }
-    } catch (err) {
-      toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
-    }
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6" dir="rtl">
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="fullName" className="text-right block text-sm font-medium text-gray-700">
-            שם מלא *
+          <Label htmlFor="fullName" className="text-right block text-sm font-medium text-gray-700 mb-1">
+            שם חברה *
           </Label>
           <Input
             id="fullName"
@@ -94,15 +72,15 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
-            placeholder="הקלד את השם שלך כאן..."
+            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
+            placeholder="הקלד את שם החברה כאן..."
             disabled={loading}
             dir="rtl"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700">
+          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
             כתובת אימייל *
           </Label>
           <Input
@@ -111,7 +89,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
             placeholder="הקלד את האימייל שלך כאן..."
             disabled={loading}
             dir="rtl"
@@ -119,7 +97,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
+          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700 mb-1">
             סיסמה *
           </Label>
           <div className="relative">
@@ -129,7 +107,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10"
+              className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
               placeholder="הקלד את הסיסמה שלך כאן..."
               disabled={loading}
               dir="rtl"
@@ -145,16 +123,16 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone" className="text-right block text-sm font-medium text-gray-700">
-            מספר טלפון (אופציונלי)
+          <Label htmlFor="phone" className="text-right block text-sm font-medium text-gray-700 mb-1">
+            מספר טלפון חברה (אופציונלי)
           </Label>
           <Input
             id="phone"
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
-            placeholder="הקלד את הטלפון שלך כאן..."
+            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
+            placeholder="הקלד את הטלפון של החברה כאן..."
             disabled={loading}
             dir="rtl"
           />
@@ -172,25 +150,8 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
         className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg" 
         disabled={loading}
       >
-        {loading ? 'נרשם...' : 'התחבר כקבלן'}
+        {loading ? 'נרשם...' : 'הרשם כקבלן'}
       </Button>
-
-      <div className="text-center">
-        <p className="text-sm text-gray-600">
-          עדיין אין לך חשבון?
-        </p>
-      </div>
-
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={handleForgotPassword}
-          className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
-          disabled={loading}
-        >
-          הירשם כאן
-        </button>
-      </div>
     </form>
   );
 };

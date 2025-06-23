@@ -3,13 +3,16 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Wrench } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { ContractorSignupForm } from '@/components/forms/ContractorSignupForm';
+import { ContractorLoginForm } from '@/components/forms/ContractorLoginForm';
 
 const ContractorSignup = () => {
   const { loading } = useAuth();
-  const { error, isSubmitting, handleSignup, clearError } = useAuthForm();
+  const [isLogin, setIsLogin] = useState(false);
+  const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
 
   const onSignupSubmit = async (data: {
     email: string;
@@ -18,8 +21,16 @@ const ContractorSignup = () => {
     phone?: string;
     role: 'contractor';
   }) => {
-    const result = await handleSignup(data);
-    // Contractor signup will redirect after email confirmation
+    await handleSignup(data);
+  };
+
+  const onLoginSubmit = async (data: { email: string; password: string }) => {
+    await handleLogin(data);
+  };
+
+  const handleTabChange = (value: string) => {
+    setIsLogin(value === 'login');
+    clearError();
   };
 
   return (
@@ -41,37 +52,80 @@ const ContractorSignup = () => {
         
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8">
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 text-center">הרשמה</h2>
-              <p className="text-sm text-gray-600 text-center">צור חשבון חדש במערכת</p>
-            </div>
+            <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
+              <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
+                <TabsTrigger 
+                  value="signup"
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  הרשמה
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="login" 
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  התחברות
+                </TabsTrigger>
+              </TabsList>
 
-            <ContractorSignupForm 
-              onSubmit={onSignupSubmit}
-              loading={loading || isSubmitting}
-              error={error}
-            />
-            
-            <div className="mt-8 text-center space-y-3">
-              <p className="text-sm text-gray-600">
-                כבר יש לך חשבון? 
-                <Link 
-                  to="/login-contractor" 
-                  className="text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
-                >
-                  התחבר כאן
-                </Link>
-              </p>
-              <p className="text-sm text-gray-600">
-                דייר? 
-                <Link 
-                  to="/auth" 
-                  className="text-green-600 hover:text-green-500 underline mr-1 font-medium"
-                >
-                  לחץ כאן להרשמה
-                </Link>
-              </p>
-            </div>
+              <TabsContent value="signup">
+                <ContractorSignupForm 
+                  onSubmit={onSignupSubmit}
+                  loading={loading || isSubmitting}
+                  error={error}
+                />
+                
+                <div className="mt-8 text-center space-y-3">
+                  <p className="text-sm text-gray-600">
+                    כבר יש לך חשבון? 
+                    <button 
+                      onClick={() => setIsLogin(true)}
+                      className="text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
+                    >
+                      התחבר כאן
+                    </button>
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    דייר? 
+                    <Link 
+                      to="/auth" 
+                      className="text-green-600 hover:text-green-500 underline mr-1 font-medium"
+                    >
+                      לחץ כאן להרשמה
+                    </Link>
+                  </p>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="login">
+                <ContractorLoginForm 
+                  onSubmit={onLoginSubmit}
+                  loading={loading || isSubmitting}
+                  error={error}
+                />
+                
+                <div className="mt-8 text-center space-y-3">
+                  <p className="text-sm text-gray-600">
+                    עדיין אין לך חשבון? 
+                    <button 
+                      onClick={() => setIsLogin(false)}
+                      className="text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
+                    >
+                      הירשם כאן
+                    </button>
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    דייר? 
+                    <Link 
+                      to="/auth" 
+                      className="text-green-600 hover:text-green-500 underline mr-1 font-medium"
+                    >
+                      לחץ כאן להתחברות
+                    </Link>
+                  </p>
+                </div>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </div>

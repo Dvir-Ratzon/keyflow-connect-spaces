@@ -52,10 +52,10 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6" dir="rtl">
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700">
+          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
             כתובת אימייל
           </Label>
           <Input
@@ -64,7 +64,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+            className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
             placeholder="הקלד את האימייל שלך כאן..."
             disabled={loading}
             dir="rtl"
@@ -72,7 +72,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
+          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700 mb-1">
             סיסמה
           </Label>
           <div className="relative">
@@ -82,7 +82,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10"
+              className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
               placeholder="הקלד את הסיסמה שלך כאן..."
               disabled={loading}
               dir="rtl"
@@ -116,21 +116,10 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
         <button
           type="button"
           onClick={handleForgotPassword}
-          className="text-sm text-gray-500 hover:text-gray-700 underline"
-          disabled={loading}
-        >
-          עדיין אין לך חשבון?
-        </button>
-      </div>
-
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={handleForgotPassword}
           className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
           disabled={loading}
         >
-          הירשם כאן
+          שכחתי סיסמה
         </button>
       </div>
     </form>
