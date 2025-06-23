@@ -164,17 +164,11 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       </Button>
 
       <div className="text-center">
-        <p className="text-sm text-gray-600">
-          עדיין אין לך חשבון?
-        </p>
-      </div>
-
-      <div className="text-center">
         <Link 
           to="/signup-contractor" 
           className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
         >
-          הירשם כאן
+          אתה קבלן? לחץ כאן להרשמה
         </Link>
       </div>
     </form>

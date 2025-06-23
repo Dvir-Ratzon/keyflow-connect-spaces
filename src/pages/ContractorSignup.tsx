@@ -77,15 +77,6 @@ const ContractorSignup = () => {
                 
                 <div className="mt-8 text-center space-y-3">
                   <p className="text-sm text-gray-600">
-                    כבר יש לך חשבון? 
-                    <button 
-                      onClick={() => setIsLogin(true)}
-                      className="text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
-                    >
-                      התחבר כאן
-                    </button>
-                  </p>
-                  <p className="text-sm text-gray-600">
                     דייר? 
                     <Link 
                       to="/auth" 
@@ -105,15 +96,6 @@ const ContractorSignup = () => {
                 />
                 
                 <div className="mt-8 text-center space-y-3">
-                  <p className="text-sm text-gray-600">
-                    עדיין אין לך חשבון? 
-                    <button 
-                      onClick={() => setIsLogin(false)}
-                      className="text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
-                    >
-                      הירשם כאן
-                    </button>
-                  </p>
                   <p className="text-sm text-gray-600">
                     דייר? 
                     <Link 
