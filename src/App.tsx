@@ -65,6 +65,103 @@ const AppRoutes = () => {
     console.log("=======================");
   }, [user, profile, loading, isPasswordRecovery]);
 
+  if (loading) {
+    console.log("⏳ AUTH LOADING - Showing spinner");
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  console.log("👤 User authentication status:", !!user);
+
+  const isOnResetPasswordPage = location.pathname === "/reset-password";
+
+  if (!user) {
+    console.log("🚫 NO USER - Showing auth routes");
+    return (
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/signup-contractor" element={<ContractorSignup />} />
+        <Route path="/login-contractor" element={<ContractorLogin />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+      </Routes>
+    );
+  }
+
+  console.log("✅ USER AUTHENTICATED - Role:", profile?.role);
+
+  const getDefaultRedirect = () => {
+    switch (profile?.role) {
+      case 'contractor':
+        return '/contractor';
+      case 'tenant':
+        return '/tenant';
+      case 'admin':
+        return '/admin';
+      default:
+        return '/tenant';
+    }
+  };
+
+  return (
+    <Routes>
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
+      {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
+      {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
+      {!profile?.role && <Route path="/tenant/*" element={<TenantDashboard />} />}
+
+      <Route path="/admin/sync-codes" element={
+        profile?.role === 'admin' || profile?.role === 'contractor' ? (
+          <SyncCodesPage />
+        ) : (
+          <Navigate to="/" replace />
+        )
+      } />
+
+      {/* Don't redirect during password recovery */}
+      <Route path="/auth" element={
+        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/signup-contractor" element={
+        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/login-contractor" element={
+        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="/forgot-password" element={
+        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+
+      <Route path="/" element={
+        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+      <Route path="*" element={
+        (isOnResetPasswordPage || isPasswordRecovery) ? <ResetPassword /> : <Navigate to={getDefaultRedirect()} replace />
+      } />
+    </Routes>
+  );
+};
+
+
+  useEffect(() => {
+    console.log("=== APP ROUTES DEBUG ===");
+    console.log("Current URL:", window.location.href);
+    console.log("Current pathname:", window.location.pathname);
+    console.log("Hash:", window.location.hash);
+    console.log("Search:", window.location.search);
+    console.log("User ID:", user?.id);
+    console.log("Profile role:", profile?.role);
+    console.log("Loading state:", loading);
+    console.log("Is password recovery:", isPasswordRecovery);
+    console.log("=======================");
+  }, [user, profile, loading, isPasswordRecovery]);
+
   // Show loading state while auth is initializing
   if (loading) {
     console.log("⏳ AUTH LOADING - Showing spinner");
