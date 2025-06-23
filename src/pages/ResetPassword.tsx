@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Eye, EyeOff, ArrowRight, Lock } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Lock, RefreshCw } from 'lucide-react';
 
 const ResetPassword = () => {
   const [password, setPassword] = useState('');
@@ -54,14 +54,20 @@ const ResetPassword = () => {
           console.log('Setting session with recovery tokens...');
           
           // Set the session with the tokens from the email link
+          // Even if refresh_token is empty, try to proceed
           const { data, error } = await supabase.auth.setSession({
             access_token,
-            refresh_token
+            refresh_token: refresh_token || ''
           });
 
           if (error) {
             console.error('Error setting session:', error);
-            setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
+            // Don't redirect - show user-friendly error message
+            if (error.message.includes('expired') || error.message.includes('invalid')) {
+              setError('הקישור לאיפוס הסיסמה פג תוקף או אינו תקין. אנא בקש קישור חדש.');
+            } else {
+              setError('שגיאה בטעינת קישור איפוס הסיסמה. אנא נסה שוב או בקש קישור חדש.');
+            }
           } else {
             console.log('Session set successfully:', data);
             
@@ -72,18 +78,25 @@ const ResetPassword = () => {
               setIsValidSession(true);
             } else {
               console.error('Session verification failed');
-              setError('שגיאה בבדיקת הפעלת הסיסמה');
+              setError('שגיאה בבדיקת תוקף הקישור. אנא בקש קישור חדש לאיפוס הסיסמה.');
             }
           }
         } else {
           console.log('No valid recovery tokens found in URL');
           console.log('Available params - Hash:', Object.fromEntries(hashParams));
           console.log('Available params - Search:', Object.fromEntries(searchParams));
-          setError('קישור איפוס הסיסמה לא תקין או חסר');
+          
+          if (!access_token) {
+            setError('קישור איפוס הסיסמה אינו תקין או חסר פרטים. אנא בקש קישור חדש.');
+          } else if (type !== 'recovery') {
+            setError('סוג הקישור אינו תואם לאיפוס סיסמה. אנא בקש קישור חדש.');
+          } else {
+            setError('קישור איפוס הסיסמה לא תקין. אנא בקש קישור חדש.');
+          }
         }
       } catch (err) {
         console.error('Error in handlePasswordReset:', err);
-        setError('שגיאה בטעינת עמוד איפוס הסיסמה');
+        setError('שגיאה בטעינת עמוד איפוס הסיסמה. אנא רענן את הדף או בקש קישור חדש.');
       } finally {
         setSessionLoading(false);
       }
@@ -119,7 +132,9 @@ const ResetPassword = () => {
       // First verify we still have a valid session
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) {
-        throw new Error('Session expired, please request a new password reset');
+        setError('הפעלת איפוס הסיסמה פגה. אנא בקש קישור חדש לאיפוס הסיסמה.');
+        setLoading(false);
+        return;
       }
 
       const { error } = await supabase.auth.updateUser({
@@ -127,8 +142,12 @@ const ResetPassword = () => {
       });
 
       if (error) {
-        setError('שגיאה בעדכון הסיסמה: ' + error.message);
         console.error('Password update error:', error);
+        if (error.message.includes('expired') || error.message.includes('invalid')) {
+          setError('הפעלת איפוס הסיסמה פגה. אנא בקש קישור חדש לאיפוס הסיסמה.');
+        } else {
+          setError('שגיאה בעדכון הסיסמה. אנא נסה שוב.');
+        }
       } else {
         console.log('Password updated successfully');
         toast.success('הסיסמה עודכנה בהצלחה!');
@@ -143,10 +162,17 @@ const ResetPassword = () => {
       }
     } catch (err) {
       console.error('Unexpected error:', err);
-      setError('שגיאה בלתי צפויה: ' + (err as Error).message);
+      setError('שגיאה בלתי צפויה בעדכון הסיסמה. אנא נסה שוב.');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRetry = () => {
+    setError('');
+    setSessionLoading(true);
+    // Reload the page to retry the token validation
+    window.location.reload();
   };
 
   if (sessionLoading) {
@@ -172,19 +198,32 @@ const ResetPassword = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">קישור לא תקין</h2>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">בעיה בקישור איפוס הסיסמה</h2>
                 <p className="text-gray-600 mb-4">{error}</p>
-                <p className="text-sm text-gray-500">
-                  אנא בקש קישור חדש לאיפוס סיסמה
+                <p className="text-sm text-gray-500 mb-6">
+                  ייתכן שהקישור פג תוקף או שאינו תקין
                 </p>
               </div>
               
-              <Link to="/forgot-password">
-                <Button className="w-full" variant="outline">
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                  בקש קישור חדש
+              <div className="space-y-3">
+                <Button onClick={handleRetry} className="w-full" variant="outline">
+                  <RefreshCw className="w-4 h-4 ml-2" />
+                  נסה שוב
                 </Button>
-              </Link>
+                
+                <Link to="/forgot-password" className="block">
+                  <Button className="w-full">
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                    בקש קישור חדש
+                  </Button>
+                </Link>
+                
+                <Link to="/auth" className="block">
+                  <Button variant="ghost" className="w-full text-sm">
+                    חזור לעמוד ההתחברות
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
         </div>
