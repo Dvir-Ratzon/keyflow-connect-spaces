@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,61 +31,65 @@ const ContractorProjectsPage = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
+  // Optimized single query to fetch projects with their codes
   const { data: projectsWithActiveCodes = [], isLoading, error, refetch } = useQuery({
     queryKey: ["contractor-projects-with-codes", profile?.id],
     queryFn: async (): Promise<ProjectWithCode[]> => {
       if (!profile?.id) return [];
       
       try {
-        const { data: projects, error: projectsError } = await supabase
+        // Single optimized query using JOIN to get projects and codes together
+        const { data, error } = await supabase
+          .from("projects")
+          .select(`
+            *,
+            project_codes!inner(
+              code,
+              is_active,
+              created_at
+            )
+          `)
+          .eq("contractor_id", profile.id)
+          .eq("project_codes.is_active", true)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error fetching projects with codes:', error);
+          throw new Error(`שגיאה בטעינת הפרויקטים: ${error.message || 'שגיאה לא ידועה'}`);
+        }
+
+        // Transform the data to match expected interface
+        const projectsWithCodes: ProjectWithCode[] = (data || []).map(project => ({
+          ...project,
+          active_code: project.project_codes?.[0]?.code,
+          code_exists: !!project.project_codes?.[0]?.code
+        }));
+
+        // Also fetch projects without codes
+        const { data: projectsWithoutCodes, error: noCodes } = await supabase
           .from("projects")
           .select("*")
           .eq("contractor_id", profile.id)
+          .not("id", "in", `(${projectsWithCodes.map(p => p.id).join(',') || 'null'})`)
           .order('created_at', { ascending: false });
-          
-        if (projectsError) {
-          console.error('Error fetching projects:', projectsError);
-          throw new Error(`שגיאה בטעינת הפרויקטים: ${projectsError.message || 'שגיאה לא ידועה'}`);
+
+        if (noCodes) {
+          console.warn('Error fetching projects without codes:', noCodes);
         }
-        
-        if (!projects || projects.length === 0) {
-          return [];
-        }
-        
-        const projectsWithCodes = await Promise.all(
-          projects.map(async (project): Promise<ProjectWithCode> => {
-            try {
-              const { data: codes, error: codesError } = await supabase
-                .from("project_codes")
-                .select("*")
-                .eq("project_id", project.id)
-                .eq("is_active", true)
-                .order("created_at", { ascending: false })
-                .limit(1);
-                
-              if (codesError) {
-                console.error("Error fetching project code:", codesError);
-              }
-              
-              const activeCode = codes && codes.length > 0 ? codes[0].code : undefined;
-              
-              return {
-                ...project,
-                active_code: activeCode,
-                code_exists: codes && codes.length > 0
-              };
-            } catch (error) {
-              console.error(`Error processing project ${project.id}:`, error);
-              return {
-                ...project,
-                active_code: undefined,
-                code_exists: false
-              };
-            }
-          })
+
+        // Combine projects with and without codes
+        const allProjects = [
+          ...projectsWithCodes,
+          ...(projectsWithoutCodes || []).map(project => ({
+            ...project,
+            active_code: undefined,
+            code_exists: false
+          }))
+        ];
+
+        return allProjects.sort((a, b) => 
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         );
-        
-        return projectsWithCodes;
       } catch (error: any) {
         console.error('Error in contractor projects query:', error);
         throw error;
@@ -93,6 +98,7 @@ const ContractorProjectsPage = () => {
     enabled: !!profile?.id && profile.role === 'contractor',
     retry: 1,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
   });
 
   const handleGenerateCode = (project: Project) => {
@@ -138,6 +144,27 @@ const ContractorProjectsPage = () => {
         return <Badge variant="secondary">{status}</Badge>;
     }
   };
+
+  // Early loading state - show immediately when profile doesn't exist yet
+  if (!profile && isLoading) {
+    return (
+      <div className="space-y-6" dir="rtl">
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="h-8 w-48 bg-muted animate-pulse rounded" />
+            <div className="h-5 w-64 bg-muted animate-pulse rounded" />
+          </div>
+          <div className="h-10 w-32 bg-muted animate-pulse rounded" />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <ProjectCardSkeleton key={index} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   // Show loading only when actually loading and profile exists
   if (isLoading && profile?.id) {

@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,6 +39,62 @@ interface ServiceRequest {
   project_id: string;
 }
 
+// Combined dashboard data query for better performance
+const useDashboardData = (contractorId: string | undefined) => {
+  return useQuery({
+    queryKey: ["contractor-dashboard-data", contractorId],
+    queryFn: async () => {
+      if (!contractorId) return null;
+
+      // Fetch all data in parallel for better performance
+      const [projectsResponse, serviceRequestsResponse, tenantsResponse] = await Promise.all([
+        supabase
+          .from("projects")
+          .select("*")
+          .eq("contractor_id", contractorId)
+          .order('created_at', { ascending: false }),
+        
+        supabase
+          .from('service_requests')
+          .select('id, status, priority, project_id')
+          .eq('contractor_id', contractorId),
+        
+        supabase
+          .from('projects')
+          .select('id')
+          .eq('contractor_id', contractorId)
+          .then(async ({ data: contractorProjects, error }) => {
+            if (error || !contractorProjects?.length) return { count: 0, error };
+            
+            const projectIds = contractorProjects.map(p => p.id);
+            return supabase
+              .from('project_tenants')
+              .select('*', { count: 'exact', head: true })
+              .in('project_id', projectIds);
+          })
+      ]);
+
+      const projects = projectsResponse.data || [];
+      const serviceRequests = serviceRequestsResponse.data || [];
+      const totalTenants = tenantsResponse.count || 0;
+
+      return {
+        projects,
+        serviceRequests,
+        totalTenants,
+        errors: {
+          projects: projectsResponse.error,
+          serviceRequests: serviceRequestsResponse.error,
+          tenants: tenantsResponse.error
+        }
+      };
+    },
+    enabled: !!contractorId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
+};
+
 const ContractorHomePage = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
@@ -46,115 +102,40 @@ const ContractorHomePage = () => {
   // Dialog states
   const [showCreateAnnouncement, setShowCreateAnnouncement] = useState(false);
 
-  // Fetch projects data
-  const { data: projects = [], isLoading: projectsLoading, error: projectsError } = useQuery({
-    queryKey: ["contractor-projects", profile?.id],
-    queryFn: async (): Promise<Project[]> => {
-      if (!profile?.id) return [];
-      
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("contractor_id", profile.id)
-        .order('created_at', { ascending: false });
-        
-      if (error) {
-        console.error('Error fetching projects:', error);
-        throw error;
-      }
-      
-      return data || [];
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
+  // Fetch dashboard data
+  const { data: dashboardData, isLoading, error } = useDashboardData(profile?.id);
 
-  // Fetch service requests data
-  const { data: serviceRequests = [], isLoading: requestsLoading, error: requestsError } = useQuery({
-    queryKey: ["contractor-service-requests", profile?.id],
-    queryFn: async (): Promise<ServiceRequest[]> => {
-      if (!profile?.id) return [];
+  // Memoized metrics calculation
+  const metricsData = useMemo(() => {
+    if (!dashboardData) {
+      return {
+        activeProjects: 0,
+        openRequests: 0,
+        urgentRequests: 0,
+        connectedTenants: 0,
+        unreadAnnouncements: 0
+      };
+    }
 
-      const { data, error } = await supabase
-        .from('service_requests')
-        .select('id, status, priority, project_id')
-        .eq('contractor_id', profile.id);
+    const { projects, serviceRequests, totalTenants } = dashboardData;
 
-      if (error) {
-        console.error('Error fetching service requests:', error);
-        throw error;
-      }
-
-      return data || [];
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
-
-  // Fetch tenants count
-  const { data: totalTenants = 0, error: tenantsError } = useQuery({
-    queryKey: ["contractor-tenants-count", profile?.id],
-    queryFn: async (): Promise<number> => {
-      if (!profile?.id) return 0;
-
-      const { data: contractorProjects, error: projectsError } = await supabase
-        .from('projects')
-        .select('id')
-        .eq('contractor_id', profile.id);
-
-      if (projectsError) {
-        console.error('Error fetching contractor projects:', projectsError);
-        return 0;
-      }
-
-      if (!contractorProjects || contractorProjects.length === 0) {
-        return 0;
-      }
-
-      const projectIds = contractorProjects.map(p => p.id);
-
-      const { count, error } = await supabase
-        .from('project_tenants')
-        .select('*', { count: 'exact', head: true })
-        .in('project_id', projectIds);
-
-      if (error) {
-        console.error('Error fetching tenant count:', error);
-        return 0;
-      }
-
-      return count || 0;
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
+    return {
+      activeProjects: projects.filter(p => p.status === 'active' || p.status === 'planning').length,
+      openRequests: serviceRequests.filter(r => r.status === 'pending').length,
+      urgentRequests: serviceRequests.filter(r => r.priority === 'urgent').length,
+      connectedTenants: totalTenants,
+      unreadAnnouncements: 0
+    };
+  }, [dashboardData]);
 
   // Handle errors with toast notifications
-  if (projectsError) {
-    toast.error('שגיאה בטעינת פרויקטים');
-    console.error('Projects error:', projectsError);
+  if (error) {
+    toast.error('שגיאה בטעינת נתוני לוח הבקרה');
+    console.error('Dashboard error:', error);
   }
-  
-  if (requestsError) {
-    toast.error('שגיאה בטעינת קריאות שירות');
-    console.error('Service requests error:', requestsError);
-  }
-  
-  if (tenantsError) {
-    toast.error('שגיאה בטעינת נתוני דיירים');
-    console.error('Tenants error:', tenantsError);
-  }
-
-  // Calculate metrics
-  const metricsData = {
-    activeProjects: projects.filter(p => p.status === 'active' || p.status === 'planning').length,
-    openRequests: serviceRequests.filter(r => r.status === 'pending').length,
-    urgentRequests: serviceRequests.filter(r => r.priority === 'urgent').length,
-    connectedTenants: totalTenants,
-    unreadAnnouncements: 0
-  };
 
   const handleRefreshData = () => {
-    queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
-    queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
-    queryClient.invalidateQueries({ queryKey: ["contractor-tenants-count"] });
+    queryClient.invalidateQueries({ queryKey: ["contractor-dashboard-data"] });
   };
 
   const handleAnnouncementCreated = () => {
@@ -162,10 +143,53 @@ const ContractorHomePage = () => {
     toast.success('הודעה נשלחה בהצלחה!');
   };
 
-  const isLoading = projectsLoading || requestsLoading;
+  // Early loading state - show immediately when profile doesn't exist yet
+  if (!profile && isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50" dir="rtl">
+        <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+          {/* Welcome Header Skeleton */}
+          <div className="bg-white rounded-lg p-6 shadow-sm">
+            <div className="flex items-center gap-4">
+              <EnhancedSkeleton variant="circular" />
+              <div className="space-y-2">
+                <EnhancedSkeleton height="28px" width="300px" />
+                <EnhancedSkeleton height="20px" width="200px" />
+              </div>
+            </div>
+          </div>
 
-  // Loading skeleton for the entire page
-  if (isLoading && !projects.length && !serviceRequests.length) {
+          {/* Metrics Cards Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="bg-white rounded-lg p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-2">
+                    <EnhancedSkeleton height="20px" width="80px" />
+                    <EnhancedSkeleton height="32px" width="60px" />
+                  </div>
+                  <EnhancedSkeleton variant="circular" height="48px" width="48px" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Content Grid Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <CardSkeleton className="bg-white rounded-lg shadow-sm" />
+            </div>
+            <div className="lg:col-span-1">
+              <CardSkeleton className="bg-white rounded-lg shadow-sm" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Loading skeleton for the entire page when data is loading
+  if (isLoading && !dashboardData) {
     return (
       <div className="min-h-screen bg-gray-50" dir="rtl">
         <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
@@ -245,7 +269,7 @@ const ContractorHomePage = () => {
         <CreateAnnouncementDialog
           open={showCreateAnnouncement}
           onOpenChange={setShowCreateAnnouncement}
-          projects={projects}
+          projects={dashboardData?.projects || []}
           onAnnouncementCreated={handleAnnouncementCreated}
         />
       </div>

@@ -1,7 +1,7 @@
 
 // Enhanced contractor sidebar with proper navigation and active state highlighting
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -20,8 +20,9 @@ import { cn } from '@/lib/utils';
 
 const ContractorSidebar = () => {
   const [open, setOpen] = useState(false);
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
     try {
@@ -30,6 +31,18 @@ const ContractorSidebar = () => {
     } catch (error) {
       toast.error('שגיאה בהתנתקות');
     }
+  };
+
+  const handleNavigation = (href: string) => {
+    // Check if user is still authenticated before navigation
+    if (!profile) {
+      toast.error('יש להתחבר מחדש');
+      navigate('/auth');
+      return;
+    }
+    
+    setOpen(false);
+    navigate(href);
   };
 
   const links = [
@@ -91,11 +104,11 @@ const ContractorSidebar = () => {
           {/* Navigation */}
           <nav className="mt-4 flex-1 px-2 space-y-2">
             {links.map((link) => (
-              <Link
+              <button
                 key={link.href}
-                to={link.href}
+                onClick={() => handleNavigation(link.href)}
                 className={cn(
-                  "group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  "group flex items-center w-full px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-right",
                   isActive(link.href)
                     ? "bg-blue-50 text-blue-700 shadow-sm border-r-4 border-blue-600"
                     : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
@@ -108,7 +121,7 @@ const ContractorSidebar = () => {
                   {link.icon}
                 </span>
                 <span className="font-medium">{link.label}</span>
-              </Link>
+              </button>
             ))}
           </nav>
 
@@ -150,12 +163,11 @@ const ContractorSidebar = () => {
               {/* Mobile Navigation */}
               <nav className="flex-1 px-4 py-4 space-y-2">
                 {links.map((link) => (
-                  <Link
+                  <button
                     key={link.href}
-                    to={link.href}
-                    onClick={() => setOpen(false)}
+                    onClick={() => handleNavigation(link.href)}
                     className={cn(
-                      "group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                      "group flex items-center w-full px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-right",
                       isActive(link.href)
                         ? "bg-blue-50 text-blue-700 shadow-sm border-r-4 border-blue-600"
                         : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
@@ -168,7 +180,7 @@ const ContractorSidebar = () => {
                       {link.icon}
                     </span>
                     <span className="font-medium">{link.label}</span>
-                  </Link>
+                  </button>
                 ))}
               </nav>
 
