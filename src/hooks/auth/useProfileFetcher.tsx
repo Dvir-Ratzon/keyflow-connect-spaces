@@ -64,8 +64,7 @@ export const useProfileFetcher = () => {
       return null;
     }
   }, []);
-
-  const fetchProfileWithRetry = useCallback(async (userId: string, expectedRole: string, maxRetries = 10): Promise<Profile | null> => {
+  const fetchProfileWithRetry = useCallback(async (userId: string, expectedRole: string, maxRetries = 15): Promise<Profile | null> => {
     console.log('useProfileFetcher - fetchProfileWithRetry starting for user:', userId);
     
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -73,7 +72,8 @@ export const useProfileFetcher = () => {
       
       try {
         if (attempt > 1) {
-          const delay = Math.min(1000 * attempt, 3000);
+          // Increase the delay between retries for better reliability
+          const delay = Math.min(1000 * Math.pow(1.3, attempt - 1), 5000);
           console.log(`useProfileFetcher - Waiting ${delay}ms before retry...`);
           await new Promise(resolve => setTimeout(resolve, delay));
         }
@@ -87,7 +87,7 @@ export const useProfileFetcher = () => {
         if (profileError) {
           console.error(`useProfileFetcher - Profile fetch attempt ${attempt} failed:`, profileError);
           
-          if (profileError.code === 'PGRST116' && attempt >= 5) {
+          if (profileError.code === 'PGRST116' && attempt >= Math.floor(maxRetries / 2)) {
             console.error('useProfileFetcher - Profile not found after multiple attempts');
             return null;
           }

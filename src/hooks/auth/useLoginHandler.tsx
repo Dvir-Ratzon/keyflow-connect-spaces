@@ -54,10 +54,11 @@ export const useLoginHandler = () => {
         throw new Error('שגיאה בהתחברות. אנא נסה שוב.');
       }
 
-      console.log('useLoginHandler - Authentication successful for user:', authData.user.id);
-
-      if (expectedRole) {
+      console.log('useLoginHandler - Authentication successful for user:', authData.user.id);      if (expectedRole) {
         console.log('useLoginHandler - Role validation required, fetching profile...');
+        
+        // Add a longer delay to ensure profile is created and fully available
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
         const profile = await fetchProfileWithRetry(authData.user.id, expectedRole);
         
@@ -70,8 +71,14 @@ export const useLoginHandler = () => {
         console.log('useLoginHandler - Profile loaded successfully:', profile);
         console.log('useLoginHandler - Profile role:', profile.role, 'Expected role:', expectedRole);
 
-        if (profile.role !== expectedRole) {
-          console.error('useLoginHandler - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
+        // Make sure we're checking role as string values and normalize them
+        const profileRole = String(profile.role || '').trim().toLowerCase();
+        const expectedRoleStr = String(expectedRole || '').trim().toLowerCase();
+
+        console.log('useLoginHandler - Normalized roles - Profile role:', profileRole, 'Expected role:', expectedRoleStr);
+
+        if (profileRole !== expectedRoleStr) {
+          console.error('useLoginHandler - Role mismatch. Expected:', expectedRoleStr, 'Got:', profileRole);
           await supabase.auth.signOut({ scope: 'global' });
           
           if (expectedRole === 'tenant') {
@@ -88,8 +95,7 @@ export const useLoginHandler = () => {
       toast.success('התחברת בהצלחה!');
       
       await new Promise(resolve => setTimeout(resolve, 200));
-      
-      if (expectedRole === 'contractor') {
+        if (expectedRole === 'contractor') {
         console.log('useLoginHandler - Redirecting to contractor dashboard');
         window.location.replace('/contractor');
       } else if (expectedRole === 'tenant') {
@@ -97,17 +103,32 @@ export const useLoginHandler = () => {
         window.location.replace('/tenant');
       } else {
         console.log('useLoginHandler - No expected role, determining from profile...');
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', authData.user.id)
-          .single();
-        
-        if (profile?.role === 'contractor') {
-          window.location.replace('/contractor');
-        } else if (profile?.role === 'admin') {
-          window.location.replace('/admin');
-        } else {
+        try {
+          const { data: profile, error } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', authData.user.id)
+            .single();
+          
+          if (error) {
+            console.error('useLoginHandler - Error fetching profile for redirect:', error);
+            // Default to tenant if we can't determine the role
+            window.location.replace('/tenant');
+            return { error: null };
+          }
+          
+          console.log('useLoginHandler - Redirecting based on profile role:', profile?.role);
+          
+          if (profile?.role?.toLowerCase() === 'contractor') {
+            window.location.replace('/contractor');
+          } else if (profile?.role?.toLowerCase() === 'admin') {
+            window.location.replace('/admin');
+          } else {
+            window.location.replace('/tenant');
+          }
+        } catch (err) {
+          console.error('useLoginHandler - Exception determining redirect path:', err);
+          // Default to tenant if anything goes wrong
           window.location.replace('/tenant');
         }
       }

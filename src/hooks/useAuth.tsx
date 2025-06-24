@@ -52,15 +52,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
           }
 
-          refreshTimer = setupTokenRefresh(session);
-
-          console.log('useAuth - User authenticated, fetching profile...');
+          refreshTimer = setupTokenRefresh(session);          console.log('useAuth - User authenticated, fetching profile...');
           setTimeout(async () => {
             const profileData = await fetchProfile(session.user.id);
             if (profileData) {
               setProfile(profileData);
+            } else {
+              console.warn('useAuth - Profile data not found, retrying...');
+              // Try one more time with a longer delay if profile is not found
+              setTimeout(async () => {
+                const retryProfileData = await fetchProfile(session.user.id);
+                if (retryProfileData) {
+                  setProfile(retryProfileData);
+                } else {
+                  console.error('useAuth - Failed to fetch profile data after retry');
+                }
+              }, 1500);
             }
-          }, 100);
+          }, 500);
         } else {
           console.log('useAuth - No user session, clearing profile');
           setProfile(null);
