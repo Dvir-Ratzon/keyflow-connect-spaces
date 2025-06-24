@@ -98,9 +98,7 @@ const ContractorHomePage = () => {
             <SelectContent>
               {mockProjects.map((project) => (
                 <SelectItem key={project.id} value={project.id}>
-                  <div className="font-medium text-base">
-                    {project.name} – {project.address} – {project.tenantCount} דיירים
-                  </div>
+                  {project.name} – {project.address} – {project.tenantCount} דיירים
                 </SelectItem>
               ))}
             </SelectContent>
