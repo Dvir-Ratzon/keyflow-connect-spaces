@@ -49,53 +49,60 @@ const ContractorHomePage = () => {
   const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0];
 
   return (
-    <div className="min-h-screen bg-slate-50/50 text-foreground p-4 sm:p-6 md:p-8" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30 text-foreground p-4 sm:p-6 md:p-8" dir="rtl">
       <style>{`
         html, body {
-          scrollbar-width: none !important; /* Firefox */
-          -ms-overflow-style: none !important; /* Internet Explorer 10+ */
+          scrollbar-width: none !important;
+          -ms-overflow-style: none !important;
         }
         html::-webkit-scrollbar, 
         body::-webkit-scrollbar {
-          display: none !important; /* Safari and Chrome */
+          display: none !important;
         }
         * {
-          scrollbar-width: none !important; /* Firefox for all elements */
-          -ms-overflow-style: none !important; /* Internet Explorer 10+ for all elements */
+          scrollbar-width: none !important;
+          -ms-overflow-style: none !important;
         }
         *::-webkit-scrollbar {
-          display: none !important; /* Safari and Chrome for all elements */
+          display: none !important;
         }
       `}</style>
-      <div className="max-w-7xl mx-auto space-y-6">
 
-        {/* 1. Page Header */}
-        <header className="bg-white rounded-xl border shadow-sm p-6">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header with Project Selection */}
+        <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-white/50 shadow-xl p-6 md:p-8">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="text-right space-y-1">
-              <h1 className="text-3xl font-bold text-slate-900">
+            <div className="text-right space-y-2">
+              <h1 className="text-4xl font-bold text-slate-900 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                 ברוך הבא, {profile?.full_name || 'קבלן'}!
               </h1>
-              <p className="text-slate-600 text-lg">
-                כאן תוכל לנהל את כל הפרויקטים שלך במקום אחד
+              <p className="text-slate-600 text-xl">
+                נהל את כל הפרויקטים שלך בקלות ויעילות
               </p>
             </div>
-            <div className="w-full lg:w-auto min-w-[320px]">
-              <label className="block text-sm font-medium text-slate-700 mb-2 text-right">
-                פרויקט פעיל
-              </label>              <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-                <SelectTrigger className="h-12 bg-white border-slate-300 hover:border-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all text-right">
-                  <div className="flex items-center justify-end gap-3 w-full">
-                    <SelectValue placeholder="בחר פרויקט..." className="text-right flex-1" />
-                    <Building2 className="h-5 w-5 text-slate-500 flex-shrink-0" />
+            <div className="w-full lg:w-auto min-w-[350px]">
+              <label className="block text-lg font-semibold text-slate-800 mb-3 text-right">
+                🏢 בחר פרויקט לניהול
+              </label>
+              <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+                <SelectTrigger className="h-14 bg-white/90 border-2 border-blue-200 hover:border-blue-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-right shadow-lg rounded-xl">
+                  <div className="flex items-center justify-end gap-4 w-full">
+                    <SelectValue placeholder="בחר פרויקט..." className="text-right flex-1 text-lg font-medium" />
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <Building2 className="h-6 w-6 text-blue-600" />
+                    </div>
                   </div>
                 </SelectTrigger>
-                <SelectContent className="bg-white border-slate-200 shadow-lg">
+                <SelectContent className="bg-white border-2 border-blue-100 shadow-2xl rounded-xl">
                   {mockProjects.map((project) => (
-                    <SelectItem key={project.id} value={project.id} className="hover:bg-slate-50">
-                      <div className="text-right space-y-1">
-                        <div className="font-semibold text-slate-900">{project.name}</div>
-                        <div className="text-sm text-slate-500">{project.address}</div>
+                    <SelectItem key={project.id} value={project.id} className="hover:bg-blue-50 p-4 rounded-lg m-1">
+                      <div className="text-right space-y-2">
+                        <div className="font-bold text-slate-900 text-lg">{project.name}</div>
+                        <div className="text-sm text-slate-600">{project.address}</div>
+                        <div className="flex gap-2 text-xs justify-end">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full">{project.tenantCount} דיירים</span>
+                          <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded-full">{project.pendingRequests} פתוחות</span>
+                        </div>
                       </div>
                     </SelectItem>
                   ))}
@@ -103,239 +110,192 @@ const ContractorHomePage = () => {
               </Select>
             </div>
           </div>
-        </header>        {/* 2. Main Dashboard Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        </div>
 
-          {/* Left Column - Main Content */}
-          <div className="xl:col-span-3 space-y-6">
-
-            {/* Project Overview Card */}            <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="pb-4">
+        {/* Project Overview Dashboard */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Project Info */}
+          <div className="lg:col-span-2">
+            <Card className="bg-gradient-to-br from-white to-blue-50/50 border-2 border-blue-100 shadow-2xl rounded-2xl overflow-hidden">
+              <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-8">
                 <div className="flex items-center justify-between">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <Building2 className="h-6 w-6 text-blue-600" />
+                  <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                    <Building2 className="h-8 w-8 text-white" />
                   </div>
-                  <CardTitle className="text-xl font-bold text-slate-900 text-right flex-1 mr-3">
-                    {selectedProject.name}
-                  </CardTitle>
-                </div>
-                <p className="text-slate-600 text-base text-right mt-2">{selectedProject.address}</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="flex items-center justify-between gap-3 p-4 bg-white/70 rounded-lg">
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-slate-900">{selectedProject.tenantCount}</p>
-                      <p className="text-sm text-slate-600">דיירים פעילים</p>
-                    </div>
-                    <div className="p-2 bg-blue-100 rounded-lg">
-                      <Users className="h-5 w-5 text-blue-600" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 p-4 bg-white/70 rounded-lg">
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-slate-900">{selectedProject.pendingRequests}</p>
-                      <p className="text-sm text-slate-600">קריאות פתוחות</p>
-                    </div>
-                    <div className="p-2 bg-orange-100 rounded-lg">
-                      <Wrench className="h-5 w-5 text-orange-600" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 p-4 bg-white/70 rounded-lg">
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-slate-900">{selectedProject.urgentRequests}</p>
-                      <p className="text-sm text-slate-600">קריאות דחופות</p>
-                    </div>
-                    <div className="p-2 bg-red-100 rounded-lg">
-                      <AlertTriangle className="h-5 w-5 text-red-600" />
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="justify-end">
-                <Button variant="outline" size="sm" className="bg-white hover:bg-slate-50">
-                  נהל פרויקט
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                </Button>
-              </CardFooter>
-            </Card>
-
-            {/* Primary Actions */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">              <Card className="group hover:shadow-lg transition-all duration-200 border-0 shadow-sm bg-white">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div className="p-2 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                    <Wrench className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div className="text-right flex-1 mr-3">
-                    <CardTitle className="text-lg font-semibold text-slate-900 flex items-center justify-end gap-2">
-                      קריאות שירות
-                      {selectedProject.urgentRequests > 0 && (
-                        <Badge variant="destructive" className="text-xs">
-                          {selectedProject.urgentRequests} דחופות
-                        </Badge>
-                      )}
+                  <div className="text-right flex-1 mr-4">
+                    <CardTitle className="text-3xl font-bold text-white mb-2">
+                      {selectedProject.name}
                     </CardTitle>
+                    <p className="text-blue-100 text-lg">{selectedProject.address}</p>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-right">
-                  <div className="text-3xl font-bold text-slate-900">{selectedProject.pendingRequests}</div>
-                  <p className="text-sm text-slate-600">קריאות ממתינות לטיפול</p>
-                </div>
-                <div className="flex gap-2 text-xs justify-end">
-                  <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">{selectedProject.pendingRequests - selectedProject.urgentRequests} רגילות</span>
-                  <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full">{selectedProject.urgentRequests} דחופות</span>
+              <CardContent className="p-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-2xl text-center hover:scale-105 transition-transform">
+                    <div className="flex items-center justify-center mb-4">
+                      <div className="p-3 bg-blue-600 rounded-xl">
+                        <Users className="h-8 w-8 text-white" />
+                      </div>
+                    </div>
+                    <div className="text-4xl font-bold text-blue-900 mb-2">{selectedProject.tenantCount}</div>
+                    <p className="text-blue-700 font-semibold">דיירים פעילים</p>
+                  </div>
+
+                  <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-2xl text-center hover:scale-105 transition-transform">
+                    <div className="flex items-center justify-center mb-4">
+                      <div className="p-3 bg-orange-600 rounded-xl">
+                        <Wrench className="h-8 w-8 text-white" />
+                      </div>
+                    </div>
+                    <div className="text-4xl font-bold text-orange-900 mb-2">{selectedProject.pendingRequests}</div>
+                    <p className="text-orange-700 font-semibold">קריאות פתוחות</p>
+                  </div>
+
+                  <div className="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-2xl text-center hover:scale-105 transition-transform">
+                    <div className="flex items-center justify-center mb-4">
+                      <div className="p-3 bg-red-600 rounded-xl">
+                        <AlertTriangle className="h-8 w-8 text-white" />
+                      </div>
+                    </div>
+                    <div className="text-4xl font-bold text-red-900 mb-2">{selectedProject.urgentRequests}</div>
+                    <p className="text-red-700 font-semibold">קריאות דחופות</p>
+                  </div>
                 </div>
               </CardContent>
-              <CardFooter className="gap-2 justify-end">
-                <Button variant="outline" size="sm">
-                  חדש
-                  <PlusCircle className="mr-1 h-4 w-4" />
+            </Card>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="space-y-6">
+            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 shadow-xl rounded-2xl hover:shadow-2xl transition-all">
+              <CardHeader className="text-center p-6">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="p-4 bg-green-600 rounded-2xl">
+                    <Bell className="h-10 w-10 text-white" />
+                  </div>
+                </div>
+                <CardTitle className="text-2xl font-bold text-green-900 text-center">
+                  הודעות לדיירים
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-center p-6">
+                <div className="text-5xl font-bold text-green-900 mb-4">12</div>
+                <p className="text-green-700 text-lg font-semibold mb-6">הודעות נשלחו החודש</p>
+                <Button className="w-full bg-green-600 hover:bg-green-700 text-white text-lg py-6 rounded-xl font-bold shadow-lg">
+                  שלח הודעה חדשה
+                  <Bell className="mr-3 h-6 w-6" />
                 </Button>
-                <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
-                  צפה בקריאות
-                  <Wrench className="mr-2 h-4 w-4" />
-                </Button>
-              </CardFooter>
+              </CardContent>
             </Card>
 
-              <Card className="group hover:shadow-lg transition-all duration-200 border-0 shadow-sm bg-white">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center justify-between">
-                    <div className="p-2 bg-green-50 rounded-lg group-hover:bg-green-100 transition-colors">
-                      <Bell className="h-5 w-5 text-green-600" />
-                    </div>
-                    <CardTitle className="text-lg font-semibold text-slate-900 text-right flex-1 mr-3">הודעות לדיירים</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="text-right">
-                    <div className="text-3xl font-bold text-slate-900">12</div>
-                    <p className="text-sm text-slate-600">הודעות נשלחו החודש</p>
-                  </div>
-                  <div className="text-xs text-slate-500 text-right">
-                    הודעה אחרונה נשלחה לפני 3 ימים
-                  </div>
-                </CardContent>
-                <CardFooter className="gap-2 justify-end">
-                  <Button variant="outline" size="sm">
-                    היסטוריה
-                    <ArrowLeft className="mr-1 h-4 w-4" />
-                  </Button>
-                  <Button variant="secondary" className="flex-1 bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
-                    שלח הודעה
-                    <Bell className="mr-2 h-4 w-4" />
-                  </Button>
-                </CardFooter>
-              </Card>
-            </div>
-          </div>          {/* Right Column (Recent Activity) */}
-          <div className="xl:col-span-1">            <Card className="h-fit bg-white shadow-sm border-0">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-semibold text-slate-900 flex items-center justify-end gap-2">
-                פעילות אחרונה
-                <div className="p-1 bg-blue-50 rounded">
-                  <Bell className="h-4 w-4 text-blue-600" />
-                </div>
-              </CardTitle>
-              <CardDescription className="text-slate-600 text-right">
-                הפעילויות האחרונות בפרויקט זה
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-start gap-3 p-3 hover:bg-slate-50 rounded-lg transition-colors">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500 whitespace-nowrap ml-2">לפני 5 דקות</span>
-                    <p className="text-sm font-medium text-slate-900 truncate text-right">אוליביה מרטין</p>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed text-right">פתחה קריאת שירות חדשה: "נזילה במטבח"</p>
-                  <div className="flex justify-end mt-2">
-                    <Badge variant="outline" className="text-xs bg-red-50 text-red-700 border-red-200">דחוף</Badge>
+            <Card className="bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200 shadow-xl rounded-2xl hover:shadow-2xl transition-all">
+              <CardHeader className="text-center p-6">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="p-4 bg-purple-600 rounded-2xl">
+                    <Users className="h-10 w-10 text-white" />
                   </div>
                 </div>
-                <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
-                  <AvatarImage src="/avatars/01.png" alt="Avatar" />
-                  <AvatarFallback className="bg-blue-100 text-blue-700 text-xs font-semibold">אמ</AvatarFallback>
-                </Avatar>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 hover:bg-slate-50 rounded-lg transition-colors">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500 whitespace-nowrap ml-2">לפני שעה</span>
-                    <p className="text-sm font-medium text-slate-900 truncate text-right">ג'קסון לי</p>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed text-right">עדכן סטטוס קריאה ל"בטיפול"</p>
-                  <div className="flex justify-end mt-2">
-                    <Badge variant="outline" className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200">בטיפול</Badge>
-                  </div>
-                </div>
-                <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
-                  <AvatarImage src="/avatars/02.png" alt="Avatar" />
-                  <AvatarFallback className="bg-green-100 text-green-700 text-xs font-semibold">גל</AvatarFallback>
-                </Avatar>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 hover:bg-slate-50 rounded-lg transition-colors">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500 whitespace-nowrap ml-2">לפני 3 שעות</span>
-                    <p className="text-sm font-medium text-slate-900 truncate text-right">איזבלה נגוין</p>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed text-right">העלתה מסמך חדש: "חוזה שכירות"</p>
-                  <div className="flex justify-end mt-2">
-                    <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">מסמך</Badge>
-                  </div>
-                </div>
-                <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
-                  <AvatarImage src="/avatars/03.png" alt="Avatar" />
-                  <AvatarFallback className="bg-purple-100 text-purple-700 text-xs font-semibold">אנ</AvatarFallback>
-                </Avatar>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 hover:bg-slate-50 rounded-lg transition-colors">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500 whitespace-nowrap ml-2">לפני 5 שעות</span>
-                    <p className="text-sm font-medium text-slate-900 truncate text-right">וויליאם קים</p>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed text-right">סגר קריאת שירות: "בעיית חשמל"</p>
-                  <div className="flex justify-end mt-2">
-                    <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">הושלם</Badge>
-                  </div>
-                </div>
-                <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
-                  <AvatarImage src="/avatars/04.png" alt="Avatar" />
-                  <AvatarFallback className="bg-orange-100 text-orange-700 text-xs font-semibold">וק</AvatarFallback>
-                </Avatar>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 hover:bg-slate-50 rounded-lg transition-colors">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500 whitespace-nowrap ml-2">אתמול</span>
-                    <p className="text-sm font-medium text-slate-900 truncate text-right">סופיה דייוויס</p>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed text-right">שלחה הודעה חדשה</p>
-                  <div className="flex justify-end mt-2">
-                    <Badge variant="outline" className="text-xs bg-slate-50 text-slate-700 border-slate-200">הודעה</Badge>
-                  </div>
-                </div>
-                <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
-                  <AvatarImage src="/avatars/05.png" alt="Avatar" />
-                  <AvatarFallback className="bg-pink-100 text-pink-700 text-xs font-semibold">סד</AvatarFallback>
-                </Avatar>
-              </div>
-            </CardContent>
-            <CardFooter className="pt-4 border-t border-slate-100 justify-end">
-              <Button variant="outline" className="w-full text-sm hover:bg-slate-50">
-                הצג את כל הפעילויות
-                <ArrowLeft className="mr-2 h-4 w-4" />
-              </Button>              </CardFooter>            </Card>
+                <CardTitle className="text-2xl font-bold text-purple-900 text-center">
+                  ניהול דיירים
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-center p-6">
+                <p className="text-purple-700 text-lg font-semibold mb-6">נהל את כל הדיירים בפרויקט</p>
+                <Button variant="outline" className="w-full border-2 border-purple-600 text-purple-700 hover:bg-purple-600 hover:text-white text-lg py-6 rounded-xl font-bold">
+                  צפה בדיירים
+                  <Users className="mr-3 h-6 w-6" />
+                </Button>
+              </CardContent>
+            </Card>
           </div>
+        </div>
+
+        {/* Service Requests Action Center */}
+        <Card className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-2xl rounded-2xl overflow-hidden">
+          <CardHeader className="p-8">
+            <div className="flex items-center justify-between">
+              <div className="p-4 bg-white/20 rounded-2xl backdrop-blur-sm">
+                <Wrench className="h-12 w-12 text-white" />
+              </div>
+              <div className="text-right flex-1 mr-6">
+                <CardTitle className="text-3xl font-bold text-white mb-2 flex items-center justify-end gap-4">
+                  מרכז ניהול קריאות שירות
+                  {selectedProject.urgentRequests > 0 && (
+                    <Badge variant="destructive" className="text-lg px-4 py-2 bg-red-500 text-white font-bold">
+                      {selectedProject.urgentRequests} דחופות!
+                    </Badge>
+                  )}
+                </CardTitle>
+                <p className="text-blue-100 text-xl">טפל בכל הקריאות במקום אחד</p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl text-center">
+                <div className="text-6xl font-bold text-white mb-4">{selectedProject.pendingRequests}</div>
+                <p className="text-blue-100 text-xl font-semibold mb-4">קריאות ממתינות לטיפול</p>
+                <div className="flex gap-3 text-lg justify-center">
+                  <span className="px-4 py-2 bg-yellow-500/80 text-white rounded-full font-semibold">
+                    {selectedProject.pendingRequests - selectedProject.urgentRequests} רגילות
+                  </span>
+                  <span className="px-4 py-2 bg-red-500/80 text-white rounded-full font-semibold">
+                    {selectedProject.urgentRequests} דחופות
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <Button className="w-full bg-white text-blue-600 hover:bg-blue-50 text-xl py-6 rounded-xl font-bold shadow-lg">
+                  צפה בכל הקריאות
+                  <Wrench className="mr-3 h-7 w-7" />
+                </Button>
+                <Button variant="outline" className="w-full border-2 border-white text-white hover:bg-white hover:text-blue-600 text-xl py-6 rounded-xl font-bold">
+                  צור קריאה חדשה
+                  <PlusCircle className="mr-3 h-7 w-7" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Quick Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="bg-gradient-to-br from-emerald-50 to-green-100 border-2 border-emerald-200 shadow-xl rounded-2xl hover:scale-105 transition-transform">
+            <CardContent className="text-center p-8">
+              <div className="flex items-center justify-center mb-6">
+                <div className="p-4 bg-emerald-600 rounded-2xl">
+                  <Bell className="h-12 w-12 text-white" />
+                </div>
+              </div>
+              <div className="text-5xl font-bold text-emerald-900 mb-4">8</div>
+              <p className="text-emerald-700 text-xl font-semibold">הודעות השבוע</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-amber-50 to-yellow-100 border-2 border-amber-200 shadow-xl rounded-2xl hover:scale-105 transition-transform">
+            <CardContent className="text-center p-8">
+              <div className="flex items-center justify-center mb-6">
+                <div className="p-4 bg-amber-600 rounded-2xl">
+                  <Users className="h-12 w-12 text-white" />
+                </div>
+              </div>
+              <div className="text-5xl font-bold text-amber-900 mb-4">95%</div>
+              <p className="text-amber-700 text-xl font-semibold">שביעות רצון</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-violet-50 to-purple-100 border-2 border-violet-200 shadow-xl rounded-2xl hover:scale-105 transition-transform">
+            <CardContent className="text-center p-8">
+              <div className="flex items-center justify-center mb-6">
+                <div className="p-4 bg-violet-600 rounded-2xl">
+                  <AlertTriangle className="h-12 w-12 text-white" />
+                </div>
+              </div>
+              <div className="text-5xl font-bold text-violet-900 mb-4">24ש</div>
+              <p className="text-violet-700 text-xl font-semibold">זמן תגובה ממוצע</p>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
