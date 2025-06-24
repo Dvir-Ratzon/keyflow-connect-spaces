@@ -8,8 +8,6 @@ import Index from '@/pages/Index';
 import Auth from '@/pages/Auth';
 import ContractorSignup from '@/pages/ContractorSignup';
 import ContractorLogin from '@/pages/ContractorLogin';
-import ForgotPassword from '@/pages/ForgotPassword';
-import ResetPassword from '@/pages/ResetPassword';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
@@ -47,8 +45,6 @@ const AppRoutes = () => {
         <Route path="/auth" element={<Auth />} />
         <Route path="/signup-contractor" element={<ContractorSignup />} />
         <Route path="/login-contractor" element={<ContractorLogin />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -68,9 +64,7 @@ const AppRoutes = () => {
   };
 
   return (
-    <Routes>
-      <Route path="/reset-password" element={<ResetPassword />} />
-      
+    <Routes>      
       {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
       {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
@@ -87,7 +81,6 @@ const AppRoutes = () => {
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/forgot-password" element={<Navigate to={getDefaultRedirect()} replace />} />
       
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />

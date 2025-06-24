@@ -67,15 +67,6 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
-          
-          <div className="text-right mt-2">
-            <Link 
-              to="/forgot-password" 
-              className="text-sm text-green-600 hover:text-green-500 underline font-medium"
-            >
-              שכחתי את הסיסמה
-            </Link>
-          </div>
         </div>
       </div>
 
