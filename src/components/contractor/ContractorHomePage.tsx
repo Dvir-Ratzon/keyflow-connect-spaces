@@ -47,9 +47,16 @@ const ContractorHomePage = () => {
   const { profile } = useAuth();
   const [selectedProjectId, setSelectedProjectId] = useState(mockProjects[0].id);
 
-  const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0];
-  return (
-    <div className="min-h-screen bg-slate-50/50 text-foreground p-4 sm:p-6 md:p-8" dir="rtl">
+  const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0]; return (
+    <div className="min-h-screen bg-slate-50/50 text-foreground p-4 sm:p-6 md:p-8 overflow-auto scrollbar-hide" dir="rtl" style={{
+      scrollbarWidth: 'none', /* Firefox */
+      msOverflowStyle: 'none', /* Internet Explorer 10+ */
+    }}>
+      <style jsx>{`
+        div::-webkit-scrollbar {
+          display: none; /* Safari and Chrome */
+        }
+      `}</style>
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* 1. Page Header */}
