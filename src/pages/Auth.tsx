@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
@@ -93,5 +94,4 @@ const Auth = () => {
   );
 };
 
-export default Auth;
 export default Auth;
