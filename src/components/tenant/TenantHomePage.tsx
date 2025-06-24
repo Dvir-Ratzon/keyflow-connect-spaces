@@ -18,11 +18,20 @@ const TenantHomePage = () => {
   const { profile } = useAuth();
   const [showCreateRequest, setShowCreateRequest] = useState(false);
   
+  console.log('TenantHomePage - Current profile:', profile);
+  console.log('TenantHomePage - Profile ID:', profile?.id);
+  console.log('TenantHomePage - Profile role:', profile?.role);
+  
   // טעינת פרטי הפרויקט של הדייר
-  const { data: tenantProject, isLoading: loadingProject } = useQuery({
+  const { data: tenantProject, isLoading: loadingProject, error: projectError } = useQuery({
     queryKey: ["tenant-project", profile?.id],
     queryFn: async () => {
-      if (!profile?.id) return null;
+      if (!profile?.id) {
+        console.log('TenantHomePage - No profile ID available');
+        return null;
+      }
+
+      console.log('TenantHomePage - Fetching project for tenant ID:', profile.id);
 
       const { data, error } = await supabase
         .from("project_tenants")
@@ -45,9 +54,44 @@ const TenantHomePage = () => {
         .eq("tenant_id", profile.id)
         .single();
 
+      console.log('TenantHomePage - Query result:', { data, error });
+
       if (error) {
         console.error("Error fetching tenant project:", error);
-        return null;
+        // If no single record found, try to get the first available
+        if (error.code === 'PGRST116') {
+          console.log('TenantHomePage - No single record found, trying to get first available');
+          
+          const { data: multipleData, error: multipleError } = await supabase
+            .from("project_tenants")
+            .select(`
+              unit_number,
+              joined_at,
+              project:project_id (
+                id,
+                name,
+                address,
+                created_at,
+                contractor:contractor_id (
+                  id,
+                  full_name,
+                  email,
+                  phone
+                )
+              )
+            `)
+            .eq("tenant_id", profile.id)
+            .limit(1);
+
+          console.log('TenantHomePage - Multiple query result:', { multipleData, multipleError });
+          
+          if (multipleError) {
+            throw multipleError;
+          }
+          
+          return multipleData && multipleData.length > 0 ? multipleData[0] : null;
+        }
+        throw error;
       }
       
       return data;
@@ -55,11 +99,20 @@ const TenantHomePage = () => {
     enabled: !!profile?.id,
   });
 
+  console.log('TenantHomePage - Final tenantProject:', tenantProject);
+  console.log('TenantHomePage - Loading state:', loadingProject);
+  console.log('TenantHomePage - Error state:', projectError);
+
   // טעינת הודעות אחרונות
   const { data: recentAnnouncements } = useQuery({
     queryKey: ["recent-announcements", tenantProject?.project?.id],
     queryFn: async () => {
-      if (!tenantProject?.project?.id) return [];
+      if (!tenantProject?.project?.id) {
+        console.log('TenantHomePage - No project ID for announcements');
+        return [];
+      }
+
+      console.log('TenantHomePage - Fetching announcements for project:', tenantProject.project.id);
 
       const { data, error } = await supabase
         .from("announcements")
@@ -76,7 +129,12 @@ const TenantHomePage = () => {
         .order("created_at", { ascending: false })
         .limit(3);
 
-      if (error) throw error;
+      if (error) {
+        console.error('TenantHomePage - Error fetching announcements:', error);
+        throw error;
+      }
+      
+      console.log('TenantHomePage - Announcements:', data);
       return data || [];
     },
     enabled: !!tenantProject?.project?.id,
@@ -86,7 +144,12 @@ const TenantHomePage = () => {
   const { data: recentRequests } = useQuery({
     queryKey: ["recent-service-requests", profile?.id],
     queryFn: async () => {
-      if (!profile?.id) return [];
+      if (!profile?.id) {
+        console.log('TenantHomePage - No profile ID for service requests');
+        return [];
+      }
+
+      console.log('TenantHomePage - Fetching service requests for tenant:', profile.id);
 
       const { data, error } = await supabase
         .from("service_requests")
@@ -101,7 +164,12 @@ const TenantHomePage = () => {
         .order("created_at", { ascending: false })
         .limit(3);
 
-      if (error) throw error;
+      if (error) {
+        console.error('TenantHomePage - Error fetching service requests:', error);
+        throw error;
+      }
+      
+      console.log('TenantHomePage - Service requests:', data);
       return data || [];
     },
     enabled: !!profile?.id,
@@ -130,6 +198,7 @@ const TenantHomePage = () => {
   };
 
   if (loadingProject) {
+    console.log('TenantHomePage - Showing loading spinner');
     return (
       <Layout title="דף הבית">
         <div className="flex justify-center items-center h-40">
@@ -139,7 +208,31 @@ const TenantHomePage = () => {
     );
   }
 
+  // Show error state if there was an error fetching project data
+  if (projectError) {
+    console.log('TenantHomePage - Showing error state:', projectError);
+    return (
+      <Layout title="דף הבית">
+        <div className="container max-w-4xl mx-auto p-4" dir="rtl">
+          <Card className="p-8 text-center">
+            <div className="flex flex-col items-center justify-center gap-4">
+              <Building className="h-12 w-12 text-red-500" />
+              <h2 className="text-xl font-medium text-right">שגיאה בטעינת נתוני הפרויקט</h2>
+              <p className="text-muted-foreground text-right">
+                אירעה שגיאה בעת טעינת פרטי הפרויקט. אנא נסה לרענן את הדף.
+              </p>
+              <Button onClick={() => window.location.reload()}>
+                רענן דף
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
   if (!tenantProject) {
+    console.log('TenantHomePage - No tenant project found, showing no project state');
     return (
       <Layout title="דף הבית">
         <div className="container max-w-4xl mx-auto p-4" dir="rtl">
@@ -148,8 +241,16 @@ const TenantHomePage = () => {
               <Building className="h-12 w-12 text-muted-foreground" />
               <h2 className="text-xl font-medium text-right">לא נמצא פרויקט משויך</h2>
               <p className="text-muted-foreground text-right">
-                נראה שאינך משויך לאף פרויקט כעת. פנה למנהל המערכת.
+                נראה שאינך משויך לאף פרויקט כעת. פנה למנהל המערכת או השתמש בקוד גישה שקיבלת מהקבלן.
               </p>
+              <div className="mt-4">
+                <p className="text-sm text-gray-500 mb-2">
+                  פרטי חשבון: {profile?.email}
+                </p>
+                <p className="text-sm text-gray-500">
+                  תפקיד: {profile?.role}
+                </p>
+              </div>
             </div>
           </Card>
         </div>
@@ -172,6 +273,8 @@ const TenantHomePage = () => {
     end_date: null,
     status: 'active' as const
   }] : [];
+
+  console.log('TenantHomePage - Rendering main dashboard with project:', tenantProject.project?.name);
 
   return (
     <Layout title="דף הבית">
