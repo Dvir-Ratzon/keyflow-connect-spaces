@@ -33,16 +33,29 @@ const RootHandler = () => {
   const location = useLocation();
   const { profile } = useAuth();
 
-  console.log('RootHandler - Current location:', location.pathname, location.search, location.hash);
+  console.log('=== ROOT HANDLER ===');
+  console.log('Current location:', location.pathname, location.search, location.hash);
+  console.log('Profile role:', profile?.role);
+  console.log('==================');
 
   // Check if URL contains auth tokens (password reset flow)
   const hasAuthTokens = location.hash.includes('access_token') ||
     location.search.includes('access_token') ||
     location.hash.includes('type=recovery') ||
-    location.search.includes('type=recovery');
-
+    location.search.includes('type=recovery') ||
+    location.hash.includes('recovery') ||
+    location.search.includes('recovery') ||
+    location.hash.includes('refresh_token') ||
+    location.search.includes('refresh_token');
   if (hasAuthTokens) {
-    console.log('Auth tokens detected in root path, redirecting to reset-password');
+    console.log('🔑 Auth tokens detected in root path, redirecting to reset-password');
+    console.log('Tokens found:', {
+      hash: location.hash,
+      search: location.search,
+      hasAccessToken: location.hash.includes('access_token') || location.search.includes('access_token'),
+      hasRecovery: location.hash.includes('recovery') || location.search.includes('recovery')
+    });
+    // Use Navigate instead of window.location.href to avoid page reload
     return <Navigate to="/reset-password" replace />;
   }
 
@@ -66,21 +79,39 @@ const RootHandler = () => {
 const AppRoutes = () => {
   const { user, profile, loading, session, isPasswordRecovery } = useAuth();
   const location = useLocation();
+  // Check if we're in a password recovery flow (from Supabase redirect) - CHECK WINDOW.LOCATION DIRECTLY
+  const currentUrl = window.location.href;
+  const urlHasRecoveryTokens =
+    currentUrl.includes('access_token') &&
+    (currentUrl.includes('type=recovery') || currentUrl.includes('recovery'));
 
-  // Check if we're in a password recovery flow (from Supabase redirect)
+  const localStorageHasFlag = localStorage.getItem('keyflow_password_recovery') === 'true';
+
   const isPasswordRecoveryFlow = isPasswordRecovery ||
+    urlHasRecoveryTokens ||
+    localStorageHasFlag ||
     location.hash.includes('type=recovery') ||
     location.search.includes('type=recovery') ||
     location.hash.includes('access_token') ||
     location.search.includes('access_token') ||
-    (session && session.user && session.user.recovery_sent_at);
+    location.hash.includes('recovery') ||
+    location.search.includes('recovery') ||
+    (session && session.user && session.user.recovery_sent_at) ||
+    (session && session.access_token && location.hash.includes(session.access_token));
 
-  console.log('AppRoutes - Password recovery detected:', isPasswordRecoveryFlow);
-  console.log('AppRoutes - Auth isPasswordRecovery:', isPasswordRecovery);
-  console.log('AppRoutes - Current path:', location.pathname);
-  console.log('AppRoutes - Hash:', location.hash);
-  console.log('AppRoutes - Search:', location.search);
-  console.log('AppRoutes - Session recovery_sent_at:', session?.user?.recovery_sent_at);
+  console.log('=== APP ROUTES ===');
+  console.log('Password recovery detected:', isPasswordRecoveryFlow);
+  console.log('URL has recovery tokens:', urlHasRecoveryTokens);
+  console.log('localStorage has flag:', localStorageHasFlag);
+  console.log('Auth isPasswordRecovery:', isPasswordRecovery);
+  console.log('Current path:', location.pathname);
+  console.log('Current URL:', currentUrl);
+  console.log('Hash:', location.hash);
+  console.log('Search:', location.search);
+  console.log('Session recovery_sent_at:', session?.user?.recovery_sent_at);
+  console.log('User authenticated:', !!user);
+  console.log('Profile role:', profile?.role);
+  console.log('================');
 
   if (loading) {
     return (
@@ -88,10 +119,20 @@ const AppRoutes = () => {
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     );
-  }
+  }  // Check for password recovery tokens in URL (this overrides all other routing)
+  const windowLocation = window.location;
+  const hasPasswordRecoveryTokens =
+    windowLocation.hash.includes('access_token') ||
+    windowLocation.search.includes('access_token') ||
+    windowLocation.hash.includes('type=recovery') ||
+    windowLocation.search.includes('type=recovery') ||
+    windowLocation.hash.includes('recovery') ||
+    windowLocation.search.includes('recovery');
   // If we detect password recovery tokens, always show reset password page regardless of auth state
-  if (isPasswordRecoveryFlow) {
-    console.log('Password recovery flow detected, forcing reset-password route');
+  if (isPasswordRecoveryFlow || urlHasRecoveryTokens) {
+    console.log('🔑 Password recovery flow detected, forcing reset-password route');
+    console.log('isPasswordRecoveryFlow:', isPasswordRecoveryFlow);
+    console.log('urlHasRecoveryTokens:', urlHasRecoveryTokens);
     return (
       <Routes>
         <Route path="*" element={<ResetPassword />} />
@@ -140,6 +181,9 @@ const AppRoutes = () => {
 };
 
 function App() {
+  console.log('🚀 App component rendering');
+  console.log('Current URL:', window.location.href);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Router>

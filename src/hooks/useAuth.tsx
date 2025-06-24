@@ -45,21 +45,49 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
   useEffect(() => {
+    // Check for password recovery tokens on initial load
+    const currentUrl = window.location.href;
+    if (currentUrl.includes('access_token') &&
+      (currentUrl.includes('type=recovery') || currentUrl.includes('recovery'))) {
+      console.log('🔑 Initial load: Password recovery tokens detected');
+      setIsPasswordRecovery(true);
+      // Store in localStorage to persist across auth state changes
+      localStorage.setItem('keyflow_password_recovery', 'true');
+    }
+
+    // Check if we were in password recovery mode from localStorage
+    const wasInPasswordRecovery = localStorage.getItem('keyflow_password_recovery') === 'true';
+    if (wasInPasswordRecovery) {
+      console.log('🔑 Recovering password recovery state from localStorage');
+      setIsPasswordRecovery(true);
+    }
+
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('Auth state changed:', event, session?.user?.id);
-        // Handle password recovery specifically
-        if (event === 'PASSWORD_RECOVERY') {
-          console.log('PASSWORD_RECOVERY event detected, setting isPasswordRecovery to true');
-          setIsPasswordRecovery(true);
-          // Force redirect to reset password page
-          window.location.href = '/reset-password';
-          return;
-        }
+        console.log('=== AUTH STATE CHANGE ===');
+        console.log('Event:', event);
+        console.log('Session user ID:', session?.user?.id);
+        console.log('Current URL:', window.location.href);
+        console.log('URL hash:', window.location.hash);
+        console.log('URL search:', window.location.search);
+        console.log('isPasswordRecovery flag:', isPasswordRecovery);
+        console.log('localStorage password recovery:', localStorage.getItem('keyflow_password_recovery'));
+        console.log('========================');
 
-        // Reset password recovery state for other events
-        if (event !== 'PASSWORD_RECOVERY') {
+        // Check if URL contains recovery tokens on any auth state change
+        const currentUrl = window.location.href;
+        if (currentUrl.includes('access_token') &&
+          (currentUrl.includes('type=recovery') || currentUrl.includes('recovery'))) {
+          console.log('🔑 Recovery tokens detected in URL during auth state change');
+          console.log('Current URL:', currentUrl);
+          setIsPasswordRecovery(true);
+          localStorage.setItem('keyflow_password_recovery', 'true');
+          // DON'T REDIRECT HERE - let App.tsx handle it
+          console.log('🔄 Setting password recovery flag, letting App.tsx handle routing');
+          return;
+        }// Reset password recovery state for other events
+        if (event !== 'SIGNED_IN' && event !== 'TOKEN_REFRESHED') {
           setIsPasswordRecovery(false);
         }
 
@@ -118,11 +146,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (error) {
         console.error('Sign in error:', error);
         throw error;
-      }
+      } console.log('Sign in successful:', data.user?.id); if (data.user) {
+        // Check if we're in password recovery mode before redirecting
+        const currentUrl = window.location.href;
+        const isInPasswordRecovery = isPasswordRecovery ||
+          localStorage.getItem('keyflow_password_recovery') === 'true';
 
-      console.log('Sign in successful:', data.user?.id);
-
-      if (data.user) {
+        if (isInPasswordRecovery ||
+          (currentUrl.includes('access_token') &&
+            (currentUrl.includes('type=recovery') || currentUrl.includes('recovery')))) {
+          console.log('🔑 Not redirecting to home - in password recovery mode');
+          console.log('isPasswordRecovery flag:', isPasswordRecovery);
+          console.log('localStorage flag:', localStorage.getItem('keyflow_password_recovery'));
+          console.log('Current URL:', currentUrl);
+          return { error: null };
+        }
+        console.log('🔄 Redirecting to home page after sign in');
         window.location.href = '/';
       }
 

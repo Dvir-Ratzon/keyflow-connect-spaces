@@ -34,6 +34,14 @@ const Auth = () => {
   const handleTabChange = (value: string) => {
     setIsLogin(value === 'login');
     clearError();
+  };  // TEST FUNCTION - to simulate password reset URL
+  const simulatePasswordResetFlow = () => {
+    // Set the localStorage flags for testing
+    localStorage.setItem('keyflow_password_recovery', 'true');
+    localStorage.setItem('keyflow_demo_mode', 'true'); // For testing without real tokens
+
+    console.log('🧪 Simulating password reset flow in demo mode');
+    window.location.href = `${window.location.origin}/reset-password#test_mode=true&type=recovery`;
   };
 
   return (
@@ -52,19 +60,19 @@ const Auth = () => {
             התחבר לחשבון הדייר שלך
           </p>
         </div>
-        
+
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
-                <TabsTrigger 
+                <TabsTrigger
                   value="signup"
                   className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
                   הרשמה
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="login" 
+                <TabsTrigger
+                  value="login"
                   className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
                   התחברות
@@ -72,7 +80,7 @@ const Auth = () => {
               </TabsList>
 
               <TabsContent value="login">
-                <LoginForm 
+                <LoginForm
                   onSubmit={onLoginSubmit}
                   loading={loading || isSubmitting}
                   error={error}
@@ -80,15 +88,24 @@ const Auth = () => {
               </TabsContent>
 
               <TabsContent value="signup">
-                <SignupForm 
+                <SignupForm
                   onSubmit={onSignupSubmit}
                   loading={loading || isSubmitting}
                   error={error}
                 />
               </TabsContent>
-            </Tabs>
-          </CardContent>
+            </Tabs>          </CardContent>
         </Card>
+
+        {/* TEST BUTTON - Remove in production */}
+        <div className="mt-4 text-center">
+          <button
+            onClick={simulatePasswordResetFlow}
+            className="text-xs bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+          >
+            🧪 Test Password Reset Flow
+          </button>
+        </div>
       </div>
     </div>
   );

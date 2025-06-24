@@ -11,6 +11,9 @@ import { toast } from 'sonner';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 
 const ResetPassword = () => {
+  console.log('🔑 ResetPassword component rendering');
+  console.log('Current URL:', window.location.href);
+
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -19,14 +22,28 @@ const ResetPassword = () => {
   const [error, setError] = useState('');
   const [isValidSession, setIsValidSession] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
-  const navigate = useNavigate();
-  useEffect(() => {
+  const navigate = useNavigate(); useEffect(() => {
     const handlePasswordReset = async () => {
       try {
-        console.log('Checking URL for reset tokens...');
+        console.log('🔍 Checking URL for reset tokens...');
         console.log('Current URL:', window.location.href);
         console.log('Hash:', window.location.hash);
         console.log('Search:', window.location.search);
+        console.log('localStorage flags:', {
+          password_recovery: localStorage.getItem('keyflow_password_recovery'),
+          demo_mode: localStorage.getItem('keyflow_demo_mode')
+        });
+
+        // Check for demo mode first
+        const isDemoMode = localStorage.getItem('keyflow_demo_mode') === 'true';
+        if (isDemoMode) {
+          console.log('🧪 Demo mode detected - allowing password reset without real tokens');
+          localStorage.removeItem('keyflow_demo_mode'); // Clean up demo flag
+          setIsValidSession(true);
+          toast.success('מצב בדיקה - תוכל לעדכן את הסיסמה');
+          setIsCheckingSession(false);
+          return;
+        }
 
         // Extract tokens from URL hash first (standard Supabase flow)
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
@@ -124,8 +141,12 @@ const ResetPassword = () => {
         console.error('Password update error:', error);
         setError('שגיאה בעדכון הסיסמה. אנא נסה שוב.');
       } else {
-        console.log('Password updated successfully');
+        console.log('✅ Password updated successfully');
         toast.success('הסיסמה עודכנה בהצלחה!');
+
+        // Clear password recovery flags
+        localStorage.removeItem('keyflow_password_recovery');
+
         // Sign out after successful password update to force fresh login
         await supabase.auth.signOut();
         navigate('/auth');
