@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
@@ -26,6 +27,9 @@ export const useAuthForm = () => {
 
       if (authError) {
         console.error('useAuthForm - Login error:', authError);
+        
+        // Sign out immediately to prevent any auth state flash
+        await supabase.auth.signOut();
         
         if (authError.message.includes('Invalid login credentials')) {
           setError('כתובת האימייל או הסיסמה שגויים');

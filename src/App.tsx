@@ -56,17 +56,32 @@ const AppRoutes = () => {
     <Routes>
       {/* Tenant Protected Routes */}
       {profile?.role === 'tenant' && (
-        <Route path="/tenant/*" element={<TenantDashboard />} />
+        <>
+          <Route path="/tenant/*" element={<TenantDashboard />} />
+          {/* Redirect tenant accessing contractor routes */}
+          <Route path="/contractor/*" element={<Navigate to="/tenant" replace />} />
+          <Route path="/admin/*" element={<Navigate to="/tenant" replace />} />
+        </>
       )}
       
       {/* Contractor Protected Routes */}
       {profile?.role === 'contractor' && (
-        <Route path="/contractor/*" element={<ContractorDashboard />} />
+        <>
+          <Route path="/contractor/*" element={<ContractorDashboard />} />
+          {/* Redirect contractor accessing tenant routes */}
+          <Route path="/tenant/*" element={<Navigate to="/contractor" replace />} />
+          <Route path="/admin/*" element={<Navigate to="/contractor" replace />} />
+        </>
       )}
       
       {/* Admin Protected Routes */}
       {profile?.role === 'admin' && (
-        <Route path="/admin/*" element={<AdminDashboard />} />
+        <>
+          <Route path="/admin/*" element={<AdminDashboard />} />
+          {/* Redirect admin accessing other role routes */}
+          <Route path="/tenant/*" element={<Navigate to="/admin" replace />} />
+          <Route path="/contractor/*" element={<Navigate to="/admin" replace />} />
+        </>
       )}
       
       {/* Shared authenticated routes */}
@@ -81,13 +96,17 @@ const AppRoutes = () => {
         } replace />
       } />
       
-      {/* Catch-all redirect to appropriate dashboard */}
+      {/* Catch-all redirect to appropriate dashboard or 404 for invalid routes */}
       <Route path="*" element={
-        <Navigate to={
-          profile?.role === 'contractor' ? '/contractor' :
-          profile?.role === 'admin' ? '/admin' :
-          '/tenant'
-        } replace />
+        profile?.role ? (
+          <Navigate to={
+            profile.role === 'contractor' ? '/contractor' :
+            profile.role === 'admin' ? '/admin' :
+            '/tenant'
+          } replace />
+        ) : (
+          <NotFound />
+        )
       } />
     </Routes>
   );
