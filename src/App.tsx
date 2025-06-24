@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { ErrorBoundary } from 'react-error-boundary';
+import { Component, ErrorInfo, ReactNode } from 'react';
 
 // Pages
 import Auth from '@/pages/Auth';
@@ -34,21 +34,49 @@ const queryClient = new QueryClient({
   },
 });
 
-function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
-      <div className="text-center p-6 bg-white rounded-lg shadow-lg max-w-md">
-        <h2 className="text-xl font-bold text-red-600 mb-4">שגיאה במערכת</h2>
-        <p className="text-gray-600 mb-4">אירעה שגיאה לא צפויה. אנא נסה שוב.</p>
-        <button
-          onClick={resetErrorBoundary}
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-        >
-          נסה שוב
-        </button>
-      </div>
-    </div>
-  );
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+}
+
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('Error boundary caught an error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+          <div className="text-center p-6 bg-white rounded-lg shadow-lg max-w-md">
+            <h2 className="text-xl font-bold text-red-600 mb-4">שגיאה במערכת</h2>
+            <p className="text-gray-600 mb-4">אירעה שגיאה לא צפויה. אנא נסה שוב.</p>
+            <button
+              onClick={() => this.setState({ hasError: false })}
+              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+            >
+              נסה שוב
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
 }
 
 const AppRoutes = () => {
@@ -121,7 +149,7 @@ const AppRoutes = () => {
 
 function App() {
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
+    <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <Router>
           <AuthProvider>
