@@ -12,7 +12,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
 
 const resetPasswordSchema = z.object({
   newPassword: z.string().min(6, 'הסיסמה החדשה חייבת להכיל לפחות 6 תווים'),
@@ -26,12 +25,12 @@ type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;
 
 const ResetPassword = () => {
   const navigate = useNavigate();
-  const { profile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [success, setSuccess] = useState(false);
   const [tokenValid, setTokenValid] = useState<boolean | null>(null);
+  const [userInfo, setUserInfo] = useState<{ email?: string; role?: string } | null>(null);
 
   const {
     register,
@@ -41,17 +40,18 @@ const ResetPassword = () => {
   } = useForm<ResetPasswordForm>({
     resolver: zodResolver(resetPasswordSchema),
   });
+
   useEffect(() => {
-    // Check if we have a valid reset token in the URL hash
     const checkToken = async () => {
-      const hashParams = new URLSearchParams(window.location.hash.substring(1));
-      const accessToken = hashParams.get('access_token');
-      const type = hashParams.get('type');
+      try {
+        console.log('Checking reset token...');
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const accessToken = hashParams.get('access_token');
+        const type = hashParams.get('type');
 
-      console.log('Reset token check:', { accessToken: !!accessToken, type });
+        console.log('Reset token check:', { accessToken: !!accessToken, type });
 
-      if (accessToken && type === 'recovery') {
-        try {
+        if (accessToken && type === 'recovery') {
           // Set the session with the recovery token
           const { data, error } = await supabase.auth.setSession({
             access_token: accessToken,
@@ -63,17 +63,26 @@ const ResetPassword = () => {
             setTokenValid(false);
             toast.error('קישור איפוס הסיסמה אינו תקין או פג תוקפו');
           } else {
-            console.log('Recovery session set successfully:', data);
+            console.log('Recovery session set successfully');
             setTokenValid(true);
+            
+            // Get user info from session instead of using useAuth
+            if (data.session?.user) {
+              setUserInfo({
+                email: data.session.user.email,
+                role: data.session.user.user_metadata?.role || 'unknown'
+              });
+            }
           }
-        } catch (error) {
-          console.error('Error processing recovery token:', error);
+        } else {
+          console.log('No valid recovery token found');
           setTokenValid(false);
-          toast.error('שגיאה בעיבוד קישור איפוס הסיסמה');
+          toast.error('קישור איפוס הסיסמה אינו תקין');
         }
-      } else {
+      } catch (error) {
+        console.error('Error processing recovery token:', error);
         setTokenValid(false);
-        toast.error('קישור איפוס הסיסמה אינו תקין');
+        toast.error('שגיאה בעיבוד קישור איפוס הסיסמה');
       }
     };
 
@@ -96,7 +105,9 @@ const ResetPassword = () => {
         console.error('Password update error:', error);
         toast.error('שגיאה בעדכון הסיסמה: ' + error.message);
         return;
-      } toast.success('הסיסמה עודכנה בהצלחה!');
+      }
+
+      toast.success('הסיסמה עודכנה בהצלחה!');
       setSuccess(true);
       reset();
 
@@ -178,7 +189,9 @@ const ResetPassword = () => {
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
           <p className="text-gray-600">הזן סיסמה חדשה לחשבון שלך</p>
-        </div>        <Card className="shadow-xl border-0 bg-white">
+        </div>
+
+        <Card className="shadow-xl border-0 bg-white">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="h-5 w-5" />
@@ -186,9 +199,9 @@ const ResetPassword = () => {
             </CardTitle>
             <CardDescription>
               הזן את הסיסמה החדשה שלך
-              {profile && (
+              {userInfo && (
                 <span className="block mt-2 text-green-600">
-                  ✓ מחובר כ{profile.role === 'contractor' ? 'קבלן' : 'דייר'}: {profile.full_name || profile.email}
+                  ✓ מחובר כ{userInfo.role === 'contractor' ? 'קבלן' : 'דייר'}: {userInfo.email}
                 </span>
               )}
             </CardDescription>
@@ -255,14 +268,16 @@ const ResetPassword = () => {
                 {errors.confirmPassword && (
                   <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>
                 )}
-              </div>              {/* Security Notice */}
+              </div>
+
+              {/* Security Notice */}
               <Alert>
                 <AlertDescription>
                   <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תתנתק אוטומטית מהמערכת ותועבר לעמוד ההתחברות.
-                  {profile && (
+                  {userInfo && (
                     <span className="block mt-2">
-                      אתה מחובר כ{profile.role === 'contractor' ? 'קבלן' : 'דייר'} -
-                      {profile.full_name && ` ${profile.full_name}`}
+                      אתה מחובר כ{userInfo.role === 'contractor' ? 'קבלן' : 'דייר'} -
+                      {userInfo.email && ` ${userInfo.email}`}
                     </span>
                   )}
                 </AlertDescription>

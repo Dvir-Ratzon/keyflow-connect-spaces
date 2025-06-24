@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { ErrorBoundary } from 'react-error-boundary';
 
 // Pages
 import Auth from '@/pages/Auth';
@@ -21,10 +22,34 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes
-      retry: false,
+      retry: (failureCount, error) => {
+        // Don't retry on auth errors
+        if (error?.message?.includes('auth') || error?.message?.includes('401')) {
+          return false;
+        }
+        return failureCount < 2;
+      },
+      refetchOnWindowFocus: false,
     },
   },
 });
+
+function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+      <div className="text-center p-6 bg-white rounded-lg shadow-lg max-w-md">
+        <h2 className="text-xl font-bold text-red-600 mb-4">שגיאה במערכת</h2>
+        <p className="text-gray-600 mb-4">אירעה שגיאה לא צפויה. אנא נסה שוב.</p>
+        <button
+          onClick={resetErrorBoundary}
+          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+        >
+          נסה שוב
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
@@ -40,6 +65,7 @@ const AppRoutes = () => {
       </div>
     );
   }
+
   // Not authenticated - show auth pages
   if (!user) {
     return (
@@ -75,11 +101,11 @@ const AppRoutes = () => {
       case 'admin':
         return '/admin';
       default:
-        // Fallback for unknown roles
         console.warn('Unknown user role:', profile.role);
         return '/tenant';
     }
   };
+
   return (
     <Routes>
       <Route path="/contractor/*" element={<ContractorDashboard />} />
@@ -95,14 +121,16 @@ const AppRoutes = () => {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <Router>
-        <AuthProvider>
-          <AppRoutes />
-          <Toaster position="top-center" dir="rtl" />
-        </AuthProvider>
-      </Router>
-    </QueryClientProvider>
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
+      <QueryClientProvider client={queryClient}>
+        <Router>
+          <AuthProvider>
+            <AppRoutes />
+            <Toaster position="top-center" dir="rtl" />
+          </AuthProvider>
+        </Router>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
