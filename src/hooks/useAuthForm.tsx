@@ -53,23 +53,53 @@ export const useAuthForm = () => {
         return { error: authError };
       }
 
-      // Validate user role if expectedRole is provided
+      // Wait for profile to be fully loaded if expectedRole is provided
       if (expectedRole && authData.user) {
         console.log('useAuthForm - Validating role for user:', authData.user.id);
         
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', authData.user.id)
-          .single();
+        // Wait a bit longer for profile to be fetched and add retry logic
+        let profile = null;
+        let retryCount = 0;
+        const maxRetries = 5;
+        
+        while (!profile && retryCount < maxRetries) {
+          const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('role, full_name, email')
+            .eq('id', authData.user.id)
+            .single();
 
-        if (profileError) {
-          console.error('useAuthForm - Error fetching profile:', profileError);
-          await supabase.auth.signOut({ scope: 'global' });
-          setError('שגיאה בטעינת פרטי המשתמש. אנא נסה שוב.');
-          return { error: profileError };
+          if (profileError) {
+            console.error('useAuthForm - Error fetching profile (attempt ' + (retryCount + 1) + '):', profileError);
+            
+            if (retryCount === maxRetries - 1) {
+              await supabase.auth.signOut({ scope: 'global' });
+              setError('שגיאה בטעינת פרטי המשתמש. אנא נסה שוב.');
+              return { error: profileError };
+            }
+            
+            // Wait before retrying
+            await new Promise(resolve => setTimeout(resolve, 500));
+            retryCount++;
+            continue;
+          }
+
+          profile = profileData;
+          break;
         }
 
+        if (!profile) {
+          console.error('useAuthForm - No profile found after retries');
+          await supabase.auth.signOut({ scope: 'global' });
+          setError('לא נמצאו פרטי משתמש. אנא נסה שוב.');
+          return { error: new Error('Profile not found') };
+        }
+
+        console.log('useAuthForm - Profile loaded:', profile);
+        console.log('useAuthForm - Profile role:', profile.role);
+        console.log('useAuthForm - Expected role:', expectedRole);
+
+        // Validate role with exact string comparison
         if (profile.role !== expectedRole) {
           console.log('useAuthForm - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
           await supabase.auth.signOut({ scope: 'global' });
@@ -142,7 +172,9 @@ export const useAuthForm = () => {
         return { error: new Error('Project code required') };
       }
 
-      const additionalData: any = {};
+      const additionalData: any = {
+        role: data.role // Ensure role is explicitly set in metadata
+      };
       
       if (data.role === 'tenant' && data.projectCode) {
         additionalData.project_code = data.projectCode.toUpperCase().trim();
@@ -153,6 +185,8 @@ export const useAuthForm = () => {
           console.log('useAuthForm - Adding unit number to metadata:', additionalData.unit_number);
         }
       }
+
+      console.log('useAuthForm - Signup metadata:', additionalData);
 
       const { error } = await signUp(
         data.email,

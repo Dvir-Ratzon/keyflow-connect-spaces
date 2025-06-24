@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,8 +27,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
 
-  const fetchProfile = useCallback(async (userId: string) => {
+  const fetchProfile = useCallback(async (userId: string, retryCount = 0) => {
     try {
+      console.log('fetchProfile - Attempting to fetch profile for user:', userId, 'retry:', retryCount);
+      
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -35,13 +38,37 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .single();
 
       if (error) {
-        console.error('Error fetching profile:', error);
+        console.error('fetchProfile - Error fetching profile:', error);
+        
+        // Retry up to 3 times for transient errors
+        if (retryCount < 3 && (error.code === 'PGRST116' || error.message.includes('timeout'))) {
+          console.log('fetchProfile - Retrying profile fetch in 1 second...');
+          setTimeout(() => {
+            fetchProfile(userId, retryCount + 1);
+          }, 1000);
+          return;
+        }
+        
         return;
       }
 
-      setProfile(data);
+      if (data) {
+        console.log('fetchProfile - Profile loaded successfully:', data);
+        console.log('fetchProfile - Profile role:', data.role);
+        setProfile(data);
+      } else {
+        console.warn('fetchProfile - No profile data returned for user:', userId);
+      }
     } catch (error) {
-      console.error('Error in fetchProfile:', error);
+      console.error('fetchProfile - Exception in fetchProfile:', error);
+      
+      // Retry for network errors
+      if (retryCount < 3) {
+        console.log('fetchProfile - Retrying profile fetch due to exception...');
+        setTimeout(() => {
+          fetchProfile(userId, retryCount + 1);
+        }, 1000);
+      }
     }
   }, []);
 
@@ -100,10 +127,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
           }
 
-          // Defer profile fetching to avoid blocking
+          // Wait a bit before fetching profile to ensure user is fully authenticated
           setTimeout(() => {
             fetchProfile(session.user.id);
-          }, 100);
+          }, 200);
         } else {
           setProfile(null);
         }
@@ -197,11 +224,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       console.log('Starting signup for:', email, 'with role:', role, 'additionalData:', additionalData);
 
+      // Ensure role is properly set in metadata
       const userData = {
         full_name: fullName,
-        role: role,
+        role: role, // Explicitly set role
         ...additionalData
       };
+
+      console.log('Signup userData:', userData);
 
       const { data, error } = await supabase.auth.signUp({
         email,
