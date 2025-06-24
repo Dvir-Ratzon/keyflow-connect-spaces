@@ -9,8 +9,26 @@ import { Database } from '@/integrations/supabase/types';
 type Notification = Database['public']['Tables']['notifications']['Row'];
 
 export const useNotifications = () => {
-  const { profile } = useAuth();
-  const queryClient = useQueryClient();
+  // Add a try-catch to handle cases where useAuth is called outside AuthProvider
+  let profile, queryClient;
+  
+  try {
+    const authContext = useAuth();
+    profile = authContext.profile;
+  } catch (error) {
+    // If useAuth fails, return default values to prevent the app from crashing
+    console.warn('useNotifications called outside AuthProvider context');
+    return {
+      notifications: [],
+      unreadCount: 0,
+      isLoading: false,
+      markAsRead: () => {},
+      markAllAsRead: () => {},
+      isMarkingAsRead: false,
+    };
+  }
+
+  queryClient = useQueryClient();
   const channelRef = useRef<any>(null);
 
   // Fetch notifications
