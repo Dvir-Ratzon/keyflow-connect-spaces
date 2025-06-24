@@ -75,13 +75,24 @@ export const useAuthForm = () => {
       console.log('useAuthForm - Login successful');
       toast.success('התחברת בהצלחה!');
       
-      // Only redirect after successful role validation
+      // Fixed: Proper role-based redirects
       if (expectedRole === 'contractor') {
         window.location.href = '/contractor';
       } else if (expectedRole === 'tenant') {
         window.location.href = '/tenant';
       } else {
-        window.location.href = '/';
+        // Default redirect based on actual role
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', authData.user.id)
+          .single();
+        
+        if (profile?.role === 'contractor') {
+          window.location.href = '/contractor';
+        } else {
+          window.location.href = '/tenant';
+        }
       }
       
       return { error: null };
