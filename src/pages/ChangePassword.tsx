@@ -14,8 +14,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'נדרש להזין סיסמה נוכחית'),
-  newPassword: z.string().min(6, 'הסיסמה החדשה חייבת להכיל לפחות 6 תווים'),
+  newPassword: z.string().min(6, 'הסיסמה חייבת להכיל לפחות 6 תווים'),
   confirmPassword: z.string().min(1, 'נדרש לאמת את הסיסמה החדשה'),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: 'הסיסמאות אינן תואמות',
@@ -26,9 +25,8 @@ type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 
 const ChangePassword = () => {
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -42,33 +40,16 @@ const ChangePassword = () => {
   });
 
   const onSubmit = async (data: ChangePasswordForm) => {
-    if (!user?.email) {
-      toast.error('שגיאה: לא נמצא משתמש מחובר');
-      return;
-    }
-
     setLoading(true);
     try {
-      // First, verify current password by attempting to sign in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: data.currentPassword,
-      });
-
-      if (signInError) {
-        toast.error('הסיסמה הנוכחית שגויה');
-        setLoading(false);
-        return;
-      }
-
-      // Update password
-      const { error: updateError } = await supabase.auth.updateUser({
+      // Update password directly since user is already authenticated
+      const { error } = await supabase.auth.updateUser({
         password: data.newPassword,
       });
 
-      if (updateError) {
-        console.error('Password update error:', updateError);
-        toast.error('שגיאה בעדכון הסיסמה: ' + updateError.message);
+      if (error) {
+        console.error('Password update error:', error);
+        toast.error('שגיאה בעדכון הסיסמה: ' + error.message);
         setLoading(false);
         return;
       }
@@ -120,7 +101,7 @@ const ChangePassword = () => {
             <ArrowRight className="ml-2 h-4 w-4" />
             חזור להגדרות
           </Button>
-          <h1 className="text-3xl font-bold text-gray-900">שינוי סיסמה</h1>
+          <h1 className="text-3xl font-bold text-gray-900">עדכון סיסמה</h1>
           <p className="text-gray-600 mt-2">עדכן את סיסמת החשבון שלך</p>
         </div>
 
@@ -131,41 +112,11 @@ const ChangePassword = () => {
               עדכון סיסמה
             </CardTitle>
             <CardDescription>
-              הזן את הסיסמה הנוכחית שלך והגדר סיסמה חדשה
+              הגדר סיסמה חדשה לחשבון שלך
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              {/* Current Password */}
-              <div className="space-y-2">
-                <Label htmlFor="currentPassword">סיסמה נוכחית</Label>
-                <div className="relative">
-                  <Input
-                    id="currentPassword"
-                    type={showCurrentPassword ? 'text' : 'password'}
-                    placeholder="הזן את הסיסמה הנוכחית"
-                    {...register('currentPassword')}
-                    className={errors.currentPassword ? 'border-red-500' : ''}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  >
-                    {showCurrentPassword ? (
-                      <EyeOff className="h-4 w-4 text-gray-400" />
-                    ) : (
-                      <Eye className="h-4 w-4 text-gray-400" />
-                    )}
-                  </Button>
-                </div>
-                {errors.currentPassword && (
-                  <p className="text-sm text-red-600">{errors.currentPassword.message}</p>
-                )}
-              </div>
-
               {/* New Password */}
               <div className="space-y-2">
                 <Label htmlFor="newPassword">סיסמה חדשה</Label>
@@ -198,7 +149,7 @@ const ChangePassword = () => {
 
               {/* Confirm Password */}
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">אמת סיסמה חדשה</Label>
+                <Label htmlFor="confirmPassword">אימות סיסמה חדשה</Label>
                 <div className="relative">
                   <Input
                     id="confirmPassword"
@@ -229,7 +180,7 @@ const ChangePassword = () => {
               {/* Security Notice */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p className="text-sm text-blue-800">
-                  <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תחזור אוטומטית לעמוד ההגדרות.
+                  <strong>לידיעה:</strong> לאחר עדכון הסיסמה, תחזור אוטומטית לעמוד ההגדרות.
                 </p>
               </div>
 
