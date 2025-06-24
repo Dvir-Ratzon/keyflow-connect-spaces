@@ -6,8 +6,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Info } from 'lucide-react';
 
 interface JoinProjectDialogProps {
   open: boolean;
@@ -20,39 +22,42 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
   const [loading, setLoading] = useState(false);
   const [accessCode, setAccessCode] = useState('');
   const [unitNumber, setUnitNumber] = useState('');
+  const [error, setError] = useState<string>('');
   const queryClient = useQueryClient();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!profile?.id) return;
+  const validateForm = () => {
+    if (!profile?.id) {
+      setError('שגיאת אימות: לא ניתן לזהות את המשתמש');
+      return false;
+    }
 
     if (!accessCode.trim()) {
-      toast.error('יש להזין קוד גישה');
-      return;
+      setError('יש להזין קוד גישה');
+      return false;
     }
 
     if (accessCode.trim().length !== 6) {
-      toast.error('קוד גישה חייב להכיל 6 תווים');
+      setError('קוד גישה חייב להכיל 6 תווים בדיוק');
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (!validateForm()) {
       return;
     }
 
     setLoading(true);
+    
     try {
       console.log('DEBUG: Attempting to join project with code:', accessCode.trim().toUpperCase());
       
-      let projectData = null;
-      
-      // ניסיון ראשון - בדיקה מפורטת בטבלת project_codes
-      console.log('DEBUG: Searching in project_codes table...');
-      
-      // קודם בואו נבדוק אם יש בכלל רשומות בטבלה
-      const { data: allCodes, error: allCodesError } = await supabase
-        .from('project_codes')
-        .select('code, is_active, project_id')
-        .limit(10);
-      
-      console.log('DEBUG: Sample codes in project_codes table:', allCodes, 'error:', allCodesError);
-      
+      // Search for active project code
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
@@ -68,81 +73,48 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
 
       console.log('DEBUG: project_codes search result:', codeData, 'error:', codeError);
 
-      if (codeData && codeData.project) {
-        // בדיקת תוקף הקוד
-        if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
-          console.log('DEBUG: Code found but expired:', codeData.expires_at);
-          toast.error('קוד גישה פג תוקף');
-          return;
-        }
-        
-        projectData = codeData.project;
-        console.log('DEBUG: Project code found in project_codes table:', projectData);
-      } else {
-        // נסיון שני - בדיקה מפורטת בטבלת projects
-        console.log('DEBUG: Not found in project_codes, searching in projects table...');
-        
-        // קודם בואו נבדוק אם יש בכלל רשומות בטבלה
-        const { data: allProjects, error: allProjectsError } = await supabase
-          .from('projects')
-          .select('access_code, name')
-          .limit(10);
-        
-        console.log('DEBUG: Sample projects in projects table:', allProjects, 'error:', allProjectsError);
-        
-        const { data: projectFromAccessCode, error: projectAccessError } = await supabase
-          .from('projects')
-          .select('id, name, address, contractor_id')
-          .eq('access_code', accessCode.trim().toUpperCase())
-          .maybeSingle();
-          
-        console.log('DEBUG: projects search result:', projectFromAccessCode, 'error:', projectAccessError);
-          
-        if (projectFromAccessCode) {
-          projectData = projectFromAccessCode;
-          console.log('DEBUG: Project code found in projects table, synchronizing...');
-          
-          // יצירת רשומה חדשה בטבלת project_codes לסנכרון
-          const { error: createCodeError } = await supabase
-            .from('project_codes')
-            .insert({
-              project_id: projectFromAccessCode.id,
-              code: accessCode.trim().toUpperCase(),
-              is_active: true
-            });
-          
-          if (createCodeError) {
-            console.error('DEBUG: Error synchronizing project code:', createCodeError);
-            // ניתן להמשיך בכל זאת כי מצאנו פרויקט תקין
-          } else {
-            console.log('DEBUG: Successfully synchronized project code to project_codes table');
-          }
+      if (codeError) {
+        console.error('DEBUG: Error searching project codes:', codeError);
+        if (codeError.code === 'PGRST116') {
+          throw new Error('שגיאת הרשאות: אין גישה לבדיקת קודי הפרויקט');
+        } else {
+          throw new Error('שגיאה בחיפוש קוד הפרויקט');
         }
       }
 
-      if (!projectData) {
-        console.log('DEBUG: Project code validation failed for code:', accessCode.trim().toUpperCase());
-        toast.error('קוד גישה לא תקין או לא פעיל');
-        return;
+      if (!codeData || !codeData.project) {
+        console.log('DEBUG: Project code not found or invalid');
+        throw new Error('קוד גישה לא תקין או לא פעיל');
       }
 
+      // Check if code is expired
+      if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
+        console.log('DEBUG: Code found but expired:', codeData.expires_at);
+        throw new Error('קוד גישה פג תוקף');
+      }
+
+      const projectData = codeData.project;
       console.log('DEBUG: Project code validated successfully:', projectData);
 
-      // Check if already joined
+      // Check if already joined this project
       console.log('DEBUG: Checking if tenant is already associated with project:', projectData.id);
-      const { data: existing } = await supabase
+      const { data: existing, error: existingError } = await supabase
         .from('project_tenants')
         .select('id')
         .eq('project_id', projectData.id)
         .eq('tenant_id', profile.id)
         .maybeSingle();
 
+      if (existingError && existingError.code !== 'PGRST116') {
+        console.error('DEBUG: Error checking existing relationship:', existingError);
+        throw new Error('שגיאה בבדיקת חברות קיימת בפרויקט');
+      }
+
       console.log('DEBUG: Existing relationship check:', existing);
 
       if (existing) {
         console.log('DEBUG: Already associated with this project');
-        toast.error('אתה כבר רשום לפרויקט הזה');
-        return;
+        throw new Error('אתה כבר רשום לפרויקט הזה');
       }
 
       // Join the project
@@ -152,7 +124,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         unit_number: unitNumber.trim() || null
       });
       
-      const { error } = await supabase
+      const { error: joinError } = await supabase
         .from('project_tenants')
         .insert({
           project_id: projectData.id,
@@ -160,31 +132,54 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
           unit_number: unitNumber.trim() || null,
         });
 
-      if (error) {
-        console.error('DEBUG: Error joining project:', error);
-        toast.error('שגיאה בהצטרפות לפרויקט');
-        return;
+      if (joinError) {
+        console.error('DEBUG: Error joining project:', joinError);
+        if (joinError.code === 'PGRST116') {
+          throw new Error('שגיאת הרשאות: אין הרשאה להצטרף לפרויקט');
+        } else if (joinError.code === '23505') {
+          throw new Error('אתה כבר רשום לפרויקט הזה');
+        } else {
+          throw new Error(`שגיאה בהצטרפות לפרויקט: ${joinError.message || 'שגיאה לא ידועה'}`);
+        }
       }
 
       console.log('DEBUG: Successfully joined project');
       toast.success(`הצטרפת בהצלחה לפרויקט "${projectData.name}"`);
       
-      // Refresh the tenant projects query
-      queryClient.invalidateQueries({ queryKey: ["tenant-projects"] });
+      // Refresh tenant projects
+      await queryClient.invalidateQueries({ queryKey: ["tenant-projects"] });
       
       if (onProjectJoined) {
         onProjectJoined();
       }
       
-      onOpenChange(false);
+      // Reset form and close dialog
       setAccessCode('');
       setUnitNumber('');
-    } catch (error) {
-      console.error('DEBUG: Error joining project:', error);
-      toast.error('שגיאה בהצטרפות לפרויקט');
+      setError('');
+      onOpenChange(false);
+      
+    } catch (error: any) {
+      console.error('DEBUG: Error in join project flow:', error);
+      const errorMessage = error?.message || 'שגיאה לא צפויה בהצטרפות לפרויקט';
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (value.length <= 6) {
+      setAccessCode(value);
+      if (error) setError(''); // Clear error when user starts typing
+    }
+  };
+
+  const handleUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setUnitNumber(e.target.value);
+    if (error) setError('');
   };
 
   return (
@@ -195,19 +190,36 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <Alert variant="destructive" className="text-right">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          <Alert className="text-right">
+            <Info className="h-4 w-4" />
+            <AlertDescription>
+              הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן כדי להצטרף לפרויקט
+            </AlertDescription>
+          </Alert>
+
           <div className="space-y-2">
-            <Label htmlFor="accessCode">קוד גישה</Label>
+            <Label htmlFor="accessCode">קוד גישה *</Label>
             <Input
               id="accessCode"
               value={accessCode}
-              onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
-              placeholder="הזן את קוד הגישה שקיבלת מהקבלן"
+              onChange={handleCodeChange}
+              placeholder="ABC123"
               required
-              className="text-right font-mono text-center"
+              className="text-center font-mono text-lg tracking-widest"
               maxLength={6}
               disabled={loading}
+              dir="ltr"
             />
-            <p className="text-xs text-gray-500">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
+            <p className="text-xs text-gray-500 text-right">
+              קוד גישה בן 6 תווים באותיות ומספרים
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -215,18 +227,26 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
             <Input
               id="unitNumber"
               value={unitNumber}
-              onChange={(e) => setUnitNumber(e.target.value)}
+              onChange={handleUnitChange}
               placeholder="דירה 5, חנות 2, וכו'"
               className="text-right"
               disabled={loading}
             />
+            <p className="text-xs text-gray-500 text-right">
+              מספר דירה, חנות או יחידה אחרת (לא חובה)
+            </p>
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => onOpenChange(false)} 
+              disabled={loading}
+            >
               ביטול
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" disabled={loading || !accessCode.trim()}>
               {loading ? 'מצטרף...' : 'הצטרף'}
             </Button>
           </div>

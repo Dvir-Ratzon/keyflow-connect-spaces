@@ -6,12 +6,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Building2, Users, Settings, Trash2, QrCode } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Plus, Building2, QrCode, Trash2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
 import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
 import { Spinner } from '@/components/ui/spinner';
+import { toast } from 'sonner';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 
@@ -29,49 +31,75 @@ const ContractorProjectsPage = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
-  const { data: projectsWithActiveCodes = [], isLoading } = useQuery({
+  const { data: projectsWithActiveCodes = [], isLoading, error, refetch } = useQuery({
     queryKey: ["contractor-projects-with-codes", profile?.id],
     queryFn: async (): Promise<ProjectWithCode[]> => {
       if (!profile?.id) return [];
       
-      const { data: projects, error: projectsError } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("contractor_id", profile.id)
-        .order('created_at', { ascending: false });
-        
-      if (projectsError) {
-        console.error('Error fetching projects:', projectsError);
-        throw projectsError;
-      }
-      
-      const projectsWithCodes = await Promise.all(
-        (projects || []).map(async (project): Promise<ProjectWithCode> => {
-          const { data: codes, error: codesError } = await supabase
-            .from("project_codes")
-            .select("*")
-            .eq("project_id", project.id)
-            .eq("is_active", true)
-            .order("created_at", { ascending: false })
-            .limit(1);
-            
-          if (codesError) {
-            console.error("Error fetching project code:", codesError);
+      try {
+        const { data: projects, error: projectsError } = await supabase
+          .from("projects")
+          .select("*")
+          .eq("contractor_id", profile.id)
+          .order('created_at', { ascending: false });
+          
+        if (projectsError) {
+          console.error('Error fetching projects:', projectsError);
+          if (projectsError.code === 'PGRST116') {
+            throw new Error('שגיאת הרשאות: אין גישה לנתוני הפרויקטים');
+          } else {
+            throw new Error(`שגיאה בטעינת הפרויקטים: ${projectsError.message || 'שגיאה לא ידועה'}`);
           }
-          
-          const activeCode = codes && codes.length > 0 ? codes[0].code : project.access_code;
-          
-          return {
-            ...project,
-            active_code: activeCode,
-            code_exists: codes && codes.length > 0
-          };
-        })
-      );
-      
-      return projectsWithCodes;
+        }
+        
+        const projectsWithCodes = await Promise.all(
+          (projects || []).map(async (project): Promise<ProjectWithCode> => {
+            try {
+              const { data: codes, error: codesError } = await supabase
+                .from("project_codes")
+                .select("*")
+                .eq("project_id", project.id)
+                .eq("is_active", true)
+                .order("created_at", { ascending: false })
+                .limit(1);
+                
+              if (codesError) {
+                console.error("Error fetching project code:", codesError);
+                // Don't throw here, just log and continue with empty code
+              }
+              
+              const activeCode = codes && codes.length > 0 ? codes[0].code : undefined;
+              
+              return {
+                ...project,
+                active_code: activeCode,
+                code_exists: codes && codes.length > 0
+              };
+            } catch (error) {
+              console.error(`Error processing project ${project.id}:`, error);
+              return {
+                ...project,
+                active_code: undefined,
+                code_exists: false
+              };
+            }
+          })
+        );
+        
+        return projectsWithCodes;
+      } catch (error: any) {
+        console.error('Error in contractor projects query:', error);
+        throw error;
+      }
     },
     enabled: !!profile?.id && profile.role === 'contractor',
+    retry: (failureCount, error: any) => {
+      // Don't retry on auth errors
+      if (error?.message?.includes('הרשאות')) {
+        return false;
+      }
+      return failureCount < 2;
+    },
   });
 
   const handleGenerateCode = (project: Project) => {
@@ -84,18 +112,35 @@ const ContractorProjectsPage = () => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleProjectDeleted = () => {
-    queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
+  const handleProjectDeleted = async () => {
+    try {
+      await queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
+      toast.success('הפרויקט נמחק בהצלחה');
+    } catch (error) {
+      console.error('Error refreshing projects after deletion:', error);
+      toast.error('הפרויקט נמחק אך לא ניתן לרענן את הרשימה');
+    }
+  };
+
+  const handleRetry = async () => {
+    try {
+      await refetch();
+      toast.success('הנתונים נטענו מחדש');
+    } catch (error) {
+      toast.error('שגיאה בטעינה מחדש של הנתונים');
+    }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
         return <Badge variant="default" className="bg-green-100 text-green-800">פעיל</Badge>;
-      case 'inactive':
-        return <Badge variant="secondary">לא פעיל</Badge>;
+      case 'planning':
+        return <Badge variant="secondary">תכנון</Badge>;
+      case 'paused':
+        return <Badge variant="outline">מושהה</Badge>;
       case 'completed':
-        return <Badge variant="outline">הושלם</Badge>;
+        return <Badge variant="outline" className="bg-blue-100 text-blue-800">הושלם</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -105,6 +150,28 @@ const ContractorProjectsPage = () => {
     return (
       <div className="flex justify-center items-center h-64">
         <Spinner />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-4" dir="rtl">
+        <Alert variant="destructive" className="text-right">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription className="flex items-center justify-between">
+            <span>{error.message || 'שגיאה בטעינת הפרויקטים'}</span>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleRetry}
+              className="mr-2"
+            >
+              <RefreshCw className="h-4 w-4 ml-1" />
+              נסה שוב
+            </Button>
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
@@ -141,7 +208,7 @@ const ContractorProjectsPage = () => {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">{project.name}</CardTitle>
-                  {getStatusBadge(project.status)}
+                  {getStatusBadge(project.status || 'planning')}
                 </div>
                 <CardDescription className="text-right">
                   {project.description || 'אין תיאור'}
@@ -151,16 +218,23 @@ const ContractorProjectsPage = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">כתובת:</span>
-                    <span className="font-medium">{project.address}</span>
+                    <span className="font-medium text-right">{project.address}</span>
                   </div>
                   
-                  {project.active_code && (
+                  {project.active_code ? (
                     <div className="bg-blue-50 p-3 rounded-lg">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-gray-600">קוד גישה:</span>
                         <span className="font-mono font-bold text-blue-600">{project.active_code}</span>
                       </div>
                     </div>
+                  ) : (
+                    <Alert className="text-right">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription>
+                        לפרויקט זה אין קוד גישה פעיל
+                      </AlertDescription>
+                    </Alert>
                   )}
 
                   <div className="flex flex-wrap gap-2">
@@ -171,7 +245,7 @@ const ContractorProjectsPage = () => {
                       className="flex-1"
                     >
                       <QrCode className="ml-2 h-3 w-3" />
-                      קוד חדש
+                      {project.active_code ? 'קוד חדש' : 'צור קוד'}
                     </Button>
                     <Button
                       variant="outline"

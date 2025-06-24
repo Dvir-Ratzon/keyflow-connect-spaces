@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertTriangle } from "lucide-react";
 
 interface Profile {
   id: string;
@@ -24,6 +26,7 @@ interface EnhancedCreateProjectDialogProps {
 export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: EnhancedCreateProjectDialogProps) {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string>('');
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -34,15 +37,16 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError(''); // Clear error when user starts typing
   };
   
   const handleSelectChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    if (error) setError('');
   };
 
-  // פונקציה לייצור קוד גישה אקראי
   const generateAccessCode = () => {
-    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // ללא אותיות מבלבלות כמו I, O, 1, 0
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let code = "";
     
     for (let i = 0; i < 6; i++) {
@@ -54,26 +58,35 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     
-    // בדיקות תקינות
+    // Validation
     if (!formData.name.trim()) {
-      toast.error("שם הפרויקט הוא שדה חובה");
+      setError("שם הפרויקט הוא שדה חובה");
       return;
     }
     
     if (!formData.address.trim()) {
-      toast.error("כתובת הפרויקט היא שדה חובה");
+      setError("כתובת הפרויקט היא שדה חובה");
+      return;
+    }
+
+    if (!profile?.id) {
+      setError("שגיאת אימות: לא ניתן לזהות את המשתמש");
+      return;
+    }
+
+    if (profile.role !== 'contractor') {
+      setError("הרשאה נדחתה: רק קבלנים יכולים ליצור פרויקטים");
       return;
     }
     
     setIsLoading(true);
     
     try {
-      const accessCode = generateAccessCode();
-      
       console.log('Creating project for contractor:', profile.id);
       
-      // יצירת הפרויקט
+      // Create the project
       const { data: project, error: projectError } = await supabase
         .from("projects")
         .insert({
@@ -82,19 +95,56 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
           address: formData.address.trim(),
           contractor_id: profile.id,
           status: formData.status,
-          access_code: accessCode,
         })
         .select()
         .single();
         
       if (projectError) {
         console.error("Error creating project:", projectError);
-        throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message}`);
+        if (projectError.code === 'PGRST116') {
+          throw new Error('שגיאת הרשאות: אין לך הרשאה ליצור פרויקטים');
+        } else if (projectError.code === '23505') {
+          throw new Error('פרויקט עם השם הזה כבר קיים');
+        } else {
+          throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message || 'שגיאה לא ידועה'}`);
+        }
+      }
+
+      if (!project) {
+        throw new Error('שגיאה: לא התקבלו נתוני הפרויקט מהשרת');
       }
 
       console.log('Project created successfully:', project);
 
-      // יצירת קוד הפרויקט בטבלה הנפרדת
+      // Generate unique access code
+      let accessCode = generateAccessCode();
+      let attempts = 0;
+      const maxAttempts = 5;
+
+      // Ensure code uniqueness
+      while (attempts < maxAttempts) {
+        const { data: existingCode, error: checkError } = await supabase
+          .from('project_codes')
+          .select('id')
+          .eq('code', accessCode)
+          .maybeSingle();
+
+        if (checkError && checkError.code !== 'PGRST116') {
+          console.error('Error checking code uniqueness:', checkError);
+          throw new Error('שגיאה בבדיקת ייחודיות קוד הגישה');
+        }
+
+        if (!existingCode) break;
+        
+        accessCode = generateAccessCode();
+        attempts++;
+      }
+
+      if (attempts >= maxAttempts) {
+        throw new Error('שגיאה ביצירת קוד גישה ייחודי, אנא נסה שוב');
+      }
+
+      // Create project code in the separate table
       const { error: codeError } = await supabase
         .from('project_codes')
         .insert({
@@ -105,18 +155,21 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
 
       if (codeError) {
         console.error('Error creating project code:', codeError);
+        // Try to clean up the project if code creation fails
+        await supabase.from('projects').delete().eq('id', project.id);
+        throw new Error('שגיאה ביצירת קוד הגישה לפרויקט');
       } else {
         console.log('Project code created successfully in project_codes table');
       }
       
-      // רענון הנתונים ברשימת הפרויקטים
+      // Refresh project list
       await queryClient.invalidateQueries({ 
         queryKey: ["contractor-projects-with-codes", profile.id] 
       });
       
       toast.success("הפרויקט נוצר בהצלחה!");
       
-      // איפוס הטופס וסגירת הדיאלוג
+      // Reset form and close dialog
       setFormData({
         name: "",
         description: "",
@@ -127,7 +180,9 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
       onClose();
     } catch (error: any) {
       console.error("Error in project creation:", error);
-      toast.error(error.message || "שגיאה ביצירת הפרויקט");
+      const errorMessage = error?.message || "שגיאה לא צפויה ביצירת הפרויקט";
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -141,6 +196,13 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <Alert variant="destructive" className="text-right">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="name">שם הפרויקט *</Label>
             <Input
@@ -203,7 +265,12 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
           </div>
           
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onClose} 
+              disabled={isLoading}
+            >
               ביטול
             </Button>
             <Button type="submit" disabled={isLoading}>

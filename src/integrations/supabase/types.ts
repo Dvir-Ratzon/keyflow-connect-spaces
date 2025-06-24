@@ -251,7 +251,6 @@ export type Database = {
       }
       projects: {
         Row: {
-          access_code: string
           address: string
           contractor_id: string
           created_at: string | null
@@ -265,7 +264,6 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
-          access_code: string
           address: string
           contractor_id: string
           created_at?: string | null
@@ -279,7 +277,6 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
-          access_code?: string
           address?: string
           contractor_id?: string
           created_at?: string | null

@@ -28,12 +28,12 @@ export const useProjectCreation = () => {
 
   const createProject = async (formData: ProjectFormData) => {
     if (!profile?.id) {
-      toast.error('לא ניתן לזהות את המשתמש');
+      toast.error('שגיאת אימות: לא ניתן לזהות את המשתמש');
       return { success: false };
     }
 
     if (profile.role !== 'contractor') {
-      toast.error('רק קבלנים יכולים ליצור פרויקטים');
+      toast.error('הרשאה נדחתה: רק קבלנים יכולים ליצור פרויקטים');
       return { success: false };
     }
 
@@ -42,8 +42,6 @@ export const useProjectCreation = () => {
     try {
       console.log('Creating project for contractor:', profile.id);
       
-      const accessCode = generateAccessCode();
-      
       const { data: projectData, error: projectError } = await supabase
         .from('projects')
         .insert({
@@ -51,7 +49,6 @@ export const useProjectCreation = () => {
           description: formData.description.trim() || null,
           address: formData.address.trim(),
           contractor_id: profile.id,
-          access_code: accessCode,
           status: 'planning',
         })
         .select('id, created_at')
@@ -59,10 +56,43 @@ export const useProjectCreation = () => {
 
       if (projectError) {
         console.error('Error creating project:', projectError);
-        throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message}`);
+        if (projectError.code === 'PGRST116') {
+          throw new Error('שגיאת הרשאות: אין לך הרשאה ליצור פרויקטים');
+        } else if (projectError.code === '23505') {
+          throw new Error('פרויקט עם השם הזה כבר קיים');
+        } else {
+          throw new Error(`שגיאה ביצירת הפרויקט: ${projectError.message || 'שגיאה לא ידועה'}`);
+        }
+      }
+
+      if (!projectData) {
+        throw new Error('שגיאה: לא התקבלו נתוני הפרויקט מהשרת');
       }
 
       console.log('Project created successfully:', projectData);
+
+      // Generate unique access code
+      let accessCode = generateAccessCode();
+      let attempts = 0;
+      const maxAttempts = 5;
+
+      // Ensure code uniqueness
+      while (attempts < maxAttempts) {
+        const { data: existingCode } = await supabase
+          .from('project_codes')
+          .select('id')
+          .eq('code', accessCode)
+          .maybeSingle();
+
+        if (!existingCode) break;
+        
+        accessCode = generateAccessCode();
+        attempts++;
+      }
+
+      if (attempts >= maxAttempts) {
+        throw new Error('שגיאה ביצירת קוד גישה ייחודי, אנא נסה שוב');
+      }
 
       const { error: codeError } = await supabase
         .from('project_codes')
@@ -74,11 +104,15 @@ export const useProjectCreation = () => {
 
       if (codeError) {
         console.error('Error creating project code:', codeError);
-      } else {
-        console.log('Project code created successfully in project_codes table');
+        // Try to clean up the project if code creation fails
+        await supabase.from('projects').delete().eq('id', projectData.id);
+        throw new Error('שגיאה ביצירת קוד הגישה לפרויקט');
       }
 
-      queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes", profile.id] });
+      console.log('Project code created successfully');
+
+      // Invalidate and update queries
+      await queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes", profile.id] });
       
       queryClient.setQueryData(
         ["contractor-projects-with-codes", profile.id],
@@ -90,9 +124,8 @@ export const useProjectCreation = () => {
             address: formData.address.trim(),
             contractor_id: profile.id,
             status: 'planning',
-            access_code: accessCode,
             active_code: accessCode,
-            code_exists: false,
+            code_exists: true,
             created_at: projectData.created_at || new Date().toISOString(),
             updated_at: projectData.created_at || new Date().toISOString(),
             start_date: null,
@@ -110,7 +143,8 @@ export const useProjectCreation = () => {
       return { success: true, accessCode };
     } catch (error: any) {
       console.error('Error creating project:', error);
-      toast.error(error.message || 'שגיאה ביצירת הפרויקט');
+      const errorMessage = error?.message || 'שגיאה לא צפויה ביצירת הפרויקט';
+      toast.error(errorMessage);
       return { success: false };
     } finally {
       setLoading(false);
