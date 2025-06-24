@@ -20,29 +20,37 @@ const ResetPassword = () => {
   const [isValidSession, setIsValidSession] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const navigate = useNavigate();
-
   useEffect(() => {
     const handlePasswordReset = async () => {
       try {
         console.log('Checking URL for reset tokens...');
         console.log('Current URL:', window.location.href);
         console.log('Hash:', window.location.hash);
-        
-        // Extract tokens from URL hash
+        console.log('Search:', window.location.search);
+
+        // Extract tokens from URL hash first (standard Supabase flow)
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        const access_token = hashParams.get("access_token");
-        const refresh_token = hashParams.get("refresh_token");
-        const type = hashParams.get("type");
-        
-        console.log('Extracted tokens:', { 
-          access_token: !!access_token, 
-          refresh_token: !!refresh_token, 
-          type 
+        let access_token = hashParams.get("access_token");
+        let refresh_token = hashParams.get("refresh_token");
+        let type = hashParams.get("type");
+
+        // If not found in hash, check query parameters (backup)
+        if (!access_token || !refresh_token) {
+          const searchParams = new URLSearchParams(window.location.search);
+          access_token = searchParams.get("access_token");
+          refresh_token = searchParams.get("refresh_token");
+          type = searchParams.get("type");
+        }
+
+        console.log('Extracted tokens:', {
+          access_token: !!access_token,
+          refresh_token: !!refresh_token,
+          type
         });
 
         if (access_token && refresh_token) {
           console.log('Tokens found, attempting to set session...');
-          
+
           // Set session with the tokens
           const { data, error } = await supabase.auth.setSession({
             access_token,
@@ -60,13 +68,16 @@ const ResetPassword = () => {
             console.log('Session established successfully');
             setIsValidSession(true);
             toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
+
+            // Clean URL from tokens for security
+            window.history.replaceState({}, document.title, '/reset-password');
           } else {
             console.error('No session returned from token setting');
             toast.error('הקישור לא תקין או פג תוקף');
             navigate('/auth');
           }
         } else {
-          console.error('Missing tokens in URL hash');
+          console.error('Missing tokens in URL');
           toast.error('הקישור לא תקין או פג תוקף');
           navigate('/auth');
         }
@@ -155,7 +166,7 @@ const ResetPassword = () => {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
           <p className="text-gray-600">הזן סיסמה חדשה לחשבון שלך</p>
         </div>
-        
+
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -185,7 +196,7 @@ const ResetPassword = () => {
                     </button>
                   </div>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword" className="text-right block text-sm font-medium text-gray-700">
                     אימות סיסמה
@@ -219,9 +230,9 @@ const ResetPassword = () => {
                 </Alert>
               )}
 
-              <Button 
-                type="submit" 
-                className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg" 
+              <Button
+                type="submit"
+                className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
                 disabled={isLoading}
               >
                 {isLoading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}

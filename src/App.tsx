@@ -63,18 +63,18 @@ const AppRoutes = () => {
         return '/tenant';
     }
   };
-
   return (
-    <Routes>      
+    <Routes>
       {profile?.role === 'contractor' && <Route path="/contractor/*" element={<ContractorDashboard />} />}
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
       {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
       {!profile?.role && <Route path="/tenant/*" element={<TenantDashboard />} />}
-      
+
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      
+
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
