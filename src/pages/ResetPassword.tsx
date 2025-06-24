@@ -28,6 +28,7 @@ export default function ResetPassword() {
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const token = hashParams.get('access_token');
     if (token) {
+      supabase.auth.signOut(); // Force sign out so the user always sees the reset form
       setAccessToken(token);
     }
   }, []);
@@ -136,24 +137,23 @@ export default function ResetPassword() {
     </div>
   );
 }
-<div className="max-w-md mx-auto px-4">
-  <Card>
-    <CardHeader className="text-center">
-      <CardTitle className="text-red-600">קישור לא תקין</CardTitle>
-      <CardDescription>
-        קישור איפוס הסיסמה אינו תקין או פג תוקפו
-      </CardDescription>
-    </CardHeader>
-    <CardContent>
-      <Button
-        onClick={() => navigate('/auth')}
-        className="w-full"
-      >
-        חזור לעמוד ההתחברות
-      </Button>
-    </CardContent>
-  </Card>
-</div>
+<Card>
+  <CardHeader className="text-center">
+    <CardTitle className="text-red-600">קישור לא תקין</CardTitle>
+    <CardDescription>
+      קישור איפוס הסיסמה אינו תקין או פג תוקפו
+    </CardDescription>
+  </CardHeader>
+  <CardContent>
+    <Button
+      onClick={() => navigate('/auth')}
+      className="w-full"
+    >
+      חזור לעמוד ההתחברות
+    </Button>
+  </CardContent>
+</Card>
+</div >
       </div >
     );
   }
