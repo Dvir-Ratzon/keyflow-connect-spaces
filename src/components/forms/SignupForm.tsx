@@ -44,7 +44,6 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       unitNumber: undefined // Removed unit number field
     });
   };
-
   const handleForgotPassword = async () => {
     if (!email.trim()) {
       toast.error('אנא הכנס כתובת דוא"ל');
@@ -53,7 +52,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
 
       if (error) {
@@ -155,17 +154,17 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         </Alert>
       )}
 
-      <Button 
-        type="submit" 
-        className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg" 
+      <Button
+        type="submit"
+        className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
         disabled={loading}
       >
         {loading ? 'נרשם...' : 'התחבר כדייר'}
       </Button>
 
       <div className="text-center">
-        <Link 
-          to="/signup-contractor" 
+        <Link
+          to="/signup-contractor"
           className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
         >
           אתה קבלן? לחץ כאן להרשמה

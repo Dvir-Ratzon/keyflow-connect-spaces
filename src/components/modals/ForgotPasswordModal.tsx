@@ -19,17 +19,15 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email.trim()) {
       toast.error('אנא הזן כתובת אימייל');
       return;
     }
 
-    setIsLoading(true);
-
-    try {
+    setIsLoading(true); try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password',
+        redirectTo: `${window.location.origin}/reset-password`,
       });
 
       if (error) {
@@ -56,7 +54,7 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
             איפוס סיסמה
           </DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-4">
           <div className="text-center">
             <div className="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-4">
