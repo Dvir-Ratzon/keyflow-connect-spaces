@@ -158,11 +158,11 @@ const ContractorHomePage = () => {
                 <div className="text-right">
                   <h3 className="text-lg font-semibold mb-2">קריאות ממתינות</h3>
                   <div className="text-3xl font-bold">{selectedProject.pendingRequests - selectedProject.urgentRequests}</div>
-                  <p className="text-orange-100 text-sm mt-1">ממתינות לטיפול</p>
+                  <p className="text-orange-100 text-sm mt-1">ממتינות לטיפול</p>
                 </div>
                 <Clock className="h-8 w-8 text-orange-200" />
               </div>
-            </Card>
+            </CardContent>
           </Card>
         </div>
 
