@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 
 // Pages
 import Auth from '@/pages/Auth';
@@ -132,11 +133,22 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      <Route path="/contractor/*" element={<ContractorDashboard />} />
-      <Route path="/tenant/*" element={<TenantDashboard />} />
-      <Route path="/admin/*" element={<AdminDashboard />} />
-      <Route path="/change-password" element={<ChangePassword />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="/auth" element={<Auth />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+
+      {/* Protected routes */}
+      <Route element={<ContractorProtectedRoute />}>
+        <Route path="/contractor/*" element={<ContractorDashboard />} />
+      </Route>
+      <Route element={<TenantProtectedRoute />}>
+        <Route path="/tenant/*" element={<TenantDashboard />} />
+      </Route>
+      <Route element={<AdminProtectedRoute />}>
+        <Route path="/admin/*" element={<AdminDashboard />} />
+      </Route>
+      <Route path="/change-password" element={<ChangePassword />} />
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
@@ -144,6 +156,8 @@ const AppRoutes = () => {
 };
 
 function App() {
+  useAuthRedirect(); // הוספת ה-Hook כאן
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
@@ -155,10 +169,6 @@ function App() {
         </Router>
       </QueryClientProvider>
     </ErrorBoundary>
-  );
-}
-
-export default App;
   );
 }
 

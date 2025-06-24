@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Lock, Eye, EyeOff, CheckCircle, XCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, XCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const schema = z.object({
@@ -47,6 +47,8 @@ export default function ResetPassword() {
       const accessToken = hashParams.get('access_token');
       const type = hashParams.get('type');
 
+      console.log('Reset Password - URL params:', { accessToken, type });
+
       if (!accessToken || type !== 'recovery') {
         setIsValidToken(false);
         setCheckingToken(false);
@@ -64,11 +66,14 @@ export default function ResetPassword() {
         });
 
         if (error || !data.session) {
+          console.error('Failed to set session:', error);
           setIsValidToken(false);
         } else {
+          console.log('Session set successfully');
           setIsValidToken(true);
         }
       } catch (err) {
+        console.error('Error in checkResetToken:', err);
         setIsValidToken(false);
       } finally {
         setCheckingToken(false);
@@ -239,39 +244,36 @@ export default function ResetPassword() {
     </div>
   );
 }
-{/* Confirm Password */ }
-<div className="space-y-2">
-  <Label htmlFor="confirmPassword">אמת סיסמה חדשה</Label>
-  <div className="relative">
-    <Input
-      id="confirmPassword"
-      type={showConfirmPassword ? 'text' : 'password'}
-      placeholder="הזן שוב את הסיסמה החדשה"
-      {...register('confirmPassword')}
-      className={errors.confirmPassword ? 'border-red-500' : ''}
-      dir="rtl"
-    />
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-    >
-      {showConfirmPassword ? (
-        <EyeOff className="h-4 w-4 text-gray-400" />
-      ) : (
-        <Eye className="h-4 w-4 text-gray-400" />
-      )}
-    </Button>
-  </div>
-  {errors.confirmPassword && (
+id = "confirmPassword"
+type = { showConfirmPassword? 'text': 'password' }
+placeholder = "הזן שוב את הסיסמה החדשה"
+{...register('confirmPassword') }
+className = { errors.confirmPassword ? 'border-red-500' : '' }
+dir = "rtl"
+  />
+  <Button
+    type="button"
+    variant="ghost"
+    size="sm"
+    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+  >
+    {showConfirmPassword ? (
+      <EyeOff className="h-4 w-4 text-gray-400" />
+    ) : (
+      <Eye className="h-4 w-4 text-gray-400" />
+    )}
+  </Button>
+  </div >
+{
+  errors.confirmPassword && (
     <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>
-  )}
-</div>
+  )
+}
+</div >
 
-{/* Security Notice */ }
-<Alert>
+  {/* Security Notice */ }
+  < Alert >
   <AlertDescription>
     <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תתנתק אוטומטית מהמערכת ותועבר לעמוד ההתחברות.
     {userInfo && (
@@ -281,16 +283,16 @@ export default function ResetPassword() {
       </span>
     )}
   </AlertDescription>
-</Alert>
+</Alert >
 
-{/* Submit Button */ }
-<Button
-  type="submit"
-  disabled={loading}
-  className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
->
-  {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
-</Button>
+  {/* Submit Button */ }
+  < Button
+type = "submit"
+disabled = { loading }
+className = "w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
+  >
+  { loading? 'מעדכן סיסמה...': 'עדכן סיסמה' }
+</Button >
           </form >
         </CardContent >
       </Card >
