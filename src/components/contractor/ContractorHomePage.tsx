@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
@@ -91,13 +90,13 @@ const ContractorHomePage = () => {
           <label className="block text-lg font-semibold text-gray-900 mb-3 text-right">
             בחר פרויקט לעבודה
           </label>          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-            <SelectTrigger className="w-full h-12 px-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-              <Building2 className="h-5 w-5 text-gray-500 ml-2" />
-              <SelectValue />
+            <SelectTrigger className="w-full h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+              <Building2 className="h-5 w-5 text-gray-500 mr-2" />
+              <SelectValue placeholder="בחר פרויקט..." />
             </SelectTrigger>
             <SelectContent>
               {mockProjects.map((project) => (
-                <SelectItem key={project.id} value={project.id} className="text-right">
+                <SelectItem key={project.id} value={project.id}>
                   {project.name} – {project.address} – {project.tenantCount} דיירים
                 </SelectItem>
               ))}
