@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 export const useAuthForm = () => {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signUp } = useAuth();
 
   const clearError = () => setError('');
 
@@ -19,7 +19,22 @@ export const useAuthForm = () => {
     console.log('useAuthForm - Expected role:', expectedRole);
     
     try {
-      // First, validate credentials WITHOUT triggering auth state change
+      // Clean up any existing auth state
+      localStorage.removeItem('supabase.auth.token');
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+
+      // Sign out any existing session
+      try {
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (err) {
+        console.log('Signout error (expected):', err);
+      }
+
+      // Attempt authentication
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,
@@ -27,9 +42,6 @@ export const useAuthForm = () => {
 
       if (authError) {
         console.error('useAuthForm - Login error:', authError);
-        
-        // Sign out immediately to prevent any auth state flash
-        await supabase.auth.signOut();
         
         if (authError.message.includes('Invalid login credentials')) {
           setError('כתובת האימייל או הסיסמה שגויים');
@@ -41,7 +53,7 @@ export const useAuthForm = () => {
         return { error: authError };
       }
 
-      // If expectedRole is provided, validate user role BEFORE any state updates
+      // Validate user role if expectedRole is provided
       if (expectedRole && authData.user) {
         console.log('useAuthForm - Validating role for user:', authData.user.id);
         
@@ -53,16 +65,14 @@ export const useAuthForm = () => {
 
         if (profileError) {
           console.error('useAuthForm - Error fetching profile:', profileError);
-          // Sign out immediately to prevent flash
-          await supabase.auth.signOut();
+          await supabase.auth.signOut({ scope: 'global' });
           setError('שגיאה בטעינת פרטי המשתמש. אנא נסה שוב.');
           return { error: profileError };
         }
 
         if (profile.role !== expectedRole) {
           console.log('useAuthForm - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
-          // Sign out immediately to prevent flash
-          await supabase.auth.signOut();
+          await supabase.auth.signOut({ scope: 'global' });
           
           if (expectedRole === 'tenant') {
             setError('אינך רשום כדייר במערכת. אנא השתמש בכניסה לקבלנים או הירשם כדייר.');
@@ -78,13 +88,13 @@ export const useAuthForm = () => {
       console.log('useAuthForm - Login successful');
       toast.success('התחברת בהצלחה!');
       
-      // Role-based redirects - contractors to /contractor, tenants to /tenant
+      // Direct navigation to role-specific dashboard - no intermediate redirects
       if (expectedRole === 'contractor') {
-        window.location.href = '/contractor';
+        window.location.replace('/contractor');
       } else if (expectedRole === 'tenant') {
-        window.location.href = '/tenant';
+        window.location.replace('/tenant');
       } else {
-        // Default redirect based on actual role when no expected role specified
+        // Fallback - determine role and redirect
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
@@ -92,19 +102,18 @@ export const useAuthForm = () => {
           .single();
         
         if (profile?.role === 'contractor') {
-          window.location.href = '/contractor';
+          window.location.replace('/contractor');
         } else if (profile?.role === 'admin') {
-          window.location.href = '/admin';
+          window.location.replace('/admin');
         } else {
-          window.location.href = '/tenant';
+          window.location.replace('/tenant');
         }
       }
       
       return { error: null };
     } catch (err) {
       console.error('useAuthForm - Login exception:', err);
-      // Ensure user is signed out on any error
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'global' });
       setError('שגיאה בהתחברות. אנא נסה שוב.');
       return { error: err };
     } finally {
