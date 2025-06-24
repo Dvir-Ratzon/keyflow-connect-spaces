@@ -30,7 +30,7 @@ const ResetPassword = () => {
         const refresh_token = hashParams.get("refresh_token");
         const type = hashParams.get("type");
 
-        console.log('Reset password page - tokens found:', { 
+        console.log('Reset password page - checking tokens:', { 
           access_token: !!access_token, 
           refresh_token: !!refresh_token, 
           type 
@@ -43,14 +43,14 @@ const ResetPassword = () => {
           return;
         }
 
-        // Exchange tokens for session
-        const { data, error } = await supabase.auth.setSession({
+        // Exchange tokens for session using the correct method
+        const { data, error } = await supabase.auth.exchangeCodeForSession({
           access_token,
           refresh_token
         });
 
         if (error) {
-          console.error('Error setting session:', error);
+          console.error('Error exchanging tokens for session:', error);
           toast.error('קישור לא תקין או פג תוקף');
           navigate('/auth');
           return;
@@ -61,7 +61,7 @@ const ResetPassword = () => {
           setIsValidSession(true);
           toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
         } else {
-          console.error('No session established');
+          console.error('No session established after token exchange');
           toast.error('שגיאה באימות הקישור');
           navigate('/auth');
         }
