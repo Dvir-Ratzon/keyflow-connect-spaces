@@ -1,88 +1,20 @@
 
 import { useAuth } from '@/hooks/useAuth';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useServiceRequests, useUpdateServiceRequest } from '@/hooks/useServiceRequests';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Database } from '@/integrations/supabase/types';
 import { AlertTriangle, CheckCircle2, Clock, FileText } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
-import { toast } from 'sonner';
+import { getStatusInfo, getCategoryName, getPriorityName, getPriorityColor, formatDate } from '@/lib/serviceRequestUtils';
+import { LoadingButton, TableSkeleton } from '@/components/ui/loading-states';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
-type Project = Database['public']['Tables']['projects']['Row'];
 
 const ContractorServiceRequestsPage = () => {
   const { profile } = useAuth();
-  const queryClient = useQueryClient();
-
-  const { data: serviceRequests = [], isLoading: requestsLoading } = useQuery({
-    queryKey: ["contractor-service-requests", profile?.id],
-    queryFn: async (): Promise<ServiceRequest[]> => {
-      if (!profile?.id || profile.role !== 'contractor') {
-        return [];
-      }
-
-      const { data: requestsData, error: requestsError } = await supabase
-        .from('service_requests')
-        .select('*')
-        .eq('contractor_id', profile.id)
-        .order('created_at', { ascending: false });
-
-      if (requestsError) {
-        console.error('Error fetching service requests:', requestsError);
-        throw requestsError;
-      }
-
-      return requestsData || [];
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
-
-  const { data: projects = [], isLoading: projectsLoading } = useQuery({
-    queryKey: ["contractor-projects", profile?.id],
-    queryFn: async (): Promise<Project[]> => {
-      if (!profile?.id) return [];
-      
-      const { data: projects, error: projectsError } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("contractor_id", profile.id)
-        .order('created_at', { ascending: false });
-        
-      if (projectsError) {
-        console.error('Error fetching projects:', projectsError);
-        throw projectsError;
-      }
-      
-      return projects || [];
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
-
-  // Mutation for updating service request status and priority
-  const updateRequestMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string, updates: Partial<ServiceRequest> }) => {
-      const { error } = await supabase
-        .from('service_requests')
-        .update(updates)
-        .eq('id', id);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["contractor-service-requests"] });
-      toast.success('הפנייה עודכנה בהצלחה');
-    },
-    onError: (error) => {
-      console.error('Error updating service request:', error);
-      toast.error('שגיאה בעדכון הפנייה');
-    },
-  });
-
-  const isLoading = requestsLoading || projectsLoading;
+  const { data: serviceRequests = [], isLoading } = useServiceRequests(profile?.id);
+  const updateRequestMutation = useUpdateServiceRequest();
 
   // Calculate stats
   const pendingRequests = serviceRequests.filter(r => r.status === 'pending').length;
@@ -91,46 +23,52 @@ const ContractorServiceRequestsPage = () => {
   const totalRequests = serviceRequests.length;
 
   const getPriorityBadge = (priority: string) => {
-    switch (priority) {
-      case 'urgent':
-        return <Badge variant="destructive">דחוף</Badge>;
-      case 'high':
-        return <Badge className="bg-orange-100 text-orange-800">גבוה</Badge>;
-      case 'medium':
-        return <Badge variant="secondary">בינוני</Badge>;
-      case 'low':
-        return <Badge variant="outline">נמוך</Badge>;
-      default:
-        return <Badge variant="secondary">{priority}</Badge>;
-    }
+    const priorityName = getPriorityName(priority);
+    const priorityColor = getPriorityColor(priority);
+    return <Badge className={priorityColor}>{priorityName}</Badge>;
   };
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return <Badge className="bg-yellow-100 text-yellow-800">ממתין</Badge>;
-      case 'in_progress':
-        return <Badge className="bg-blue-100 text-blue-800">בטיפול</Badge>;
-      case 'completed':
-        return <Badge className="bg-green-100 text-green-800">הושלם</Badge>;
-      case 'cancelled':
-        return <Badge variant="destructive">בוטל</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
+    const statusInfo = getStatusInfo(status);
+    return <Badge className={statusInfo.color}>{statusInfo.label}</Badge>;
   };
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <Spinner />
+      <div className="space-y-6" dir="rtl">
+        <div className="text-right">
+          <div className="h-8 w-48 bg-muted animate-pulse rounded mb-2"></div>
+          <div className="h-5 w-64 bg-muted animate-pulse rounded"></div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="pb-2">
+                <div className="h-4 w-20 bg-muted animate-pulse rounded"></div>
+              </CardHeader>
+              <CardContent>
+                <div className="h-8 w-12 bg-muted animate-pulse rounded"></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <Card>
+          <CardHeader>
+            <div className="h-6 w-24 bg-muted animate-pulse rounded"></div>
+          </CardHeader>
+          <CardContent>
+            <TableSkeleton rows={6} columns={6} />
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
     <div className="space-y-6" dir="rtl">
-      <div>
+      <div className="text-right">
         <h1 className="text-3xl font-bold text-gray-900">פניות שירות</h1>
         <p className="text-gray-600 mt-2">נהל את כל פניות השירות מהדיירים שלך</p>
       </div>
@@ -139,41 +77,41 @@ const ContractorServiceRequestsPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">סה"כ פניות</CardTitle>
+            <CardTitle className="text-sm font-medium text-right">סה"כ פניות</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalRequests}</div>
+            <div className="text-2xl font-bold text-right">{totalRequests}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">ממתינות</CardTitle>
+            <CardTitle className="text-sm font-medium text-right">ממתינות</CardTitle>
             <Clock className="h-4 w-4 text-orange-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">{pendingRequests}</div>
+            <div className="text-2xl font-bold text-orange-600 text-right">{pendingRequests}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">בטיפול</CardTitle>
+            <CardTitle className="text-sm font-medium text-right">בטיפול</CardTitle>
             <AlertTriangle className="h-4 w-4 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{inProgressRequests}</div>
+            <div className="text-2xl font-bold text-blue-600 text-right">{inProgressRequests}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">הושלמו</CardTitle>
+            <CardTitle className="text-sm font-medium text-right">הושלמו</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{completedRequests}</div>
+            <div className="text-2xl font-bold text-green-600 text-right">{completedRequests}</div>
           </CardContent>
         </Card>
       </div>
@@ -181,7 +119,7 @@ const ContractorServiceRequestsPage = () => {
       {/* Service Requests Table */}
       <Card>
         <CardHeader>
-          <CardTitle>כל הפניות</CardTitle>
+          <CardTitle className="text-right">כל הפניות</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -199,64 +137,76 @@ const ContractorServiceRequestsPage = () => {
               <tbody>
                 {serviceRequests.map((request) => (
                   <tr key={request.id} className="border-b hover:bg-gray-50">
-                    <td className="p-3">
+                    <td className="p-3 text-right">
                       <div>
-                        <div className="font-medium">{request.title}</div>
-                        <div className="text-sm text-gray-500 truncate max-w-xs">
+                        <div className="font-medium text-right">{request.title}</div>
+                        <div className="text-sm text-gray-500 text-right truncate max-w-xs">
                           {request.description}
                         </div>
                       </div>
                     </td>
-                    <td className="p-3">{request.category}</td>
+                    <td className="p-3 text-right">{getCategoryName(request.category)}</td>
                     <td className="p-3">
-                      <Select
-                        value={request.status}
-                        onValueChange={(value) => 
-                          updateRequestMutation.mutate({ 
-                            id: request.id, 
-                            updates: { status: value as any } 
-                          })
-                        }
-                      >
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pending">ממתין</SelectItem>
-                          <SelectItem value="in_progress">בטיפול</SelectItem>
-                          <SelectItem value="completed">הושלם</SelectItem>
-                          <SelectItem value="cancelled">בוטל</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="flex justify-end">
+                        <Select
+                          value={request.status}
+                          onValueChange={(value) => 
+                            updateRequestMutation.mutate({ 
+                              id: request.id, 
+                              updates: { status: value as any } 
+                            })
+                          }
+                          disabled={updateRequestMutation.isPending}
+                        >
+                          <SelectTrigger className="w-32">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">ממתין</SelectItem>
+                            <SelectItem value="in_progress">בטיפול</SelectItem>
+                            <SelectItem value="completed">הושלם</SelectItem>
+                            <SelectItem value="cancelled">בוטל</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </td>
                     <td className="p-3">
-                      <Select
-                        value={request.priority}
-                        onValueChange={(value) => 
-                          updateRequestMutation.mutate({ 
-                            id: request.id, 
-                            updates: { priority: value as any } 
-                          })
-                        }
-                      >
-                        <SelectTrigger className="w-24">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">נמוך</SelectItem>
-                          <SelectItem value="medium">בינוני</SelectItem>
-                          <SelectItem value="high">גבוה</SelectItem>
-                          <SelectItem value="urgent">דחוף</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="flex justify-end">
+                        <Select
+                          value={request.priority}
+                          onValueChange={(value) => 
+                            updateRequestMutation.mutate({ 
+                              id: request.id, 
+                              updates: { priority: value as any } 
+                            })
+                          }
+                          disabled={updateRequestMutation.isPending}
+                        >
+                          <SelectTrigger className="w-24">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="low">נמוך</SelectItem>
+                            <SelectItem value="medium">בינוני</SelectItem>
+                            <SelectItem value="high">גבוה</SelectItem>
+                            <SelectItem value="urgent">דחוף</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </td>
-                    <td className="p-3 text-sm text-gray-500">
-                      {new Date(request.created_at || '').toLocaleDateString('he-IL')}
+                    <td className="p-3 text-sm text-gray-500 text-right">
+                      {formatDate(request.created_at || '')}
                     </td>
                     <td className="p-3">
-                      <Button variant="outline" size="sm">
-                        פרטים
-                      </Button>
+                      <div className="flex justify-end">
+                        <LoadingButton 
+                          loading={false}
+                          variant="outline" 
+                          size="sm"
+                        >
+                          פרטים
+                        </LoadingButton>
+                      </div>
                     </td>
                   </tr>
                 ))}

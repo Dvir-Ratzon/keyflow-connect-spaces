@@ -55,7 +55,8 @@ export const formatDate = (dateString: string) => {
   return new Intl.DateTimeFormat("he-IL", {
     year: "numeric",
     month: "short",
-    day: "numeric"
+    day: "numeric",
+    timeZone: "Asia/Jerusalem"
   }).format(date);
 };
 
@@ -66,6 +67,24 @@ export const formatDateTime = (dateString: string) => {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
+    timeZone: "Asia/Jerusalem"
   }).format(date);
+};
+
+export const getRelativeTime = (dateString: string) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+  
+  if (diffInMinutes < 1) return "כרגע";
+  if (diffInMinutes < 60) return `לפני ${diffInMinutes} דקות`;
+  
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) return `לפני ${diffInHours} שעות`;
+  
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays < 7) return `לפני ${diffInDays} ימים`;
+  
+  return formatDate(dateString);
 };
