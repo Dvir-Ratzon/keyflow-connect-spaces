@@ -24,46 +24,66 @@ const ResetPassword = () => {
   useEffect(() => {
     const handlePasswordReset = async () => {
       try {
-        // Extract tokens from URL hash
+        console.log('Checking URL for reset tokens...');
+        console.log('Current URL:', window.location.href);
+        console.log('Hash:', window.location.hash);
+        console.log('Search:', window.location.search);
+
+        // First try to get tokens from hash (new method)
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const access_token = hashParams.get("access_token");
         const refresh_token = hashParams.get("refresh_token");
         const type = hashParams.get("type");
 
-        console.log('Reset password page - checking tokens:', { 
+        console.log('Hash tokens:', { 
           access_token: !!access_token, 
           refresh_token: !!refresh_token, 
           type 
         });
 
-        if (!access_token || !refresh_token || type !== 'recovery') {
-          console.error('Missing or invalid tokens for password reset');
-          toast.error('קישור לא תקין או פג תוקף');
-          navigate('/auth');
-          return;
-        }
+        if (access_token && refresh_token && type === 'recovery') {
+          // New method - use tokens from hash
+          const { data, error } = await supabase.auth.setSession({
+            access_token,
+            refresh_token
+          });
 
-        // Set session using the tokens from the reset URL
-        const { data, error } = await supabase.auth.setSession({
-          access_token,
-          refresh_token
-        });
+          if (error) {
+            console.error('Error setting session with hash tokens:', error);
+            toast.error('קישור לא תקין או פג תוקף');
+            navigate('/auth');
+            return;
+          }
 
-        if (error) {
-          console.error('Error setting session with tokens:', error);
-          toast.error('קישור לא תקין או פג תוקף');
-          navigate('/auth');
-          return;
-        }
-
-        if (data.session) {
-          console.log('Session established successfully for password reset');
-          setIsValidSession(true);
-          toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
+          if (data.session) {
+            console.log('Session established successfully with hash tokens');
+            setIsValidSession(true);
+            toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
+          }
         } else {
-          console.error('No session established after setting tokens');
-          toast.error('שגיאה באימות הקישור');
-          navigate('/auth');
+          // Fallback - check if we're coming from email verification link
+          console.log('No hash tokens found, checking if already authenticated...');
+          
+          // Check current session
+          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+          
+          if (sessionError) {
+            console.error('Error getting current session:', sessionError);
+            toast.error('שגיאה באימות הקישור');
+            navigate('/auth');
+            return;
+          }
+
+          if (session) {
+            console.log('Valid session found');
+            setIsValidSession(true);
+            toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
+          } else {
+            console.error('No valid session or tokens found');
+            toast.error('קישור לא תקין או פג תוקף');
+            navigate('/auth');
+            return;
+          }
         }
       } catch (err) {
         console.error('Unexpected error in password reset:', err);
