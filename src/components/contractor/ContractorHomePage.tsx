@@ -5,10 +5,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { 
-  Building2, 
-  Wrench, 
-  Bell, 
+import {
+  Building2,
+  Wrench,
+  Bell,
   AlertTriangle,
   Clock,
   ArrowLeft
@@ -25,7 +25,7 @@ const mockProjects = [
     urgentRequests: 4
   },
   {
-    id: '2', 
+    id: '2',
     name: 'רחוב הרצל 15',
     address: 'רחוב הרצל 15, תל אביב',
     tenantCount: 24,
@@ -68,7 +68,7 @@ const mockRecentActivity = [
 const ContractorHomePage = () => {
   const { profile } = useAuth();
   const [selectedProjectId, setSelectedProjectId] = useState(mockProjects[0].id);
-  
+
   const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0];
 
   const getActivityIcon = (type: string) => {
@@ -85,24 +85,23 @@ const ContractorHomePage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-4" dir="rtl">
       <div className="max-w-4xl mx-auto space-y-6">
-        
+
         {/* 1. Project Selector Bar */}
         <div className="bg-white rounded-lg p-6 shadow-sm">
           <label className="block text-lg font-semibold text-gray-900 mb-3 text-right">
             בחר פרויקט לעבודה
           </label>
-          
           <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-            <SelectTrigger className="w-full text-right h-12 px-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-              <div className="flex items-center gap-3">
+            <SelectTrigger className="w-full h-12 px-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-right">
+              <div className="flex items-center justify-end w-full gap-3">
                 <Building2 className="h-5 w-5 text-gray-500" />
-                <SelectValue />
+                <SelectValue className="text-right w-full" />
               </div>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="text-right">
               {mockProjects.map((project) => (
-                <SelectItem key={project.id} value={project.id}>
-                  <div className="text-right">
+                <SelectItem key={project.id} value={project.id} className="text-right flex flex-row-reverse justify-start">
+                  <div className="text-right w-full">
                     <div className="font-medium text-base">
                       {project.name} – {project.address} – {project.tenantCount} דיירים
                     </div>
@@ -117,7 +116,7 @@ const ContractorHomePage = () => {
         <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 shadow-md">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <button 
+              <button
                 className="text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
                 onClick={() => console.log('Navigate to tenants')}
               >
@@ -133,8 +132,8 @@ const ContractorHomePage = () => {
 
         {/* 3. Primary Actions Row */}
         <div className="flex flex-col sm:flex-row gap-4">
-          <Button 
-            size="lg" 
+          <Button
+            size="lg"
             className="flex-1 h-16 text-lg font-semibold bg-blue-600 hover:bg-blue-700 relative"
             onClick={() => console.log('Navigate to service requests')}
           >
@@ -148,10 +147,10 @@ const ContractorHomePage = () => {
               </Badge>
             )}
           </Button>
-          
-          <Button 
-            variant="outline" 
-            size="lg" 
+
+          <Button
+            variant="outline"
+            size="lg"
             className="flex-1 h-16 text-lg font-semibold border-blue-200 text-blue-700 hover:bg-blue-50"
             onClick={() => console.log('Send announcement')}
           >
@@ -164,7 +163,7 @@ const ContractorHomePage = () => {
 
         {/* 4. Key Metrics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card 
+          <Card
             className="cursor-pointer hover:shadow-lg transition-all duration-200 border-red-200 bg-red-50 hover:bg-red-100"
             onClick={() => console.log('Navigate to urgent requests')}
           >
@@ -181,7 +180,7 @@ const ContractorHomePage = () => {
             </CardContent>
           </Card>
 
-          <Card 
+          <Card
             className="cursor-pointer hover:shadow-lg transition-all duration-200 border-orange-200 bg-orange-50 hover:bg-orange-100"
             onClick={() => console.log('Navigate to pending requests')}
           >
@@ -203,7 +202,7 @@ const ContractorHomePage = () => {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-6">
-              <button 
+              <button
                 className="text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-2 transition-colors"
                 onClick={() => console.log('Navigate to all activities')}
               >
@@ -212,7 +211,7 @@ const ContractorHomePage = () => {
               </button>
               <h3 className="text-lg font-semibold text-gray-900">פעילות אחרונה</h3>
             </div>
-            
+
             <div className="space-y-3">
               {mockRecentActivity.slice(0, 3).map((activity) => (
                 <div key={activity.id} className="flex items-start gap-3 p-4 rounded-lg bg-gray-50">
@@ -238,14 +237,14 @@ const ContractorHomePage = () => {
 
         {/* 6. Secondary Links Section */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4 border-t border-gray-200">
-          <button 
+          <button
             className="text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
             onClick={() => console.log('Navigate to project settings')}
           >
             הגדרות פרויקט
           </button>
           <span className="hidden sm:block text-gray-300">•</span>
-          <button 
+          <button
             className="text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
             onClick={() => console.log('Navigate to all projects')}
           >
