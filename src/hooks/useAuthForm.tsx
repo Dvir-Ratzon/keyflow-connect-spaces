@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 export const useAuthForm = () => {
   const [error, setError] = useState('');
@@ -10,29 +11,77 @@ export const useAuthForm = () => {
 
   const clearError = () => setError('');
 
-  const handleLogin = async (data: { email: string; password: string }) => {
+  const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setIsSubmitting(true);
     setError('');
     
     console.log('useAuthForm - Attempting login for:', data.email);
+    console.log('useAuthForm - Expected role:', expectedRole);
     
     try {
-      const { error } = await signIn(data.email, data.password);
-      if (error) {
-        console.error('useAuthForm - Login error:', error);
+      // First authenticate with Supabase
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: data.email,
+        password: data.password,
+      });
+
+      if (authError) {
+        console.error('useAuthForm - Login error:', authError);
         
-        if (error.message.includes('Invalid login credentials')) {
+        if (authError.message.includes('Invalid login credentials')) {
           setError('כתובת האימייל או הסיסמה שגויים');
-        } else if (error.message.includes('Email not confirmed')) {
+        } else if (authError.message.includes('Email not confirmed')) {
           setError('יש לאמת את כתובת האימייל לפני הכניסה למערכת');
         } else {
           setError('שגיאה בהתחברות. אנא נסה שוב.');
         }
-        return { error };
+        return { error: authError };
+      }
+
+      // If expectedRole is provided, validate user role
+      if (expectedRole && authData.user) {
+        console.log('useAuthForm - Validating role for user:', authData.user.id);
+        
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', authData.user.id)
+          .single();
+
+        if (profileError) {
+          console.error('useAuthForm - Error fetching profile:', profileError);
+          await supabase.auth.signOut();
+          setError('שגיאה בטעינת פרטי המשתמש. אנא נסה שוב.');
+          return { error: profileError };
+        }
+
+        if (profile.role !== expectedRole) {
+          console.log('useAuthForm - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
+          await supabase.auth.signOut();
+          
+          if (expectedRole === 'tenant') {
+            setError('אינך רשום כדייר במערכת. אנא השתמש בכניסה לקבלנים או הירשם כדייר.');
+          } else {
+            setError('אינך רשום כקבלן במערכת. אנא השתמש בכניסה לדיירים או הירשם כקבלן.');
+          }
+          return { error: new Error('Role mismatch') };
+        }
+
+        console.log('useAuthForm - Role validation successful:', profile.role);
       }
       
       console.log('useAuthForm - Login successful');
       toast.success('התחברת בהצלחה!');
+      
+      // Redirect to appropriate dashboard
+      if (expectedRole === 'contractor') {
+        window.location.href = '/contractor';
+      } else if (expectedRole === 'tenant') {
+        window.location.href = '/tenant';
+      } else {
+        window.location.href = '/';
+      }
+      
       return { error: null };
     } catch (err) {
       console.error('useAuthForm - Login exception:', err);

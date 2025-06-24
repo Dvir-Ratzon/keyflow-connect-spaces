@@ -7,6 +7,7 @@ import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
+import { Link } from 'react-router-dom';
 
 const Auth = () => {
   const { loading } = useAuth();
@@ -14,7 +15,7 @@ const Auth = () => {
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
 
   const onLoginSubmit = async (data: { email: string; password: string }) => {
-    await handleLogin(data);
+    await handleLogin(data, 'tenant'); // Validate tenant role
   };
 
   const onSignupSubmit = async (data: {
@@ -30,6 +31,7 @@ const Auth = () => {
       setIsLogin(true);
     }
   };
+  
   const handleTabChange = (value: string) => {
     setIsLogin(value === 'login');
     clearError();
@@ -56,14 +58,14 @@ const Auth = () => {
           <CardContent className="p-8">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
-                <TabsTrigger
+                <TabsTrigger 
                   value="signup"
                   className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
                   הרשמה
                 </TabsTrigger>
-                <TabsTrigger
-                  value="login"
+                <TabsTrigger 
+                  value="login" 
                   className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
                   התחברות
@@ -71,7 +73,7 @@ const Auth = () => {
               </TabsList>
 
               <TabsContent value="login">
-                <LoginForm
+                <LoginForm 
                   onSubmit={onLoginSubmit}
                   loading={loading || isSubmitting}
                   error={error}
@@ -79,13 +81,14 @@ const Auth = () => {
               </TabsContent>
 
               <TabsContent value="signup">
-                <SignupForm
+                <SignupForm 
                   onSubmit={onSignupSubmit}
                   loading={loading || isSubmitting}
                   error={error}
                 />
               </TabsContent>
-            </Tabs>          </CardContent>
+            </Tabs>
+          </CardContent>
         </Card>
       </div>
     </div>

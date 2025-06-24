@@ -15,7 +15,7 @@ const ContractorLogin = () => {
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
 
   const onLoginSubmit = async (data: { email: string; password: string }) => {
-    await handleLogin(data);
+    await handleLogin(data, 'contractor'); // Validate contractor role
   };
 
   const onSignupSubmit = async (data: {

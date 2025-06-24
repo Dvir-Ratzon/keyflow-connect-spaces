@@ -24,6 +24,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
     e.preventDefault();
     await onSubmit({ email, password });
   };
+  
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-6" dir="rtl">
@@ -90,7 +91,8 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
         <Button
           type="submit"
           className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
-          disabled={loading}      >
+          disabled={loading}
+        >
           {loading ? 'מתחבר...' : 'התחבר כקבלן'}
         </Button>
       </form>
