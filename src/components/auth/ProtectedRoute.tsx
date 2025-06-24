@@ -17,8 +17,18 @@ export const ProtectedRoute = ({
 }: ProtectedRouteProps) => {
   const { user, profile, loading, authChecked } = useAuth();
 
-  // Show loading only during initial auth check
+  console.log('🛡️ ProtectedRoute check:', {
+    authChecked,
+    loading,
+    hasUser: !!user,
+    hasProfile: !!profile,
+    profileRole: profile?.role,
+    requiredRole
+  });
+
+  // Show loading during auth check - CRITICAL to prevent premature redirects
   if (!authChecked || loading) {
+    console.log('⏳ ProtectedRoute: Auth still loading, showing spinner');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <LoadingOverlay isLoading={true} message="טוען...">
@@ -28,18 +38,21 @@ export const ProtectedRoute = ({
     );
   }
 
-  // Not authenticated
+  // Not authenticated - redirect to login
   if (!user || !profile) {
+    console.log('❌ ProtectedRoute: No user/profile, redirecting to:', fallbackPath);
     return <Navigate to={fallbackPath} replace />;
   }
 
   // Role validation if required
   if (requiredRole && profile.role !== requiredRole) {
+    console.log('🔄 ProtectedRoute: Role mismatch, redirecting based on actual role');
     const redirectPath = profile.role === 'contractor' ? '/contractor' : 
                         profile.role === 'admin' ? '/admin' : '/tenant';
     return <Navigate to={redirectPath} replace />;
   }
 
+  console.log('✅ ProtectedRoute: Access granted');
   return <>{children}</>;
 };
 

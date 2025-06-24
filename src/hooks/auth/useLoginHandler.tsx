@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useProfileFetcher } from './useProfileFetcher';
+import { useNavigate } from 'react-router-dom';
 
 export const useLoginHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { fetchProfileWithRetry } = useProfileFetcher();
+  const navigate = useNavigate();
 
   const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setIsSubmitting(true);
@@ -15,25 +17,6 @@ export const useLoginHandler = () => {
     console.log('🎯 Expected role:', expectedRole);
 
     try {
-      // Clean up any existing auth state first
-      console.log('🧹 Cleaning up existing auth state...');
-      localStorage.removeItem('supabase.auth.token');
-      Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-          localStorage.removeItem(key);
-        }
-      });
-
-      // Sign out any existing session
-      try {
-        await supabase.auth.signOut({ scope: 'global' });
-      } catch (err) {
-        console.log('🔄 Previous signout (expected):', err);
-      }
-
-      // Wait a moment for cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 100));
-
       console.log('🚀 Attempting authentication...');
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: data.email.trim(),
@@ -71,13 +54,13 @@ export const useLoginHandler = () => {
         console.log('🔍 Role validation required, fetching profile...');
         
         // Add delay to ensure profile is available after signup
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        await new Promise(resolve => setTimeout(resolve, 1000));
 
         const profile = await fetchProfileWithRetry(authData.user.id, expectedRole);
 
         if (!profile) {
           console.error('❌ Profile fetch failed after retries');
-          await supabase.auth.signOut({ scope: 'global' });
+          await supabase.auth.signOut();
           throw new Error('לא ניתן לטעון את פרטי המשתמש. אנא נסה שוב.');
         }
 
@@ -95,7 +78,7 @@ export const useLoginHandler = () => {
 
         if (profileRole !== expectedRoleStr) {
           console.error('❌ Role mismatch. Expected:', expectedRoleStr, 'Got:', profileRole);
-          await supabase.auth.signOut({ scope: 'global' });
+          await supabase.auth.signOut();
 
           if (expectedRole === 'tenant') {
             throw new Error('אינך רשום כדייר במערכת. אנא השתמש בכניסה לקבלנים או הירשם כדייר.');
@@ -110,58 +93,54 @@ export const useLoginHandler = () => {
       console.log('🎉 Login process completed successfully');
       toast.success('התחברת בהצלחה!');
 
-      // Small delay before redirect to ensure toast is shown
-      await new Promise(resolve => setTimeout(resolve, 300));
+      // Use React Router navigation instead of window.location
+      // Wait a moment for the auth state to propagate
+      setTimeout(() => {
+        if (expectedRole === 'contractor') {
+          console.log('🏢 Redirecting to contractor dashboard');
+          navigate('/contractor', { replace: true });
+        } else if (expectedRole === 'tenant') {
+          console.log('🏠 Redirecting to tenant dashboard');
+          navigate('/tenant', { replace: true });
+        } else {
+          // Determine redirect from profile if no expected role
+          console.log('🔍 No expected role, determining from profile...');
+          
+          // Get current session to determine role
+          supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user) {
+              supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', session.user.id)
+                .single()
+                .then(({ data: profile, error }) => {
+                  if (error) {
+                    console.error('❌ Error fetching profile for redirect:', error);
+                    navigate('/tenant', { replace: true });
+                    return;
+                  }
 
-      // Handle redirects based on expected role
-      if (expectedRole === 'contractor') {
-        console.log('🏢 Redirecting to contractor dashboard');
-        window.location.replace('/contractor');
-      } else if (expectedRole === 'tenant') {
-        console.log('🏠 Redirecting to tenant dashboard');
-        window.location.replace('/tenant');
-      } else {
-        // Determine redirect from profile if no expected role
-        console.log('🔍 No expected role, determining from profile...');
-        try {
-          const { data: profile, error } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', authData.user.id)
-            .single();
+                  console.log('🎯 Redirecting based on profile role:', profile?.role);
 
-          if (error) {
-            console.error('❌ Error fetching profile for redirect:', error);
-            window.location.replace('/tenant');
-            return { error: null };
-          }
-
-          console.log('🎯 Redirecting based on profile role:', profile?.role);
-
-          if (profile?.role?.toLowerCase() === 'contractor') {
-            window.location.replace('/contractor');
-          } else if (profile?.role?.toLowerCase() === 'admin') {
-            window.location.replace('/admin');
-          } else {
-            window.location.replace('/tenant');
-          }
-        } catch (err) {
-          console.error('❌ Exception determining redirect path:', err);
-          window.location.replace('/tenant');
+                  if (profile?.role?.toLowerCase() === 'contractor') {
+                    navigate('/contractor', { replace: true });
+                  } else if (profile?.role?.toLowerCase() === 'admin') {
+                    navigate('/admin', { replace: true });
+                  } else {
+                    navigate('/tenant', { replace: true });
+                  }
+                });
+            } else {
+              navigate('/tenant', { replace: true });
+            }
+          });
         }
-      }
+      }, 500); // Give time for auth state to update
 
       return { error: null };
     } catch (err) {
       console.error('💥 Login exception:', err);
-      
-      // Clean up on error
-      try {
-        await supabase.auth.signOut({ scope: 'global' });
-      } catch (cleanupErr) {
-        console.error('🧹 Cleanup error:', cleanupErr);
-      }
-      
       throw err;
     } finally {
       setIsSubmitting(false);

@@ -32,11 +32,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     let refreshTimer: NodeJS.Timeout;
 
-    console.log('useAuth - Setting up auth state listener...');
+    console.log('🔧 useAuth - Setting up auth state listener...');
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('useAuth - Auth state changed:', event, session?.user?.id);
+        console.log('🔄 useAuth - Auth state changed:', event, session?.user?.id);
 
         if (refreshTimer) {
           clearTimeout(refreshTimer);
@@ -47,44 +47,50 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (session?.user) {
           const now = Math.floor(Date.now() / 1000);
           if (session.expires_at && session.expires_at < now) {
-            console.warn('useAuth - Session is expired');
+            console.warn('⚠️ useAuth - Session is expired');
             handleTokenExpiry();
             return;
           }
 
-          refreshTimer = setupTokenRefresh(session); console.log('useAuth - User authenticated, fetching profile...');
+          refreshTimer = setupTokenRefresh(session);
+          
+          console.log('👤 useAuth - User authenticated, fetching profile...');
+          
+          // Defer profile fetching to prevent blocking auth state updates
           setTimeout(async () => {
             const profileData = await fetchProfile(session.user.id);
             if (profileData) {
+              console.log('✅ useAuth - Profile loaded successfully');
               setProfile(profileData);
             } else {
-              console.warn('useAuth - Profile data not found, retrying...');
+              console.warn('⚠️ useAuth - Profile data not found, retrying...');
               // Try one more time with a longer delay if profile is not found
               setTimeout(async () => {
                 const retryProfileData = await fetchProfile(session.user.id);
                 if (retryProfileData) {
+                  console.log('✅ useAuth - Profile loaded on retry');
                   setProfile(retryProfileData);
                 } else {
-                  console.error('useAuth - Failed to fetch profile data after retry');
+                  console.error('❌ useAuth - Failed to fetch profile data after retry');
                 }
               }, 1500);
             }
-          }, 500);
+          }, 100);
         } else {
-          console.log('useAuth - No user session, clearing profile');
+          console.log('🚪 useAuth - No user session, clearing profile');
           setProfile(null);
         }
       }
     );
 
-    console.log('useAuth - Checking for existing session...');
+    console.log('🔍 useAuth - Checking for existing session...');
     supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log('useAuth - Initial session check:', session?.user?.id);
+      console.log('📋 useAuth - Initial session check:', session?.user?.id);
 
       if (session) {
         const now = Math.floor(Date.now() / 1000);
         if (session.expires_at && session.expires_at < now) {
-          console.warn('useAuth - Initial session is expired');
+          console.warn('⚠️ useAuth - Initial session is expired');
           handleTokenExpiry();
           return;
         }
@@ -92,7 +98,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       updateAuthState(session);
       if (session?.user) {
-        console.log('useAuth - Initial session found, fetching profile...');
+        console.log('👤 useAuth - Initial session found, fetching profile...');
         fetchProfile(session.user.id).then(profileData => {
           if (profileData) {
             setProfile(profileData);
