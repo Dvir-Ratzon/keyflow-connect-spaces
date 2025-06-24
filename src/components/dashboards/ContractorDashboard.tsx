@@ -1,7 +1,6 @@
 
 import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
-import ContractorDashboardHome from '@/components/contractor/ContractorDashboardHome';
 import ContractorSidebar from '@/components/ui/ContractorSidebar';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
 import ContractorTenantsPage from '@/components/contractor/ContractorTenantsPage';
@@ -19,7 +18,6 @@ const ContractorDashboard = () => {
         <main className="p-4 md:p-8">
           <Routes>
             <Route index element={<ContractorHomePage />} />
-            <Route path="dashboard" element={<ContractorDashboardHome />} />
             <Route path="projects" element={<ContractorProjectsPage />} />
             <Route path="tenants" element={<ContractorTenantsPage />} />
             <Route path="service-requests" element={<ContractorServiceRequestsPage />} />

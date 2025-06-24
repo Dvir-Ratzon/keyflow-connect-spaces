@@ -1,3 +1,4 @@
+
 // Enhanced contractor sidebar with proper navigation and active state highlighting
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -13,8 +14,7 @@ import {
   Settings,
   Bell, 
   LogOut,
-  Wrench,
-  LayoutDashboard
+  Wrench
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -46,11 +46,6 @@ const ContractorSidebar = () => {
   };
 
   const links = [
-    {
-      label: "ראשי",
-      href: "/contractor/dashboard",
-      icon: <LayoutDashboard className="h-5 w-5" />,
-    },
     {
       label: "דף הבית",
       href: "/contractor",
