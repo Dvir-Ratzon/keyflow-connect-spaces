@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -7,80 +8,93 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Lock, Eye, EyeOff, CheckCircle, XCircle } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
-const emailSchema = z.object({
-  email: z.string().email('אנא הזן כתובת מייל תקינה'),
-});
-
-const resetSchema = z.object({
+const schema = z.object({
   newPassword: z.string().min(6, 'הסיסמה חייבת להכיל לפחות 6 תווים'),
-  confirmPassword: z.string().min(1, 'נדרש לאמת את הסיסמה'),
+  confirmPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: 'הסיסמאות אינן תואמות',
   path: ['confirmPassword'],
 });
 
+type FormData = z.infer<typeof schema>;
+
 export default function ResetPassword() {
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isValidToken, setIsValidToken] = useState<boolean | null>(null);
+  const [checkingToken, setCheckingToken] = useState(true);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+  });
 
   useEffect(() => {
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const token = hashParams.get('access_token');
-    if (token) {
-      supabase.auth.signOut(); // Force sign out so the user always sees the reset form
-      setAccessToken(token);
-    }
+    const checkResetToken = async () => {
+      setCheckingToken(true);
+
+      // בדיקה אם יש טוקן ב-URL
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      const accessToken = hashParams.get('access_token');
+      const type = hashParams.get('type');
+
+      if (!accessToken || type !== 'recovery') {
+        setIsValidToken(false);
+        setCheckingToken(false);
+        return;
+      }
+
+      try {
+        // התנתקות מכל משתמש קיים
+        await supabase.auth.signOut();
+
+        // הגדרת הסשן עם הטוקן החדש
+        const { data, error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: hashParams.get('refresh_token') || '',
+        });
+
+        if (error || !data.session) {
+          setIsValidToken(false);
+        } else {
+          setIsValidToken(true);
+        }
+      } catch (err) {
+        setIsValidToken(false);
+      } finally {
+        setCheckingToken(false);
+      }
+    };
+
+    checkResetToken();
   }, []);
 
-  // טופס בקשת איפוס סיסמה
-  const {
-    register: registerEmail,
-    handleSubmit: handleEmailSubmit,
-    formState: { errors: emailErrors },
-  } = useForm<{ email: string }>({
-    resolver: zodResolver(emailSchema),
-  });
-
-  const onSubmitEmail = async ({ email }: { email: string }) => {
+  const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/reset-password',
+      const { error } = await supabase.auth.updateUser({
+        password: data.newPassword,
       });
+
       if (error) {
-        toast.error(error.message);
+        toast.error('שגיאה בעדכון הסיסמה: ' + error.message);
       } else {
-        toast.success('נשלח לך קישור לאיפוס סיסמה במייל');
-      }
-    } catch (err) {
-      toast.error('שגיאה בשליחת הקישור');
-    } finally {
-      setLoading(false);
-    }
-  };
+        toast.success('הסיסמה עודכנה בהצלחה!');
 
-  // טופס עדכון סיסמה
-  const {
-    register: registerReset,
-    handleSubmit: handleResetSubmit,
-    formState: { errors: resetErrors },
-    reset,
-  } = useForm<{
-    newPassword: string;
-    confirmPassword: string;
-  }>({
-    resolver: zodResolver(resetSchema),
-  });
-
-  const onSubmitReset = async (data: { newPassword: string; confirmPassword: string; }) => {
-    setLoading(true);
-    try {
-      const { error } = await supabase.auth.updateUser({ password: data.newPassword });
-      if (error) toast.error(error.message);
-      else {
-        toast.success('הסיסמה עודכנה בהצלחה');
-        reset();
+        // התנתקות והפניה לעמוד ההתחברות
+        await supabase.auth.signOut();
+        setTimeout(() => {
+          navigate('/auth');
+        }, 2000);
       }
     } catch (err) {
       toast.error('שגיאה בעדכון הסיסמה');
@@ -89,148 +103,86 @@ export default function ResetPassword() {
     }
   };
 
-  // מציגים טופס לאיפוס או טופס בקשת קישור
-  if (accessToken) {
-    // טופס איפוס סיסמה
+  if (checkingToken) {
     return (
-      <div dir="rtl" className="p-4 max-w-md mx-auto">
-        <h1 className="text-2xl mb-4">איפוס סיסמה</h1>
-        <form onSubmit={handleResetSubmit(onSubmitReset)} className="space-y-4">
-          <div>
-            <Label>סיסמה חדשה</Label>
-            <Input type="password" {...registerReset('newPassword')} />
-            {resetErrors.newPassword && (
-              <p className="text-red-600 text-sm">{resetErrors.newPassword.message}</p>
-            )}
-          </div>
-          <div>
-            <Label>אימות סיסמה</Label>
-            <Input type="password" {...registerReset('confirmPassword')} />
-            {resetErrors.confirmPassword && (
-              <p className="text-red-600 text-sm">{resetErrors.confirmPassword.message}</p>
-            )}
-          </div>
-          <Button className="w-full" disabled={loading}>
-            {loading ? 'מעדכן...' : 'אפס סיסמה'}
-          </Button>
-        </form>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">בודק קישור...</p>
+        </div>
       </div>
     );
   }
 
-  // טופס בקשת קישור איפוס
-  return (
-    <div dir="rtl" className="p-4 max-w-md mx-auto">
-      <h1 className="text-2xl mb-4">שכחתי סיסמה</h1>
-      <form onSubmit={handleEmailSubmit(onSubmitEmail)} className="space-y-4">
-        <div>
-          <Label>כתובת אימייל</Label>
-          <Input type="email" {...registerEmail('email')} />
-          {emailErrors.email && (
-            <p className="text-red-600 text-sm">{emailErrors.email.message}</p>
-          )}
-        </div>
-        <Button className="w-full" disabled={loading}>
-          {loading ? 'שולח...' : 'שלח קישור לאיפוס'}
-        </Button>
-      </form>
-    </div>
-  );
-}
-<Card>
-  <CardHeader className="text-center">
-    <CardTitle className="text-red-600">קישור לא תקין</CardTitle>
-    <CardDescription>
-      קישור איפוס הסיסמה אינו תקין או פג תוקפו
-    </CardDescription>
-  </CardHeader>
-  <CardContent>
-    <Button
-      onClick={() => navigate('/auth')}
-      className="w-full"
-    >
-      חזור לעמוד ההתחברות
-    </Button>
-  </CardContent>
-</Card>
-</div >
-      </div >
-    );
-  }
-
-if (success) {
-  return (
-    <div className="min-h-screen bg-gray-50 py-8" dir="rtl">
-      <div className="max-w-md mx-auto px-4">
-        <Card>
+  if (isValidToken === false) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4" dir="rtl">
+        <Card className="max-w-md w-full">
           <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <CheckCircle className="h-12 w-12 text-green-600" />
+            <div className="mx-auto bg-red-100 rounded-full p-3 w-fit mb-4">
+              <XCircle className="h-8 w-8 text-red-600" />
             </div>
-            <CardTitle className="text-green-600">הסיסמה עודכנה בהצלחה!</CardTitle>
+            <CardTitle className="text-2xl text-red-600">קישור לא תקין</CardTitle>
             <CardDescription>
-              הסיסמה שלך שונתה בהצלחה. אתה מועבר לעמוד ההתחברות...
+              קישור איפוס הסיסמה אינו תקין או פג תוקפו.
+              אנא בקש קישור חדש.
             </CardDescription>
           </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              onClick={() => navigate('/forgot-password')}
+              className="w-full"
+            >
+              בקש קישור חדש
+            </Button>
+            <Button
+              onClick={() => navigate('/auth')}
+              variant="outline"
+              className="w-full"
+            >
+              חזור להתחברות
+            </Button>
+          </CardContent>
         </Card>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-return (
-  <div className="min-h-screen bg-gray-50 py-8" dir="rtl">
-    <div className="max-w-md mx-auto px-4">
-      <div className="text-center mb-8">
-        <div className="flex items-center justify-center mb-6">
-          <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
-            <Lock className="h-10 w-10 text-white" />
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4" dir="rtl">
+      <Card className="max-w-md w-full">
+        <CardHeader className="text-center">
+          <div className="mx-auto bg-blue-100 rounded-full p-3 w-fit mb-4">
+            <Lock className="h-8 w-8 text-blue-600" />
           </div>
-        </div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
-        <p className="text-gray-600">הזן סיסמה חדשה לחשבון שלך</p>
-      </div>
-
-      <Card className="shadow-xl border-0 bg-white">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5" />
-            סיסמה חדשה
-          </CardTitle>
+          <CardTitle className="text-2xl">איפוס סיסמה</CardTitle>
           <CardDescription>
-            הזן את הסיסמה החדשה שלך
-            {userInfo && (
-              <span className="block mt-2 text-green-600">
-                ✓ מחובר כ{userInfo.role === 'contractor' ? 'קבלן' : 'דייר'}: {userInfo.email}
-              </span>
-            )}
+            הזן סיסמה חדשה לחשבון שלך
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* New Password */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="newPassword">סיסמה חדשה</Label>
               <div className="relative">
                 <Input
                   id="newPassword"
                   type={showNewPassword ? 'text' : 'password'}
-                  placeholder="הזן סיסמה חדשה (לפחות 6 תווים)"
+                  placeholder="לפחות 6 תווים"
                   {...register('newPassword')}
-                  className={errors.newPassword ? 'border-red-500' : ''}
-                  dir="rtl"
+                  className={errors.newPassword ? 'border-red-500 pl-10' : 'pl-10'}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute left-0 top-0 h-full px-3"
                   onClick={() => setShowNewPassword(!showNewPassword)}
                 >
                   {showNewPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4" />
                   )}
                 </Button>
               </div>
@@ -239,29 +191,27 @@ return (
               )}
             </div>
 
-            {/* Confirm Password */}
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">אמת סיסמה חדשה</Label>
+              <Label htmlFor="confirmPassword">אימות סיסמה</Label>
               <div className="relative">
                 <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? 'text' : 'password'}
-                  placeholder="הזן שוב את הסיסמה החדשה"
+                  placeholder="הזן שוב את הסיסמה"
                   {...register('confirmPassword')}
-                  className={errors.confirmPassword ? 'border-red-500' : ''}
-                  dir="rtl"
+                  className={errors.confirmPassword ? 'border-red-500 pl-10' : 'pl-10'}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute left-0 top-0 h-full px-3"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4" />
                   )}
                 </Button>
               </div>
@@ -270,24 +220,16 @@ return (
               )}
             </div>
 
-            {/* Security Notice */}
             <Alert>
               <AlertDescription>
-                <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תתנתק אוטומטית מהמערכת ותועבר לעמוד ההתחברות.
-                {userInfo && (
-                  <span className="block mt-2">
-                    אתה מחובר כ{userInfo.role === 'contractor' ? 'קבלן' : 'דייר'} -
-                    {userInfo.email && ` ${userInfo.email}`}
-                  </span>
-                )}
+                לאחר עדכון הסיסמה תועבר אוטומטית לעמוד ההתחברות
               </AlertDescription>
             </Alert>
 
-            {/* Submit Button */}
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
+              className="w-full"
             >
               {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
             </Button>
@@ -295,7 +237,65 @@ return (
         </CardContent>
       </Card>
     </div>
+  );
+}
+{/* Confirm Password */ }
+<div className="space-y-2">
+  <Label htmlFor="confirmPassword">אמת סיסמה חדשה</Label>
+  <div className="relative">
+    <Input
+      id="confirmPassword"
+      type={showConfirmPassword ? 'text' : 'password'}
+      placeholder="הזן שוב את הסיסמה החדשה"
+      {...register('confirmPassword')}
+      className={errors.confirmPassword ? 'border-red-500' : ''}
+      dir="rtl"
+    />
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+    >
+      {showConfirmPassword ? (
+        <EyeOff className="h-4 w-4 text-gray-400" />
+      ) : (
+        <Eye className="h-4 w-4 text-gray-400" />
+      )}
+    </Button>
   </div>
+  {errors.confirmPassword && (
+    <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>
+  )}
+</div>
+
+{/* Security Notice */ }
+<Alert>
+  <AlertDescription>
+    <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תתנתק אוטומטית מהמערכת ותועבר לעמוד ההתחברות.
+    {userInfo && (
+      <span className="block mt-2">
+        אתה מחובר כ{userInfo.role === 'contractor' ? 'קבלן' : 'דייר'} -
+        {userInfo.email && ` ${userInfo.email}`}
+      </span>
+    )}
+  </AlertDescription>
+</Alert>
+
+{/* Submit Button */ }
+<Button
+  type="submit"
+  disabled={loading}
+  className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
+>
+  {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
+</Button>
+          </form >
+        </CardContent >
+      </Card >
+    </div >
+  </div >
 );
 };
 

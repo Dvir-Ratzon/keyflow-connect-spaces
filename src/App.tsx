@@ -1,4 +1,3 @@
-
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
@@ -7,10 +6,7 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 
 // Pages
 import Auth from '@/pages/Auth';
-import ContractorLogin from '@/pages/ContractorLogin';
-import ContractorSignup from '@/pages/ContractorSignup';
-import NotFound from '@/pages/NotFound';
-import ChangePassword from '@/pages/ChangePassword';
+import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 
 // Dashboards
@@ -159,6 +155,10 @@ function App() {
         </Router>
       </QueryClientProvider>
     </ErrorBoundary>
+  );
+}
+
+export default App;
   );
 }
 
