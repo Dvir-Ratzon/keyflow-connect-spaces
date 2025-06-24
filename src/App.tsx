@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { Toaster } from '@/components/ui/sonner';
@@ -27,6 +27,36 @@ const queryClient = new QueryClient({
     }
   }
 });
+
+// Component to handle root path with potential auth tokens
+const RootHandler = () => {
+  const location = useLocation();
+  const { profile } = useAuth();
+
+  // Check if URL contains auth tokens (password reset flow)
+  const hasAuthTokens = location.hash.includes('access_token') || location.search.includes('access_token');
+
+  if (hasAuthTokens) {
+    console.log('Auth tokens detected in root path, redirecting to reset-password');
+    return <Navigate to="/reset-password" replace />;
+  }
+
+  // Normal redirect to dashboard
+  const getDefaultRedirect = () => {
+    switch (profile?.role) {
+      case 'contractor':
+        return '/contractor';
+      case 'tenant':
+        return '/tenant';
+      case 'admin':
+        return '/admin';
+      default:
+        return '/tenant';
+    }
+  };
+
+  return <Navigate to={getDefaultRedirect()} replace />;
+};
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
@@ -73,9 +103,7 @@ const AppRoutes = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />
-
-      <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
+      <Route path="/login-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />      <Route path="/" element={<RootHandler />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>
   );
