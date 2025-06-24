@@ -1,5 +1,5 @@
 
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
@@ -24,9 +24,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = useCallback(async (userId: string) => {
+  const fetchProfile = async (userId: string) => {
     try {
-      console.log('Fetching profile for user:', userId);
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -35,113 +34,61 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (error) {
         console.error('Error fetching profile:', error);
-        return null;
+        return;
       }
 
-      console.log('Profile fetched successfully:', data);
-      return data;
+      setProfile(data);
     } catch (error) {
       console.error('Error in fetchProfile:', error);
-      return null;
     }
-  }, []);
+  };
 
   useEffect(() => {
-    let mounted = true;
-    let profileFetchAborted = false;
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        console.log('Auth state changed:', event, session?.user?.id);
+        
+        setSession(session);
+        setUser(session?.user ?? null);
 
-    const handleAuthStateChange = async (event: string, session: Session | null) => {
-      console.log('Auth state changed:', event, session?.user?.id);
-      
-      if (!mounted) return;
+        if (session?.user) {
+          setTimeout(() => {
+            fetchProfile(session.user.id);
+          }, 100);
+        } else {
+          setProfile(null);
+        }
+        setLoading(false);
+      }
+    );
 
-      // Always update session and user state first
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log('Initial session check:', session?.user?.id);
       setSession(session);
       setUser(session?.user ?? null);
-
-      if (session?.user && !profileFetchAborted) {
-        // Use setTimeout to prevent deadlocks with onAuthStateChange
-        setTimeout(async () => {
-          if (!mounted || profileFetchAborted) return;
-          
-          try {
-            const profileData = await fetchProfile(session.user.id);
-            if (mounted && !profileFetchAborted) {
-              setProfile(profileData);
-            }
-          } catch (error) {
-            console.error('Profile fetch error:', error);
-            if (mounted && !profileFetchAborted) {
-              setProfile(null);
-            }
-          } finally {
-            if (mounted && !profileFetchAborted) {
-              setLoading(false);
-            }
-          }
-        }, 0);
-      } else {
-        // No user session - clean up immediately
-        if (mounted) {
-          setProfile(null);
-          setLoading(false);
-        }
+      if (session?.user) {
+        fetchProfile(session.user.id);
       }
-    };
+      setLoading(false);
+    });
 
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(handleAuthStateChange);
+    return () => subscription.unsubscribe();
+  }, []);
 
-    // Check for existing session on mount
-    const initializeAuth = async () => {
-      try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        
-        if (error) {
-          console.error('Error getting session:', error);
-          if (mounted) {
-            setLoading(false);
-          }
-          return;
-        }
-
-        console.log('Initial session check:', session?.user?.id);
-        
-        if (!mounted) return;
-
-        // Handle the session the same way as auth state change
-        await handleAuthStateChange('INITIAL_SESSION', session);
-      } catch (error) {
-        console.error('Error initializing auth:', error);
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    initializeAuth();
-
-    return () => {
-      mounted = false;
-      profileFetchAborted = true;
-      subscription.unsubscribe();
-    };
-  }, [fetchProfile]);
-
-  const cleanupAuthState = useCallback(() => {
+  const cleanupAuthState = () => {
     localStorage.removeItem('supabase.auth.token');
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
         localStorage.removeItem(key);
       }
     });
-  }, []);
+  };
 
   const signIn = async (email: string, password: string) => {
     try {
-      setLoading(true);
       cleanupAuthState();
-      
       try {
         await supabase.auth.signOut({ scope: 'global' });
       } catch (err) {
@@ -155,15 +102,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (error) {
         console.error('Sign in error:', error);
-        setLoading(false);
         throw error;
       }
 
       console.log('Sign in successful:', data.user?.id);
+
+      // Redirect to dashboard after successful login
+      if (data.user) {
+        window.location.href = '/';
+      }
+
       return { error: null };
     } catch (error) {
       console.error('Sign in failed:', error);
-      setLoading(false);
       return { error };
     }
   };
@@ -176,7 +127,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     additionalData?: any
   ) => {
     try {
-      setLoading(true);
       cleanupAuthState();
 
       console.log('Starting signup for:', email, 'with role:', role, 'additionalData:', additionalData);
@@ -198,7 +148,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (error) {
         console.error('Signup error:', error);
-        setLoading(false);
         throw error;
       }
 
@@ -206,7 +155,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return { error: null };
     } catch (error) {
       console.error('Signup failed:', error);
-      setLoading(false);
       return { error };
     }
   };
@@ -222,7 +170,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       window.location.href = '/auth';
     } catch (error) {
       console.error('Error signing out:', error);
-      window.location.href = '/auth';
     }
   };
 

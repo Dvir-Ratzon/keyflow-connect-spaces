@@ -7,7 +7,6 @@ import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
-import { Link } from 'react-router-dom';
 
 const Auth = () => {
   const { loading } = useAuth();
@@ -86,8 +85,7 @@ const Auth = () => {
                   error={error}
                 />
               </TabsContent>
-            </Tabs>
-          </CardContent>
+            </Tabs>          </CardContent>
         </Card>
       </div>
     </div>

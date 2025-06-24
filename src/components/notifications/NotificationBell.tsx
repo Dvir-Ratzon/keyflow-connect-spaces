@@ -11,11 +11,6 @@ export const NotificationBell = () => {
   const [open, setOpen] = useState(false);
   const { unreadCount } = useNotifications();
 
-  // Don't render the bell if we can't access the auth context
-  if (unreadCount === undefined) {
-    return null;
-  }
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
