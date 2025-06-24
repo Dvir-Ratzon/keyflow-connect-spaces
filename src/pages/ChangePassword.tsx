@@ -56,7 +56,7 @@ const ChangePassword = () => {
 
       toast.success('הסיסמה עודכנה בהצלחה!');
       reset();
-      
+
       // Navigate back to settings after successful change
       setTimeout(() => {
         handleGoBack();
@@ -120,14 +120,14 @@ const ChangePassword = () => {
               {/* New Password */}
               <div className="space-y-2">
                 <Label htmlFor="newPassword">סיסמה חדשה</Label>
-                <div className="relative">
-                  <Input
-                    id="newPassword"
-                    type={showNewPassword ? 'text' : 'password'}
-                    placeholder="הזן סיסמה חדשה (לפחות 6 תווים)"
-                    {...register('newPassword')}
-                    className={errors.newPassword ? 'border-red-500' : ''}
-                  />
+                <div className="relative">                  <Input
+                  id="newPassword"
+                  type={showNewPassword ? 'text' : 'password'}
+                  placeholder="הזן סיסמה חדשה (לפחות 6 תווים)"
+                  {...register('newPassword')}
+                  className={errors.newPassword ? 'border-red-500 text-right' : 'text-right'}
+                  dir="rtl"
+                />
                   <Button
                     type="button"
                     variant="ghost"

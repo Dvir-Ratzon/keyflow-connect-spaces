@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -44,26 +43,6 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       unitNumber: undefined // Removed unit number field
     });
   };
-  const handleForgotPassword = async () => {
-    if (!email.trim()) {
-      toast.error('אנא הכנס כתובת דוא"ל');
-      return;
-    }
-
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-
-      if (error) {
-        toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
-      } else {
-        toast.success('הודעת איפוס סיסמה נשלחה לדוא"ל שלך');
-      }
-    } catch (err) {
-      toast.error('שגיאה בשליחת הודעת איפוס סיסמה');
-    }
-  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -71,14 +50,13 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         <div className="space-y-2">
           <Label htmlFor="fullName" className="text-right block text-sm font-medium text-gray-700">
             שם מלא
-          </Label>
-          <Input
+          </Label>          <Input
             id="fullName"
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500"
+            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
             placeholder="הקלד את השם שלך כאן..."
             disabled={loading}
             dir="rtl"
@@ -88,14 +66,13 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         <div className="space-y-2">
           <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700">
             כתובת אימייל
-          </Label>
-          <Input
+          </Label>          <Input
             id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500"
+            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
             placeholder="הקלד את האימייל שלך כאן..."
             disabled={loading}
             dir="rtl"
@@ -106,18 +83,17 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
             סיסמה
           </Label>
-          <div className="relative">
-            <Input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10"
-              placeholder="הקלד את הסיסמה שלך כאן..."
-              disabled={loading}
-              dir="rtl"
-            />
+          <div className="relative">            <Input
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
+            placeholder="הקלד את הסיסמה שלך כאן..."
+            disabled={loading}
+            dir="rtl"
+          />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}

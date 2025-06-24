@@ -39,13 +39,13 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500"
+              className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
               placeholder="הקלד את האימייל שלך כאן..."
               disabled={loading}
               dir="rtl"
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
               סיסמה
@@ -57,7 +57,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10"
+                className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
                 placeholder="הקלד את הסיסמה שלך כאן..."
                 disabled={loading}
                 dir="rtl"
@@ -70,7 +70,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            
+
             <div className="text-right mt-2">
               <button
                 type="button"
@@ -89,17 +89,17 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
           </Alert>
         )}
 
-        <Button 
-          type="submit" 
-          className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg" 
+        <Button
+          type="submit"
+          className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
           disabled={loading}
         >
           {loading ? 'מתחבר...' : 'התחבר כדייר'}
         </Button>
 
         <div className="text-center">
-          <Link 
-            to="/login-contractor" 
+          <Link
+            to="/login-contractor"
             className="text-sm text-green-600 hover:text-green-500 underline font-medium block"
           >
             קבלן? התחבר כאן
@@ -107,9 +107,9 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
         </div>
       </form>
 
-      <ForgotPasswordModal 
-        open={showForgotPassword} 
-        onOpenChange={setShowForgotPassword} 
+      <ForgotPasswordModal
+        open={showForgotPassword}
+        onOpenChange={setShowForgotPassword}
       />
     </>
   );

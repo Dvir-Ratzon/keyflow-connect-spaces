@@ -21,17 +21,17 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email.trim()) {
       toast.error('אנא הזן כתובת אימייל');
       return;
     }
 
     setLoading(true);
-    
+
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
 
       if (error) {
@@ -42,7 +42,7 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
 
       setSuccess(true);
       toast.success('אימייל איפוס סיסמה נשלח בהצלחה!');
-      
+
     } catch (error) {
       console.error('Unexpected error:', error);
       toast.error('אירעה שגיאה לא צפויה');
@@ -75,7 +75,7 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
             )}
           </DialogTitle>
           <DialogDescription>
-            {success 
+            {success
               ? 'נשלח קישור לאיפוס סיסמה לכתובת המייל שלך'
               : 'הזן את כתובת האימייל שלך ונשלח לך קישור לאיפוס הסיסמה'
             }
@@ -86,7 +86,7 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
           <div className="space-y-4">
             <Alert>
               <AlertDescription className="text-right">
-                נשלח קישור לאיפוס סיסמה לכתובת המייל שלך. הקישור יכניס אותך ישירות לחשבון שלך כדי שתוכל לשנות את הסיסמה בהגדרות. 
+                נשלח קישור לאיפוס סיסמה לכתובת המייל שלך. הקישור יכניס אותך ישירות לחשבון שלך כדי שתוכל לשנות את הסיסמה בהגדרות.
                 <br /><br />
                 <strong>שלב הבא:</strong> בדוק את תיבת הדואר שלך (כולל תיקיית ספאם) ולחץ על הקישור.
               </AlertDescription>
