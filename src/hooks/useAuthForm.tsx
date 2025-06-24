@@ -14,10 +14,14 @@ export const useAuthForm = () => {
     setError('');
     
     try {
+      console.log('🎯 useAuthForm - Starting login process');
       const result = await loginHandler(data, expectedRole);
+      console.log('✅ useAuthForm - Login completed successfully');
       return result;
     } catch (err: any) {
-      setError(err.message || 'שגיאה בהתחברות. אנא נסה שוב.');
+      console.error('❌ useAuthForm - Login failed:', err);
+      const errorMessage = err.message || 'שגיאה בהתחברות. אנא נסה שוב.';
+      setError(errorMessage);
       return { error: err };
     }
   };
@@ -33,9 +37,12 @@ export const useAuthForm = () => {
     setError('');
     
     try {
+      console.log('🎯 useAuthForm - Starting signup process');
       const result = await signupHandler(data);
+      console.log('✅ useAuthForm - Signup completed successfully');
       return result;
     } catch (err: any) {
+      console.error('❌ useAuthForm - Signup failed:', err);
       const errorMessage = err.message || 'שגיאה בהרשמה. אנא נסה שוב.';
       setError(errorMessage);
       
