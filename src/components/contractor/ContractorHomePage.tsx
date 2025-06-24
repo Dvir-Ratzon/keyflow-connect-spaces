@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,8 +9,9 @@ import {
   Wrench,
   Bell,
   AlertTriangle,
-  Clock,
-  ArrowLeft
+  ArrowRight,
+  Users,
+  PlusCircle
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -42,257 +43,201 @@ const mockProjects = [
   }
 ];
 
-// Mock recent activity data
-const mockRecentActivity = [
-  {
-    id: '1',
-    type: 'service_request',
-    title: 'קריאת שירות חדשה מדייר 12 – בעיית צבע',
-    time: 'לפני 10 דקות',
-    urgent: true
-  },
-  {
-    id: '2',
-    type: 'announcement',
-    title: 'הודעה נשלחה לכל הדיירים על עבודות תחזוקה',
-    time: 'לפני שעה',
-  },
-  {
-    id: '3',
-    type: 'service_request',
-    title: 'קריאת שירות הושלמה – תיקון חשמל דירה 8',
-    time: 'לפני 2 שעות',
-  }
-];
-
 const ContractorHomePage = () => {
   const { profile } = useAuth();
   const [selectedProjectId, setSelectedProjectId] = useState(mockProjects[0].id);
 
   const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0];
 
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case 'service_request':
-        return <Wrench className="h-4 w-4 text-blue-500" />;
-      case 'announcement':
-        return <Bell className="h-4 w-4 text-green-500" />;
-      default:
-        return <Clock className="h-4 w-4 text-gray-500" />;
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50 p-4" dir="rtl">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8" dir="rtl">
+      <div className="max-w-7xl mx-auto space-y-8">
 
-        {/* 1. Project Selector Bar */}
-        <div className="bg-white rounded-lg p-6 shadow-sm">
-          <label className="block text-lg font-semibold text-gray-900 mb-3 text-right">
-            בחר פרויקט לעבודה
-          </label>          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-            <SelectTrigger className="w-full h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-              <Building2 className="h-5 w-5 text-gray-500 mr-2" />
-              <SelectValue placeholder="בחר פרויקט..." />
-            </SelectTrigger>
-            <SelectContent>
-              {mockProjects.map((project) => (
-                <SelectItem key={project.id} value={project.id}>
-                  {project.name} – {project.address} – {project.tenantCount} דיירים
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* 2. Current Project Card */}
-        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 shadow-md">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <button
-                className="text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
-                onClick={() => console.log('Navigate to tenants')}
-              >
-                {selectedProject.tenantCount} דיירים פעילים
-              </button>
-              <div className="text-right">
-                <h2 className="text-xl font-bold text-gray-900 mb-1">{selectedProject.name}</h2>
-                <p className="text-gray-600 text-base">{selectedProject.address}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* 3. Primary Actions Row */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Button
-            size="lg"
-            className="flex-1 h-16 text-lg font-semibold bg-blue-600 hover:bg-blue-700 relative"
-            onClick={() => console.log('Navigate to service requests')}
-          >
-            <div className="flex items-center gap-3">
-              <Wrench className="h-6 w-6" />
-              <span>קריאות שירות</span>
-            </div>
-            {selectedProject.pendingRequests > 0 && (
-              <Badge className="absolute -top-2 -left-2 bg-red-500 text-white min-w-[28px] h-7 rounded-full flex items-center justify-center text-sm font-bold">
-                {selectedProject.pendingRequests}
-              </Badge>
-            )}
-          </Button>
-
-          <Button
-            variant="outline"
-            size="lg"
-            className="flex-1 h-16 text-lg font-semibold border-blue-200 text-blue-700 hover:bg-blue-50"
-            onClick={() => console.log('Send announcement')}
-          >
-            <div className="flex items-center gap-3">
-              <Bell className="h-6 w-6" />
-              <span>שליחת הודעה לדיירים</span>
-            </div>
-          </Button>
-        </div>
-
-        {/* 4. Key Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card
-            className="cursor-pointer hover:shadow-lg transition-all duration-200 border-red-200 bg-red-50 hover:bg-red-100"
-            onClick={() => console.log('Navigate to urgent requests')}
-          >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-base font-medium text-red-700 mb-1">קריאות דחופות</p>
-                  <p className="text-3xl font-bold text-red-900">{selectedProject.urgentRequests}</p>
+        {/* 1. Page Header */}
+        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="text-right">
+            <h1 className="text-2xl font-bold text-foreground">
+              ברוך הבא, {profile?.full_name || 'קבלן'}!
+            </h1>
+            <p className="text-muted-foreground">
+              כאן תוכל לנהל את כל הפרויקטים שלך במקום אחד.
+            </p>
+          </div>
+          <div className="w-full sm:w-auto min-w-[300px]">
+            <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+              <SelectTrigger className="h-11">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-5 w-5 text-muted-foreground" />
+                  <SelectValue placeholder="בחר פרויקט..." />
                 </div>
-                <div className="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
-                  <AlertTriangle className="h-6 w-6 text-red-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </SelectTrigger>
+              <SelectContent>
+                {mockProjects.map((project) => (
+                  <SelectItem key={project.id} value={project.id}>
+                    <div className="flex items-center gap-3 text-right">
+                      <div className="font-semibold">{project.name}</div>
+                      <div className="text-sm text-muted-foreground">{project.address}</div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </header>
 
-          <Card
-            className="cursor-pointer hover:shadow-lg transition-all duration-200 border-orange-200 bg-orange-50 hover:bg-orange-100"
-            onClick={() => console.log('Navigate to pending requests')}
-          >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-base font-medium text-orange-700 mb-1">קריאות ממתינות</p>
-                  <p className="text-3xl font-bold text-orange-900">{selectedProject.pendingRequests}</p>
-                </div>
-                <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <Clock className="h-6 w-6 text-orange-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {/* 2. Main Dashboard Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {/* 5. Recent Activity Section */}
-        <Card className="w-full text-right">
-          <CardHeader>
-            <CardTitle>פעילות אחרונה</CardTitle>
-            <CardDescription>
-              צפה בפעילויות האחרונות בפרויקטים שלך
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-8">
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/01.png" alt="Avatar" />
-                <AvatarFallback>אמ</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">
-                  אוליביה מרטין
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  פתחה קריאת שירות חדשה: "נזילה במטבח"
-                </p>
-              </div>
-              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני 5 דקות</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/02.png" alt="Avatar" />
-                <AvatarFallback>גל</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">
-                  ג'קסון לי
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  עדכן סטטוס קריאה ל"בטיפול"
-                </p>
-              </div>
-              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני שעה</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/03.png" alt="Avatar" />
-                <AvatarFallback>אנ</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">
-                  איזבלה נגוין
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  העלתה מסמך חדש: "חוזה שכירות"
-                </p>
-              </div>
-              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני 3 שעות</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/04.png" alt="Avatar" />
-                <AvatarFallback>וק</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">
-                  וויליאם קים
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  סגר קריאת שירות: "בעיית חשמל"
-                </p>
-              </div>
-              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני 5 שעות</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/05.png" alt="Avatar" />
-                <AvatarFallback>סד</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">
-                  סופיה דייוויס
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  שלחה הודעה חדשה
-                </p>
-              </div>
-              <div className="ml-auto font-medium text-sm text-muted-foreground">אתמול</div>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-6">
 
-        {/* 6. Secondary Links Section */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4 border-t border-gray-200">
-          <button
-            className="text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
-            onClick={() => console.log('Navigate to project settings')}
-          >
-            הגדרות פרויקט
-          </button>
-          <span className="hidden sm:block text-gray-300">•</span>
-          <button
-            className="text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
-            onClick={() => console.log('Navigate to all projects')}
-          >
-            צפה בכל הפרויקטים
-          </button>
+            {/* Project Overview Card */}
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-lg font-semibold">{selectedProject.name}</CardTitle>
+                <Building2 className="h-5 w-5 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-4">{selectedProject.address}</p>
+                <div className="flex items-center space-x-4 space-x-reverse text-sm text-muted-foreground">
+                  <div className="flex items-center">
+                    <Users className="ml-1 h-4 w-4" />
+                    {selectedProject.tenantCount} דיירים
+                  </div>
+                  <div className="flex items-center">
+                    <Wrench className="ml-1 h-4 w-4" />
+                    {selectedProject.pendingRequests} קריאות פתוחות
+                  </div>
+                  <div className="flex items-center">
+                    <AlertTriangle className="ml-1 h-4 w-4 text-destructive" />
+                    {selectedProject.urgentRequests} קריאות דחופות
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button variant="outline" size="sm">
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                  נהל פרויקט
+                </Button>
+              </CardFooter>
+            </Card>
+
+            {/* Primary Actions */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="hover:bg-muted/50 transition-colors">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-base font-medium">קריאות שירות</CardTitle>
+                  <Wrench className="h-5 w-5 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{selectedProject.pendingRequests}</div>
+                  <p className="text-xs text-muted-foreground">קריאות ממתינות לטיפול</p>
+                </CardContent>
+                <CardFooter>
+                  <Button className="w-full relative">
+                    <PlusCircle className="ml-2 h-4 w-4" />
+                    פתח קריאה חדשה
+                    {selectedProject.urgentRequests > 0 && (
+                      <Badge variant="destructive" className="absolute -top-2 -right-2">
+                        {selectedProject.urgentRequests} דחופות
+                      </Badge>
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
+              <Card className="hover:bg-muted/50 transition-colors">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-base font-medium">הודעות לדיירים</CardTitle>
+                  <Bell className="h-5 w-5 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">12</div>
+                  <p className="text-xs text-muted-foreground">הודעות נשלחו החודש</p>
+                </CardContent>
+                <CardFooter>
+                  <Button variant="secondary" className="w-full">
+                    <PlusCircle className="ml-2 h-4 w-4" />
+                    שלח הודעה חדשה
+                  </Button>
+                </CardFooter>
+              </Card>
+            </div>
+          </div>
+
+          {/* Right Column (Recent Activity) */}
+          <div className="lg:col-span-1">
+            <Card className="h-full flex flex-col">
+              <CardHeader>
+                <CardTitle>פעילות אחרונה</CardTitle>
+                <CardDescription>
+                  הפעילויות האחרונות בפרויקט זה
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-6 flex-grow">
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-10 w-10 border">
+                    <AvatarImage src="/avatars/01.png" alt="Avatar" />
+                    <AvatarFallback>אמ</AvatarFallback>
+                  </Avatar>
+                  <div className="grid gap-1 text-sm">
+                    <p className="font-medium leading-none">אוליביה מרטין</p>
+                    <p className="text-muted-foreground">פתחה קריאת שירות חדשה</p>
+                  </div>
+                  <div className="mr-auto font-medium text-xs text-muted-foreground">לפני 5 דקות</div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-10 w-10 border">
+                    <AvatarImage src="/avatars/02.png" alt="Avatar" />
+                    <AvatarFallback>גל</AvatarFallback>
+                  </Avatar>
+                  <div className="grid gap-1 text-sm">
+                    <p className="font-medium leading-none">ג'קסון לי</p>
+                    <p className="text-muted-foreground">עדכן סטטוס קריאה ל"בטיפול"</p>
+                  </div>
+                  <div className="mr-auto font-medium text-xs text-muted-foreground">לפני שעה</div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-10 w-10 border">
+                    <AvatarImage src="/avatars/03.png" alt="Avatar" />
+                    <AvatarFallback>אנ</AvatarFallback>
+                  </Avatar>
+                  <div className="grid gap-1 text-sm">
+                    <p className="font-medium leading-none">איזבלה נגוין</p>
+                    <p className="text-muted-foreground">העלתה מסמך חדש</p>
+                  </div>
+                  <div className="mr-auto font-medium text-xs text-muted-foreground">לפני 3 שעות</div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-10 w-10 border">
+                    <AvatarImage src="/avatars/04.png" alt="Avatar" />
+                    <AvatarFallback>וק</AvatarFallback>
+                  </Avatar>
+                  <div className="grid gap-1 text-sm">
+                    <p className="font-medium leading-none">וויליאם קים</p>
+                    <p className="text-muted-foreground">סגר קריאת שירות</p>
+                  </div>
+                  <div className="mr-auto font-medium text-xs text-muted-foreground">לפני 5 שעות</div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-10 w-10 border">
+                    <AvatarImage src="/avatars/05.png" alt="Avatar" />
+                    <AvatarFallback>סד</AvatarFallback>
+                  </Avatar>
+                  <div className="grid gap-1 text-sm">
+                    <p className="font-medium leading-none">סופיה דייוויס</p>
+                    <p className="text-muted-foreground">שלחה הודעה חדשה</p>
+                  </div>
+                  <div className="mr-auto font-medium text-xs text-muted-foreground">אתמול</div>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button variant="outline" className="w-full">
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                  הצג את כל הפעילויות
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
