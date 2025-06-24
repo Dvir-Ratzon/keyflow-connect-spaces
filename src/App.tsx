@@ -28,10 +28,14 @@ const queryClient = new QueryClient({
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
 
+  // Show loading spinner while auth and profile data are being loaded
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p className="text-gray-600 text-lg">טוען המערכת...</p>
+        </div>
       </div>
     );
   }
@@ -48,9 +52,21 @@ const AppRoutes = () => {
     );
   }
 
-  // Authenticated - show dashboards based on role
+  // Authenticated but no profile data yet - show loading
+  if (!profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p className="text-gray-600 text-lg">טוען נתוני משתמש...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Authenticated with profile - show role-based dashboards
   const getDefaultRedirect = () => {
-    switch (profile?.role) {
+    switch (profile.role) {
       case 'contractor':
         return '/contractor';
       case 'tenant':
@@ -58,6 +74,8 @@ const AppRoutes = () => {
       case 'admin':
         return '/admin';
       default:
+        // Fallback for unknown roles
+        console.warn('Unknown user role:', profile.role);
         return '/tenant';
     }
   };

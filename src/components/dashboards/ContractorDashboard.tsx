@@ -1,5 +1,6 @@
 
 import { Routes, Route } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebar from '@/components/ui/ContractorSidebar';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
@@ -9,6 +10,29 @@ import ContractorAnnouncementsPage from '@/components/contractor/ContractorAnnou
 import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPage';
 
 const ContractorDashboard = () => {
+  const { profile, loading } = useAuth();
+
+  // Extra safety check - ensure we have contractor profile
+  if (loading || !profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  // Ensure only contractors can access this dashboard
+  if (profile.role !== 'contractor') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+        <div className="text-center py-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">גישה לא מורשית</h2>
+          <p className="text-gray-600 mb-6">אין לך הרשאה לגשת לדשבורד זה</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <ContractorSidebar />
