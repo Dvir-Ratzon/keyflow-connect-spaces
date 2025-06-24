@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -106,8 +107,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       console.log('Sign in successful:', data.user?.id);
 
-      // SIMPLE: Only redirect if NOT on reset-password page
-      if (data.user && !window.location.pathname.includes('reset-password')) {
+      // Redirect to dashboard after successful login
+      if (data.user) {
         window.location.href = '/';
       }
 

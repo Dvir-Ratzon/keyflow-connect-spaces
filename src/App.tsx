@@ -1,11 +1,11 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 
 // Pages
 import Auth from '@/pages/Auth';
-import ResetPassword from '@/pages/ResetPassword';
 import ContractorLogin from '@/pages/ContractorLogin';
 import ContractorSignup from '@/pages/ContractorSignup';
 import NotFound from '@/pages/NotFound';
@@ -26,46 +26,6 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
-  const location = useLocation();  // SIMPLE RULE: If URL contains reset tokens OR on reset-password path, show reset page
-  const currentUrl = window.location.href;
-  const currentHash = window.location.hash;
-  const shouldShowReset =
-    location.pathname === '/reset-password' ||
-    currentUrl.includes('access_token') ||
-    currentUrl.includes('type=recovery') ||
-    currentUrl.includes('recovery') ||
-    currentHash.includes('access_token');
-
-  console.log('=== APP ROUTES DEBUG ===');
-  console.log('Current path:', location.pathname);
-  console.log('Current URL:', currentUrl);
-  console.log('Current hash:', currentHash);
-  console.log('Should show reset:', shouldShowReset);
-  console.log('User authenticated:', !!user);
-  console.log('Profile role:', profile?.role);
-  console.log('Loading:', loading);
-
-  // Debug specific path checking
-  if (location.pathname === '/reset-password') {
-    console.log('✅ PATH MATCH: /reset-password detected');
-  }
-  if (currentHash.includes('access_token')) {
-    console.log('✅ HASH MATCH: access_token in hash');
-  }
-  if (currentUrl.includes('type=recovery')) {
-    console.log('✅ URL MATCH: type=recovery in URL');
-  }
-
-  console.log('========================');
-  // ALWAYS check for reset password first, regardless of auth state
-  if (shouldShowReset) {
-    console.log('🔑 Showing reset password page');
-    return (
-      <Routes>
-        <Route path="*" element={<ResetPassword />} />
-      </Routes>
-    );
-  }
 
   if (loading) {
     return (
@@ -73,7 +33,9 @@ const AppRoutes = () => {
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     );
-  }  // Not authenticated - show auth pages
+  }
+
+  // Not authenticated - show auth pages
   if (!user) {
     return (
       <Routes>
@@ -85,7 +47,7 @@ const AppRoutes = () => {
     );
   }
 
-  // Authenticated - show dashboards
+  // Authenticated - show dashboards based on role
   const getDefaultRedirect = () => {
     switch (profile?.role) {
       case 'contractor':
@@ -97,7 +59,9 @@ const AppRoutes = () => {
       default:
         return '/tenant';
     }
-  }; return (
+  };
+
+  return (
     <Routes>
       <Route path="/contractor/*" element={<ContractorDashboard />} />
       <Route path="/tenant/*" element={<TenantDashboard />} />
