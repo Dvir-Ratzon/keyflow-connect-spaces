@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import Auth from '@/pages/Auth';
 import ContractorLogin from '@/pages/ContractorLogin';
 import ContractorSignup from '@/pages/ContractorSignup';
+import ResetPassword from '@/pages/ResetPassword';
 import NotFound from '@/pages/NotFound';
 import ChangePassword from '@/pages/ChangePassword';
 
@@ -28,11 +29,25 @@ const queryClient = new QueryClient({
 const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
 
+  // Check if current URL is for password reset
+  const isPasswordResetRoute = window.location.pathname === '/reset-password' || 
+                              window.location.hash.includes('type=recovery');
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
+    );
+  }
+
+  // Always show reset password page if it's a reset password route
+  if (isPasswordResetRoute) {
+    return (
+      <Routes>
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/reset-password" replace />} />
+      </Routes>
     );
   }
 
@@ -43,6 +58,7 @@ const AppRoutes = () => {
         <Route path="/auth" element={<Auth />} />
         <Route path="/signup-contractor" element={<ContractorSignup />} />
         <Route path="/login-contractor" element={<ContractorLogin />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -68,6 +84,7 @@ const AppRoutes = () => {
       <Route path="/tenant/*" element={<TenantDashboard />} />
       <Route path="/admin/*" element={<AdminDashboard />} />
       <Route path="/change-password" element={<ChangePassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>

@@ -1,8 +1,13 @@
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Lock } from 'lucide-react';
+import { Mail, CheckCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ForgotPasswordModalProps {
   open: boolean;
@@ -10,37 +15,123 @@ interface ForgotPasswordModalProps {
 }
 
 export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalProps) => {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email.trim()) {
+      toast.error('אנא הזן כתובת אימייל');
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) {
+        console.error('Password reset error:', error);
+        toast.error('שגיאה בשליחת אימייל איפוס סיסמה: ' + error.message);
+        return;
+      }
+
+      setSuccess(true);
+      toast.success('אימייל איפוס סיסמה נשלח בהצלחה!');
+      
+    } catch (error) {
+      console.error('Unexpected error:', error);
+      toast.error('אירעה שגיאה לא צפויה');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    setEmail('');
+    setSuccess(false);
+    onOpenChange(false);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md" dir="rtl">
         <DialogHeader>
-          <DialogTitle className="text-right text-xl font-semibold text-gray-900">
-            איפוס סיסמה
+          <DialogTitle className="flex items-center gap-2">
+            {success ? (
+              <>
+                <CheckCircle className="h-5 w-5 text-green-600" />
+                אימייל נשלח בהצלחה
+              </>
+            ) : (
+              <>
+                <Mail className="h-5 w-5" />
+                שכחתי את הסיסמה
+              </>
+            )}
           </DialogTitle>
+          <DialogDescription>
+            {success 
+              ? 'אימייל עם קישור לאיפוס סיסמה נשלח לכתובת שלך'
+              : 'הזן את כתובת האימייל שלך ונשלח לך קישור לאיפוס הסיסמה'
+            }
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="mx-auto w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-              <Lock className="h-6 w-6 text-gray-600" />
-            </div>
-          </div>
-
-          <Alert className="text-right">
-            <AlertDescription>
-              אפשרות איפוס הסיסמה אינה זמינה כרגע. אנא פנה למנהל המערכת לקבלת סיוע.
-            </AlertDescription>
-          </Alert>
-
-          <div className="flex justify-center pt-4">
-            <Button
-              onClick={() => onOpenChange(false)}
-              className="bg-green-500 hover:bg-green-600 text-white"
-            >
+        {success ? (
+          <div className="space-y-4">
+            <Alert>
+              <AlertDescription className="text-right">
+                <strong>שלב הבא:</strong> בדוק את תיבת הדואר שלך (כולל תיקיית ספאם) ולחץ על הקישור לאיפוס הסיסמה.
+              </AlertDescription>
+            </Alert>
+            <Button onClick={handleClose} className="w-full">
               סגור
             </Button>
           </div>
-        </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="reset-email" className="text-right">
+                כתובת אימייל
+              </Label>
+              <Input
+                id="reset-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="הזן את כתובת האימייל שלך"
+                required
+                disabled={loading}
+                className="text-right"
+                dir="rtl"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full"
+              >
+                {loading ? 'שולח...' : 'שלח קישור איפוס סיסמה'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClose}
+                disabled={loading}
+                className="w-full"
+              >
+                ביטול
+              </Button>
+            </div>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );
