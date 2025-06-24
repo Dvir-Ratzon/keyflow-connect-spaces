@@ -41,16 +41,16 @@ const ResetPassword = () => {
         });
 
         if (access_token && refresh_token) {
-          console.log('Tokens found, attempting to exchange for session...');
+          console.log('Tokens found, attempting to set session...');
           
-          // Exchange tokens for session
-          const { data, error } = await supabase.auth.exchangeCodeForSession({
+          // Set session with the tokens
+          const { data, error } = await supabase.auth.setSession({
             access_token,
             refresh_token
           });
 
           if (error) {
-            console.error('Error exchanging tokens for session:', error);
+            console.error('Error setting session with tokens:', error);
             toast.error('הקישור לא תקין או פג תוקף');
             navigate('/auth');
             return;
@@ -61,7 +61,7 @@ const ResetPassword = () => {
             setIsValidSession(true);
             toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
           } else {
-            console.error('No session returned from token exchange');
+            console.error('No session returned from token setting');
             toast.error('הקישור לא תקין או פג תוקף');
             navigate('/auth');
           }
