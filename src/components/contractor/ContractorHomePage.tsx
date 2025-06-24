@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,6 +12,7 @@ import {
   Clock,
   ArrowLeft
 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 // Mock data for projects
 const mockProjects = [
@@ -191,38 +192,88 @@ const ContractorHomePage = () => {
         </div>
 
         {/* 5. Recent Activity Section */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <button
-                className="text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-2 transition-colors"
-                onClick={() => console.log('Navigate to all activities')}
-              >
-                <ArrowLeft className="h-4 w-4" />
-                צפה בכל הפעילויות
-              </button>
-              <h3 className="text-lg font-semibold text-gray-900">פעילות אחרונה</h3>
+        <Card className="w-full text-right">
+          <CardHeader>
+            <CardTitle>פעילות אחרונה</CardTitle>
+            <CardDescription>
+              צפה בפעילויות האחרונות בפרויקטים שלך
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-8">
+            <div className="flex items-center gap-4">
+              <Avatar className="hidden h-9 w-9 sm:flex">
+                <AvatarImage src="/avatars/01.png" alt="Avatar" />
+                <AvatarFallback>אמ</AvatarFallback>
+              </Avatar>
+              <div className="grid gap-1">
+                <p className="text-sm font-medium leading-none">
+                  אוליביה מרטין
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  פתחה קריאת שירות חדשה: "נזילה במטבח"
+                </p>
+              </div>
+              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני 5 דקות</div>
             </div>
-
-            <div className="space-y-3">
-              {mockRecentActivity.slice(0, 3).map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3 p-4 rounded-lg bg-gray-50">
-                  <div className="mt-1">
-                    {getActivityIcon(activity.type)}
-                  </div>
-                  <div className="flex-1 text-right">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm text-gray-500 font-medium">{activity.time}</span>
-                      {activity.urgent && (
-                        <Badge className="bg-red-100 text-red-700 text-xs">
-                          דחוף
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-base text-gray-800">{activity.title}</p>
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-center gap-4">
+              <Avatar className="hidden h-9 w-9 sm:flex">
+                <AvatarImage src="/avatars/02.png" alt="Avatar" />
+                <AvatarFallback>גל</AvatarFallback>
+              </Avatar>
+              <div className="grid gap-1">
+                <p className="text-sm font-medium leading-none">
+                  ג'קסון לי
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  עדכן סטטוס קריאה ל"בטיפול"
+                </p>
+              </div>
+              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני שעה</div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Avatar className="hidden h-9 w-9 sm:flex">
+                <AvatarImage src="/avatars/03.png" alt="Avatar" />
+                <AvatarFallback>אנ</AvatarFallback>
+              </Avatar>
+              <div className="grid gap-1">
+                <p className="text-sm font-medium leading-none">
+                  איזבלה נגוין
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  העלתה מסמך חדש: "חוזה שכירות"
+                </p>
+              </div>
+              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני 3 שעות</div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Avatar className="hidden h-9 w-9 sm:flex">
+                <AvatarImage src="/avatars/04.png" alt="Avatar" />
+                <AvatarFallback>וק</AvatarFallback>
+              </Avatar>
+              <div className="grid gap-1">
+                <p className="text-sm font-medium leading-none">
+                  וויליאם קים
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  סגר קריאת שירות: "בעיית חשמל"
+                </p>
+              </div>
+              <div className="ml-auto font-medium text-sm text-muted-foreground">לפני 5 שעות</div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Avatar className="hidden h-9 w-9 sm:flex">
+                <AvatarImage src="/avatars/05.png" alt="Avatar" />
+                <AvatarFallback>סד</AvatarFallback>
+              </Avatar>
+              <div className="grid gap-1">
+                <p className="text-sm font-medium leading-none">
+                  סופיה דייוויס
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  שלחה הודעה חדשה
+                </p>
+              </div>
+              <div className="ml-auto font-medium text-sm text-muted-foreground">אתמול</div>
             </div>
           </CardContent>
         </Card>
