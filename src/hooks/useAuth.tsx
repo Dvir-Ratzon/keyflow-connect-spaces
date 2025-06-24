@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +10,6 @@ interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
-  isPasswordRecovery: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string, fullName: string, role: 'contractor' | 'tenant', additionalData?: any) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
@@ -24,7 +22,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   const fetchProfile = async (userId: string) => {
     try {
@@ -44,58 +41,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.error('Error in fetchProfile:', error);
     }
   };
+
   useEffect(() => {
-    // Check for password recovery tokens on initial load
-    const currentUrl = window.location.href;
-    if (currentUrl.includes('access_token') &&
-      (currentUrl.includes('type=recovery') || currentUrl.includes('recovery'))) {
-      console.log('🔑 Initial load: Password recovery tokens detected');
-      setIsPasswordRecovery(true);
-      // Store in localStorage to persist across auth state changes
-      localStorage.setItem('keyflow_password_recovery', 'true');
-    }
-
-    // Check if we were in password recovery mode from localStorage
-    const wasInPasswordRecovery = localStorage.getItem('keyflow_password_recovery') === 'true';
-    if (wasInPasswordRecovery) {
-      console.log('🔑 Recovering password recovery state from localStorage');
-      setIsPasswordRecovery(true);
-    }
-
-    // Set up auth state listener FIRST
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('=== AUTH STATE CHANGE ===');
-        console.log('Event:', event);
-        console.log('Session user ID:', session?.user?.id);
-        console.log('Current URL:', window.location.href);
-        console.log('URL hash:', window.location.hash);
-        console.log('URL search:', window.location.search);
-        console.log('isPasswordRecovery flag:', isPasswordRecovery);
-        console.log('localStorage password recovery:', localStorage.getItem('keyflow_password_recovery'));
-        console.log('========================');
-
-        // Check if URL contains recovery tokens on any auth state change
-        const currentUrl = window.location.href;
-        if (currentUrl.includes('access_token') &&
-          (currentUrl.includes('type=recovery') || currentUrl.includes('recovery'))) {
-          console.log('🔑 Recovery tokens detected in URL during auth state change');
-          console.log('Current URL:', currentUrl);
-          setIsPasswordRecovery(true);
-          localStorage.setItem('keyflow_password_recovery', 'true');
-          // DON'T REDIRECT HERE - let App.tsx handle it
-          console.log('🔄 Setting password recovery flag, letting App.tsx handle routing');
-          return;
-        }// Reset password recovery state for other events
-        if (event !== 'SIGNED_IN' && event !== 'TOKEN_REFRESHED') {
-          setIsPasswordRecovery(false);
-        }
-
+        console.log('Auth state changed:', event, session?.user?.id);
+        
         setSession(session);
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          // Defer profile fetching to prevent deadlocks
           setTimeout(() => {
             fetchProfile(session.user.id);
           }, 100);
@@ -106,7 +62,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
-    // THEN check for existing session
+    // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       console.log('Initial session check:', session?.user?.id);
       setSession(session);
@@ -146,22 +102,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (error) {
         console.error('Sign in error:', error);
         throw error;
-      } console.log('Sign in successful:', data.user?.id); if (data.user) {
-        // Check if we're in password recovery mode before redirecting
-        const currentUrl = window.location.href;
-        const isInPasswordRecovery = isPasswordRecovery ||
-          localStorage.getItem('keyflow_password_recovery') === 'true';
+      }
 
-        if (isInPasswordRecovery ||
-          (currentUrl.includes('access_token') &&
-            (currentUrl.includes('type=recovery') || currentUrl.includes('recovery')))) {
-          console.log('🔑 Not redirecting to home - in password recovery mode');
-          console.log('isPasswordRecovery flag:', isPasswordRecovery);
-          console.log('localStorage flag:', localStorage.getItem('keyflow_password_recovery'));
-          console.log('Current URL:', currentUrl);
-          return { error: null };
-        }
-        console.log('🔄 Redirecting to home page after sign in');
+      console.log('Sign in successful:', data.user?.id);
+
+      // SIMPLE: Only redirect if NOT on reset-password page
+      if (data.user && !window.location.pathname.includes('reset-password')) {
         window.location.href = '/';
       }
 
@@ -184,7 +130,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       console.log('Starting signup for:', email, 'with role:', role, 'additionalData:', additionalData);
 
-      // Prepare user metadata
       const userData = {
         full_name: fullName,
         role: role,
@@ -226,12 +171,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.error('Error signing out:', error);
     }
   };
+
   const value = {
     user,
     session,
     profile,
     loading,
-    isPasswordRecovery,
     signIn,
     signUp,
     signOut,

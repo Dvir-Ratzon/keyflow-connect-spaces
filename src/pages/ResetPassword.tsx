@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,9 +10,6 @@ import { toast } from 'sonner';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 
 const ResetPassword = () => {
-  console.log('🔑 ResetPassword component rendering');
-  console.log('Current URL:', window.location.href);
-
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -22,86 +18,69 @@ const ResetPassword = () => {
   const [error, setError] = useState('');
   const [isValidSession, setIsValidSession] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
-  const navigate = useNavigate(); useEffect(() => {
+  const navigate = useNavigate();
+  useEffect(() => {
     const handlePasswordReset = async () => {
       try {
-        console.log('🔍 Checking URL for reset tokens...');
-        console.log('Current URL:', window.location.href);
-        console.log('Hash:', window.location.hash);
-        console.log('Search:', window.location.search);
-        console.log('localStorage flags:', {
-          password_recovery: localStorage.getItem('keyflow_password_recovery'),
-          demo_mode: localStorage.getItem('keyflow_demo_mode')
-        });
+        console.log('🔍 DEBUG: Reset Password Page Loaded');
+        console.log('🔍 Current URL:', window.location.href);
+        console.log('🔍 Hash:', window.location.hash);
+        console.log('🔍 Pathname:', window.location.pathname);
 
-        // Check for demo mode first
-        const isDemoMode = localStorage.getItem('keyflow_demo_mode') === 'true';
-        if (isDemoMode) {
-          console.log('🧪 Demo mode detected - allowing password reset without real tokens');
-          localStorage.removeItem('keyflow_demo_mode'); // Clean up demo flag
-          setIsValidSession(true);
-          toast.success('מצב בדיקה - תוכל לעדכן את הסיסמה');
-          setIsCheckingSession(false);
-          return;
-        }
-
-        // Extract tokens from URL hash first (standard Supabase flow)
+        // Extract tokens from URL hash
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        let access_token = hashParams.get("access_token");
-        let refresh_token = hashParams.get("refresh_token");
-        let type = hashParams.get("type");
+        const access_token = hashParams.get("access_token");
+        const refresh_token = hashParams.get("refresh_token");
+        const type = hashParams.get("type");
 
-        // If not found in hash, check query parameters (backup)
-        if (!access_token || !refresh_token) {
-          const searchParams = new URLSearchParams(window.location.search);
-          access_token = searchParams.get("access_token");
-          refresh_token = searchParams.get("refresh_token");
-          type = searchParams.get("type");
-        }
-
-        console.log('Extracted tokens:', {
-          access_token: !!access_token,
-          refresh_token: !!refresh_token,
-          type
+        console.log('🔍 Hash params:', {
+          access_token: access_token ? 'present' : 'missing',
+          refresh_token: refresh_token ? 'present' : 'missing',
+          type: type
         });
 
         if (access_token && refresh_token) {
-          console.log('Tokens found, attempting to set session...');
+          console.log('✅ Tokens found, setting session...');
 
-          // Set session with the tokens
           const { data, error } = await supabase.auth.setSession({
             access_token,
             refresh_token
           });
 
           if (error) {
-            console.error('Error setting session with tokens:', error);
-            toast.error('הקישור לא תקין או פג תוקף');
-            navigate('/auth');
+            console.error('❌ Error setting session:', error);
+            setError(`שגיאה בהגדרת Session: ${error.message}`);
+            setIsCheckingSession(false);
             return;
           }
 
           if (data.session) {
-            console.log('Session established successfully');
+            console.log('✅ Session established successfully');
             setIsValidSession(true);
             toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
 
-            // Clean URL from tokens for security
+            // Clean URL
             window.history.replaceState({}, document.title, '/reset-password');
-          } else {
-            console.error('No session returned from token setting');
-            toast.error('הקישור לא תקין או פג תוקף');
-            navigate('/auth');
           }
         } else {
-          console.error('Missing tokens in URL');
-          toast.error('הקישור לא תקין או פג תוקף');
-          navigate('/auth');
+          console.log('🔍 No tokens in URL, checking existing session...');
+          // Maybe user is already authenticated
+          const { data: { session } } = await supabase.auth.getSession();
+          console.log('🔍 Existing session:', session ? 'found' : 'not found');
+
+          if (session) {
+            console.log('✅ Existing session found');
+            setIsValidSession(true);
+            toast.success('תוכל לעדכן את הסיסמה');
+          } else {
+            console.log('❌ No valid session found');
+            setError('לא נמצא קישור איפוס סיסמה תקין. אנא בקש קישור חדש לאיפוס סיסמה.');
+            // Don't navigate immediately - let user see the error
+          }
         }
       } catch (err) {
-        console.error('Unexpected error in password reset:', err);
-        toast.error('שגיאה בלתי צפויה');
-        navigate('/auth');
+        console.error('❌ Error:', err);
+        setError(`שגיאה בטעינת הדף: ${err}`);
       } finally {
         setIsCheckingSession(false);
       }
@@ -132,7 +111,7 @@ const ResetPassword = () => {
     setIsLoading(true);
 
     try {
-      console.log('Attempting to update password...');
+      console.log('Updating password...');
       const { error } = await supabase.auth.updateUser({
         password: newPassword
       });
@@ -144,10 +123,7 @@ const ResetPassword = () => {
         console.log('✅ Password updated successfully');
         toast.success('הסיסמה עודכנה בהצלחה!');
 
-        // Clear password recovery flags
-        localStorage.removeItem('keyflow_password_recovery');
-
-        // Sign out after successful password update to force fresh login
+        // Sign out and redirect
         await supabase.auth.signOut();
         navigate('/auth');
       }
@@ -169,15 +145,63 @@ const ResetPassword = () => {
       </div>
     );
   }
-
   if (!isValidSession) {
-    return null; // Will redirect to /auth
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center mb-6">
+              <div className="bg-red-500 p-4 rounded-2xl shadow-lg">
+                <Lock className="h-10 w-10 text-white" />
+              </div>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
+            <p className="text-gray-600">שגיאה בטעינת קישור איפוס הסיסמה</p>
+          </div>
+
+          <Card className="shadow-xl border-0 bg-white">
+            <CardContent className="p-8">
+              {error && (
+                <Alert variant="destructive" className="text-right mb-4">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              <div className="text-center space-y-4">
+                <p className="text-gray-600">
+                  נראה שהקישור לאיפוס הסיסמה לא תקין או שפג תוקפו.
+                </p>
+                <p className="text-gray-600">
+                  אנא בקש קישור חדש לאיפוס סיסמה.
+                </p>
+
+                <div className="space-y-3">
+                  <Button
+                    onClick={() => navigate('/auth')}
+                    className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
+                  >
+                    חזור לדף ההתחברות
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    onClick={() => window.location.reload()}
+                    className="w-full h-12 border-green-500 text-green-500 hover:bg-green-50 font-medium rounded-lg"
+                  >
+                    נסה שוב
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
-        {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-6">
             <div className="bg-green-500 p-4 rounded-2xl shadow-lg">

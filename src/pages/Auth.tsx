@@ -30,18 +30,9 @@ const Auth = () => {
       setIsLogin(true);
     }
   };
-
   const handleTabChange = (value: string) => {
     setIsLogin(value === 'login');
     clearError();
-  };  // TEST FUNCTION - to simulate password reset URL
-  const simulatePasswordResetFlow = () => {
-    // Set the localStorage flags for testing
-    localStorage.setItem('keyflow_password_recovery', 'true');
-    localStorage.setItem('keyflow_demo_mode', 'true'); // For testing without real tokens
-
-    console.log('🧪 Simulating password reset flow in demo mode');
-    window.location.href = `${window.location.origin}/reset-password#test_mode=true&type=recovery`;
   };
 
   return (
@@ -96,16 +87,6 @@ const Auth = () => {
               </TabsContent>
             </Tabs>          </CardContent>
         </Card>
-
-        {/* TEST BUTTON - Remove in production */}
-        <div className="mt-4 text-center">
-          <button
-            onClick={simulatePasswordResetFlow}
-            className="text-xs bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-          >
-            🧪 Test Password Reset Flow
-          </button>
-        </div>
       </div>
     </div>
   );
