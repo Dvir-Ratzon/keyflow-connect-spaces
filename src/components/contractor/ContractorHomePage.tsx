@@ -7,20 +7,25 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   Building2, 
-  Users, 
   Wrench, 
   Bell, 
-  ChevronDown,
-  Clock,
   AlertTriangle,
-  ArrowLeft,
-  Megaphone
+  Clock,
+  ArrowLeft
 } from 'lucide-react';
 
-// Mock data
+// Mock data for projects
 const mockProjects = [
   {
     id: '1',
+    name: 'מתחם הבורסה',
+    address: 'רחוב אחד העם 9, תל אביב',
+    tenantCount: 42,
+    pendingRequests: 12,
+    urgentRequests: 4
+  },
+  {
+    id: '2', 
     name: 'רחוב הרצל 15',
     address: 'רחוב הרצל 15, תל אביב',
     tenantCount: 24,
@@ -28,28 +33,21 @@ const mockProjects = [
     urgentRequests: 2
   },
   {
-    id: '2', 
+    id: '3',
     name: 'שכונת נווה צדק',
     address: 'רחוב שבזי 12, תל אביב',
     tenantCount: 18,
     pendingRequests: 3,
     urgentRequests: 1
-  },
-  {
-    id: '3',
-    name: 'מתחם הבורסה',
-    address: 'רחוב אחד העם 9, תל אביב', 
-    tenantCount: 42,
-    pendingRequests: 12,
-    urgentRequests: 4
   }
 ];
 
+// Mock recent activity data
 const mockRecentActivity = [
   {
     id: '1',
     type: 'service_request',
-    title: 'קריאת שירות חדשה התקבלה מדייר 12 – בעיית צבע',
+    title: 'קריאת שירות חדשה מדייר 12 – בעיית צבע',
     time: 'לפני 10 דקות',
     urgent: true
   },
@@ -58,14 +56,12 @@ const mockRecentActivity = [
     type: 'announcement',
     title: 'הודעה נשלחה לכל הדיירים על עבודות תחזוקה',
     time: 'לפני שעה',
-    urgent: false
   },
   {
     id: '3',
     type: 'service_request',
     title: 'קריאת שירות הושלמה – תיקון חשמל דירה 8',
     time: 'לפני 2 שעות',
-    urgent: false
   }
 ];
 
@@ -80,26 +76,26 @@ const ContractorHomePage = () => {
       case 'service_request':
         return <Wrench className="h-4 w-4 text-blue-500" />;
       case 'announcement':
-        return <Megaphone className="h-4 w-4 text-green-500" />;
+        return <Bell className="h-4 w-4 text-green-500" />;
       default:
         return <Clock className="h-4 w-4 text-gray-500" />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
-      <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 p-4" dir="rtl">
+      <div className="max-w-4xl mx-auto space-y-6">
         
-        {/* Project Selector */}
-        <div className="bg-white rounded-lg p-6 shadow-sm border">
+        {/* 1. Project Selector Bar */}
+        <div className="bg-white rounded-lg p-6 shadow-sm">
           <label className="block text-lg font-semibold text-gray-900 mb-3 text-right">
             בחר פרויקט לעבודה
           </label>
           
           <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-            <SelectTrigger className="w-full text-right border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-              <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-gray-500" />
+            <SelectTrigger className="w-full text-right h-12 px-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+              <div className="flex items-center gap-3">
+                <Building2 className="h-5 w-5 text-gray-500" />
                 <SelectValue />
               </div>
             </SelectTrigger>
@@ -107,8 +103,9 @@ const ContractorHomePage = () => {
               {mockProjects.map((project) => (
                 <SelectItem key={project.id} value={project.id}>
                   <div className="text-right">
-                    <div className="font-medium text-base">{project.name}</div>
-                    <div className="text-sm text-gray-500">{project.address} • {project.tenantCount} דיירים</div>
+                    <div className="font-medium text-base">
+                      {project.name} – {project.address} – {project.tenantCount} דיירים
+                    </div>
                   </div>
                 </SelectItem>
               ))}
@@ -116,29 +113,29 @@ const ContractorHomePage = () => {
           </Select>
         </div>
 
-        {/* Project Information Card */}
+        {/* 2. Current Project Card */}
         <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 shadow-md">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <button 
-                className="text-sm text-blue-600 hover:text-blue-800 hover:underline font-medium"
+                className="text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
                 onClick={() => console.log('Navigate to tenants')}
               >
                 {selectedProject.tenantCount} דיירים פעילים
               </button>
               <div className="text-right">
-                <h3 className="text-xl font-bold text-gray-900 mb-1">{selectedProject.name}</h3>
+                <h2 className="text-xl font-bold text-gray-900 mb-1">{selectedProject.name}</h2>
                 <p className="text-gray-600 text-base">{selectedProject.address}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Primary Actions */}
+        {/* 3. Primary Actions Row */}
         <div className="flex flex-col sm:flex-row gap-4">
           <Button 
             size="lg" 
-            className="flex-[7] h-16 text-lg font-semibold bg-blue-600 hover:bg-blue-700 relative group"
+            className="flex-1 h-16 text-lg font-semibold bg-blue-600 hover:bg-blue-700 relative"
             onClick={() => console.log('Navigate to service requests')}
           >
             <div className="flex items-center gap-3">
@@ -155,64 +152,59 @@ const ContractorHomePage = () => {
           <Button 
             variant="outline" 
             size="lg" 
-            className="flex-[3] h-16 text-lg font-semibold border-blue-200 text-blue-700 hover:bg-blue-50"
+            className="flex-1 h-16 text-lg font-semibold border-blue-200 text-blue-700 hover:bg-blue-50"
             onClick={() => console.log('Send announcement')}
           >
             <div className="flex items-center gap-3">
-              <Megaphone className="h-6 w-6" />
-              <span className="hidden sm:inline">שליחת הודעה</span>
-              <span className="sm:hidden">הודעה</span>
+              <Bell className="h-6 w-6" />
+              <span>שליחת הודעה לדיירים</span>
             </div>
           </Button>
         </div>
 
-        {/* Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* 4. Key Metrics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card 
-            className="cursor-pointer hover:shadow-lg transition-all duration-200 border-orange-200 bg-orange-50 hover:bg-orange-100 group"
-            onClick={() => console.log('Navigate to pending requests')}
-            title="לחץ לצפייה בקריאות"
-          >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-base font-medium text-orange-700 mb-1">קריאות ממתינות</p>
-                  <p className="text-3xl font-bold text-orange-900">{selectedProject.pendingRequests}</p>
-                  <p className="text-xs text-orange-600 mt-1">לחץ לצפייה בקריאות</p>
-                </div>
-                <div className="h-14 w-14 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition-colors">
-                  <Clock className="h-6 w-6 text-orange-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="cursor-pointer hover:shadow-lg transition-all duration-200 border-red-200 bg-red-50 hover:bg-red-100 group"
+            className="cursor-pointer hover:shadow-lg transition-all duration-200 border-red-200 bg-red-50 hover:bg-red-100"
             onClick={() => console.log('Navigate to urgent requests')}
-            title="לחץ לצפייה בקריאות"
           >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div className="text-right">
                   <p className="text-base font-medium text-red-700 mb-1">קריאות דחופות</p>
                   <p className="text-3xl font-bold text-red-900">{selectedProject.urgentRequests}</p>
-                  <p className="text-xs text-red-600 mt-1">לחץ לצפייה בקריאות</p>
                 </div>
-                <div className="h-14 w-14 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                <div className="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
                   <AlertTriangle className="h-6 w-6 text-red-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-all duration-200 border-orange-200 bg-orange-50 hover:bg-orange-100"
+            onClick={() => console.log('Navigate to pending requests')}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-right">
+                  <p className="text-base font-medium text-orange-700 mb-1">קריאות ממתינות</p>
+                  <p className="text-3xl font-bold text-orange-900">{selectedProject.pendingRequests}</p>
+                </div>
+                <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                  <Clock className="h-6 w-6 text-orange-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Recent Activity */}
+        {/* 5. Recent Activity Section */}
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-6">
               <button 
-                className="text-base text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-2 transition-colors"
+                className="text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-2 transition-colors"
                 onClick={() => console.log('Navigate to all activities')}
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -223,12 +215,12 @@ const ContractorHomePage = () => {
             
             <div className="space-y-3">
               {mockRecentActivity.slice(0, 3).map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3 p-4 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                <div key={activity.id} className="flex items-start gap-3 p-4 rounded-lg bg-gray-50">
                   <div className="mt-1">
                     {getActivityIcon(activity.type)}
                   </div>
                   <div className="flex-1 text-right">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between mb-1">
                       <span className="text-sm text-gray-500 font-medium">{activity.time}</span>
                       {activity.urgent && (
                         <Badge className="bg-red-100 text-red-700 text-xs">
@@ -236,7 +228,7 @@ const ContractorHomePage = () => {
                         </Badge>
                       )}
                     </div>
-                    <p className="text-base text-gray-800 leading-relaxed">{activity.title}</p>
+                    <p className="text-base text-gray-800">{activity.title}</p>
                   </div>
                 </div>
               ))}
@@ -244,17 +236,17 @@ const ContractorHomePage = () => {
           </CardContent>
         </Card>
 
-        {/* Secondary Actions */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6 border-t border-gray-200">
+        {/* 6. Secondary Links Section */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4 border-t border-gray-200">
           <button 
-            className="text-base text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
+            className="text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
             onClick={() => console.log('Navigate to project settings')}
           >
             הגדרות פרויקט
           </button>
-          <span className="hidden sm:block text-gray-300 text-lg">•</span>
+          <span className="hidden sm:block text-gray-300">•</span>
           <button 
-            className="text-base text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
+            className="text-gray-600 hover:text-gray-900 hover:underline transition-colors font-medium"
             onClick={() => console.log('Navigate to all projects')}
           >
             צפה בכל הפרויקטים
