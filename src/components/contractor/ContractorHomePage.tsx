@@ -1,5 +1,4 @@
 
-// Main contractor dashboard home page with redesigned layout and modular components
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,7 +14,9 @@ import RecentActivity from './dashboard/RecentActivity';
 // Dialogs
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 
-// Use the actual database type for projects - UPDATED: removed access_code
+// Skeleton components
+import { EnhancedSkeleton, CardSkeleton } from '@/components/ui/enhanced-skeleton';
+
 interface Project {
   id: string;
   name: string;
@@ -88,13 +89,12 @@ const ContractorHomePage = () => {
     enabled: !!profile?.id && profile.role === 'contractor',
   });
 
-  // Fetch tenants count - FIXED: Now correctly counts tenants across all contractor projects
+  // Fetch tenants count
   const { data: totalTenants = 0, error: tenantsError } = useQuery({
     queryKey: ["contractor-tenants-count", profile?.id],
     queryFn: async (): Promise<number> => {
       if (!profile?.id) return 0;
 
-      // Get all project IDs for this contractor
       const { data: contractorProjects, error: projectsError } = await supabase
         .from('projects')
         .select('id')
@@ -111,7 +111,6 @@ const ContractorHomePage = () => {
 
       const projectIds = contractorProjects.map(p => p.id);
 
-      // Count tenants across all contractor's projects
       const { count, error } = await supabase
         .from('project_tenants')
         .select('*', { count: 'exact', head: true })
@@ -143,13 +142,13 @@ const ContractorHomePage = () => {
     console.error('Tenants error:', tenantsError);
   }
 
-  // Calculate metrics - FIXED: Now shows correct active projects count
+  // Calculate metrics
   const metricsData = {
     activeProjects: projects.filter(p => p.status === 'active' || p.status === 'planning').length,
     openRequests: serviceRequests.filter(r => r.status === 'pending').length,
     urgentRequests: serviceRequests.filter(r => r.priority === 'urgent').length,
     connectedTenants: totalTenants,
-    unreadAnnouncements: 0 // TODO: Implement when announcements read status is added
+    unreadAnnouncements: 0
   };
 
   const handleRefreshData = () => {
@@ -164,6 +163,51 @@ const ContractorHomePage = () => {
   };
 
   const isLoading = projectsLoading || requestsLoading;
+
+  // Loading skeleton for the entire page
+  if (isLoading && !projects.length && !serviceRequests.length) {
+    return (
+      <div className="min-h-screen bg-gray-50" dir="rtl">
+        <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+          {/* Welcome Header Skeleton */}
+          <div className="bg-white rounded-lg p-6 shadow-sm">
+            <div className="flex items-center gap-4">
+              <EnhancedSkeleton variant="circular" />
+              <div className="space-y-2">
+                <EnhancedSkeleton height="28px" width="300px" />
+                <EnhancedSkeleton height="20px" width="200px" />
+              </div>
+            </div>
+          </div>
+
+          {/* Metrics Cards Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="bg-white rounded-lg p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-2">
+                    <EnhancedSkeleton height="20px" width="80px" />
+                    <EnhancedSkeleton height="32px" width="60px" />
+                  </div>
+                  <EnhancedSkeleton variant="circular" height="48px" width="48px" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Content Grid Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <CardSkeleton className="bg-white rounded-lg shadow-sm" />
+            </div>
+            <div className="lg:col-span-1">
+              <CardSkeleton className="bg-white rounded-lg shadow-sm" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
@@ -182,14 +226,14 @@ const ContractorHomePage = () => {
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Quick Actions - Full width on mobile, 2/3 on desktop - REMOVED CREATE PROJECT BUTTON */}
+          {/* Quick Actions */}
           <div className="lg:col-span-2">
             <QuickActions 
               onSendAnnouncement={() => setShowCreateAnnouncement(true)}
             />
           </div>
 
-          {/* Recent Activity - 1/3 on desktop */}
+          {/* Recent Activity */}
           <div className="lg:col-span-1">
             <RecentActivity 
               isLoading={isLoading}

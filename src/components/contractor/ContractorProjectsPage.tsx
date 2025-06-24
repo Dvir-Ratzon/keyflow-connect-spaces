@@ -12,7 +12,7 @@ import { Database } from '@/integrations/supabase/types';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
 import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
 import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
-import { Spinner } from '@/components/ui/spinner';
+import { ProjectCardSkeleton } from '@/components/ui/enhanced-skeleton';
 import { toast } from 'sonner';
 
 type Project = Database['public']['Tables']['projects']['Row'];
@@ -65,7 +65,6 @@ const ContractorProjectsPage = () => {
                 
               if (codesError) {
                 console.error("Error fetching project code:", codesError);
-                // Don't throw here, just log and continue with empty code
               }
               
               const activeCode = codes && codes.length > 0 ? codes[0].code : undefined;
@@ -94,7 +93,6 @@ const ContractorProjectsPage = () => {
     },
     enabled: !!profile?.id && profile.role === 'contractor',
     retry: (failureCount, error: any) => {
-      // Don't retry on auth errors
       if (error?.message?.includes('הרשאות')) {
         return false;
       }
@@ -146,10 +144,23 @@ const ContractorProjectsPage = () => {
     }
   };
 
+  // Loading skeleton
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <Spinner />
+      <div className="space-y-6" dir="rtl">
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="h-8 w-48 bg-muted animate-pulse rounded" />
+            <div className="h-5 w-64 bg-muted animate-pulse rounded" />
+          </div>
+          <div className="h-10 w-32 bg-muted animate-pulse rounded" />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <ProjectCardSkeleton key={index} />
+          ))}
+        </div>
       </div>
     );
   }
@@ -183,20 +194,20 @@ const ContractorProjectsPage = () => {
           <h1 className="text-3xl font-bold text-gray-900">הפרויקטים שלי</h1>
           <p className="text-gray-600 mt-2">נהל את הפרויקטים שלך ובקר את הסטטוס</p>
         </div>
-        <Button onClick={() => setShowCreateProject(true)}>
-          <Plus className="ml-2 h-4 w-4" />
+        <Button onClick={() => setShowCreateProject(true)} className="gap-2">
+          <Plus className="h-4 w-4" />
           פרויקט חדש
         </Button>
       </div>
 
       {projectsWithActiveCodes.length === 0 ? (
         <Card className="text-center py-12">
-          <CardContent>
+          <CardContent className="pt-6">
             <Building2 className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">אין פרויקטים</h3>
             <p className="text-gray-500 mb-6">התחל על ידי יצירת הפרויקט הראשון שלך</p>
-            <Button onClick={() => setShowCreateProject(true)}>
-              <Plus className="ml-2 h-4 w-4" />
+            <Button onClick={() => setShowCreateProject(true)} className="gap-2">
+              <Plus className="h-4 w-4" />
               פרויקט חדש
             </Button>
           </CardContent>
@@ -204,13 +215,13 @@ const ContractorProjectsPage = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projectsWithActiveCodes.map((project) => (
-            <Card key={project.id} className="hover:shadow-lg transition-shadow">
+            <Card key={project.id} className="hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{project.name}</CardTitle>
+                  <CardTitle className="text-lg truncate">{project.name}</CardTitle>
                   {getStatusBadge(project.status || 'planning')}
                 </div>
-                <CardDescription className="text-right">
+                <CardDescription className="text-right line-clamp-2">
                   {project.description || 'אין תיאור'}
                 </CardDescription>
               </CardHeader>
@@ -218,14 +229,14 @@ const ContractorProjectsPage = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">כתובת:</span>
-                    <span className="font-medium text-right">{project.address}</span>
+                    <span className="font-medium text-right truncate max-w-48">{project.address}</span>
                   </div>
                   
                   {project.active_code ? (
-                    <div className="bg-blue-50 p-3 rounded-lg">
+                    <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-gray-600">קוד גישה:</span>
-                        <span className="font-mono font-bold text-blue-600">{project.active_code}</span>
+                        <span className="font-mono font-bold text-blue-600 text-lg">{project.active_code}</span>
                       </div>
                     </div>
                   ) : (
@@ -242,9 +253,9 @@ const ContractorProjectsPage = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => handleGenerateCode(project)}
-                      className="flex-1"
+                      className="flex-1 gap-2"
                     >
-                      <QrCode className="ml-2 h-3 w-3" />
+                      <QrCode className="h-3 w-3" />
                       {project.active_code ? 'קוד חדש' : 'צור קוד'}
                     </Button>
                     <Button
