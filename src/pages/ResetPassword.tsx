@@ -22,32 +22,56 @@ const ResetPassword = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const checkAuthSession = async () => {
+    const handlePasswordReset = async () => {
       try {
-        console.log('Checking authentication session...');
+        console.log('Checking URL for reset tokens...');
         console.log('Current URL:', window.location.href);
+        console.log('Hash:', window.location.hash);
         
-        // Get current session - if user came from email link, they should be authenticated
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        // Extract tokens from URL hash
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const access_token = hashParams.get("access_token");
+        const refresh_token = hashParams.get("refresh_token");
+        const type = hashParams.get("type");
         
-        if (sessionError) {
-          console.error('Error getting session:', sessionError);
-          toast.error('שגיאה באימות הקישור');
-          navigate('/auth');
-          return;
-        }
+        console.log('Extracted tokens:', { 
+          access_token: !!access_token, 
+          refresh_token: !!refresh_token, 
+          type 
+        });
 
-        if (session && session.user) {
-          console.log('Valid authenticated session found');
-          setIsValidSession(true);
-          toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
+        if (access_token && refresh_token) {
+          console.log('Tokens found, attempting to exchange for session...');
+          
+          // Exchange tokens for session
+          const { data, error } = await supabase.auth.exchangeCodeForSession({
+            access_token,
+            refresh_token
+          });
+
+          if (error) {
+            console.error('Error exchanging tokens for session:', error);
+            toast.error('הקישור לא תקין או פג תוקף');
+            navigate('/auth');
+            return;
+          }
+
+          if (data.session) {
+            console.log('Session established successfully');
+            setIsValidSession(true);
+            toast.success('אומת בהצלחה! כעת תוכל לעדכן את הסיסמה');
+          } else {
+            console.error('No session returned from token exchange');
+            toast.error('הקישור לא תקין או פג תוקף');
+            navigate('/auth');
+          }
         } else {
-          console.log('No valid session found');
-          toast.error('קישור לא תקין או פג תוקף. אנא בקש קישור חדש');
+          console.error('Missing tokens in URL hash');
+          toast.error('הקישור לא תקין או פג תוקף');
           navigate('/auth');
         }
       } catch (err) {
-        console.error('Unexpected error checking session:', err);
+        console.error('Unexpected error in password reset:', err);
         toast.error('שגיאה בלתי צפויה');
         navigate('/auth');
       } finally {
@@ -55,7 +79,7 @@ const ResetPassword = () => {
       }
     };
 
-    checkAuthSession();
+    handlePasswordReset();
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
