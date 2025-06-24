@@ -46,27 +46,27 @@ const mockProjects = [
 const ContractorHomePage = () => {
   const { profile } = useAuth();
   const [selectedProjectId, setSelectedProjectId] = useState(mockProjects[0].id);
-
-  const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0]; return (
-    <>
-      <style jsx global>{`
+  const selectedProject = mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0];
+  
+  return (
+    <div className="min-h-screen bg-slate-50/50 text-foreground p-4 sm:p-6 md:p-8" dir="rtl">
+      <style>{`
         html, body {
-          scrollbar-width: none; /* Firefox */
-          -ms-overflow-style: none; /* Internet Explorer 10+ */
+          scrollbar-width: none !important; /* Firefox */
+          -ms-overflow-style: none !important; /* Internet Explorer 10+ */
         }
         html::-webkit-scrollbar, 
         body::-webkit-scrollbar {
-          display: none; /* Safari and Chrome */
+          display: none !important; /* Safari and Chrome */
         }
         * {
-          scrollbar-width: none; /* Firefox for all elements */
-          -ms-overflow-style: none; /* Internet Explorer 10+ for all elements */
+          scrollbar-width: none !important; /* Firefox for all elements */
+          -ms-overflow-style: none !important; /* Internet Explorer 10+ for all elements */
         }
         *::-webkit-scrollbar {
-          display: none; /* Safari and Chrome for all elements */
+          display: none !important; /* Safari and Chrome for all elements */
         }
       `}</style>
-      <div className="min-h-screen bg-slate-50/50 text-foreground p-4 sm:p-6 md:p-8" dir="rtl">
         <div className="max-w-7xl mx-auto space-y-6">
 
           {/* 1. Page Header */}
@@ -334,14 +334,12 @@ const ContractorHomePage = () => {
                 <Button variant="outline" className="w-full text-sm hover:bg-slate-50">
                   הצג את כל הפעילויות
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                </Button>
-              </CardFooter>
-            </Card>
-            </div>
+                </Button>              </CardFooter>            </Card>
           </div>
         </div>
       </div>
-      );
+    </div>
+  );
 };
 
-      export default ContractorHomePage;
+export default ContractorHomePage;
