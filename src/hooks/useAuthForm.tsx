@@ -15,7 +15,7 @@ export const useAuthForm = () => {
     setIsSubmitting(true);
     setError('');
     
-    console.log('useAuthForm - Attempting login for:', data.email);
+    console.log('useAuthForm - Starting login process for:', data.email);
     console.log('useAuthForm - Expected role:', expectedRole);
     
     try {
@@ -31,17 +31,21 @@ export const useAuthForm = () => {
       try {
         await supabase.auth.signOut({ scope: 'global' });
       } catch (err) {
-        console.log('Signout error (expected):', err);
+        console.log('useAuthForm - Signout error (expected):', err);
       }
 
+      // Wait a bit for cleanup to complete
+      await new Promise(resolve => setTimeout(resolve, 100));
+
       // Attempt authentication
+      console.log('useAuthForm - Attempting authentication...');
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,
       });
 
       if (authError) {
-        console.error('useAuthForm - Login error:', authError);
+        console.error('useAuthForm - Authentication failed:', authError);
         
         if (authError.message.includes('Invalid login credentials')) {
           setError('כתובת האימייל או הסיסמה שגויים');
@@ -53,55 +57,34 @@ export const useAuthForm = () => {
         return { error: authError };
       }
 
-      // Wait for profile to be fully loaded if expectedRole is provided
-      if (expectedRole && authData.user) {
-        console.log('useAuthForm - Validating role for user:', authData.user.id);
+      if (!authData?.user) {
+        console.error('useAuthForm - No user data returned from authentication');
+        setError('שגיאה בהתחברות. אנא נסה שוב.');
+        return { error: new Error('No user data') };
+      }
+
+      console.log('useAuthForm - Authentication successful for user:', authData.user.id);
+
+      // If role validation is required, fetch and validate profile
+      if (expectedRole) {
+        console.log('useAuthForm - Role validation required, fetching profile...');
         
-        // Wait a bit longer for profile to be fetched and add retry logic
-        let profile = null;
-        let retryCount = 0;
-        const maxRetries = 5;
+        // Fetch profile with robust retry logic
+        const profile = await fetchProfileWithRetry(authData.user.id, expectedRole);
         
-        while (!profile && retryCount < maxRetries) {
-          const { data: profileData, error: profileError } = await supabase
-            .from('profiles')
-            .select('role, full_name, email')
-            .eq('id', authData.user.id)
-            .single();
-
-          if (profileError) {
-            console.error('useAuthForm - Error fetching profile (attempt ' + (retryCount + 1) + '):', profileError);
-            
-            if (retryCount === maxRetries - 1) {
-              await supabase.auth.signOut({ scope: 'global' });
-              setError('שגיאה בטעינת פרטי המשתמש. אנא נסה שוב.');
-              return { error: profileError };
-            }
-            
-            // Wait before retrying
-            await new Promise(resolve => setTimeout(resolve, 500));
-            retryCount++;
-            continue;
-          }
-
-          profile = profileData;
-          break;
-        }
-
         if (!profile) {
-          console.error('useAuthForm - No profile found after retries');
+          console.error('useAuthForm - Profile fetch failed after retries');
           await supabase.auth.signOut({ scope: 'global' });
-          setError('לא נמצאו פרטי משתמש. אנא נסה שוב.');
-          return { error: new Error('Profile not found') };
+          setError('לא ניתן לטעון את פרטי המשתמש. אנא נסה שוב.');
+          return { error: new Error('Profile fetch failed') };
         }
 
-        console.log('useAuthForm - Profile loaded:', profile);
-        console.log('useAuthForm - Profile role:', profile.role);
-        console.log('useAuthForm - Expected role:', expectedRole);
+        console.log('useAuthForm - Profile loaded successfully:', profile);
+        console.log('useAuthForm - Profile role:', profile.role, 'Expected role:', expectedRole);
 
         // Validate role with exact string comparison
         if (profile.role !== expectedRole) {
-          console.log('useAuthForm - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
+          console.error('useAuthForm - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
           await supabase.auth.signOut({ scope: 'global' });
           
           if (expectedRole === 'tenant') {
@@ -112,19 +95,25 @@ export const useAuthForm = () => {
           return { error: new Error('Role mismatch') };
         }
 
-        console.log('useAuthForm - Role validation successful:', profile.role);
+        console.log('useAuthForm - Role validation successful');
       }
       
-      console.log('useAuthForm - Login successful');
+      console.log('useAuthForm - Login process completed successfully');
       toast.success('התחברת בהצלחה!');
       
-      // Direct navigation to role-specific dashboard - no intermediate redirects
+      // Add small delay before redirect to ensure auth state is fully set
+      await new Promise(resolve => setTimeout(resolve, 200));
+      
+      // Direct navigation to role-specific dashboard
       if (expectedRole === 'contractor') {
+        console.log('useAuthForm - Redirecting to contractor dashboard');
         window.location.replace('/contractor');
       } else if (expectedRole === 'tenant') {
+        console.log('useAuthForm - Redirecting to tenant dashboard');
         window.location.replace('/tenant');
       } else {
         // Fallback - determine role and redirect
+        console.log('useAuthForm - No expected role, determining from profile...');
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
@@ -151,6 +140,69 @@ export const useAuthForm = () => {
     }
   };
 
+  // Robust profile fetching with retry logic
+  const fetchProfileWithRetry = async (userId: string, expectedRole: string, maxRetries = 10) => {
+    console.log('useAuthForm - fetchProfileWithRetry starting for user:', userId);
+    
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      console.log(`useAuthForm - Profile fetch attempt ${attempt}/${maxRetries}`);
+      
+      try {
+        // Add progressive delay between attempts
+        if (attempt > 1) {
+          const delay = Math.min(1000 * attempt, 3000); // Max 3 seconds
+          console.log(`useAuthForm - Waiting ${delay}ms before retry...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, role, phone, company_name, created_at, updated_at')
+          .eq('id', userId)
+          .single();
+
+        if (profileError) {
+          console.error(`useAuthForm - Profile fetch attempt ${attempt} failed:`, profileError);
+          
+          // For certain errors, don't retry
+          if (profileError.code === 'PGRST116' && attempt >= 5) {
+            console.error('useAuthForm - Profile not found after multiple attempts');
+            return null;
+          }
+          
+          // Continue to next attempt
+          continue;
+        }
+
+        if (!profile) {
+          console.warn(`useAuthForm - No profile data returned on attempt ${attempt}`);
+          continue;
+        }
+
+        // Validate profile has required fields
+        if (!profile.role) {
+          console.warn(`useAuthForm - Profile missing role field on attempt ${attempt}:`, profile);
+          continue;
+        }
+
+        console.log(`useAuthForm - Profile fetch successful on attempt ${attempt}:`, profile);
+        return profile;
+        
+      } catch (error) {
+        console.error(`useAuthForm - Profile fetch attempt ${attempt} threw exception:`, error);
+        
+        // For network errors, continue retrying
+        if (attempt === maxRetries) {
+          console.error('useAuthForm - All profile fetch attempts failed');
+          return null;
+        }
+      }
+    }
+    
+    console.error('useAuthForm - Profile fetch failed after all retries');
+    return null;
+  };
+
   const handleSignup = async (data: {
     email: string;
     password: string;
@@ -162,7 +214,7 @@ export const useAuthForm = () => {
     setIsSubmitting(true);
     setError('');
     
-    console.log('useAuthForm - Attempting signup for:', data.email, 'with role:', data.role);
+    console.log('useAuthForm - Starting signup for:', data.email, 'with role:', data.role);
     console.log('useAuthForm - Project code:', data.projectCode);
     
     try {

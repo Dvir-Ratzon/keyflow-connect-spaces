@@ -29,7 +29,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const fetchProfile = useCallback(async (userId: string, retryCount = 0) => {
     try {
-      console.log('fetchProfile - Attempting to fetch profile for user:', userId, 'retry:', retryCount);
+      console.log('useAuth - fetchProfile - Attempting to fetch profile for user:', userId, 'retry:', retryCount);
+      
+      // Add small delay on retries to allow DB operations to complete
+      if (retryCount > 0) {
+        await new Promise(resolve => setTimeout(resolve, 500 * retryCount));
+      }
       
       const { data, error } = await supabase
         .from('profiles')
@@ -38,48 +43,53 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .single();
 
       if (error) {
-        console.error('fetchProfile - Error fetching profile:', error);
+        console.error('useAuth - fetchProfile - Error fetching profile:', error);
         
-        // Retry up to 3 times for transient errors
-        if (retryCount < 3 && (error.code === 'PGRST116' || error.message.includes('timeout'))) {
-          console.log('fetchProfile - Retrying profile fetch in 1 second...');
+        // Retry up to 5 times for transient errors
+        if (retryCount < 5 && (error.code === 'PGRST116' || error.message.includes('timeout') || error.message.includes('connection'))) {
+          console.log('useAuth - fetchProfile - Retrying profile fetch in', (retryCount + 1) * 500, 'ms...');
           setTimeout(() => {
             fetchProfile(userId, retryCount + 1);
-          }, 1000);
+          }, (retryCount + 1) * 500);
           return;
+        }
+        
+        // If it's a "not found" error after retries, the profile might not exist yet
+        if (error.code === 'PGRST116') {
+          console.warn('useAuth - fetchProfile - Profile not found for user:', userId);
         }
         
         return;
       }
 
       if (data) {
-        console.log('fetchProfile - Profile loaded successfully:', data);
-        console.log('fetchProfile - Profile role:', data.role);
+        console.log('useAuth - fetchProfile - Profile loaded successfully:', data);
+        console.log('useAuth - fetchProfile - Profile role:', data.role);
         setProfile(data);
       } else {
-        console.warn('fetchProfile - No profile data returned for user:', userId);
+        console.warn('useAuth - fetchProfile - No profile data returned for user:', userId);
       }
     } catch (error) {
-      console.error('fetchProfile - Exception in fetchProfile:', error);
+      console.error('useAuth - fetchProfile - Exception in fetchProfile:', error);
       
       // Retry for network errors
-      if (retryCount < 3) {
-        console.log('fetchProfile - Retrying profile fetch due to exception...');
+      if (retryCount < 5) {
+        console.log('useAuth - fetchProfile - Retrying profile fetch due to exception...');
         setTimeout(() => {
           fetchProfile(userId, retryCount + 1);
-        }, 1000);
+        }, (retryCount + 1) * 500);
       }
     }
   }, []);
 
   const handleTokenExpiry = useCallback(async () => {
-    console.log('Token expired, signing out user');
+    console.log('useAuth - Token expired, signing out user');
     try {
       await supabase.auth.signOut();
       toast.error('תקופת ההתחברות פגה. אנא התחבר מחדש.');
       window.location.href = '/auth';
     } catch (error) {
-      console.error('Error handling token expiry:', error);
+      console.error('useAuth - Error handling token expiry:', error);
       window.location.href = '/auth';
     }
   }, []);
@@ -87,10 +97,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     let refreshTimer: NodeJS.Timeout;
 
+    console.log('useAuth - Setting up auth state listener...');
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('Auth state changed:', event, session?.user?.id);
+        console.log('useAuth - Auth state changed:', event, session?.user?.id);
         
         // Clear any existing refresh timer
         if (refreshTimer) {
@@ -104,6 +116,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           // Check if token is expired
           const now = Math.floor(Date.now() / 1000);
           if (session.expires_at && session.expires_at < now) {
+            console.warn('useAuth - Session is expired');
             handleTokenExpiry();
             return;
           }
@@ -114,24 +127,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             if (refreshTime > 0) {
               refreshTimer = setTimeout(async () => {
                 try {
+                  console.log('useAuth - Refreshing session token...');
                   const { data, error } = await supabase.auth.refreshSession();
                   if (error) {
-                    console.error('Token refresh failed:', error);
+                    console.error('useAuth - Token refresh failed:', error);
                     handleTokenExpiry();
+                  } else {
+                    console.log('useAuth - Token refresh successful');
                   }
                 } catch (error) {
-                  console.error('Token refresh error:', error);
+                  console.error('useAuth - Token refresh error:', error);
                   handleTokenExpiry();
                 }
               }, refreshTime);
             }
           }
 
-          // Wait a bit before fetching profile to ensure user is fully authenticated
+          // Fetch profile with proper sequencing
+          console.log('useAuth - User authenticated, fetching profile...');
+          // Wait a bit to ensure auth state is fully set before fetching profile
           setTimeout(() => {
             fetchProfile(session.user.id);
-          }, 200);
+          }, 100);
         } else {
+          console.log('useAuth - No user session, clearing profile');
           setProfile(null);
         }
         
@@ -141,13 +160,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     );
 
     // Check for existing session
+    console.log('useAuth - Checking for existing session...');
     supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log('Initial session check:', session?.user?.id);
+      console.log('useAuth - Initial session check:', session?.user?.id);
       
       if (session) {
         // Check if session is expired
         const now = Math.floor(Date.now() / 1000);
         if (session.expires_at && session.expires_at < now) {
+          console.warn('useAuth - Initial session is expired');
           handleTokenExpiry();
           return;
         }
@@ -156,6 +177,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
+        console.log('useAuth - Initial session found, fetching profile...');
         fetchProfile(session.user.id);
       }
       setLoading(false);
@@ -170,7 +192,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [fetchProfile, handleTokenExpiry]);
 
-  const cleanupAuthState = () => {
+  const clearAuthState = () => {
+    console.log('useAuth - Clearing auth state from storage...');
     localStorage.removeItem('supabase.auth.token');
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
@@ -181,11 +204,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      cleanupAuthState();
+      console.log('useAuth - signIn - Starting sign in process...');
+      clearAuthState();
+      
       try {
         await supabase.auth.signOut({ scope: 'global' });
       } catch (err) {
-        console.log('Signout error (expected):', err);
+        console.log('useAuth - signIn - Signout error (expected):', err);
       }
 
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -194,11 +219,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       });
 
       if (error) {
-        console.error('Sign in error:', error);
+        console.error('useAuth - signIn - Sign in error:', error);
         throw error;
       }
 
-      console.log('Sign in successful:', data.user?.id);
+      console.log('useAuth - signIn - Sign in successful:', data.user?.id);
 
       // Redirect to dashboard after successful login
       if (data.user) {
@@ -207,7 +232,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       return { error: null };
     } catch (error) {
-      console.error('Sign in failed:', error);
+      console.error('useAuth - signIn - Sign in failed:', error);
       return { error };
     }
   };
@@ -220,9 +245,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     additionalData?: any
   ) => {
     try {
-      cleanupAuthState();
+      console.log('useAuth - signUp - Starting signup process...');
+      clearAuthState();
 
-      console.log('Starting signup for:', email, 'with role:', role, 'additionalData:', additionalData);
+      console.log('useAuth - signUp - Starting signup for:', email, 'with role:', role, 'additionalData:', additionalData);
 
       // Ensure role is properly set in metadata
       const userData = {
@@ -231,7 +257,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         ...additionalData
       };
 
-      console.log('Signup userData:', userData);
+      console.log('useAuth - signUp - Signup userData:', userData);
 
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -243,29 +269,32 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       });
 
       if (error) {
-        console.error('Signup error:', error);
+        console.error('useAuth - signUp - Signup error:', error);
         throw error;
       }
 
-      console.log('Signup successful:', data);
+      console.log('useAuth - signUp - Signup successful:', data);
       return { error: null };
     } catch (error) {
-      console.error('Signup failed:', error);
+      console.error('useAuth - signUp - Signup failed:', error);
       return { error };
     }
   };
 
   const signOut = async () => {
     try {
-      cleanupAuthState();
+      console.log('useAuth - signOut - Starting sign out process...');
+      clearAuthState();
+      
       try {
         await supabase.auth.signOut({ scope: 'global' });
       } catch (err) {
-        console.log('Signout error (expected):', err);
+        console.log('useAuth - signOut - Signout error (expected):', err);
       }
+      
       window.location.href = '/auth';
     } catch (error) {
-      console.error('Error signing out:', error);
+      console.error('useAuth - signOut - Error signing out:', error);
     }
   };
 
