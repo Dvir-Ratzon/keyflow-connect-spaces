@@ -29,7 +29,7 @@ const TenantSidebar = () => {
     }
   };
 
-  // Simplified links - removed "הפרויקטים שלי" as tenants are tied to one project
+  // Updated links to use proper /tenant/* structure
   const links = [
     {
       label: "דף הבית",

@@ -37,41 +37,58 @@ const AppRoutes = () => {
     );
   }
 
-  // Not authenticated - show auth pages
+  // Not authenticated - show public routes
   if (!user) {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
-        <Route path="/signup-contractor" element={<ContractorSignup />} />
         <Route path="/login-contractor" element={<ContractorLogin />} />
+        <Route path="/signup-contractor" element={<ContractorSignup />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/" element={<Navigate to="/auth" replace />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
   }
 
-  // Authenticated - show dashboards based on role
-  const getDefaultRedirect = () => {
-    switch (profile?.role) {
-      case 'contractor':
-        return '/contractor';
-      case 'tenant':
-        return '/tenant';
-      case 'admin':
-        return '/admin';
-      default:
-        return '/tenant';
-    }
-  };
-
+  // Authenticated - show role-based protected routes
   return (
     <Routes>
-      <Route path="/contractor/*" element={<ContractorDashboard />} />
-      <Route path="/tenant/*" element={<TenantDashboard />} />
-      <Route path="/admin/*" element={<AdminDashboard />} />
+      {/* Tenant Protected Routes */}
+      {profile?.role === 'tenant' && (
+        <Route path="/tenant/*" element={<TenantDashboard />} />
+      )}
+      
+      {/* Contractor Protected Routes */}
+      {profile?.role === 'contractor' && (
+        <Route path="/contractor/*" element={<ContractorDashboard />} />
+      )}
+      
+      {/* Admin Protected Routes */}
+      {profile?.role === 'admin' && (
+        <Route path="/admin/*" element={<AdminDashboard />} />
+      )}
+      
+      {/* Shared authenticated routes */}
       <Route path="/change-password" element={<ChangePassword />} />
-      <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
-      <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
+      
+      {/* Role-based default redirects */}
+      <Route path="/" element={
+        <Navigate to={
+          profile?.role === 'contractor' ? '/contractor' :
+          profile?.role === 'admin' ? '/admin' :
+          '/tenant'
+        } replace />
+      } />
+      
+      {/* Catch-all redirect to appropriate dashboard */}
+      <Route path="*" element={
+        <Navigate to={
+          profile?.role === 'contractor' ? '/contractor' :
+          profile?.role === 'admin' ? '/admin' :
+          '/tenant'
+        } replace />
+      } />
     </Routes>
   );
 };

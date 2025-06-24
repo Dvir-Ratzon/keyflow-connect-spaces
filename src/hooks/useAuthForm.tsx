@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
@@ -75,13 +74,13 @@ export const useAuthForm = () => {
       console.log('useAuthForm - Login successful');
       toast.success('התחברת בהצלחה!');
       
-      // Fixed: Proper role-based redirects
+      // Role-based redirects - contractors to /contractor, tenants to /tenant
       if (expectedRole === 'contractor') {
         window.location.href = '/contractor';
       } else if (expectedRole === 'tenant') {
         window.location.href = '/tenant';
       } else {
-        // Default redirect based on actual role
+        // Default redirect based on actual role when no expected role specified
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
@@ -90,6 +89,8 @@ export const useAuthForm = () => {
         
         if (profile?.role === 'contractor') {
           window.location.href = '/contractor';
+        } else if (profile?.role === 'admin') {
+          window.location.href = '/admin';
         } else {
           window.location.href = '/tenant';
         }
