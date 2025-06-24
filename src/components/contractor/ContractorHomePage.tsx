@@ -90,21 +90,16 @@ const ContractorHomePage = () => {
         <div className="bg-white rounded-lg p-6 shadow-sm">
           <label className="block text-lg font-semibold text-gray-900 mb-3 text-right">
             בחר פרויקט לעבודה
-          </label>
-          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-            <SelectTrigger className="w-full h-12 px-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-right">
-              <div className="flex items-center justify-end w-full gap-3">
-                <Building2 className="h-5 w-5 text-gray-500" />
-                <SelectValue className="text-right w-full" />
-              </div>
+          </label>          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+            <SelectTrigger className="w-full h-12 px-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+              <Building2 className="h-5 w-5 text-gray-500 ml-2" />
+              <SelectValue />
             </SelectTrigger>
-            <SelectContent className="text-right">
+            <SelectContent>
               {mockProjects.map((project) => (
-                <SelectItem key={project.id} value={project.id} className="text-right flex flex-row-reverse justify-start">
-                  <div className="text-right w-full">
-                    <div className="font-medium text-base">
-                      {project.name} – {project.address} – {project.tenantCount} דיירים
-                    </div>
+                <SelectItem key={project.id} value={project.id}>
+                  <div className="font-medium text-base">
+                    {project.name} – {project.address} – {project.tenantCount} דיירים
                   </div>
                 </SelectItem>
               ))}
