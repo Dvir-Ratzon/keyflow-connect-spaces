@@ -64,19 +64,23 @@ const RootHandler = () => {
 };
 
 const AppRoutes = () => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, session, isPasswordRecovery } = useAuth();
   const location = useLocation();
 
   // Check if we're in a password recovery flow (from Supabase redirect)
-  const isPasswordRecovery = location.hash.includes('type=recovery') ||
+  const isPasswordRecoveryFlow = isPasswordRecovery ||
+    location.hash.includes('type=recovery') ||
     location.search.includes('type=recovery') ||
     location.hash.includes('access_token') ||
-    location.search.includes('access_token');
+    location.search.includes('access_token') ||
+    (session && session.user && session.user.recovery_sent_at);
 
-  console.log('AppRoutes - Password recovery detected:', isPasswordRecovery);
+  console.log('AppRoutes - Password recovery detected:', isPasswordRecoveryFlow);
+  console.log('AppRoutes - Auth isPasswordRecovery:', isPasswordRecovery);
   console.log('AppRoutes - Current path:', location.pathname);
   console.log('AppRoutes - Hash:', location.hash);
   console.log('AppRoutes - Search:', location.search);
+  console.log('AppRoutes - Session recovery_sent_at:', session?.user?.recovery_sent_at);
 
   if (loading) {
     return (
@@ -85,9 +89,8 @@ const AppRoutes = () => {
       </div>
     );
   }
-
   // If we detect password recovery tokens, always show reset password page regardless of auth state
-  if (isPasswordRecovery) {
+  if (isPasswordRecoveryFlow) {
     console.log('Password recovery flow detected, forcing reset-password route');
     return (
       <Routes>
