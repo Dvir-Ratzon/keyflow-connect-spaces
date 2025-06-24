@@ -39,13 +39,14 @@ const AppRoutes = () => {
 
   // Not authenticated - show auth pages
   if (!user) {
-    return (<Routes>
-      <Route path="/auth" element={<Auth />} />
-      <Route path="/signup-contractor" element={<ContractorSignup />} />
-      <Route path="/login-contractor" element={<ContractorLogin />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="*" element={<Navigate to="/auth" replace />} />
-    </Routes>
+    return (
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/signup-contractor" element={<ContractorSignup />} />
+        <Route path="/login-contractor" element={<ContractorLogin />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+      </Routes>
     );
   }
 

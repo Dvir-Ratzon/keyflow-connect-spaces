@@ -17,12 +17,12 @@ const ContractorDashboard = () => {
       <div className="md:pr-64">
         <main className="p-4 md:p-8">
           <Routes>
-            <Route path="/" element={<ContractorHomePage />} />
-            <Route path="/projects" element={<ContractorProjectsPage />} />
-            <Route path="/tenants" element={<ContractorTenantsPage />} />
-            <Route path="/service-requests" element={<ContractorServiceRequestsPage />} />
-            <Route path="/announcements" element={<ContractorAnnouncementsPage />} />
-            <Route path="/settings" element={<ContractorSettingsPage />} />
+            <Route index element={<ContractorHomePage />} />
+            <Route path="projects" element={<ContractorProjectsPage />} />
+            <Route path="tenants" element={<ContractorTenantsPage />} />
+            <Route path="service-requests" element={<ContractorServiceRequestsPage />} />
+            <Route path="announcements" element={<ContractorAnnouncementsPage />} />
+            <Route path="settings" element={<ContractorSettingsPage />} />
             {/* Catch-all route for 404 within contractor dashboard */}
             <Route path="*" element={
               <div className="text-center py-12" dir="rtl">
