@@ -37,11 +37,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('useAuth - Auth state changed:', event, session?.user?.id);
-        
+
         if (refreshTimer) {
           clearTimeout(refreshTimer);
         }
-        
+
         updateAuthState(session);
 
         if (session?.user) {
@@ -52,7 +52,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
           }
 
-          refreshTimer = setupTokenRefresh(session);          console.log('useAuth - User authenticated, fetching profile...');
+          refreshTimer = setupTokenRefresh(session); console.log('useAuth - User authenticated, fetching profile...');
           setTimeout(async () => {
             const profileData = await fetchProfile(session.user.id);
             if (profileData) {
@@ -80,7 +80,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     console.log('useAuth - Checking for existing session...');
     supabase.auth.getSession().then(({ data: { session } }) => {
       console.log('useAuth - Initial session check:', session?.user?.id);
-      
+
       if (session) {
         const now = Math.floor(Date.now() / 1000);
         if (session.expires_at && session.expires_at < now) {
@@ -89,7 +89,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
       }
-      
+
       updateAuthState(session);
       if (session?.user) {
         console.log('useAuth - Initial session found, fetching profile...');
