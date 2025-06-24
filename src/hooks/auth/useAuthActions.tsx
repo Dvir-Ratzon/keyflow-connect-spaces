@@ -1,0 +1,106 @@
+
+import { useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useTokenManager } from './useTokenManager';
+
+export const useAuthActions = () => {
+  const { clearAuthStorage } = useTokenManager();
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    try {
+      console.log('useAuthActions - signIn - Starting sign in process...');
+      clearAuthStorage();
+      
+      try {
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (err) {
+        console.log('useAuthActions - signIn - Signout error (expected):', err);
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        console.error('useAuthActions - signIn - Sign in error:', error);
+        throw error;
+      }
+
+      console.log('useAuthActions - signIn - Sign in successful:', data.user?.id);
+
+      if (data.user) {
+        window.location.href = '/';
+      }
+
+      return { error: null };
+    } catch (error) {
+      console.error('useAuthActions - signIn - Sign in failed:', error);
+      return { error };
+    }
+  }, [clearAuthStorage]);
+
+  const signUp = useCallback(async (
+    email: string,
+    password: string,
+    fullName: string,
+    role: 'contractor' | 'tenant',
+    additionalData?: any
+  ) => {
+    try {
+      console.log('useAuthActions - signUp - Starting signup process...');
+      clearAuthStorage();
+
+      const userData = {
+        full_name: fullName,
+        role: role,
+        ...additionalData
+      };
+
+      console.log('useAuthActions - signUp - Signup userData:', userData);
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: userData
+        }
+      });
+
+      if (error) {
+        console.error('useAuthActions - signUp - Signup error:', error);
+        throw error;
+      }
+
+      console.log('useAuthActions - signUp - Signup successful:', data);
+      return { error: null };
+    } catch (error) {
+      console.error('useAuthActions - signUp - Signup failed:', error);
+      return { error };
+    }
+  }, [clearAuthStorage]);
+
+  const signOut = useCallback(async () => {
+    try {
+      console.log('useAuthActions - signOut - Starting sign out process...');
+      clearAuthStorage();
+      
+      try {
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (err) {
+        console.log('useAuthActions - signOut - Signout error (expected):', err);
+      }
+      
+      window.location.href = '/auth';
+    } catch (error) {
+      console.error('useAuthActions - signOut - Error signing out:', error);
+    }
+  }, [clearAuthStorage]);
+
+  return {
+    signIn,
+    signUp,
+    signOut,
+  };
+};
