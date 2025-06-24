@@ -9,6 +9,7 @@ import Auth from '@/pages/Auth';
 import ContractorLogin from '@/pages/ContractorLogin';
 import ContractorSignup from '@/pages/ContractorSignup';
 import NotFound from '@/pages/NotFound';
+import ChangePassword from '@/pages/ChangePassword';
 
 // Dashboards
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
@@ -66,6 +67,7 @@ const AppRoutes = () => {
       <Route path="/contractor/*" element={<ContractorDashboard />} />
       <Route path="/tenant/*" element={<TenantDashboard />} />
       <Route path="/admin/*" element={<AdminDashboard />} />
+      <Route path="/change-password" element={<ChangePassword />} />
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>

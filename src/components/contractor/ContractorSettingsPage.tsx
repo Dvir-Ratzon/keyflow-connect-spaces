@@ -1,13 +1,14 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, User, Building2, Bell, LogOut } from 'lucide-react';
+import { Settings, User, Building2, Bell, LogOut, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -233,8 +234,11 @@ const ContractorSettingsPage = () => {
                 <h4 className="font-medium">שינוי סיסמה</h4>
                 <p className="text-sm text-gray-500">עדכן את סיסמת החשבון שלך</p>
               </div>
-              <Button variant="outline" disabled>
-                בקרוב
+              <Button variant="outline" asChild>
+                <Link to="/change-password">
+                  <Lock className="ml-2 h-4 w-4" />
+                  שנה סיסמה
+                </Link>
               </Button>
             </div>
             <Separator />
