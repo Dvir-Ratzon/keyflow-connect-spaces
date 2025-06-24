@@ -17,7 +17,7 @@ import { Link } from "react-router-dom";
 const TenantHomePage = () => {
   const { profile } = useAuth();
   const [showCreateRequest, setShowCreateRequest] = useState(false);
-  
+
   // טעינת פרטי הפרויקט של הדייר
   const { data: tenantProject, isLoading: loadingProject } = useQuery({
     queryKey: ["tenant-project", profile?.id],
@@ -49,7 +49,7 @@ const TenantHomePage = () => {
         console.error("Error fetching tenant project:", error);
         return null;
       }
-      
+
       return data;
     },
     enabled: !!profile?.id,
@@ -128,8 +128,7 @@ const TenantHomePage = () => {
       day: "numeric"
     }).format(date);
   };
-
-  if (loadingProject) {
+  if (loadingProject || !profile) {
     return (
       <Layout title="דף הבית">
         <div className="flex justify-center items-center h-40">
@@ -247,16 +246,16 @@ const TenantHomePage = () => {
                     </p>
                   )}
                 </div>
-                
+
                 <Separator />
-                
+
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 text-right">
                     <User className="h-5 w-5 text-gray-400" />
                     <span className="font-medium text-gray-700">קבלן:</span>
                     <span className="text-gray-900">{tenantProject.project?.contractor?.full_name}</span>
                   </div>
-                  
+
                   {tenantProject.project?.contractor?.phone && (
                     <div className="flex items-center gap-3 text-right">
                       <Phone className="h-5 w-5 text-gray-400" />
@@ -264,7 +263,7 @@ const TenantHomePage = () => {
                       <span dir="ltr" className="text-gray-900">{tenantProject.project?.contractor.phone}</span>
                     </div>
                   )}
-                  
+
                   <div className="flex items-center gap-3 text-right">
                     <Calendar className="h-5 w-5 text-gray-400" />
                     <span className="font-medium text-gray-700">הצטרפת:</span>
@@ -283,21 +282,21 @@ const TenantHomePage = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button 
+                <Button
                   onClick={() => setShowCreateRequest(true)}
                   className="w-full h-12 text-lg font-medium bg-blue-600 hover:bg-blue-700"
                 >
                   <Plus className="h-5 w-5 ml-2" />
                   פנייה חדשה
                 </Button>
-                
+
                 <Link to="/tenant/announcements" className="block">
                   <Button variant="outline" className="w-full h-12 text-lg">
                     <MessageSquare className="h-5 w-5 ml-2" />
                     כל ההודעות
                   </Button>
                 </Link>
-                
+
                 <Link to="/tenant/service-requests" className="block">
                   <Button variant="outline" className="w-full h-12 text-lg">
                     <FileText className="h-5 w-5 ml-2" />
@@ -320,7 +319,7 @@ const TenantHomePage = () => {
                   <div className="text-center py-12">
                     <Wrench className="h-16 w-16 mx-auto text-gray-300 mb-4" />
                     <p className="text-gray-500 text-lg mb-4">אין פניות שירות עדיין</p>
-                    <Button 
+                    <Button
                       onClick={() => setShowCreateRequest(true)}
                       variant="outline"
                       className="bg-blue-50 hover:bg-blue-100 border-blue-200"

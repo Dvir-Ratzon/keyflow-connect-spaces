@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 
 const resetPasswordSchema = z.object({
   newPassword: z.string().min(6, 'הסיסמה החדשה חייבת להכיל לפחות 6 תווים'),
@@ -25,6 +26,7 @@ type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;
 
 const ResetPassword = () => {
   const navigate = useNavigate();
+  const { profile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -39,7 +41,6 @@ const ResetPassword = () => {
   } = useForm<ResetPasswordForm>({
     resolver: zodResolver(resetPasswordSchema),
   });
-
   useEffect(() => {
     // Check if we have a valid reset token in the URL hash
     const checkToken = async () => {
@@ -62,7 +63,7 @@ const ResetPassword = () => {
             setTokenValid(false);
             toast.error('קישור איפוס הסיסמה אינו תקין או פג תוקפו');
           } else {
-            console.log('Recovery session set:', data);
+            console.log('Recovery session set successfully:', data);
             setTokenValid(true);
           }
         } catch (error) {
@@ -95,13 +96,11 @@ const ResetPassword = () => {
         console.error('Password update error:', error);
         toast.error('שגיאה בעדכון הסיסמה: ' + error.message);
         return;
-      }
-
-      toast.success('הסיסמה עודכנה בהצלחה!');
+      } toast.success('הסיסמה עודכנה בהצלחה!');
       setSuccess(true);
       reset();
-      
-      // Sign out user after successful password change
+
+      // Sign out user after successful password change and navigate to login
       setTimeout(async () => {
         await supabase.auth.signOut();
         navigate('/auth');
@@ -179,9 +178,7 @@ const ResetPassword = () => {
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
           <p className="text-gray-600">הזן סיסמה חדשה לחשבון שלך</p>
-        </div>
-
-        <Card className="shadow-xl border-0 bg-white">
+        </div>        <Card className="shadow-xl border-0 bg-white">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="h-5 w-5" />
@@ -189,6 +186,11 @@ const ResetPassword = () => {
             </CardTitle>
             <CardDescription>
               הזן את הסיסמה החדשה שלך
+              {profile && (
+                <span className="block mt-2 text-green-600">
+                  ✓ מחובר כ{profile.role === 'contractor' ? 'קבלן' : 'דייר'}: {profile.full_name || profile.email}
+                </span>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -253,12 +255,16 @@ const ResetPassword = () => {
                 {errors.confirmPassword && (
                   <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>
                 )}
-              </div>
-
-              {/* Security Notice */}
+              </div>              {/* Security Notice */}
               <Alert>
                 <AlertDescription>
                   <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תתנתק אוטומטית מהמערכת ותועבר לעמוד ההתחברות.
+                  {profile && (
+                    <span className="block mt-2">
+                      אתה מחובר כ{profile.role === 'contractor' ? 'קבלן' : 'דייר'} -
+                      {profile.full_name && ` ${profile.full_name}`}
+                    </span>
+                  )}
                 </AlertDescription>
               </Alert>
 
