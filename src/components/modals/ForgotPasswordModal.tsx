@@ -31,7 +31,7 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
     
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${window.location.origin}/`,
       });
 
       if (error) {
@@ -76,7 +76,7 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
           </DialogTitle>
           <DialogDescription>
             {success 
-              ? 'אימייל עם קישור לאיפוס סיסמה נשלח לכתובת שלך'
+              ? 'נשלח קישור לאיפוס סיסמה לכתובת המייל שלך'
               : 'הזן את כתובת האימייל שלך ונשלח לך קישור לאיפוס הסיסמה'
             }
           </DialogDescription>
@@ -86,7 +86,9 @@ export const ForgotPasswordModal = ({ open, onOpenChange }: ForgotPasswordModalP
           <div className="space-y-4">
             <Alert>
               <AlertDescription className="text-right">
-                <strong>שלב הבא:</strong> בדוק את תיבת הדואר שלך (כולל תיקיית ספאם) ולחץ על הקישור לאיפוס הסיסמה.
+                נשלח קישור לאיפוס סיסמה לכתובת המייל שלך. הקישור יכניס אותך ישירות לחשבון שלך כדי שתוכל לשנות את הסיסמה בהגדרות. 
+                <br /><br />
+                <strong>שלב הבא:</strong> בדוק את תיבת הדואר שלך (כולל תיקיית ספאם) ולחץ על הקישור.
               </AlertDescription>
             </Alert>
             <Button onClick={handleClose} className="w-full">

@@ -26,7 +26,7 @@ type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 
 const ChangePassword = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -78,7 +78,7 @@ const ChangePassword = () => {
       
       // Navigate back to settings after successful change
       setTimeout(() => {
-        navigate('/contractor/settings');
+        handleGoBack();
       }, 1500);
 
     } catch (error) {
@@ -90,7 +90,21 @@ const ChangePassword = () => {
   };
 
   const handleGoBack = () => {
-    navigate('/contractor/settings');
+    // Navigate back based on user role
+    switch (profile?.role) {
+      case 'contractor':
+        navigate('/contractor/settings');
+        break;
+      case 'tenant':
+        navigate('/tenant/settings');
+        break;
+      case 'admin':
+        navigate('/admin/settings');
+        break;
+      default:
+        navigate('/');
+        break;
+    }
   };
 
   return (

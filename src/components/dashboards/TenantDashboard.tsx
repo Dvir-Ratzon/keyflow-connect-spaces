@@ -4,6 +4,7 @@ import TenantHomePage from '@/components/tenant/TenantHomePage';
 import TenantServiceRequestsPage from '@/components/tenant/TenantServiceRequestsPage';
 import TenantAnnouncementsPage from '@/components/tenant/TenantAnnouncementsPage';
 import TenantProfilePage from '@/components/tenant/TenantProfilePage';
+import TenantSettingsPage from '@/components/tenant/TenantSettingsPage';
 
 const TenantDashboard = () => {
   return (
@@ -12,6 +13,7 @@ const TenantDashboard = () => {
       <Route path="/service-requests" element={<TenantServiceRequestsPage />} />
       <Route path="/announcements" element={<TenantAnnouncementsPage />} />
       <Route path="/profile" element={<TenantProfilePage />} />
+      <Route path="/settings" element={<TenantSettingsPage />} />
     </Routes>
   );
 };
