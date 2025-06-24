@@ -12,7 +12,6 @@ import ResetPassword from '@/pages/ResetPassword';
 import ContractorDashboard from '@/components/dashboards/ContractorDashboard';
 import TenantDashboard from '@/components/dashboards/TenantDashboard';
 import AdminDashboard from '@/components/dashboards/AdminDashboard';
-import { SyncCodesPage } from '@/components/pages/SyncCodesPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -71,14 +70,6 @@ const AppRoutes = () => {
       {profile?.role === 'tenant' && <Route path="/tenant/*" element={<TenantDashboard />} />}
       {profile?.role === 'admin' && <Route path="/admin/*" element={<AdminDashboard />} />}
       {!profile?.role && <Route path="/tenant/*" element={<TenantDashboard />} />}
-      
-      <Route path="/admin/sync-codes" element={
-        profile?.role === 'admin' || profile?.role === 'contractor' ? (
-          <SyncCodesPage />
-        ) : (
-          <Navigate to="/" replace />
-        )
-      } />
       
       <Route path="/auth" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="/signup-contractor" element={<Navigate to={getDefaultRedirect()} replace />} />

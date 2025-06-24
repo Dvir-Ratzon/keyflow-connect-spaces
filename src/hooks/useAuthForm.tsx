@@ -18,6 +18,17 @@ interface SignupData {
   unitNumber?: string;
 }
 
+interface ProjectCodeValidationResult {
+  project_id: string;
+  code: string;
+  project: {
+    id: string;
+    name: string;
+    address: string;
+    contractor_id: string;
+  };
+}
+
 export const useAuthForm = () => {
   const { signIn } = useAuth();
   const [error, setError] = useState('');
@@ -46,7 +57,7 @@ export const useAuthForm = () => {
     }
   };
 
-  const validateProjectCode = async (projectCode: string) => {
+  const validateProjectCode = async (projectCode: string): Promise<ProjectCodeValidationResult> => {
     console.log('Validating project code:', projectCode);
     
     const { data: codeData, error: codeError } = await supabase
@@ -67,13 +78,13 @@ export const useAuthForm = () => {
         throw new Error('קוד פרויקט פג תוקף');
       }
       
-      return codeData;
+      return codeData as ProjectCodeValidationResult;
     }
 
     const { data: projectFromAccessCode, error: projectAccessError } = await supabase
       .from('projects')
       .select('id, name, address, contractor_id')
-      .eq('access_code', projectCode.trim().toUpperCase())
+      .eq('project_code', projectCode.trim().toUpperCase())
       .maybeSingle();
       
     if (!projectFromAccessCode) {
@@ -125,7 +136,7 @@ export const useAuthForm = () => {
 
       console.log('Starting signup process for:', data.email, 'role:', data.role);
 
-      let projectData = null;
+      let projectData: ProjectCodeValidationResult | null = null;
       
       if (data.role === 'tenant' && data.projectCode?.trim()) {
         try {
