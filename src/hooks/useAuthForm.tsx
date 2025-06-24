@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
@@ -18,7 +19,7 @@ export const useAuthForm = () => {
     console.log('useAuthForm - Expected role:', expectedRole);
     
     try {
-      // First authenticate with Supabase
+      // First, validate credentials WITHOUT triggering auth state change
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,
@@ -37,7 +38,7 @@ export const useAuthForm = () => {
         return { error: authError };
       }
 
-      // If expectedRole is provided, validate user role
+      // If expectedRole is provided, validate user role BEFORE any state updates
       if (expectedRole && authData.user) {
         console.log('useAuthForm - Validating role for user:', authData.user.id);
         
@@ -49,6 +50,7 @@ export const useAuthForm = () => {
 
         if (profileError) {
           console.error('useAuthForm - Error fetching profile:', profileError);
+          // Sign out immediately to prevent flash
           await supabase.auth.signOut();
           setError('שגיאה בטעינת פרטי המשתמש. אנא נסה שוב.');
           return { error: profileError };
@@ -56,6 +58,7 @@ export const useAuthForm = () => {
 
         if (profile.role !== expectedRole) {
           console.log('useAuthForm - Role mismatch. Expected:', expectedRole, 'Got:', profile.role);
+          // Sign out immediately to prevent flash
           await supabase.auth.signOut();
           
           if (expectedRole === 'tenant') {
@@ -72,7 +75,7 @@ export const useAuthForm = () => {
       console.log('useAuthForm - Login successful');
       toast.success('התחברת בהצלחה!');
       
-      // Redirect to appropriate dashboard
+      // Only redirect after successful role validation
       if (expectedRole === 'contractor') {
         window.location.href = '/contractor';
       } else if (expectedRole === 'tenant') {
@@ -84,6 +87,8 @@ export const useAuthForm = () => {
       return { error: null };
     } catch (err) {
       console.error('useAuthForm - Login exception:', err);
+      // Ensure user is signed out on any error
+      await supabase.auth.signOut();
       setError('שגיאה בהתחברות. אנא נסה שוב.');
       return { error: err };
     } finally {

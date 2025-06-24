@@ -45,15 +45,15 @@ const ContractorProjectsPage = () => {
           
         if (projectsError) {
           console.error('Error fetching projects:', projectsError);
-          if (projectsError.code === 'PGRST116') {
-            throw new Error('שגיאת הרשאות: אין גישה לנתוני הפרויקטים');
-          } else {
-            throw new Error(`שגיאה בטעינת הפרויקטים: ${projectsError.message || 'שגיאה לא ידועה'}`);
-          }
+          throw new Error(`שגיאה בטעינת הפרויקטים: ${projectsError.message || 'שגיאה לא ידועה'}`);
+        }
+        
+        if (!projects || projects.length === 0) {
+          return [];
         }
         
         const projectsWithCodes = await Promise.all(
-          (projects || []).map(async (project): Promise<ProjectWithCode> => {
+          projects.map(async (project): Promise<ProjectWithCode> => {
             try {
               const { data: codes, error: codesError } = await supabase
                 .from("project_codes")
@@ -92,12 +92,8 @@ const ContractorProjectsPage = () => {
       }
     },
     enabled: !!profile?.id && profile.role === 'contractor',
-    retry: (failureCount, error: any) => {
-      if (error?.message?.includes('הרשאות')) {
-        return false;
-      }
-      return failureCount < 2;
-    },
+    retry: 1,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const handleGenerateCode = (project: Project) => {
@@ -144,8 +140,8 @@ const ContractorProjectsPage = () => {
     }
   };
 
-  // Loading skeleton
-  if (isLoading) {
+  // Show loading only when actually loading and profile exists
+  if (isLoading && profile?.id) {
     return (
       <div className="space-y-6" dir="rtl">
         <div className="flex items-center justify-between">
@@ -157,7 +153,7 @@ const ContractorProjectsPage = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 3 }).map((_, index) => (
             <ProjectCardSkeleton key={index} />
           ))}
         </div>
