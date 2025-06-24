@@ -85,17 +85,7 @@ export function CreateProjectCodeDialog({ isOpen, onClose, project }: CreateProj
         return;
       }
       
-      // עדכון הקוד בטבלת projects גם כן
-      const { error: updateError } = await supabase
-        .from("projects")
-        .update({ access_code: code.trim().toUpperCase() })
-        .eq("id", project.id);
-        
-      if (updateError) {
-        console.error("Error updating project access_code:", updateError);
-      }
-      
-      // רענון הנתונים בממשק
+      // רענון הנתונים בממשק - REMOVED: access_code update to projects table
       queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
       queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
       

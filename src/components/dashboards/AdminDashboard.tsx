@@ -256,7 +256,6 @@ const AdminDashboard = () => {
                         <TableHead className="text-right">שם הפרויקט</TableHead>
                         <TableHead className="text-right">קבלן</TableHead>
                         <TableHead className="text-right">כתובת</TableHead>
-                        <TableHead className="text-right">קוד גישה</TableHead>
                         <TableHead className="text-right">סטטוס</TableHead>
                         <TableHead className="text-right">תאריך יצירה</TableHead>
                       </TableRow>
@@ -269,7 +268,6 @@ const AdminDashboard = () => {
                             <TableCell className="font-medium">{project.name}</TableCell>
                             <TableCell>{getUserName(project.contractor_id)}</TableCell>
                             <TableCell>{project.address}</TableCell>
-                            <TableCell className="font-mono">{project.access_code}</TableCell>
                             <TableCell>
                               <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                             </TableCell>

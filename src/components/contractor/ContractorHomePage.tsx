@@ -15,7 +15,7 @@ import RecentActivity from './dashboard/RecentActivity';
 // Dialogs
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 
-// Use the actual database type for projects
+// Use the actual database type for projects - UPDATED: removed access_code
 interface Project {
   id: string;
   name: string;
@@ -23,7 +23,6 @@ interface Project {
   created_at: string;
   status: 'planning' | 'active' | 'completed' | 'paused';
   contractor_id: string;
-  access_code: string;
   description: string | null;
   end_date: string | null;
   project_code: string | null;
