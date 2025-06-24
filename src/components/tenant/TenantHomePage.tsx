@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,14 +12,13 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
 import { Link } from "react-router-dom";
+import { getStatusInfo, formatDate } from "@/lib/serviceRequestUtils";
 
 const TenantHomePage = () => {
   const { profile } = useAuth();
   const [showCreateRequest, setShowCreateRequest] = useState(false);
   
   console.log('TenantHomePage - Current profile:', profile);
-  console.log('TenantHomePage - Profile ID:', profile?.id);
-  console.log('TenantHomePage - Profile role:', profile?.role);
   
   // טעינת פרטי הפרויקט של הדייר
   const { data: tenantProject, isLoading: loadingProject, error: projectError } = useQuery({
@@ -58,7 +56,6 @@ const TenantHomePage = () => {
 
       if (error) {
         console.error("Error fetching tenant project:", error);
-        // If no single record found, try to get the first available
         if (error.code === 'PGRST116') {
           console.log('TenantHomePage - No single record found, trying to get first available');
           
@@ -82,8 +79,6 @@ const TenantHomePage = () => {
             `)
             .eq("tenant_id", profile.id)
             .limit(1);
-
-          console.log('TenantHomePage - Multiple query result:', { multipleData, multipleError });
           
           if (multipleError) {
             throw multipleError;
@@ -99,20 +94,12 @@ const TenantHomePage = () => {
     enabled: !!profile?.id,
   });
 
-  console.log('TenantHomePage - Final tenantProject:', tenantProject);
-  console.log('TenantHomePage - Loading state:', loadingProject);
-  console.log('TenantHomePage - Error state:', projectError);
-
-  // טעינת הודעות אחרונות
   const { data: recentAnnouncements } = useQuery({
     queryKey: ["recent-announcements", tenantProject?.project?.id],
     queryFn: async () => {
       if (!tenantProject?.project?.id) {
-        console.log('TenantHomePage - No project ID for announcements');
         return [];
       }
-
-      console.log('TenantHomePage - Fetching announcements for project:', tenantProject.project.id);
 
       const { data, error } = await supabase
         .from("announcements")
@@ -134,22 +121,17 @@ const TenantHomePage = () => {
         throw error;
       }
       
-      console.log('TenantHomePage - Announcements:', data);
       return data || [];
     },
     enabled: !!tenantProject?.project?.id,
   });
 
-  // טעינת פניות שירות אחרונות
   const { data: recentRequests } = useQuery({
     queryKey: ["recent-service-requests", profile?.id],
     queryFn: async () => {
       if (!profile?.id) {
-        console.log('TenantHomePage - No profile ID for service requests');
         return [];
       }
-
-      console.log('TenantHomePage - Fetching service requests for tenant:', profile.id);
 
       const { data, error } = await supabase
         .from("service_requests")
@@ -169,36 +151,12 @@ const TenantHomePage = () => {
         throw error;
       }
       
-      console.log('TenantHomePage - Service requests:', data);
       return data || [];
     },
     enabled: !!profile?.id,
   });
 
-  const getStatusInfo = (status: string) => {
-    switch (status) {
-      case "pending":
-        return { label: "ממתין", color: "bg-yellow-100 text-yellow-800" };
-      case "in_progress":
-        return { label: "בטיפול", color: "bg-blue-100 text-blue-800" };
-      case "completed":
-        return { label: "הושלם", color: "bg-green-100 text-green-800" };
-      default:
-        return { label: status, color: "bg-gray-100 text-gray-800" };
-    }
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("he-IL", {
-      year: "numeric",
-      month: "short",
-      day: "numeric"
-    }).format(date);
-  };
-
   if (loadingProject) {
-    console.log('TenantHomePage - Showing loading spinner');
     return (
       <Layout title="דף הבית">
         <div className="flex justify-center items-center h-40">
@@ -208,9 +166,7 @@ const TenantHomePage = () => {
     );
   }
 
-  // Show error state if there was an error fetching project data
   if (projectError) {
-    console.log('TenantHomePage - Showing error state:', projectError);
     return (
       <Layout title="דף הבית">
         <div className="container max-w-4xl mx-auto p-4" dir="rtl">
@@ -232,7 +188,6 @@ const TenantHomePage = () => {
   }
 
   if (!tenantProject) {
-    console.log('TenantHomePage - No tenant project found, showing no project state');
     return (
       <Layout title="דף הבית">
         <div className="container max-w-4xl mx-auto p-4" dir="rtl">
@@ -258,7 +213,6 @@ const TenantHomePage = () => {
     );
   }
 
-  // Create a properly formatted project array for the dialog
   const projectsForDialog = tenantProject?.project ? [{
     id: tenantProject.project.id,
     name: tenantProject.project.name,
@@ -273,8 +227,6 @@ const TenantHomePage = () => {
     end_date: null,
     status: 'active' as const
   }] : [];
-
-  console.log('TenantHomePage - Rendering main dashboard with project:', tenantProject.project?.name);
 
   return (
     <Layout title="דף הבית">
@@ -292,7 +244,7 @@ const TenantHomePage = () => {
 
           {/* רשת הכרטיסים הראשית */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            {/* הודעות אחרונות - שמאל עליון */}
+            {/* הודעות אחרונות */}
             <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-right text-xl">
@@ -332,7 +284,7 @@ const TenantHomePage = () => {
               </CardContent>
             </Card>
 
-            {/* פרטי הפרויקט - ימין עליון */}
+            {/* פרטי הפרויקט */}
             <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-right text-xl">
@@ -377,7 +329,7 @@ const TenantHomePage = () => {
               </CardContent>
             </Card>
 
-            {/* פעולות מהירות - שמאל תחתון */}
+            {/* פעולות מהירות */}
             <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-right text-xl">
@@ -410,7 +362,7 @@ const TenantHomePage = () => {
               </CardContent>
             </Card>
 
-            {/* פניות שירות אחרונות - ימין תחתון */}
+            {/* פניות שירות אחרונות */}
             <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-right text-xl">
@@ -465,7 +417,6 @@ const TenantHomePage = () => {
           </div>
         </div>
 
-        {/* דיאלוג יצירת פנייה */}
         <CreateServiceRequestDialog
           open={showCreateRequest}
           onOpenChange={setShowCreateRequest}
