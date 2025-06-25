@@ -1,13 +1,13 @@
 
 import { Card, CardContent } from '@/components/ui/card';
-import { Users, CheckCircle, Clock, FileText } from 'lucide-react';
+import { Users, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 
 interface StatsCardsProps {
   stats: {
     activeTenantsCount: number;
     completedRequestsCount: number;
     pendingRequestsCount: number;
-    totalRequestsCount: number;
+    highPriorityRequestsCount: number;
   };
 }
 
@@ -35,11 +35,11 @@ const StatsCards = ({ stats }: StatsCardsProps) => {
       iconColor: 'text-yellow-600'
     },
     {
-      title: 'סה"כ בקשות',
-      value: stats.totalRequestsCount,
-      icon: <FileText className="h-8 w-8" />,
-      bgColor: 'bg-blue-100',
-      iconColor: 'text-blue-600'
+      title: 'בקשות בעדיפות גבוהה',
+      value: stats.highPriorityRequestsCount,
+      icon: <AlertTriangle className="h-8 w-8" />,
+      bgColor: 'bg-red-100',
+      iconColor: 'text-red-600'
     }
   ];
 

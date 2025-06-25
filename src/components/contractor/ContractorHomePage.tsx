@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import StatsCards from '@/components/contractor/dashboard/StatsCards';
 import RecentActivitySection from '@/components/contractor/dashboard/RecentActivitySection';
 import QuickActionsSection from '@/components/contractor/dashboard/QuickActionsSection';
@@ -15,6 +16,7 @@ import QuickActionsSection from '@/components/contractor/dashboard/QuickActionsS
 const ContractorHomePage = () => {
   const { profile, user } = useAuth();
   const [selectedProjectId, setSelectedProjectId] = useState<string>('all');
+  const navigate = useNavigate();
 
   // Fetch contractor's projects
   const { data: projects = [], isLoading: projectsLoading } = useQuery({
@@ -49,7 +51,7 @@ const ContractorHomePage = () => {
         activeTenantsCount: 0,
         completedRequestsCount: 0,
         pendingRequestsCount: 0,
-        totalRequestsCount: 0
+        highPriorityRequestsCount: 0
       };
 
       // Get tenants count
@@ -72,7 +74,7 @@ const ContractorHomePage = () => {
       // Get service requests stats
       let requestsQuery = supabase
         .from('service_requests')
-        .select('status');
+        .select('status, priority');
 
       if (selectedProjectId !== 'all') {
         requestsQuery = requestsQuery.eq('project_id', selectedProjectId);
@@ -84,13 +86,13 @@ const ContractorHomePage = () => {
 
       const completedRequestsCount = serviceRequests?.filter(req => req.status === 'completed').length || 0;
       const pendingRequestsCount = serviceRequests?.filter(req => req.status === 'pending' || req.status === 'in_progress').length || 0;
-      const totalRequestsCount = serviceRequests?.length || 0;
+      const highPriorityRequestsCount = serviceRequests?.filter(req => req.priority === 'high').length || 0;
 
       return {
         activeTenantsCount: activeTenantsCount || 0,
         completedRequestsCount,
         pendingRequestsCount,
-        totalRequestsCount
+        highPriorityRequestsCount
       };
     },
     enabled: !!user?.id && projects.length >= 0
@@ -132,13 +134,17 @@ const ContractorHomePage = () => {
         description: `${request.category} - ${request.description.substring(0, 50)}...`,
         time: request.created_at,
         status: request.status,
-        priority: request.priority
+        priority: request.priority === 'urgent' ? 'high' as const : request.priority as 'low' | 'medium' | 'high'
       }));
 
       return activities;
     },
     enabled: !!user?.id
   });
+
+  const handleNewMessage = () => {
+    navigate('/contractor/announcements');
+  };
 
   if (projectsLoading || statsLoading) {
     return (
@@ -181,7 +187,7 @@ const ContractorHomePage = () => {
             </SelectContent>
           </Select>
           
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Button onClick={handleNewMessage} className="bg-blue-600 hover:bg-blue-700 text-white">
             <Plus className="h-4 w-4 ml-2" />
             הודעה חדשה
           </Button>
@@ -193,7 +199,7 @@ const ContractorHomePage = () => {
         activeTenantsCount: 0,
         completedRequestsCount: 0,
         pendingRequestsCount: 0,
-        totalRequestsCount: 0
+        highPriorityRequestsCount: 0
       }} />
 
       {/* Main Content Grid */}
