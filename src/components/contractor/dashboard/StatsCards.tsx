@@ -44,11 +44,14 @@ const StatsCards = ({ stats }: StatsCardsProps) => {
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" dir="rtl">
       {cards.map((card, index) => (
-        <Card key={index} className="border-0 shadow-sm hover:shadow-lg transition-shadow duration-200">
+        <Card key={index} className="border-0 shadow-sm hover:shadow-lg transition-shadow duration-200" dir="rtl">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between" dir="rtl">
+              <div className={`${card.bgColor} ${card.iconColor} p-3 rounded-xl`}>
+                {card.icon}
+              </div>
               <div className="text-right">
                 <div className="text-3xl font-bold text-gray-900 mb-1">
                   {card.value}
@@ -56,9 +59,6 @@ const StatsCards = ({ stats }: StatsCardsProps) => {
                 <div className="text-sm text-gray-500">
                   {card.title}
                 </div>
-              </div>
-              <div className={`${card.bgColor} ${card.iconColor} p-3 rounded-xl`}>
-                {card.icon}
               </div>
             </div>
           </CardContent>
