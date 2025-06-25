@@ -12,27 +12,67 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
   // Get projects
   const { data: projects = [], isLoading: projectsLoading } = useContractorProjects(contractorId);
   
-  // Get tenant profiles with optimization
+  // Get tenant profiles with proper names
   const { data: tenantProfiles = [] } = useQuery({
-    queryKey: ['tenant-profiles-optimized'],
+    queryKey: ['tenant-profiles-with-details'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, full_name')
+        .select('id, full_name, email')
         .eq('role', 'tenant');
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching tenant profiles:', error);
+        throw error;
+      }
       return data || [];
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Memoized tenant name lookup
+  // Get project_tenants for apartment info
+  const { data: projectTenants = [] } = useQuery({
+    queryKey: ['project-tenants'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('project_tenants')
+        .select('tenant_id, project_id, unit_number');
+      
+      if (error) {
+        console.error('Error fetching project tenants:', error);
+        throw error;
+      }
+      return data || [];
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
+
+  // Memoized tenant name lookup with better fallback
   const getTenantName = useMemo(() => {
-    const tenantMap = new Map(tenantProfiles.map(tenant => [tenant.id, tenant.full_name]));
-    return (tenantId: string) => tenantMap.get(tenantId) || 'דייר לא ידוע';
-  }, [tenantProfiles]);
+    const tenantMap = new Map();
+    
+    tenantProfiles.forEach(tenant => {
+      const displayName = tenant.full_name || tenant.email?.split('@')[0] || 'דייר לא ידוע';
+      tenantMap.set(tenant.id, displayName);
+    });
+    
+    return (tenantId: string) => {
+      const name = tenantMap.get(tenantId);
+      if (name && name !== 'דייר לא ידוע') {
+        return name;
+      }
+      
+      // Try to find tenant in project_tenants and get more info
+      const projectTenant = projectTenants.find(pt => pt.tenant_id === tenantId);
+      if (projectTenant) {
+        return tenantMap.get(tenantId) || 'דייר';
+      }
+      
+      return 'דייר לא ידוע';
+    };
+  }, [tenantProfiles, projectTenants]);
 
   // Memoized filtered requests
   const filteredRequests = useMemo(() => {

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
 import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
@@ -32,44 +32,67 @@ const ContractorServiceRequestsPage = () => {
     }))
   ];
 
-  // Filter and sort requests
-  const filteredRequests = serviceRequests
-    .filter(request => {
-      if (selectedProject !== 'all' && request.project_id !== selectedProject) {
-        return false;
-      }
-      if (statusFilter !== 'all' && request.status !== statusFilter) {
-        return false;
-      }
-      if (priorityFilter !== 'all' && request.priority !== priorityFilter) {
-        return false;
-      }
-      if (searchTerm) {
-        const searchLower = searchTerm.toLowerCase();
-        const tenantName = getTenantName(request.tenant_id);
-        if (!request.title.toLowerCase().includes(searchLower) &&
-            !request.description.toLowerCase().includes(searchLower) &&
-            !tenantName.toLowerCase().includes(searchLower)) {
+  // Enhanced filtering with case-insensitive search
+  const filteredRequests = useMemo(() => {
+    return serviceRequests
+      .filter(request => {
+        // Project filter
+        if (selectedProject !== 'all' && request.project_id !== selectedProject) {
           return false;
         }
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'newest':
-          return new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime();
-        case 'oldest':
-          return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
-        case 'priority':
-          const priorityOrder = { urgent: 3, high: 2, medium: 1, low: 0 };
-          return (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) - (priorityOrder[a.priority as keyof typeof priorityOrder] || 0);
-        case 'tenant':
-          return getTenantName(a.tenant_id).localeCompare(getTenantName(b.tenant_id), 'he');
-        default:
-          return 0;
-      }
-    });
+        
+        // Status filter
+        if (statusFilter !== 'all' && request.status !== statusFilter) {
+          return false;
+        }
+        
+        // Priority filter
+        if (priorityFilter !== 'all' && request.priority !== priorityFilter) {
+          return false;
+        }
+        
+        // Search filter - case insensitive and partial matches
+        if (searchTerm) {
+          const searchLower = searchTerm.toLowerCase();
+          const tenantName = getTenantName(request.tenant_id);
+          const projectName = projects.find(p => p.id === request.project_id)?.name || '';
+          const dateStr = new Date(request.created_at || '').toLocaleDateString('he-IL');
+          
+          // Search in multiple fields
+          const searchableText = [
+            request.title,
+            request.description,
+            tenantName,
+            projectName,
+            dateStr,
+            request.status || '',
+            request.priority || '',
+            request.category || ''
+          ].join(' ').toLowerCase();
+          
+          if (!searchableText.includes(searchLower)) {
+            return false;
+          }
+        }
+        
+        return true;
+      })
+      .sort((a, b) => {
+        switch (sortBy) {
+          case 'newest':
+            return new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime();
+          case 'oldest':
+            return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
+          case 'priority':
+            const priorityOrder = { urgent: 3, high: 2, medium: 1, low: 0 };
+            return (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) - (priorityOrder[a.priority as keyof typeof priorityOrder] || 0);
+          case 'tenant':
+            return getTenantName(a.tenant_id).localeCompare(getTenantName(b.tenant_id), 'he');
+          default:
+            return 0;
+        }
+      });
+  }, [serviceRequests, selectedProject, statusFilter, priorityFilter, searchTerm, sortBy, getTenantName, projects]);
 
   const totalPages = Math.ceil(filteredRequests.length / requestsPerPage);
   const currentRequests = filteredRequests.slice(
