@@ -6,9 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Database } from "@/integrations/supabase/types";
+import { generateUniqueProjectCode, createProjectCode } from "@/utils/projectCodeUtils";
 
 type Project = Database['public']['Tables']['projects']['Row'];
 
@@ -24,19 +24,19 @@ export function CreateProjectCodeDialog({ isOpen, onClose, project }: CreateProj
   const [isSubmitting, setIsSubmitting] = useState(false);
   const queryClient = useQueryClient();
 
-  const generateRandomCode = () => {
+  const generateRandomCode = async () => {
     setIsGenerating(true);
-    const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let result = '';
-    for (let i = 0; i < 6; i++) {
-      result += characters.charAt(Math.floor(Math.random() * characters.length));
+    try {
+      const newCode = await generateUniqueProjectCode();
+      setCode(newCode);
+    } catch (error) {
+      toast.error("שגיאה ביצירת קוד ייחודי");
+    } finally {
+      // Add slight delay for better UX
+      setTimeout(() => {
+        setIsGenerating(false);
+      }, 300);
     }
-    setCode(result);
-    
-    // Add slight delay for better UX
-    setTimeout(() => {
-      setIsGenerating(false);
-    }, 300);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,40 +55,9 @@ export function CreateProjectCodeDialog({ isOpen, onClose, project }: CreateProj
     setIsSubmitting(true);
     
     try {
-      // בדיקה אם הקוד קיים כבר
-      const { data: existingCode } = await supabase
-        .from("project_codes")
-        .select("id")
-        .eq("code", code.trim().toUpperCase())
-        .maybeSingle();
-        
-      if (existingCode) {
-        toast.error("קוד גישה זה כבר קיים במערכת, אנא בחר קוד אחר");
-        return;
-      }
+      await createProjectCode(project.id, code.trim());
       
-      // הפיכת כל הקודים הקיימים של הפרויקט ללא פעילים
-      await supabase
-        .from("project_codes")
-        .update({ is_active: false })
-        .eq("project_id", project.id);
-      
-      // יצירת קוד גישה חדש
-      const { error: insertError } = await supabase
-        .from("project_codes")
-        .insert({
-          code: code.trim().toUpperCase(),
-          project_id: project.id,
-          is_active: true
-        });
-      
-      if (insertError) {
-        console.error("Error creating project code:", insertError);
-        toast.error("שגיאה ביצירת קוד גישה");
-        return;
-      }
-      
-      // רענון הנתונים בממשק
+      // Refresh the data in the UI
       queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
       queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
       
@@ -96,9 +65,9 @@ export function CreateProjectCodeDialog({ isOpen, onClose, project }: CreateProj
       setCode("");
       onClose();
       
-    } catch (error) {
+    } catch (error: any) {
       console.error("Create project code error:", error);
-      toast.error("שגיאה ביצירת קוד גישה");
+      toast.error(error.message || "שגיאה ביצירת קוד גישה");
     } finally {
       setIsSubmitting(false);
     }

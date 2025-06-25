@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { createProjectCode } from '@/utils/projectCodeUtils';
 
 interface ProjectFormData {
   name: string;
@@ -16,15 +17,6 @@ export const useProjectCreation = () => {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [projectCode, setProjectCode] = useState<string>('');
-
-  const generateAccessCode = () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let result = '';
-    for (let i = 0; i < 6; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-  };
 
   const createProject = async (formData: ProjectFormData) => {
     if (!profile?.id) {
@@ -71,43 +63,8 @@ export const useProjectCreation = () => {
 
       console.log('Project created successfully:', projectData);
 
-      // Generate unique access code
-      let accessCode = generateAccessCode();
-      let attempts = 0;
-      const maxAttempts = 5;
-
-      // Ensure code uniqueness
-      while (attempts < maxAttempts) {
-        const { data: existingCode } = await supabase
-          .from('project_codes')
-          .select('id')
-          .eq('code', accessCode)
-          .maybeSingle();
-
-        if (!existingCode) break;
-        
-        accessCode = generateAccessCode();
-        attempts++;
-      }
-
-      if (attempts >= maxAttempts) {
-        throw new Error('שגיאה ביצירת קוד גישה ייחודי, אנא נסה שוב');
-      }
-
-      const { error: codeError } = await supabase
-        .from('project_codes')
-        .insert({
-          project_id: projectData.id,
-          code: accessCode,
-          is_active: true,
-        });
-
-      if (codeError) {
-        console.error('Error creating project code:', codeError);
-        // Try to clean up the project if code creation fails
-        await supabase.from('projects').delete().eq('id', projectData.id);
-        throw new Error('שגיאה ביצירת קוד הגישה לפרויקט');
-      }
+      // Use the consolidated utility function to create project code
+      const accessCode = await createProjectCode(projectData.id);
 
       console.log('Project code created successfully');
 
