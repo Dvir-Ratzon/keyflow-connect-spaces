@@ -7,7 +7,7 @@ import { Building2, Users, Settings, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import TenantSidebar from '@/components/ui/TenantSidebar';
-import ContractorSidebar from '@/components/ui/ContractorSidebar';
+import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 interface LayoutProps {
@@ -51,7 +51,7 @@ const Layout = ({ children, title }: LayoutProps) => {
     <div className="min-h-screen bg-gray-50" dir="rtl">
       {/* Render appropriate sidebar based on role */}
       {profile?.role === 'tenant' && <TenantSidebar />}
-      {profile?.role === 'contractor' && <ContractorSidebar />}
+      {profile?.role === 'contractor' && <ContractorSidebarNew />}
 
       {/* Main content area with proper margin when sidebar is visible */}
       <div className={showSidebar ? "md:mr-64" : ""}>
