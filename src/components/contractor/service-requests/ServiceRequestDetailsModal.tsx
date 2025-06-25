@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { Phone, Mail, User, Building, FileText, Calendar } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface ServiceRequestDetailsModalProps {
   isOpen: boolean;
@@ -45,6 +46,7 @@ const ServiceRequestDetailsModal = ({
   const [requestDetails, setRequestDetails] = useState<ServiceRequestDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (isOpen && requestId) {
@@ -55,6 +57,7 @@ const ServiceRequestDetailsModal = ({
   const fetchRequestDetails = async () => {
     try {
       setLoading(true);
+      console.log('Fetching request details for ID:', requestId);
       
       const { data, error } = await supabase
         .from('service_requests')
@@ -67,33 +70,52 @@ const ServiceRequestDetailsModal = ({
           priority,
           created_at,
           tenant_id,
-          project_id,
-          profiles!service_requests_tenant_id_fkey (
-            id,
-            full_name,
-            email,
-            phone
-          ),
-          projects (
-            id,
-            name
-          )
+          project_id
         `)
         .eq('id', requestId)
         .single();
 
       if (error) {
         console.error('Error fetching request details:', error);
+        toast.error('שגיאה בטעינת פרטי הבקשה');
         return;
       }
 
+      console.log('Service request data:', data);
+
+      // Get tenant details
+      const { data: tenantData, error: tenantError } = await supabase
+        .from('profiles')
+        .select('id, full_name, email, phone')
+        .eq('id', data.tenant_id)
+        .single();
+
+      if (tenantError) {
+        console.error('Error fetching tenant details:', tenantError);
+      }
+
+      // Get project details
+      const { data: projectData, error: projectError } = await supabase
+        .from('projects')
+        .select('id, name')
+        .eq('id', data.project_id)
+        .single();
+
+      if (projectError) {
+        console.error('Error fetching project details:', projectError);
+      }
+
       // Get unit number from project_tenants
-      const { data: projectTenant } = await supabase
+      const { data: projectTenant, error: projectTenantError } = await supabase
         .from('project_tenants')
         .select('unit_number')
         .eq('tenant_id', data.tenant_id)
         .eq('project_id', data.project_id)
         .single();
+
+      if (projectTenantError) {
+        console.error('Error fetching project tenant details:', projectTenantError);
+      }
 
       setRequestDetails({
         id: data.id,
@@ -104,19 +126,20 @@ const ServiceRequestDetailsModal = ({
         priority: data.priority,
         created_at: data.created_at,
         tenant: {
-          id: data.profiles.id,
-          full_name: data.profiles.full_name,
-          email: data.profiles.email,
-          phone: data.profiles.phone
+          id: tenantData?.id || data.tenant_id,
+          full_name: tenantData?.full_name || 'דייר לא ידוע',
+          email: tenantData?.email || '',
+          phone: tenantData?.phone
         },
         project: {
-          id: data.projects.id,
-          name: data.projects.name
+          id: projectData?.id || data.project_id,
+          name: projectData?.name || 'פרויקט לא ידוע'
         },
         unit_number: projectTenant?.unit_number
       });
     } catch (error) {
       console.error('Error fetching request details:', error);
+      toast.error('שגיאה בטעינת פרטי הבקשה');
     } finally {
       setLoading(false);
     }
@@ -124,6 +147,9 @@ const ServiceRequestDetailsModal = ({
 
   const handleDelete = async () => {
     try {
+      setDeleting(true);
+      console.log('Deleting request:', requestId);
+
       const { error } = await supabase
         .from('service_requests')
         .delete()
@@ -131,14 +157,21 @@ const ServiceRequestDetailsModal = ({
 
       if (error) {
         console.error('Error deleting request:', error);
+        toast.error('שגיאה במחיקת הבקשה');
         return;
       }
 
+      toast.success('הבקשה נמחקה בהצלחה');
       setShowDeleteConfirm(false);
       onClose();
-      // Optionally trigger a refresh of the parent component
+      
+      // Refresh the page to update the list
+      window.location.reload();
     } catch (error) {
       console.error('Error deleting request:', error);
+      toast.error('שגיאה במחיקת הבקשה');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -180,6 +213,9 @@ const ServiceRequestDetailsModal = ({
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir="rtl">
           <div className="text-center p-8">
             <p className="text-gray-600">לא ניתן לטעון את פרטי הבקשה</p>
+            <Button onClick={onClose} className="mt-4">
+              סגור
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -319,13 +355,6 @@ const ServiceRequestDetailsModal = ({
             <div className="flex justify-between items-center pt-6 border-t border-gray-200 gap-4">
               <div className="flex gap-3">
                 <Button
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-                >
-                  <FileText className="w-4 h-4 ml-2" />
-                  ערוך בקשה
-                </Button>
-                
-                <Button
                   onClick={() => setShowDeleteConfirm(true)}
                   className="bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white px-6 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
                 >
@@ -355,7 +384,10 @@ const ServiceRequestDetailsModal = ({
           
           <div className="py-4">
             <p className="text-gray-700 text-right">
-              האם אתה בטוח שברצונך למחוק את קריאת השירות הזאת?
+              האם אתה בטוח שברצונך למחוק את בקשת השירות הזאת?
+            </p>
+            <p className="text-sm text-gray-500 text-right mt-2">
+              פעולה זו לא ניתנת לביטול.
             </p>
           </div>
           
@@ -364,14 +396,16 @@ const ServiceRequestDetailsModal = ({
               onClick={() => setShowDeleteConfirm(false)}
               variant="outline"
               className="px-4 py-2"
+              disabled={deleting}
             >
               בטל
             </Button>
             <Button
               onClick={handleDelete}
               className="bg-red-600 hover:bg-red-700 text-white px-4 py-2"
+              disabled={deleting}
             >
-              מחק
+              {deleting ? 'מוחק...' : 'מחק'}
             </Button>
           </div>
         </DialogContent>
