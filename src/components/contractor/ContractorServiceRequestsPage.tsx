@@ -1,10 +1,9 @@
-
 import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
 import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
-import NewRequestDetailsModal from './service-requests/NewRequestDetailsModal';
+import ServiceRequestDetailsModal from './service-requests/ServiceRequestDetailsModal';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -18,6 +17,7 @@ const ContractorServiceRequestsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
 
   const requestsPerPage = 10;
 
@@ -106,7 +106,7 @@ const ContractorServiceRequestsPage = () => {
   }));
 
   const handleViewRequest = (request: any) => {
-    setSelectedRequest(request);
+    setSelectedRequestId(request.id);
     setShowDetailsModal(true);
   };
 
@@ -190,14 +190,14 @@ const ContractorServiceRequestsPage = () => {
           </div>
         </div>
 
-        {/* New Request Details Modal */}
-        {showDetailsModal && selectedRequest && (
-          <NewRequestDetailsModal
+        {/* Service Request Details Modal */}
+        {showDetailsModal && selectedRequestId && (
+          <ServiceRequestDetailsModal
             isOpen={showDetailsModal}
-            request={selectedRequest}
+            requestId={selectedRequestId}
             onClose={() => {
               setShowDetailsModal(false);
-              setSelectedRequest(null);
+              setSelectedRequestId(null);
             }}
           />
         )}
