@@ -123,103 +123,105 @@ const ContractorServiceRequestsPage = () => {
 
   return (
     <LoadingOverlay isLoading={isLoading} message="טוען פניות...">
-      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
-        <ServiceRequestsHeader
-          profileName={profile?.full_name || profile?.company_name}
-          selectedProject={selectedProject}
-          setSelectedProject={setSelectedProject}
-          projects={projects}
-          onCreateRequest={handleCreateRequest}
-        />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6" dir="rtl">
+        <div className="space-y-6">
+          <ServiceRequestsHeader
+            profileName={profile?.full_name || profile?.company_name}
+            selectedProject={selectedProject}
+            setSelectedProject={setSelectedProject}
+            projects={projects}
+            onCreateRequest={handleCreateRequest}
+          />
 
-        <ServiceRequestsStats
-          total={stats.total}
-          pending={stats.pending}
-          in_progress={stats.in_progress}
-          completed={stats.completed}
-        />
+          <ServiceRequestsStats
+            total={stats.total}
+            pending={stats.pending}
+            in_progress={stats.in_progress}
+            completed={stats.completed}
+          />
 
-        {/* Enhanced Header Controls */}
-        <div className="mb-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <CustomViewsSelector
-                views={customViews}
-                currentView={currentView}
-                onSelectView={handleSelectView}
-                onDeleteView={handleDeleteView}
-                onSetDefault={handleSetDefaultView}
+          {/* Enhanced Header Controls */}
+          <div className="mb-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <CustomViewsSelector
+                  views={customViews}
+                  currentView={currentView}
+                  onSelectView={handleSelectView}
+                  onDeleteView={handleDeleteView}
+                  onSetDefault={handleSetDefaultView}
+                />
+                
+                <button
+                  onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                  className="text-sm text-blue-600 hover:text-blue-700 underline"
+                >
+                  {showAdvancedFilters ? 'הסתר פילטרים מתקדמים' : 'פילטרים מתקדמים'}
+                </button>
+              </div>
+
+              <ExportOptions
+                onExportExcel={handleExportExcel}
+                onExportPDF={handleExportPDF}
+                onExportCSV={handleExportCSV}
               />
-              
-              <button
-                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                className="text-sm text-blue-600 hover:text-blue-700 underline"
-              >
-                {showAdvancedFilters ? 'הסתר פילטרים מתקדמים' : 'פילטרים מתקדמים'}
-              </button>
             </div>
 
-            <ExportOptions
-              onExportExcel={handleExportExcel}
-              onExportPDF={handleExportPDF}
-              onExportCSV={handleExportCSV}
+            <ServiceRequestsFilters
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              priorityFilter={priorityFilter}
+              setPriorityFilter={setPriorityFilter}
+              categoryFilter={categoryFilter}
+              setCategoryFilter={setCategoryFilter}
+              sortOrder={sortOrder}
+              setSortOrder={setSortOrder}
+            />
+
+            <AdvancedFilters
+              isOpen={showAdvancedFilters}
+              onClose={() => setShowAdvancedFilters(false)}
+              filters={advancedFilters}
+              onFiltersChange={setAdvancedFilters}
+              onSaveView={handleSaveView}
+              onResetFilters={handleResetFilters}
+            />
+
+            <BulkActionsBar
+              selectedIds={selectedIds}
+              onClearSelection={() => setSelectedIds([])}
+              onBulkStatusUpdate={handleBulkStatusUpdate}
+              onBulkDelete={handleBulkDelete}
+              onBulkExport={handleBulkExport}
             />
           </div>
 
-          <ServiceRequestsFilters
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            priorityFilter={priorityFilter}
-            setPriorityFilter={setPriorityFilter}
-            categoryFilter={categoryFilter}
-            setCategoryFilter={setCategoryFilter}
-            sortOrder={sortOrder}
-            setSortOrder={setSortOrder}
-          />
-
-          <AdvancedFilters
-            isOpen={showAdvancedFilters}
-            onClose={() => setShowAdvancedFilters(false)}
-            filters={advancedFilters}
-            onFiltersChange={setAdvancedFilters}
-            onSaveView={handleSaveView}
-            onResetFilters={handleResetFilters}
-          />
-
-          <BulkActionsBar
+          <ServiceRequestsTable
+            requests={paginationData.currentRequests}
+            currentPage={currentPage}
+            requestsPerPage={requestsPerPage}
             selectedIds={selectedIds}
-            onClearSelection={() => setSelectedIds([])}
-            onBulkStatusUpdate={handleBulkStatusUpdate}
-            onBulkDelete={handleBulkDelete}
-            onBulkExport={handleBulkExport}
+            onViewRequest={handleViewRequestDetails}
+            onSelectionChange={setSelectedIds}
+            onQuickStatusChange={handleQuickStatusChange}
+            getTenantName={getTenantName}
+          />
+
+          <ServiceRequestsPagination
+            currentPage={currentPage}
+            totalPages={paginationData.totalPages}
+            onPageChange={handlePageChange}
+          />
+
+          <ServiceRequestModal
+            isOpen={isRequestDetailsModalOpen}
+            onClose={handleCloseModal}
+            request={selectedRequest}
+            getTenantName={getTenantName}
           />
         </div>
-
-        <ServiceRequestsTable
-          requests={paginationData.currentRequests}
-          currentPage={currentPage}
-          requestsPerPage={requestsPerPage}
-          selectedIds={selectedIds}
-          onViewRequest={handleViewRequestDetails}
-          onSelectionChange={setSelectedIds}
-          onQuickStatusChange={handleQuickStatusChange}
-          getTenantName={getTenantName}
-        />
-
-        <ServiceRequestsPagination
-          currentPage={currentPage}
-          totalPages={paginationData.totalPages}
-          onPageChange={handlePageChange}
-        />
-
-        <ServiceRequestModal
-          isOpen={isRequestDetailsModalOpen}
-          onClose={handleCloseModal}
-          request={selectedRequest}
-          getTenantName={getTenantName}
-        />
       </div>
     </LoadingOverlay>
   );
