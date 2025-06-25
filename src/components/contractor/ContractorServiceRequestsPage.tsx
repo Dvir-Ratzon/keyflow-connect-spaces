@@ -109,8 +109,6 @@ const ContractorServiceRequestsPage = () => {
               setStatusFilter={setStatusFilter}
               priorityFilter={priorityFilter}
               setPriorityFilter={setPriorityFilter}
-              sortBy={sortBy}
-              setSortBy={setSortBy}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
             />
@@ -136,6 +134,7 @@ const ContractorServiceRequestsPage = () => {
         {/* Request Details Modal */}
         {showDetailsModal && selectedRequest && (
           <RequestDetailsModal
+            isOpen={showDetailsModal}
             request={selectedRequest}
             onClose={() => {
               setShowDetailsModal(false);
