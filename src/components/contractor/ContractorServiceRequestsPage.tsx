@@ -79,6 +79,16 @@ const ContractorServiceRequestsPage = () => {
     // Handle delete logic here
   };
 
+  const handleStatusUpdate = (requestId, newStatus) => {
+    console.log('Update status:', requestId, newStatus);
+    // Handle status update logic here
+  };
+
+  const handlePriorityUpdate = (requestId, newPriority) => {
+    console.log('Update priority:', requestId, newPriority);
+    // Handle priority update logic here
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100" dir="rtl">
       <div className="p-6 space-y-6">
@@ -109,6 +119,8 @@ const ContractorServiceRequestsPage = () => {
               setStatusFilter={setStatusFilter}
               priorityFilter={priorityFilter}
               setPriorityFilter={setPriorityFilter}
+              sortOrder={sortBy}
+              setSortOrder={setSortBy}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
             />
@@ -120,6 +132,8 @@ const ContractorServiceRequestsPage = () => {
               requestsPerPage={requestsPerPage}
               onViewRequest={handleViewRequest}
               onDeleteRequest={handleDeleteRequest}
+              onStatusUpdate={handleStatusUpdate}
+              onPriorityUpdate={handlePriorityUpdate}
             />
 
             {/* Pagination */}
