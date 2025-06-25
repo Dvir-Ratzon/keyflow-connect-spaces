@@ -3,6 +3,9 @@ import { useState, useCallback, useMemo } from 'react';
 import { useOptimizedServiceRequests } from './useOptimizedServiceRequests';
 import { useUpdateServiceRequest } from './useServiceRequests';
 import { toast } from 'sonner';
+import { Database } from '@/integrations/supabase/types';
+
+type ServiceRequestStatus = Database['public']['Enums']['service_request_status'];
 
 interface AdvancedFilters {
   dateFrom?: Date;
@@ -77,7 +80,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
   }, [baseData.serviceRequests, advancedFilters, baseData.getTenantName]);
 
   // Bulk actions
-  const handleBulkStatusUpdate = useCallback(async (status: string) => {
+  const handleBulkStatusUpdate = useCallback(async (status: ServiceRequestStatus) => {
     try {
       const promises = selectedIds.map(id => 
         updateServiceRequest.mutateAsync({ id, updates: { status } })
@@ -194,7 +197,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
     toast.success('התצוגה הוגדרה כברירת מחדל');
   }, []);
 
-  const handleQuickStatusChange = useCallback(async (requestId: string, status: string) => {
+  const handleQuickStatusChange = useCallback(async (requestId: string, status: ServiceRequestStatus) => {
     try {
       await updateServiceRequest.mutateAsync({ id: requestId, updates: { status } });
       toast.success('הסטטוס עודכן בהצלחה');

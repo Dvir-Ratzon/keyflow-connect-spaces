@@ -117,10 +117,15 @@ const ServiceRequestsTable = memo(({
           <div className="col-span-1 flex items-center justify-center">
             <Checkbox
               checked={isAllSelected}
-              ref={(el) => {
-                if (el) el.indeterminate = isSomeSelected;
-              }}
               onCheckedChange={handleSelectAll}
+              ref={(el) => {
+                if (el) {
+                  const checkboxEl = el.querySelector('input[type="checkbox"]') as HTMLInputElement;
+                  if (checkboxEl) {
+                    checkboxEl.indeterminate = isSomeSelected;
+                  }
+                }
+              }}
             />
           </div>
           <div className="col-span-1 text-center">מס׳</div>

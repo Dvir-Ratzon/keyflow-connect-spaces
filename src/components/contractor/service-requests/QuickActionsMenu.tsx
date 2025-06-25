@@ -12,11 +12,12 @@ import { MoreHorizontal, Eye, Edit, Check, Clock, Ban, Trash2, FileText } from '
 import { Database } from '@/integrations/supabase/types';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+type ServiceRequestStatus = Database['public']['Enums']['service_request_status'];
 
 interface QuickActionsMenuProps {
   request: ServiceRequest;
   onView: (request: ServiceRequest) => void;
-  onStatusChange: (requestId: string, status: string) => void;
+  onStatusChange: (requestId: string, status: ServiceRequestStatus) => void;
   onDelete?: (requestId: string) => void;
 }
 
