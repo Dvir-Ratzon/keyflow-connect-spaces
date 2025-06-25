@@ -147,7 +147,7 @@ const ContractorServiceRequestsPage = () => {
                     </td>
                     <td className="p-3 text-right">{getCategoryName(request.category)}</td>
                     <td className="p-3">
-                      <div className="flex justify-end">
+                      <div className="flex justify-end" dir="rtl">
                         <Select
                           value={request.status}
                           onValueChange={(value) => 
@@ -157,21 +157,22 @@ const ContractorServiceRequestsPage = () => {
                             })
                           }
                           disabled={updateRequestMutation.isPending}
+                          dir="rtl"
                         >
-                          <SelectTrigger className="w-32">
+                          <SelectTrigger className="w-32 text-right flex-row-reverse">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending">ממתין</SelectItem>
-                            <SelectItem value="in_progress">בטיפול</SelectItem>
-                            <SelectItem value="completed">הושלם</SelectItem>
-                            <SelectItem value="cancelled">בוטל</SelectItem>
+                          <SelectContent className="text-right" align="end">
+                            <SelectItem value="pending" className="text-right justify-end">ממתין</SelectItem>
+                            <SelectItem value="in_progress" className="text-right justify-end">בטיפול</SelectItem>
+                            <SelectItem value="completed" className="text-right justify-end">הושלם</SelectItem>
+                            <SelectItem value="cancelled" className="text-right justify-end">בוטל</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </td>
                     <td className="p-3">
-                      <div className="flex justify-end">
+                      <div className="flex justify-end" dir="rtl">
                         <Select
                           value={request.priority}
                           onValueChange={(value) => 
@@ -181,15 +182,16 @@ const ContractorServiceRequestsPage = () => {
                             })
                           }
                           disabled={updateRequestMutation.isPending}
+                          dir="rtl"
                         >
-                          <SelectTrigger className="w-24">
+                          <SelectTrigger className="w-24 text-right flex-row-reverse">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="low">נמוך</SelectItem>
-                            <SelectItem value="medium">בינוני</SelectItem>
-                            <SelectItem value="high">גבוה</SelectItem>
-                            <SelectItem value="urgent">דחוף</SelectItem>
+                          <SelectContent className="text-right" align="end">
+                            <SelectItem value="low" className="text-right justify-end">נמוך</SelectItem>
+                            <SelectItem value="medium" className="text-right justify-end">בינוני</SelectItem>
+                            <SelectItem value="high" className="text-right justify-end">גבוה</SelectItem>
+                            <SelectItem value="urgent" className="text-right justify-end">דחוף</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>

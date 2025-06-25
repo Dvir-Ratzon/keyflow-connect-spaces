@@ -29,22 +29,24 @@ const ContractorDashboardHeader = ({
         </p>
       </div>
       
-      <div className="flex items-center gap-4">
-        <Select value={selectedProjectId} onValueChange={onProjectChange} dir="rtl">
-          <SelectTrigger className="w-64 bg-white border-gray-200 text-right">
-            <SelectValue placeholder="כל הפרויקטים" />
-          </SelectTrigger>
-          <SelectContent className="bg-white border-gray-200" align="end">
-            <SelectItem value="all">כל הפרויקטים</SelectItem>
-            {projects.map((project) => (
-              <SelectItem key={project.id} value={project.id}>
-                {project.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex items-center gap-4" dir="rtl">
+        <div dir="rtl">
+          <Select value={selectedProjectId} onValueChange={onProjectChange} dir="rtl">
+            <SelectTrigger className="w-64 bg-white border-gray-200 text-right flex-row-reverse">
+              <SelectValue placeholder="כל הפרויקטים" className="text-right" />
+            </SelectTrigger>
+            <SelectContent className="bg-white border-gray-200 text-right" align="end" side="bottom">
+              <SelectItem value="all" className="text-right justify-end">כל הפרויקטים</SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={project.id} className="text-right justify-end">
+                  {project.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         
-        <Button onClick={onNewMessage} className="bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={onNewMessage} className="bg-blue-600 hover:bg-blue-700 text-white flex-row-reverse">
           <Plus className="h-4 w-4 ml-2" />
           הודעה חדשה
         </Button>

@@ -93,44 +93,49 @@ const ServiceRequestsTable = ({
   });
 
   return (
-    <Card>
+    <Card dir="rtl">
       <CardHeader>
-        <CardTitle>קריאות שירות</CardTitle>
-        <div className="flex flex-col sm:flex-row gap-4">
+        <CardTitle className="text-right">קריאות שירות</CardTitle>
+        <div className="flex flex-col sm:flex-row gap-4" dir="rtl">
           <div className="relative flex-1">
             <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
               placeholder="חיפוש בקריאות..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pr-10"
+              className="pr-10 text-right"
+              dir="rtl"
             />
           </div>
-          <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="סנן לפי סטטוס" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">כל הסטטוסים</SelectItem>
-              <SelectItem value="pending">ממתין</SelectItem>
-              <SelectItem value="in_progress">בטיפול</SelectItem>
-              <SelectItem value="completed">הושלם</SelectItem>
-              <SelectItem value="cancelled">בוטל</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={filterProject} onValueChange={setFilterProject}>
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="סנן לפי פרויקט" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">כל הפרויקטים</SelectItem>
-              {projects.map((project) => (
-                <SelectItem key={project.id} value={project.id}>
-                  {project.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div dir="rtl">
+            <Select value={filterStatus} onValueChange={setFilterStatus} dir="rtl">
+              <SelectTrigger className="w-full sm:w-48 text-right flex-row-reverse">
+                <SelectValue placeholder="סנן לפי סטטוס" />
+              </SelectTrigger>
+              <SelectContent className="text-right" align="end">
+                <SelectItem value="all" className="text-right justify-end">כל הסטטוסים</SelectItem>
+                <SelectItem value="pending" className="text-right justify-end">ממתין</SelectItem>
+                <SelectItem value="in_progress" className="text-right justify-end">בטיפול</SelectItem>
+                <SelectItem value="completed" className="text-right justify-end">הושלם</SelectItem>
+                <SelectItem value="cancelled" className="text-right justify-end">בוטל</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div dir="rtl">
+            <Select value={filterProject} onValueChange={setFilterProject} dir="rtl">
+              <SelectTrigger className="w-full sm:w-48 text-right flex-row-reverse">
+                <SelectValue placeholder="סנן לפי פרויקט" />
+              </SelectTrigger>
+              <SelectContent className="text-right" align="end">
+                <SelectItem value="all" className="text-right justify-end">כל הפרויקטים</SelectItem>
+                {projects.map((project) => (
+                  <SelectItem key={project.id} value={project.id} className="text-right justify-end">
+                    {project.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -159,34 +164,37 @@ const ServiceRequestsTable = ({
                   
                   return (
                     <TableRow key={request.id}>
-                      <TableCell className="font-medium">{request.title}</TableCell>
-                      <TableCell>{getProjectName(request.project_id)}</TableCell>
-                      <TableCell>{request.category}</TableCell>
-                      <TableCell>
+                      <TableCell className="font-medium text-right">{request.title}</TableCell>
+                      <TableCell className="text-right">{getProjectName(request.project_id)}</TableCell>
+                      <TableCell className="text-right">{request.category}</TableCell>
+                      <TableCell className="text-right">
                         <Badge variant={priorityInfo.variant}>{priorityInfo.label}</Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="text-right">
                         <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="text-right">
                         {new Date(request.created_at).toLocaleDateString('he-IL')}
                       </TableCell>
                       {isContractor && (
-                        <TableCell>
-                          <Select
-                            value={request.status || 'pending'}
-                            onValueChange={(value) => updateRequestStatus(request.id, value)}
-                          >
-                            <SelectTrigger className="w-32">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">ממתין</SelectItem>
-                              <SelectItem value="in_progress">בטיפול</SelectItem>
-                              <SelectItem value="completed">הושלם</SelectItem>
-                              <SelectItem value="cancelled">בוטל</SelectItem>
-                            </SelectContent>
-                          </Select>
+                        <TableCell className="text-right">
+                          <div dir="rtl">
+                            <Select
+                              value={request.status || 'pending'}
+                              onValueChange={(value) => updateRequestStatus(request.id, value)}
+                              dir="rtl"
+                            >
+                              <SelectTrigger className="w-32 text-right flex-row-reverse">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="text-right" align="end">
+                                <SelectItem value="pending" className="text-right justify-end">ממתין</SelectItem>
+                                <SelectItem value="in_progress" className="text-right justify-end">בטיפול</SelectItem>
+                                <SelectItem value="completed" className="text-right justify-end">הושלם</SelectItem>
+                                <SelectItem value="cancelled" className="text-right justify-end">בוטל</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </TableCell>
                       )}
                     </TableRow>
