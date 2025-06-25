@@ -4,32 +4,39 @@ import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests
 import { Button } from '@/components/ui/button';
 import { Filter } from 'lucide-react';
 import RequestDetailsModal from './service-requests/RequestDetailsModal';
+import { Database } from '@/integrations/supabase/types';
+
+// Type definitions for better type safety
+type ServiceRequestStatus = Database['public']['Enums']['service_request_status'];
+type ServiceRequestPriority = Database['public']['Enums']['service_request_priority'];
 
 // Define priority types and colors
 type PriorityType = 'דחוף' | 'בינוני' | 'נמוך';
 type StatusType = 'ממתין' | 'בטיפול' | 'הושלם';
 
 // Map from DB values to Hebrew UI values
-const priorityMapping = {
+const priorityMapping: Record<ServiceRequestPriority, PriorityType> = {
   'urgent': 'דחוף',
   'medium': 'בינוני',
-  'low': 'נמוך'
+  'low': 'נמוך',
+  'high': 'דחוף' // Map high to urgent in Hebrew
 };
 
-const statusMapping = {
+const statusMapping: Record<ServiceRequestStatus, StatusType> = {
   'pending': 'ממתין',
   'in_progress': 'בטיפול',
-  'completed': 'הושלם'
+  'completed': 'הושלם',
+  'cancelled': 'בוטל'
 };
 
 // Reverse mappings (Hebrew to DB values)
-const priorityReverseMapping = {
+const priorityReverseMapping: Record<PriorityType, ServiceRequestPriority> = {
   'דחוף': 'urgent',
   'בינוני': 'medium',
   'נמוך': 'low'
 };
 
-const statusReverseMapping = {
+const statusReverseMapping: Record<StatusType, ServiceRequestStatus> = {
   'ממתין': 'pending',
   'בטיפול': 'in_progress',
   'הושלם': 'completed'
@@ -97,7 +104,6 @@ const ContractorServiceRequestsPage = () => {
     selectedProject
   );
 
-  // Filter and sort service requests
   const filteredRequests = useMemo(() => {
     return serviceRequests
       .filter(request => {
@@ -153,8 +159,8 @@ const ContractorServiceRequestsPage = () => {
               'בינוני': 2,
               'נמוך': 1
             };
-            return (priorityValue[priorityMapping[b.priority as keyof typeof priorityMapping] as PriorityType] || 0) -
-              (priorityValue[priorityMapping[a.priority as keyof typeof priorityMapping] as PriorityType] || 0);
+            return (priorityValue[priorityMapping[b.priority as ServiceRequestPriority] as PriorityType] || 0) -
+              (priorityValue[priorityMapping[a.priority as ServiceRequestPriority] as PriorityType] || 0);
           }
           case 'tenant':
             return getTenantName(a.tenant_id).localeCompare(getTenantName(b.tenant_id), 'he');
@@ -178,11 +184,11 @@ const ContractorServiceRequestsPage = () => {
     setShowDetailsModal(true);
   };
 
-  // Handle status change
+  // Handle status change with proper typing
   const handleStatusChange = (requestId: string, newStatus: StatusType) => {
     console.log('Update status:', requestId, newStatus, statusReverseMapping[newStatus]);
     // Update in the database
-    const dbStatus = statusReverseMapping[newStatus];
+    const dbStatus: ServiceRequestStatus = statusReverseMapping[newStatus];
 
     // Here would be Supabase implementation to update the status
     // For now, let's add a mock implementation
@@ -197,11 +203,11 @@ const ContractorServiceRequestsPage = () => {
     }
   };
 
-  // Handle priority change
+  // Handle priority change with proper typing
   const handlePriorityChange = (requestId: string, newPriority: PriorityType) => {
     console.log('Update priority:', requestId, newPriority, priorityReverseMapping[newPriority]);
     // Update in the database
-    const dbPriority = priorityReverseMapping[newPriority];
+    const dbPriority: ServiceRequestPriority = priorityReverseMapping[newPriority];
 
     // Here would be Supabase implementation to update the priority
     // For now, let's add a mock implementation
@@ -222,7 +228,6 @@ const ContractorServiceRequestsPage = () => {
     // Add actual implementation using Supabase
   };
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center" dir="rtl">
@@ -273,10 +278,8 @@ const ContractorServiceRequestsPage = () => {
           </div>
         </div>
 
-        {/* Main Panel */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
           <div className="p-6">
-            {/* Title with Advanced Filters Toggle */}
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-3xl font-bold text-gray-900 text-right flex items-center gap-3">
                 <span className="w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center">
@@ -298,7 +301,6 @@ const ContractorServiceRequestsPage = () => {
 
             {/* Search and Filter Bar */}
             <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* Search Bar */}
               <div className="relative">
                 <input
                   type="text"
@@ -310,7 +312,6 @@ const ContractorServiceRequestsPage = () => {
                 <i className="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
               </div>
 
-              {/* Priority Filter */}
               <div className="relative">
                 <select
                   value={priorityFilter}
@@ -325,7 +326,6 @@ const ContractorServiceRequestsPage = () => {
                 <i className="fas fa-tag absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
               </div>
 
-              {/* Status Filter */}
               <div className="relative">
                 <select
                   value={statusFilter}
@@ -340,7 +340,6 @@ const ContractorServiceRequestsPage = () => {
                 <i className="fas fa-tasks absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
               </div>
 
-              {/* Sort Order */}
               <div className="relative">
                 <select
                   value={sortOrder}
@@ -356,7 +355,6 @@ const ContractorServiceRequestsPage = () => {
               </div>
             </div>
 
-            {/* Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-right">
                 <thead className="uppercase bg-gray-50 text-gray-600 rounded-lg mb-4">
@@ -386,8 +384,8 @@ const ContractorServiceRequestsPage = () => {
                       const displayIndex = (currentPage - 1) * requestsPerPage + index + 1;
 
                       // Get the Hebrew display values
-                      const hebrewStatus = statusMapping[request.status as keyof typeof statusMapping] || request.status;
-                      const hebrewPriority = priorityMapping[request.priority as keyof typeof priorityMapping] || request.priority;
+                      const hebrewStatus = statusMapping[request.status as ServiceRequestStatus] || request.status;
+                      const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
 
                       return (
                         <tr key={request.id} className="hover:bg-gray-50">
