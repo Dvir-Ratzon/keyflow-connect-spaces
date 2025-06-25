@@ -8,6 +8,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { 
   Search, 
   Filter, 
   Eye, 
@@ -17,11 +25,14 @@ import {
   XCircle,
   FileText,
   CalendarDays,
-  User
+  User,
+  Edit3,
+  MessageSquare
 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { formatDate } from '@/lib/serviceRequestUtils';
+import { toast } from 'sonner';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
@@ -125,6 +136,18 @@ const ContractorServiceRequestsPage = () => {
     });
   };
 
+  // Handle view details
+  const handleViewDetails = (requestId: string) => {
+    toast.success('פותח פרטי הפנייה...');
+    // TODO: Implement details modal
+  };
+
+  // Handle add comment
+  const handleAddComment = (requestId: string) => {
+    toast.success('פותח תגובות...');
+    // TODO: Implement comments modal
+  };
+
   return (
     <LoadingOverlay isLoading={isLoading} message="טוען פניות...">
       <div className="space-y-6" dir="rtl">
@@ -136,7 +159,7 @@ const ContractorServiceRequestsPage = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="border-l-4 border-l-blue-500">
+          <Card className="border-r-4 border-r-blue-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-right">סה"כ פניות</CardTitle>
               <FileText className="h-4 w-4 text-blue-600" />
@@ -146,7 +169,7 @@ const ContractorServiceRequestsPage = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-orange-500">
+          <Card className="border-r-4 border-r-orange-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-right">ממתינות</CardTitle>
               <Clock className="h-4 w-4 text-orange-600" />
@@ -156,7 +179,7 @@ const ContractorServiceRequestsPage = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-blue-500">
+          <Card className="border-r-4 border-r-blue-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-right">בטיפול</CardTitle>
               <AlertTriangle className="h-4 w-4 text-blue-600" />
@@ -166,7 +189,7 @@ const ContractorServiceRequestsPage = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-green-500">
+          <Card className="border-r-4 border-r-green-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-right">הושלמו</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-green-600" />
@@ -263,7 +286,7 @@ const ContractorServiceRequestsPage = () => {
           </CardContent>
         </Card>
 
-        {/* Service Requests Table */}
+        {/* Professional Table */}
         <Card>
           <CardHeader>
             <CardTitle className="text-right">
@@ -277,115 +300,117 @@ const ContractorServiceRequestsPage = () => {
                 <p className="text-gray-500 text-lg">אין פניות שירות התואמות לסינון</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {filteredRequests.map((request) => {
-                  const statusInfo = getStatusInfo(request.status || 'pending');
-                  const priorityInfo = getPriorityInfo(request.priority || 'medium');
-                  const StatusIcon = statusInfo.icon;
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-right font-semibold">כותרת</TableHead>
+                      <TableHead className="text-right font-semibold">קטגוריה</TableHead>
+                      <TableHead className="text-right font-semibold">עדיפות</TableHead>
+                      <TableHead className="text-right font-semibold">סטטוס</TableHead>
+                      <TableHead className="text-right font-semibold">תאריך יצירה</TableHead>
+                      <TableHead className="text-right font-semibold">עדכן סטטוס</TableHead>
+                      <TableHead className="text-right font-semibold">עדכן עדיפות</TableHead>
+                      <TableHead className="text-right font-semibold">פעולות</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredRequests.map((request) => {
+                      const statusInfo = getStatusInfo(request.status || 'pending');
+                      const priorityInfo = getPriorityInfo(request.priority || 'medium');
+                      const StatusIcon = statusInfo.icon;
 
-                  return (
-                    <Card key={request.id} className="border-r-4 border-r-blue-200 hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                          {/* Main Info */}
-                          <div className="flex-1 space-y-3">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-lg text-right mb-2">
-                                  {request.title}
-                                </h3>
-                                <p className="text-gray-600 text-right leading-relaxed">
-                                  {request.description}
-                                </p>
+                      return (
+                        <TableRow key={request.id} className="hover:bg-gray-50/50">
+                          <TableCell className="font-medium text-right max-w-[200px]">
+                            <div>
+                              <div className="font-semibold text-gray-900">{request.title}</div>
+                              <div className="text-sm text-gray-500 mt-1 truncate">
+                                {request.description}
                               </div>
                             </div>
-
-                            {/* Meta Info */}
-                            <div className="flex flex-wrap items-center justify-end gap-4 text-sm text-gray-500">
-                              <div className="flex items-center gap-1">
-                                <CalendarDays className="h-4 w-4" />
-                                <span>{formatDate(request.created_at || '')}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <User className="h-4 w-4" />
-                                <span>קטגוריה: {getCategoryName(request.category)}</span>
-                              </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <span className="text-sm bg-gray-100 px-2 py-1 rounded-md">
+                              {getCategoryName(request.category)}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Badge className={priorityInfo.color} variant="outline">
+                              {priorityInfo.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Badge className={statusInfo.color} variant="outline">
+                              <StatusIcon className="h-3 w-3 ml-1" />
+                              {statusInfo.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right text-sm text-gray-600">
+                            <div className="flex items-center gap-1 justify-end">
+                              <CalendarDays className="h-4 w-4" />
+                              {formatDate(request.created_at || '')}
                             </div>
-
-                            {/* Badges */}
-                            <div className="flex flex-wrap items-center justify-end gap-2">
-                              <Badge className={statusInfo.color} variant="outline">
-                                <StatusIcon className="h-3 w-3 ml-1" />
-                                {statusInfo.label}
-                              </Badge>
-                              <Badge className={priorityInfo.color} variant="outline">
-                                {priorityInfo.label}
-                              </Badge>
-                            </div>
-                          </div>
-
-                          {/* Actions */}
-                          <div className="flex flex-col sm:flex-row gap-3 lg:w-80">
-                            {/* Status Update */}
-                            <div className="space-y-1">
-                              <label className="text-xs text-gray-500 text-right block">
-                                עדכן סטטוס
-                              </label>
-                              <Select
-                                value={request.status || 'pending'}
-                                onValueChange={(value) => handleStatusUpdate(request.id, value)}
-                                disabled={updateRequestMutation.isPending}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Select
+                              value={request.status || 'pending'}
+                              onValueChange={(value) => handleStatusUpdate(request.id, value)}
+                              disabled={updateRequestMutation.isPending}
+                            >
+                              <SelectTrigger className="w-[120px] text-right text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">ממתין</SelectItem>
+                                <SelectItem value="in_progress">בטיפול</SelectItem>
+                                <SelectItem value="completed">הושלם</SelectItem>
+                                <SelectItem value="cancelled">בוטל</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Select
+                              value={request.priority || 'medium'}
+                              onValueChange={(value) => handlePriorityUpdate(request.id, value)}
+                              disabled={updateRequestMutation.isPending}
+                            >
+                              <SelectTrigger className="w-[100px] text-right text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="urgent">דחוף</SelectItem>
+                                <SelectItem value="high">גבוה</SelectItem>
+                                <SelectItem value="medium">בינוני</SelectItem>
+                                <SelectItem value="low">נמוך</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex gap-1 justify-end">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleViewDetails(request.id)}
+                                className="h-8 w-8 p-0"
                               >
-                                <SelectTrigger className="w-full text-right">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="pending">ממתין</SelectItem>
-                                  <SelectItem value="in_progress">בטיפול</SelectItem>
-                                  <SelectItem value="completed">הושלם</SelectItem>
-                                  <SelectItem value="cancelled">בוטל</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            {/* Priority Update */}
-                            <div className="space-y-1">
-                              <label className="text-xs text-gray-500 text-right block">
-                                עדכן עדיפות
-                              </label>
-                              <Select
-                                value={request.priority || 'medium'}
-                                onValueChange={(value) => handlePriorityUpdate(request.id, value)}
-                                disabled={updateRequestMutation.isPending}
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleAddComment(request.id)}
+                                className="h-8 w-8 p-0"
                               >
-                                <SelectTrigger className="w-full text-right">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="urgent">דחוף</SelectItem>
-                                  <SelectItem value="high">גבוה</SelectItem>
-                                  <SelectItem value="medium">בינוני</SelectItem>
-                                  <SelectItem value="low">נמוך</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            {/* View Details Button */}
-                            <div className="space-y-1">
-                              <label className="text-xs text-gray-500 text-right block">
-                                פעולות
-                              </label>
-                              <Button variant="outline" size="sm" className="w-full">
-                                <Eye className="h-4 w-4 ml-2" />
-                                פרטים
+                                <MessageSquare className="h-4 w-4" />
                               </Button>
                             </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               </div>
             )}
           </CardContent>
