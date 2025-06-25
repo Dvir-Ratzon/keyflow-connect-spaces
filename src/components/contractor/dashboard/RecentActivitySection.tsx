@@ -29,7 +29,7 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
 
   const getPriorityBadge = (priority?: string) => {
     if (!priority) return null;
-
+    
     const colors = {
       high: 'bg-red-100 text-red-700 border-red-200',
       medium: 'bg-yellow-100 text-yellow-700 border-yellow-200',
@@ -51,7 +51,7 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
 
   const getStatusBadge = (status?: string) => {
     if (!status) return null;
-
+    
     const colors = {
       pending: 'bg-orange-100 text-orange-700 border-orange-200',
       in_progress: 'bg-blue-100 text-blue-700 border-blue-200',
@@ -86,16 +86,16 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
   };
 
   return (
-    <Card className="h-full shadow-sm border-gray-200" dir="rtl">
+    <Card className="h-full shadow-sm border-gray-200">
       <CardHeader className="pb-4 border-b border-gray-100">
-        <CardTitle className="text-xl font-semibold text-right text-gray-900 flex items-center justify-end gap-2" dir="rtl">
-          פעילות אחרונה
+        <CardTitle className="text-xl font-semibold text-right text-gray-900 flex items-center gap-2">
           <Clock className="h-5 w-5 text-blue-600" />
+          פעילות אחרונה
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         {activities.length === 0 ? (
-          <div className="text-center py-12" dir="rtl">
+          <div className="text-center py-12">
             <div className="bg-gray-50 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
               <Clock className="h-8 w-8 text-gray-300" />
             </div>
@@ -106,39 +106,37 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
           <>
             <div className="divide-y divide-gray-100">
               {activities.slice(0, 5).map((activity) => (
-                <div
-                  key={activity.id}
+                <div 
+                  key={activity.id} 
                   className="p-4 hover:bg-gray-50 transition-colors cursor-pointer"
                   onClick={() => handleActivityClick(activity)}
-                  dir="rtl"
                 >
-                  <div className="flex items-start gap-3 justify-end" dir="rtl">
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 mt-1 p-2 bg-gray-50 rounded-lg">
+                      {getActivityIcon(activity.type)}
+                    </div>
                     <div className="flex-1 min-w-0 text-right">
-                      <div className="flex items-center justify-between mb-2" dir="rtl">
+                      <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           {getPriorityBadge(activity.priority)}
                           {getStatusBadge(activity.status)}
                         </div>
-                        <h4 className="text-sm font-semibold text-gray-900 truncate text-right">
+                        <h4 className="text-sm font-semibold text-gray-900 truncate">
                           {activity.title}
                         </h4>
                       </div>
-                      <p className="text-sm text-gray-600 mb-2 line-clamp-2 text-right">{activity.description}</p>
-                      <p className="text-xs text-gray-400 font-medium text-right">{formatDate(activity.time)}</p>
-                    </div>
-                    <div className="flex-shrink-0 mt-1 p-2 bg-gray-50 rounded-lg">
-                      {getActivityIcon(activity.type)}
+                      <p className="text-sm text-gray-600 mb-2 line-clamp-2">{activity.description}</p>
+                      <p className="text-xs text-gray-400 font-medium">{formatDate(activity.time)}</p>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
             <div className="p-4 border-t border-gray-100 bg-gray-50">
-              <Button
-                variant="outline"
-                className="w-full bg-white hover:bg-gray-50 border-gray-300 text-gray-700 font-medium text-center"
+              <Button 
+                variant="outline" 
+                className="w-full bg-white hover:bg-gray-50 border-gray-300 text-gray-700 font-medium"
                 onClick={handleViewAllClick}
-                dir="rtl"
               >
                 צפה בכל הפעילות
               </Button>

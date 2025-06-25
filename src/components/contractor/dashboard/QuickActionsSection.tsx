@@ -43,11 +43,11 @@ const QuickActionsSection = () => {
   ];
 
   return (
-    <Card className="h-full shadow-sm border-gray-200" dir="rtl">
+    <Card className="h-full shadow-sm border-gray-200">
       <CardHeader className="pb-4 border-b border-gray-100">
-        <CardTitle className="text-xl font-semibold text-right text-gray-900 flex items-center justify-end gap-2" dir="rtl">
-          פעולות מהירות
+        <CardTitle className="text-xl font-semibold text-right text-gray-900 flex items-center gap-2">
           <Zap className="h-5 w-5 text-blue-600" />
+          פעולות מהירות
         </CardTitle>
       </CardHeader>
       <CardContent className="p-6">
@@ -56,8 +56,7 @@ const QuickActionsSection = () => {
             <Button
               key={index}
               onClick={action.onClick}
-              className={`h-auto p-6 ${action.color} flex flex-col items-center justify-center gap-4 hover:scale-105 transition-all duration-200 rounded-xl text-center`}
-              dir="rtl"
+              className={`h-auto p-6 ${action.color} flex flex-col items-center justify-center gap-4 hover:scale-105 transition-all duration-200 rounded-xl`}
             >
               <div className={`p-3 ${action.iconBg} rounded-lg`}>
                 {action.icon}
