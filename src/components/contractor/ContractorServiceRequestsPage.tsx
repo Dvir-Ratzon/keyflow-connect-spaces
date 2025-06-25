@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -315,163 +316,146 @@ const ContractorServiceRequestsPage = () => {
               </Button>
             </div>
 
-            {/* Improved Table with Fixed Column Proportions */}
-            <div className="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
-                    <th className="text-right p-4 font-bold text-gray-900 w-[5%] min-w-[60px]">מס׳</th>
-                    <th className="text-right p-4 font-bold text-gray-900 w-[20%] min-w-[200px]">דייר ודירה</th>
-                    <th className="text-right p-4 font-bold text-gray-900 w-[25%] min-w-[250px]">נושא הבקשה</th>
-                    <th className="text-right p-4 font-bold text-gray-900 w-[10%] min-w-[120px]">תאריך</th>
-                    <th className="text-right p-4 font-bold text-gray-900 w-[12%] min-w-[120px]">סטטוס</th>
-                    <th className="text-right p-4 font-bold text-gray-900 w-[12%] min-w-[120px]">עדיפות</th>
-                    <th className="text-right p-4 font-bold text-gray-900 w-[16%] min-w-[180px]">פעולות</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {currentRequests.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center py-12">
-                        <div className="flex flex-col items-center justify-center">
-                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                            <Filter className="w-8 h-8 text-gray-400" />
-                          </div>
-                          <p className="text-gray-500 text-lg font-medium">לא נמצאו בקשות שירות העונות לסינון</p>
-                          <p className="text-gray-400 text-sm mt-1">נסה לשנות את הפילטרים או לחפש משהו אחר</p>
+            {/* Requests Table */}
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+              <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
+                <div className="grid grid-cols-12 gap-3 p-4 text-right">
+                  <div className="col-span-1 text-sm font-bold text-gray-900 text-center">מס׳</div>
+                  <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
+                  <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
+                  <div className="col-span-1 text-sm font-bold text-gray-900 text-center">תאריך</div>
+                  <div className="col-span-1 text-sm font-bold text-gray-900 text-center">סטטוס</div>
+                  <div className="col-span-1 text-sm font-bold text-gray-900 text-center">עדיפות</div>
+                  <div className="col-span-3 text-sm font-bold text-gray-900 text-center">פעולות</div>
+                </div>
+              </div>
+
+              <div className="divide-y divide-gray-200">
+                {currentRequests.length === 0 ? (
+                  <div className="text-center py-10">
+                    <p className="text-gray-500 text-base font-medium">לא נמצאו בקשות שירות העונות לסינון</p>
+                  </div>
+                ) : (
+                  currentRequests.map((request, index) => {
+                    const projectName = projects.find(p => p.id === request.project_id)?.name || '';
+                    const tenantName = getTenantName(request.tenant_id);
+                    const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
+                    const displayIndex = (currentPage - 1) * requestsPerPage + index + 1;
+
+                    const hebrewStatus = statusMapping[request.status as ServiceRequestStatus] || request.status;
+                    const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
+
+                    return (
+                      <div key={request.id} className="grid grid-cols-12 gap-3 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
+                        <div className="col-span-1 flex items-center justify-center">
+                          <span className="text-sm font-medium text-gray-500">{displayIndex}</span>
                         </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    currentRequests.map((request, index) => {
-                      const projectName = projects.find(p => p.id === request.project_id)?.name || '';
-                      const tenantName = getTenantName(request.tenant_id);
-                      const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
-                      const displayIndex = (currentPage - 1) * requestsPerPage + index + 1;
-
-                      const hebrewStatus = statusMapping[request.status as ServiceRequestStatus] || request.status;
-                      const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
-
-                      return (
-                        <tr key={request.id} className="hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-200">
-                          <td className="p-4 text-center w-[5%] min-w-[60px]">
-                            <span className="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
-                              {displayIndex}
-                            </span>
-                          </td>
-                          <td className="p-4 text-right w-[20%] min-w-[200px]">
-                            <div className="space-y-1">
-                              <p className="font-semibold text-gray-900 text-sm">{tenantName}</p>
-                              <div className="flex items-center gap-2 text-xs text-gray-500">
-                                <span>דירה {unitNumber}</span>
-                                <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
-                                <span>{projectName}</span>
+                        <div className="col-span-2 flex items-center justify-end">
+                          <div className="text-right w-full">
+                            <p className="text-sm font-semibold text-gray-900 text-right">{tenantName}</p>
+                            <p className="text-xs text-gray-500 text-right">דירה {unitNumber}</p>
+                          </div>
+                        </div>
+                        <div className="col-span-3 flex items-center justify-end">
+                          <div className="text-right w-full">
+                            <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">{request.title || 'ללא נושא'}</p>
+                            <p className="text-xs text-gray-500 line-clamp-1 text-right">{request.description}</p>
+                          </div>
+                        </div>
+                        <div className="col-span-1 flex items-center justify-center">
+                          <p className="text-xs font-medium text-gray-900 text-center">
+                            {new Date(request.created_at || '').toLocaleDateString('he-IL')}
+                          </p>
+                        </div>
+                        
+                        {/* Status Popover */}
+                        <div className="col-span-1 flex items-center justify-center">
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
+                              >
+                                <ChevronDown className="w-3 h-3" />
+                                <span>{hebrewStatus}</span>
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-36 p-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50" align="center" dir="rtl">
+                              <div className="space-y-1">
+                                {(['ממתין', 'בטיפול', 'הושלם', 'בוטל']).map((status) => (
+                                  <Button
+                                    key={status}
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleStatusChange(request.id, status === 'ממתין' ? 'pending' : status === 'בטיפול' ? 'in_progress' : status === 'הושלם' ? 'completed' : 'cancelled')}
+                                    className={`w-full justify-end text-sm text-right hover:bg-gray-50 ${hebrewStatus === status ? 'bg-blue-50 text-blue-700' : ''}`}
+                                  >
+                                    {status}
+                                  </Button>
+                                ))}
                               </div>
-                            </div>
-                          </td>
-                          <td className="p-4 text-right w-[25%] min-w-[250px]">
-                            <div className="space-y-1">
-                              <p className="font-semibold text-gray-900 text-sm line-clamp-1">{request.title || 'ללא נושא'}</p>
-                              <p className="text-xs text-gray-500 line-clamp-2">{request.description}</p>
-                            </div>
-                          </td>
-                          <td className="p-4 text-center w-[10%] min-w-[120px]">
-                            <p className="text-xs font-medium text-gray-700 bg-gray-50 px-2 py-1 rounded-md">
-                              {new Date(request.created_at || '').toLocaleDateString('he-IL')}
-                            </p>
-                          </td>
-                          
-                          {/* Status Popover */}
-                          <td className="p-4 text-center w-[12%] min-w-[120px]">
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
-                                >
-                                  <span>{hebrewStatus}</span>
-                                  <ChevronDown className="w-3 h-3" />
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-36 p-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50" align="center" dir="rtl">
-                                <div className="space-y-1">
-                                  {(['ממתין', 'בטיפול', 'הושלם', 'בוטל']).map((status) => (
-                                    <Button
-                                      key={status}
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleStatusChange(request.id, status === 'ממתין' ? 'pending' : status === 'בטיפול' ? 'in_progress' : status === 'הושלם' ? 'completed' : 'cancelled')}
-                                      className={`w-full justify-end text-sm text-right hover:bg-gray-50 ${hebrewStatus === status ? 'bg-blue-50 text-blue-700' : ''}`}
-                                    >
-                                      {status}
-                                    </Button>
-                                  ))}
-                                </div>
-                              </PopoverContent>
-                            </Popover>
-                          </td>
-                          
-                          {/* Priority Popover */}
-                          <td className="p-4 text-center w-[12%] min-w-[120px]">
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
-                                >
-                                  <span>{hebrewPriority}</span>
-                                  <ChevronDown className="w-3 h-3" />
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-32 p-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50" align="center" dir="rtl">
-                                <div className="space-y-1">
-                                  {(['דחוף', 'בינוני', 'נמוך']).map((priority) => (
-                                    <Button
-                                      key={priority}
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handlePriorityChange(request.id, priority === 'דחוף' ? 'urgent' : priority === 'בינוני' ? 'medium' : 'low')}
-                                      className={`w-full justify-end text-sm text-right hover:bg-gray-50 ${hebrewPriority === priority ? 'bg-blue-50 text-blue-700' : ''}`}
-                                    >
-                                      {priority}
-                                    </Button>
-                                  ))}
-                                </div>
-                              </PopoverContent>
-                            </Popover>
-                          </td>
-                          
-                          {/* Action Buttons */}
-                          <td className="p-4 w-[16%] min-w-[180px]">
-                            <div className="flex items-center justify-center gap-2">
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                        
+                        {/* Priority Popover */}
+                        <div className="col-span-1 flex items-center justify-center">
+                          <Popover>
+                            <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => handleViewRequest(request.id)}
-                                className="h-8 px-3 text-xs rounded-lg border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 flex items-center gap-1"
+                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
                               >
-                                <Eye className="w-3 h-3" />
-                                <span className="text-xs font-medium">צפה בפרטים</span>
+                                <ChevronDown className="w-3 h-3" />
+                                <span>{hebrewPriority}</span>
                               </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => openDeleteModal(request.id)}
-                                className="h-8 px-3 text-xs rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all duration-200 flex items-center gap-1"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                                <span className="text-xs font-medium">מחק</span>
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-32 p-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50" align="center" dir="rtl">
+                              <div className="space-y-1">
+                                {(['דחוף', 'בינוני', 'נמוך']).map((priority) => (
+                                  <Button
+                                    key={priority}
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handlePriorityChange(request.id, priority === 'דחוף' ? 'urgent' : priority === 'בינוני' ? 'medium' : 'low')}
+                                    className={`w-full justify-end text-sm text-right hover:bg-gray-50 ${hebrewPriority === priority ? 'bg-blue-50 text-blue-700' : ''}`}
+                                  >
+                                    {priority}
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                        
+                        {/* Action Buttons */}
+                        <div className="col-span-3 flex items-center justify-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleViewRequest(request.id)}
+                            className="h-8 px-3 text-xs rounded-lg border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 flex items-center gap-1"
+                          >
+                            <span className="text-xs font-medium">צפה בפרטים</span>
+                            <Eye className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openDeleteModal(request.id)}
+                            className="h-8 px-3 text-xs rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all duration-200 flex items-center gap-1"
+                          >
+                            <span className="text-xs font-medium">מחק</span>
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
 
             {/* Pagination */}
