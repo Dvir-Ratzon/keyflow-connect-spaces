@@ -12,7 +12,7 @@ type ServiceRequestPriority = Database['public']['Enums']['service_request_prior
 
 // Define priority types and colors
 type PriorityType = 'דחוף' | 'בינוני' | 'נמוך';
-type StatusType = 'ממתין' | 'בטיפול' | 'הושלם';
+type StatusType = 'ממתין' | 'בטיפול' | 'הושלם' | 'בוטל';
 
 // Map from DB values to Hebrew UI values
 const priorityMapping: Record<ServiceRequestPriority, PriorityType> = {
@@ -39,7 +39,8 @@ const priorityReverseMapping: Record<PriorityType, ServiceRequestPriority> = {
 const statusReverseMapping: Record<StatusType, ServiceRequestStatus> = {
   'ממתין': 'pending',
   'בטיפול': 'in_progress',
-  'הושלם': 'completed'
+  'הושלם': 'completed',
+  'בוטל': 'cancelled'
 };
 
 const priorityClasses = {
@@ -336,6 +337,7 @@ const ContractorServiceRequestsPage = () => {
                   <option value="pending">ממתין</option>
                   <option value="in_progress">בטיפול</option>
                   <option value="completed">הושלם</option>
+                  <option value="cancelled">בוטל</option>
                 </select>
                 <i className="fas fa-tasks absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
               </div>
@@ -446,7 +448,7 @@ const ContractorServiceRequestsPage = () => {
                                 <i className="fas fa-chevron-down ml-1 text-gray-400 text-xs"></i>
                               </button>
                               <div className={`absolute bg-white shadow-lg rounded-lg p-2 w-32 z-10 mt-1 right-0 ${openDropdownId === request.id && dropdownType === 'status' ? 'block' : 'hidden'}`}>
-                                {(['ממתין', 'בטיפול', 'הושלם'] as StatusType[]).map((status) => (
+                                {(['ממתין', 'בטיפול', 'הושלם', 'בוטל'] as StatusType[]).map((status) => (
                                   <button
                                     key={status}
                                     onClick={() => {
