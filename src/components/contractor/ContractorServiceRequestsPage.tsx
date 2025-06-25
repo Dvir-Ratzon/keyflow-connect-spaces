@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
@@ -127,6 +128,12 @@ const ContractorServiceRequestsPage = () => {
 
   // Get contractor name from profile
   const contractorName = profile?.full_name || profile?.email?.split('@')[0] || 'יוסי';
+
+  // Create projects for filter (adding "all projects" option)
+  const projectsForFilter = [
+    { id: 'all', name: 'כל הפרויקטים' },
+    ...projects
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100" dir="rtl">
