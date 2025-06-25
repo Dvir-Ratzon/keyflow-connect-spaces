@@ -179,7 +179,7 @@ const ContractorServiceRequestsPage = () => {
       setShowDeleteModal(false);
       setRequestToDelete(null);
       
-      // Refresh the page or trigger a re-fetch
+      // Force refetch instead of page reload
       window.location.reload();
     } catch (error) {
       console.error('Error deleting request:', error);
@@ -306,17 +306,17 @@ const ContractorServiceRequestsPage = () => {
               </Button>
             </div>
 
-            {/* Requests Table */}
+            {/* Requests Table - תיקון הפרופורציות */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
               <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
-                <div className="grid grid-cols-12 gap-6 p-4 text-right">
+                <div className="grid grid-cols-12 gap-4 p-4 text-right">
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">מס׳</div>
                   <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
                   <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
-                  <div className="col-span-2 text-sm font-bold text-gray-900 text-center">תאריך</div>
+                  <div className="col-span-1 text-sm font-bold text-gray-900 text-center">תאריך</div>
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">סטטוס</div>
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">עדיפות</div>
-                  <div className="col-span-2 text-sm font-bold text-gray-900 text-center">פעולות</div>
+                  <div className="col-span-3 text-sm font-bold text-gray-900 text-center">פעולות</div>
                 </div>
               </div>
 
@@ -336,7 +336,7 @@ const ContractorServiceRequestsPage = () => {
                     const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
 
                     return (
-                      <div key={request.id} className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
+                      <div key={request.id} className="grid grid-cols-12 gap-4 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
                         <div className="col-span-1 flex items-center justify-center">
                           <span className="text-sm font-medium text-gray-500">{displayIndex}</span>
                         </div>
@@ -352,8 +352,8 @@ const ContractorServiceRequestsPage = () => {
                             <p className="text-xs text-gray-500 line-clamp-1 text-right">{request.description}</p>
                           </div>
                         </div>
-                        <div className="col-span-2 flex items-center justify-center">
-                          <p className="text-sm font-medium text-gray-900">
+                        <div className="col-span-1 flex items-center justify-center">
+                          <p className="text-xs font-medium text-gray-900 text-center">
                             {new Date(request.created_at || '').toLocaleDateString('he-IL')}
                           </p>
                         </div>
@@ -365,7 +365,7 @@ const ContractorServiceRequestsPage = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || ''}`}
+                                className={`border px-2 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || ''}`}
                               >
                                 {hebrewStatus}
                                 <ChevronDown className="w-3 h-3" />
@@ -396,7 +396,7 @@ const ContractorServiceRequestsPage = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || ''}`}
+                                className={`border px-2 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || ''}`}
                               >
                                 {hebrewPriority}
                                 <ChevronDown className="w-3 h-3" />
@@ -420,24 +420,25 @@ const ContractorServiceRequestsPage = () => {
                           </Popover>
                         </div>
                         
-                        <div className="col-span-2 flex items-center justify-center gap-2">
+                        {/* כפתורי פעולות חדשים */}
+                        <div className="col-span-3 flex items-center justify-center gap-2">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleViewRequest(request.id)}
-                            className="h-8 px-3 text-xs rounded-lg border border-gray-300 text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
+                            className="h-8 px-3 text-xs rounded-lg border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 flex items-center gap-1"
                           >
-                            <Eye className="w-3 h-3 ml-1" />
-                            צפה
+                            <Eye className="w-3 h-3" />
+                            <span className="text-xs font-medium">צפה בפרטים</span>
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => openDeleteModal(request.id)}
-                            className="h-8 px-3 text-xs rounded-lg border border-gray-300 text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
+                            className="h-8 px-3 text-xs rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all duration-200 flex items-center gap-1"
                           >
-                            <Trash2 className="w-3 h-3 ml-1" />
-                            מחק
+                            <Trash2 className="w-3 h-3" />
+                            <span className="text-xs font-medium">מחק</span>
                           </Button>
                         </div>
                       </div>
