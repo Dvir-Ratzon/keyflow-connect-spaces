@@ -19,7 +19,7 @@ const ContractorDashboardHeader = ({
   onNewMessage 
 }: ContractorDashboardHeaderProps) => {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8" dir="rtl">
       <div className="text-right">
         <h1 className="text-3xl font-bold text-blue-600 mb-2">
           שלום, {profileName?.split(' ')[0] || 'קבלן'}!
@@ -30,11 +30,11 @@ const ContractorDashboardHeader = ({
       </div>
       
       <div className="flex items-center gap-4">
-        <Select value={selectedProjectId} onValueChange={onProjectChange}>
+        <Select value={selectedProjectId} onValueChange={onProjectChange} dir="rtl">
           <SelectTrigger className="w-64 bg-white border-gray-200 text-right">
             <SelectValue placeholder="כל הפרויקטים" />
           </SelectTrigger>
-          <SelectContent className="bg-white border-gray-200">
+          <SelectContent className="bg-white border-gray-200" align="end">
             <SelectItem value="all">כל הפרויקטים</SelectItem>
             {projects.map((project) => (
               <SelectItem key={project.id} value={project.id}>

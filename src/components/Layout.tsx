@@ -88,7 +88,7 @@ const Layout = ({ children, title }: LayoutProps) => {
                   <span className="text-right">{profile?.role && getRoleDisplayName(profile.role)}</span>
                 </div>
               </div>
-              <DropdownMenu>
+              <DropdownMenu dir="rtl">
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
@@ -98,8 +98,8 @@ const Layout = ({ children, title }: LayoutProps) => {
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 bg-white" align="end">
-                  <DropdownMenuItem onClick={signOut} className="text-right">
+                <DropdownMenuContent className="w-56 bg-white text-right" align="end" dir="rtl">
+                  <DropdownMenuItem onClick={signOut} className="text-right justify-end">
                     <LogOut className="ml-2 h-4 w-4" />
                     <span className="text-right">התנתק</span>
                   </DropdownMenuItem>
