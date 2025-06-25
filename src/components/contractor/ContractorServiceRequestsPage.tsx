@@ -1,14 +1,18 @@
 
 import React, { useState, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
+import { useServiceRequestsEnhanced } from '@/hooks/useServiceRequestsEnhanced';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsStats from './service-requests/ServiceRequestStats';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
+import AdvancedFilters from './service-requests/AdvancedFilters';
+import BulkActionsBar from './service-requests/BulkActionsBar';
 import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
 import ServiceRequestModal from './service-requests/ServiceRequestModal';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
+import ExportOptions from './service-requests/ExportOptions';
+import CustomViewsSelector from './service-requests/CustomViewsSelector';
 import { Database } from '@/integrations/supabase/types';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
@@ -16,7 +20,7 @@ type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 const ContractorServiceRequestsPage = () => {
   const { profile } = useAuth();
   
-  // State management
+  // Basic filters state
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -28,18 +32,36 @@ const ContractorServiceRequestsPage = () => {
   const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
   const [isRequestDetailsModalOpen, setIsRequestDetailsModalOpen] = useState(false);
 
-  // Optimized data fetching
+  // Enhanced hook with all advanced features
   const {
-    serviceRequests,
+    serviceRequests: baseRequests,
     projects,
     getTenantName,
     stats,
-    isLoading
-  } = useOptimizedServiceRequests(profile?.id, selectedProject);
+    isLoading,
+    selectedIds,
+    setSelectedIds,
+    advancedFilters,
+    setAdvancedFilters,
+    showAdvancedFilters,
+    setShowAdvancedFilters,
+    customViews,
+    currentView,
+    handleBulkStatusUpdate,
+    handleBulkDelete,
+    handleExportExcel,
+    handleExportPDF,
+    handleExportCSV,
+    handleSaveView,
+    handleSelectView,
+    handleDeleteView,
+    handleSetDefaultView,
+    handleQuickStatusChange
+  } = useServiceRequestsEnhanced(profile?.id, selectedProject);
 
-  // Memoized filtered and sorted requests
+  // Apply basic filters to enhanced requests
   const filteredRequests = useMemo(() => {
-    return serviceRequests.filter(request => {
+    return baseRequests.filter(request => {
       const matchesSearch = request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         request.description.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
@@ -52,9 +74,9 @@ const ContractorServiceRequestsPage = () => {
       const dateB = new Date(b.created_at || '').getTime();
       return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
     });
-  }, [serviceRequests, searchTerm, statusFilter, priorityFilter, categoryFilter, sortOrder]);
+  }, [baseRequests, searchTerm, statusFilter, priorityFilter, categoryFilter, sortOrder]);
 
-  // Memoized pagination
+  // Pagination
   const paginationData = useMemo(() => {
     const indexOfLastRequest = currentPage * requestsPerPage;
     const indexOfFirstRequest = indexOfLastRequest - requestsPerPage;
@@ -75,7 +97,6 @@ const ContractorServiceRequestsPage = () => {
   }, []);
 
   const handleCreateRequest = useCallback(() => {
-    // TODO: Implement create request functionality
     console.log('Create new request');
   }, []);
 
@@ -83,6 +104,22 @@ const ContractorServiceRequestsPage = () => {
     setIsRequestDetailsModalOpen(false);
     setSelectedRequest(null);
   }, []);
+
+  const handleBulkExport = useCallback(() => {
+    handleExportCSV();
+  }, [handleExportCSV]);
+
+  const handleResetFilters = useCallback(() => {
+    setAdvancedFilters({
+      priorities: [],
+      categories: [],
+      tenantName: ''
+    });
+    setStatusFilter('all');
+    setPriorityFilter('all');
+    setCategoryFilter('all');
+    setSearchTerm('');
+  }, [setAdvancedFilters]);
 
   return (
     <LoadingOverlay isLoading={isLoading} message="טוען פניות...">
@@ -102,24 +139,72 @@ const ContractorServiceRequestsPage = () => {
           completed={stats.completed}
         />
 
-        <ServiceRequestsFilters
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-          priorityFilter={priorityFilter}
-          setPriorityFilter={setPriorityFilter}
-          categoryFilter={categoryFilter}
-          setCategoryFilter={setCategoryFilter}
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
-        />
+        {/* Enhanced Header Controls */}
+        <div className="mb-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <CustomViewsSelector
+                views={customViews}
+                currentView={currentView}
+                onSelectView={handleSelectView}
+                onDeleteView={handleDeleteView}
+                onSetDefault={handleSetDefaultView}
+              />
+              
+              <button
+                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                className="text-sm text-blue-600 hover:text-blue-700 underline"
+              >
+                {showAdvancedFilters ? 'הסתר פילטרים מתקדמים' : 'פילטרים מתקדמים'}
+              </button>
+            </div>
+
+            <ExportOptions
+              onExportExcel={handleExportExcel}
+              onExportPDF={handleExportPDF}
+              onExportCSV={handleExportCSV}
+            />
+          </div>
+
+          <ServiceRequestsFilters
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            priorityFilter={priorityFilter}
+            setPriorityFilter={setPriorityFilter}
+            categoryFilter={categoryFilter}
+            setCategoryFilter={setCategoryFilter}
+            sortOrder={sortOrder}
+            setSortOrder={setSortOrder}
+          />
+
+          <AdvancedFilters
+            isOpen={showAdvancedFilters}
+            onClose={() => setShowAdvancedFilters(false)}
+            filters={advancedFilters}
+            onFiltersChange={setAdvancedFilters}
+            onSaveView={handleSaveView}
+            onResetFilters={handleResetFilters}
+          />
+
+          <BulkActionsBar
+            selectedIds={selectedIds}
+            onClearSelection={() => setSelectedIds([])}
+            onBulkStatusUpdate={handleBulkStatusUpdate}
+            onBulkDelete={handleBulkDelete}
+            onBulkExport={handleBulkExport}
+          />
+        </div>
 
         <ServiceRequestsTable
           requests={paginationData.currentRequests}
           currentPage={currentPage}
           requestsPerPage={requestsPerPage}
+          selectedIds={selectedIds}
           onViewRequest={handleViewRequestDetails}
+          onSelectionChange={setSelectedIds}
+          onQuickStatusChange={handleQuickStatusChange}
           getTenantName={getTenantName}
         />
 

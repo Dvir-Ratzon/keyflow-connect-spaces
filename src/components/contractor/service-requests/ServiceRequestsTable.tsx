@@ -3,9 +3,11 @@ import React, { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, Trash2, FileText, ClipboardList } from 'lucide-react';
 import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
 import { Database } from '@/integrations/supabase/types';
+import QuickActionsMenu from './QuickActionsMenu';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
@@ -13,8 +15,11 @@ interface ServiceRequestsTableProps {
   requests: ServiceRequest[];
   currentPage: number;
   requestsPerPage: number;
+  selectedIds: string[];
   onViewRequest: (request: ServiceRequest) => void;
   onDeleteRequest?: (request: ServiceRequest) => void;
+  onSelectionChange: (selectedIds: string[]) => void;
+  onQuickStatusChange: (requestId: string, status: string) => void;
   getTenantName: (tenantId: string) => string;
 }
 
@@ -22,8 +27,11 @@ const ServiceRequestsTable = memo(({
   requests,
   currentPage,
   requestsPerPage,
+  selectedIds,
   onViewRequest,
   onDeleteRequest,
+  onSelectionChange,
+  onQuickStatusChange,
   getTenantName
 }: ServiceRequestsTableProps) => {
   const getStatusBadge = (status: string) => {
@@ -43,6 +51,26 @@ const ServiceRequestsTable = memo(({
       </Badge>
     );
   };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      const allIds = requests.map(req => req.id);
+      onSelectionChange(allIds);
+    } else {
+      onSelectionChange([]);
+    }
+  };
+
+  const handleSelectOne = (requestId: string, checked: boolean) => {
+    if (checked) {
+      onSelectionChange([...selectedIds, requestId]);
+    } else {
+      onSelectionChange(selectedIds.filter(id => id !== requestId));
+    }
+  };
+
+  const isAllSelected = requests.length > 0 && selectedIds.length === requests.length;
+  const isSomeSelected = selectedIds.length > 0 && selectedIds.length < requests.length;
 
   if (requests.length === 0) {
     return (
@@ -76,14 +104,28 @@ const ServiceRequestsTable = memo(({
         <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
           <ClipboardList className="w-5 h-5" />
           ניהול בקשות שירות
+          {selectedIds.length > 0 && (
+            <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+              {selectedIds.length} נבחרו
+            </Badge>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         {/* Table Header */}
         <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-700">
+          <div className="col-span-1 flex items-center justify-center">
+            <Checkbox
+              checked={isAllSelected}
+              ref={(el) => {
+                if (el) el.indeterminate = isSomeSelected;
+              }}
+              onCheckedChange={handleSelectAll}
+            />
+          </div>
           <div className="col-span-1 text-center">מס׳</div>
           <div className="col-span-2 text-right">דייר</div>
-          <div className="col-span-3 text-right">נושא הבקשה</div>
+          <div className="col-span-2 text-right">נושא הבקשה</div>
           <div className="col-span-1 text-center">תאריך</div>
           <div className="col-span-2 text-center">סטטוס</div>
           <div className="col-span-1 text-center">עדיפות</div>
@@ -94,6 +136,13 @@ const ServiceRequestsTable = memo(({
         <div className="divide-y divide-gray-100">
           {requests.map((request, index) => (
             <div key={request.id} className="grid grid-cols-12 gap-4 p-4 hover:bg-gray-50 transition-colors">
+              <div className="col-span-1 flex items-center justify-center">
+                <Checkbox
+                  checked={selectedIds.includes(request.id)}
+                  onCheckedChange={(checked) => handleSelectOne(request.id, !!checked)}
+                />
+              </div>
+
               <div className="col-span-1 flex items-center justify-center">
                 <span className="text-sm font-medium text-gray-600">
                   {(currentPage - 1) * requestsPerPage + index + 1}
@@ -106,7 +155,7 @@ const ServiceRequestsTable = memo(({
                 </span>
               </div>
 
-              <div className="col-span-3 flex items-center text-right">
+              <div className="col-span-2 flex items-center text-right">
                 <div className="w-full">
                   <p className="text-sm font-medium text-gray-900 line-clamp-1">
                     {request.title}
@@ -139,15 +188,13 @@ const ServiceRequestsTable = memo(({
                 >
                   <Eye className="w-4 h-4" />
                 </Button>
-                {onDeleteRequest && (
-                  <Button
-                    size="sm"
-                    className="w-8 h-8 p-0 bg-red-600 hover:bg-red-700 text-white rounded-md"
-                    onClick={() => onDeleteRequest(request)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                )}
+                
+                <QuickActionsMenu
+                  request={request}
+                  onView={onViewRequest}
+                  onStatusChange={onQuickStatusChange}
+                  onDelete={onDeleteRequest ? () => onDeleteRequest(request) : undefined}
+                />
               </div>
             </div>
           ))}
