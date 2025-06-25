@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -6,9 +5,11 @@ import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Filter, Tag, ArrowDownNarrowWide, ArrowUpNarrowWide, Eye, Trash2, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Search, Filter, Eye, ChevronDown, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import ServiceRequestDetailsModal from './service-requests/ServiceRequestDetailsModal';
 
 type ServiceRequestStatus = Database['public']['Enums']['service_request_status'];
@@ -52,26 +53,11 @@ const ContractorServiceRequestsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [dropdownType, setDropdownType] = useState<'status' | 'priority' | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [requestToDelete, setRequestToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const updateServiceRequest = useUpdateServiceRequest();
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setOpenDropdownId(null);
-        setDropdownType(null);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
   // Get data from hooks
   const { serviceRequests, projects, getTenantName, getUnitNumber, isLoading } = useOptimizedServiceRequests(
@@ -159,7 +145,6 @@ const ContractorServiceRequestsPage = () => {
         id: requestId, 
         updates: { status: newStatus as ServiceRequestStatus } 
       });
-      setOpenDropdownId(null);
       toast.success('הסטטוס עודכן בהצלחה');
     } catch (error) {
       toast.error('שגיאה בעדכון הסטטוס');
@@ -172,11 +157,41 @@ const ContractorServiceRequestsPage = () => {
         id: requestId, 
         updates: { priority: newPriority as ServiceRequestPriority } 
       });
-      setOpenDropdownId(null);
       toast.success('העדיפות עודכנה בהצלחה');
     } catch (error) {
       toast.error('שגיאה בעדכון העדיפות');
     }
+  };
+
+  const handleDeleteRequest = async () => {
+    if (!requestToDelete) return;
+    
+    try {
+      setIsDeleting(true);
+      const { error } = await supabase
+        .from('service_requests')
+        .delete()
+        .eq('id', requestToDelete);
+
+      if (error) throw error;
+
+      toast.success('הבקשה נמחקה בהצלחה');
+      setShowDeleteModal(false);
+      setRequestToDelete(null);
+      
+      // Refresh the page or trigger a re-fetch
+      window.location.reload();
+    } catch (error) {
+      console.error('Error deleting request:', error);
+      toast.error('שגיאה במחיקת הבקשה');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const openDeleteModal = (requestId: string) => {
+    setRequestToDelete(requestId);
+    setShowDeleteModal(true);
   };
 
   if (isLoading) {
@@ -285,7 +300,6 @@ const ContractorServiceRequestsPage = () => {
                 className="w-full md:w-48 h-11 rounded-xl text-sm flex items-center justify-center gap-2"
                 onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : sortOrder === 'oldest' ? 'priority' : sortOrder === 'priority' ? 'tenant' : 'newest')}
               >
-                {sortOrder === 'newest' ? <ArrowDownNarrowWide className="w-4 h-4" /> : <ArrowUpNarrowWide className="w-4 h-4" />}
                 {sortOrder === 'newest' ? 'החדשים ביותר' : 
                  sortOrder === 'oldest' ? 'הישנים ביותר' : 
                  sortOrder === 'priority' ? 'לפי עדיפות' : 'לפי דייר'}
@@ -322,7 +336,7 @@ const ContractorServiceRequestsPage = () => {
                     const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
 
                     return (
-                      <div key={request.id} className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300 cursor-pointer">
+                      <div key={request.id} className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
                         <div className="col-span-1 flex items-center justify-center">
                           <span className="text-sm font-medium text-gray-500">{displayIndex}</span>
                         </div>
@@ -343,56 +357,69 @@ const ContractorServiceRequestsPage = () => {
                             {new Date(request.created_at || '').toLocaleDateString('he-IL')}
                           </p>
                         </div>
+                        
+                        {/* Status Popover */}
                         <div className="col-span-1 flex items-center justify-center">
-                          <div className="relative" ref={openDropdownId === request.id && dropdownType === 'status' ? dropdownRef : null}>
-                            <button
-                              onClick={() => {
-                                setOpenDropdownId(openDropdownId === request.id ? null : request.id);
-                                setDropdownType('status');
-                              }}
-                              className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || ''}`}
-                            >
-                              {hebrewStatus}
-                              <ChevronDown className="w-3 h-3 ml-1" />
-                            </button>
-                            <div className={`absolute bg-white shadow-lg rounded-lg p-2 w-32 z-10 mt-1 right-0 ${openDropdownId === request.id && dropdownType === 'status' ? 'block' : 'hidden'}`}>
-                              {(['ממתין', 'בטיפול', 'הושלם', 'בוטל']).map((status) => (
-                                <button
-                                  key={status}
-                                  onClick={() => handleStatusChange(request.id, status === 'ממתין' ? 'pending' : status === 'בטיפול' ? 'in_progress' : status === 'הושלם' ? 'completed' : 'cancelled')}
-                                  className={`w-full text-right px-3 py-2 rounded-md text-sm ${hebrewStatus === status ? 'bg-gray-100' : ''} hover:bg-gray-50`}
-                                >
-                                  {status}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || ''}`}
+                              >
+                                {hebrewStatus}
+                                <ChevronDown className="w-3 h-3" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-32 p-2" align="center">
+                              <div className="space-y-1">
+                                {(['ממתין', 'בטיפול', 'הושלם', 'בוטל']).map((status) => (
+                                  <Button
+                                    key={status}
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleStatusChange(request.id, status === 'ממתין' ? 'pending' : status === 'בטיפול' ? 'in_progress' : status === 'הושלם' ? 'completed' : 'cancelled')}
+                                    className={`w-full justify-end text-sm ${hebrewStatus === status ? 'bg-gray-100' : ''} hover:bg-gray-50`}
+                                  >
+                                    {status}
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
                         </div>
+                        
+                        {/* Priority Popover */}
                         <div className="col-span-1 flex items-center justify-center">
-                          <div className="relative" ref={openDropdownId === request.id && dropdownType === 'priority' ? dropdownRef : null}>
-                            <button
-                              onClick={() => {
-                                setOpenDropdownId(openDropdownId === request.id ? null : request.id);
-                                setDropdownType('priority');
-                              }}
-                              className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || ''}`}
-                            >
-                              {hebrewPriority}
-                              <ChevronDown className="w-3 h-3 ml-1" />
-                            </button>
-                            <div className={`absolute bg-white shadow-lg rounded-lg p-2 w-32 z-10 mt-1 right-0 ${openDropdownId === request.id && dropdownType === 'priority' ? 'block' : 'hidden'}`}>
-                              {(['דחוף', 'בינוני', 'נמוך']).map((priority) => (
-                                <button
-                                  key={priority}
-                                  onClick={() => handlePriorityChange(request.id, priority === 'דחוף' ? 'urgent' : priority === 'בינוני' ? 'medium' : 'low')}
-                                  className={`w-full text-right px-3 py-2 rounded-md text-sm ${hebrewPriority === priority ? 'bg-gray-100' : ''} hover:bg-gray-50`}
-                                >
-                                  {priority}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || ''}`}
+                              >
+                                {hebrewPriority}
+                                <ChevronDown className="w-3 h-3" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-32 p-2" align="center">
+                              <div className="space-y-1">
+                                {(['דחוף', 'בינוני', 'נמוך']).map((priority) => (
+                                  <Button
+                                    key={priority}
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handlePriorityChange(request.id, priority === 'דחוף' ? 'urgent' : priority === 'בינוני' ? 'medium' : 'low')}
+                                    className={`w-full justify-end text-sm ${hebrewPriority === priority ? 'bg-gray-100' : ''} hover:bg-gray-50`}
+                                  >
+                                    {priority}
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
                         </div>
+                        
                         <div className="col-span-2 flex items-center justify-center gap-2">
                           <Button
                             variant="outline"
@@ -406,6 +433,7 @@ const ContractorServiceRequestsPage = () => {
                           <Button
                             variant="outline"
                             size="sm"
+                            onClick={() => openDeleteModal(request.id)}
                             className="h-8 px-3 text-xs rounded-lg border border-gray-300 text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
                           >
                             <Trash2 className="w-3 h-3 ml-1" />
@@ -485,6 +513,47 @@ const ContractorServiceRequestsPage = () => {
             ) : ''}
             projectName={selectedRequestId ? projects.find(p => p.id === serviceRequests.find(req => req.id === selectedRequestId)?.project_id)?.name || '' : ''}
           />
+        )}
+
+        {/* Delete Confirmation Modal */}
+        {showDeleteModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" dir="rtl">
+            <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Trash2 className="w-8 h-8 text-red-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">אישור מחיקה</h3>
+                <p className="text-gray-600">
+                  האם אתה בטוח שברצונך למחוק את בקשת השירות הזאת?
+                </p>
+                <p className="text-sm text-red-600 mt-2">
+                  פעולה זו לא ניתנת לביטול
+                </p>
+              </div>
+              
+              <div className="flex gap-4">
+                <Button
+                  onClick={() => {
+                    setShowDeleteModal(false);
+                    setRequestToDelete(null);
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                  disabled={isDeleting}
+                >
+                  ביטול
+                </Button>
+                <Button
+                  onClick={handleDeleteRequest}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? 'מוחק...' : 'מחק'}
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
