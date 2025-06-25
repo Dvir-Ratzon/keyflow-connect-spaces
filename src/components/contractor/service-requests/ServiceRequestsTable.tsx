@@ -1,93 +1,65 @@
 
 import React, { memo } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Eye, Trash2, FileText, ClipboardList, MoreHorizontal, Hourglass, CircleDot, Check, Tag } from 'lucide-react';
-import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
-import { Database } from '@/integrations/supabase/types';
-import QuickActionsMenu from './QuickActionsMenu';
 
-type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+interface ServiceRequest {
+  id: string;
+  tenant: string;
+  apartment: string;
+  subject: string;
+  description: string;
+  date: string;
+  status: string;
+  priority: string;
+}
 
 interface ServiceRequestsTableProps {
   requests: ServiceRequest[];
   currentPage: number;
   requestsPerPage: number;
-  selectedIds: string[];
   onViewRequest: (request: ServiceRequest) => void;
-  onDeleteRequest?: (request: ServiceRequest) => void;
-  onSelectionChange: (selectedIds: string[]) => void;
-  onQuickStatusChange: (requestId: string, status: string) => void;
-  getTenantName: (tenantId: string) => string;
+  onDeleteRequest: (requestId: string) => void;
 }
 
 const ServiceRequestsTable = memo(({
   requests,
   currentPage,
   requestsPerPage,
-  selectedIds,
   onViewRequest,
-  onDeleteRequest,
-  onSelectionChange,
-  onQuickStatusChange,
-  getTenantName
+  onDeleteRequest
 }: ServiceRequestsTableProps) => {
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return <Hourglass className="w-4 h-4" />;
-      case 'in_progress':
-        return <CircleDot className="w-4 h-4" />;
-      case 'completed':
-        return <Check className="w-4 h-4" />;
-      default:
-        return <Hourglass className="w-4 h-4" />;
-    }
-  };
-
   const getStatusBadge = (status: string) => {
-    const info = getStatusInfo(status);
-    const icon = getStatusIcon(status);
+    const statusConfig = {
+      pending: { label: 'ממתין', color: 'bg-yellow-50 text-yellow-700 border-yellow-200' },
+      in_progress: { label: 'בטיפול', color: 'bg-blue-50 text-blue-700 border-blue-200' },
+      completed: { label: 'הושלם', color: 'bg-green-50 text-green-700 border-green-200' }
+    };
+    
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
     
     return (
-      <span className={`${info.bgColor} border-0 font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1`}>
-        {icon}
-        {info.label}
+      <span className={`${config.color} border font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1 w-fit`}>
+        {config.label}
       </span>
     );
   };
 
   const getPriorityBadge = (priority: string) => {
-    const info = getPriorityInfo(priority);
+    const priorityConfig = {
+      low: { label: 'נמוך', color: 'bg-gray-50 text-gray-700 border-gray-200' },
+      medium: { label: 'בינוני', color: 'bg-orange-50 text-orange-700 border-orange-200' },
+      urgent: { label: 'דחוף', color: 'bg-red-50 text-red-700 border-red-200' }
+    };
+    
+    const config = priorityConfig[priority as keyof typeof priorityConfig] || priorityConfig.medium;
+    
     return (
-      <span className={`${info.bgColor} border-0 font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1`}>
-        <Tag className="w-3 h-3" />
-        {info.label}
+      <span className={`${config.color} border font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1 w-fit`}>
+        <i className="fas fa-tag text-xs"></i>
+        {config.label}
       </span>
     );
   };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      const allIds = requests.map(req => req.id);
-      onSelectionChange(allIds);
-    } else {
-      onSelectionChange([]);
-    }
-  };
-
-  const handleSelectOne = (requestId: string, checked: boolean) => {
-    if (checked) {
-      onSelectionChange([...selectedIds, requestId]);
-    } else {
-      onSelectionChange(selectedIds.filter(id => id !== requestId));
-    }
-  };
-
-  const isAllSelected = requests.length > 0 && selectedIds.length === requests.length;
-  const isSomeSelected = selectedIds.length > 0 && selectedIds.length < requests.length;
 
   if (requests.length === 0) {
     return (
@@ -95,7 +67,7 @@ const ServiceRequestsTable = memo(({
         <div className="text-center">
           <div className="flex flex-col items-center gap-4">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-              <FileText className="w-8 h-8 text-gray-400" />
+              <i className="fas fa-clipboard-list text-gray-400 text-2xl"></i>
             </div>
             <div className="text-center">
               <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו בקשות</p>
@@ -112,27 +84,13 @@ const ServiceRequestsTable = memo(({
       {/* Table Header */}
       <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
         <div className="grid grid-cols-12 gap-6 p-4 text-right">
-          <div className="col-span-1 text-sm font-bold text-gray-900 text-center">
-            <Checkbox
-              checked={isAllSelected}
-              onCheckedChange={handleSelectAll}
-              ref={(el) => {
-                if (el) {
-                  const checkboxEl = el.querySelector('input[type="checkbox"]') as HTMLInputElement;
-                  if (checkboxEl) {
-                    checkboxEl.indeterminate = isSomeSelected;
-                  }
-                }
-              }}
-            />
-          </div>
           <div className="col-span-1 text-sm font-bold text-gray-900 text-center">מס׳</div>
           <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
           <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
           <div className="col-span-2 text-sm font-bold text-gray-900 text-center">תאריך</div>
           <div className="col-span-1 text-sm font-bold text-gray-900 text-center">סטטוס</div>
           <div className="col-span-1 text-sm font-bold text-gray-900 text-center">עדיפות</div>
-          <div className="col-span-1 text-sm font-bold text-gray-900 text-center">פעולות</div>
+          <div className="col-span-2 text-sm font-bold text-gray-900 text-center">פעולות</div>
         </div>
       </div>
 
@@ -141,15 +99,8 @@ const ServiceRequestsTable = memo(({
         {requests.map((request, index) => (
           <div 
             key={request.id} 
-            className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300 cursor-pointer"
+            className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300"
           >
-            <div className="col-span-1 flex items-center justify-center">
-              <Checkbox
-                checked={selectedIds.includes(request.id)}
-                onCheckedChange={(checked) => handleSelectOne(request.id, !!checked)}
-              />
-            </div>
-
             <div className="col-span-1 flex items-center justify-center">
               <span className="text-sm font-medium text-gray-500">
                 {(currentPage - 1) * requestsPerPage + index + 1}
@@ -159,16 +110,16 @@ const ServiceRequestsTable = memo(({
             <div className="col-span-2 flex items-center">
               <div className="text-right w-full">
                 <p className="text-sm font-semibold text-gray-900 text-right">
-                  {getTenantName(request.tenant_id)}
+                  {request.tenant}
                 </p>
-                <p className="text-xs text-gray-500 text-right">דירה {request.project_id?.slice(-2) || '—'}</p>
+                <p className="text-xs text-gray-500 text-right">דירה {request.apartment}</p>
               </div>
             </div>
 
             <div className="col-span-3 flex items-center">
               <div className="text-right w-full">
                 <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">
-                  {request.title}
+                  {request.subject}
                 </p>
                 <p className="text-xs text-gray-500 line-clamp-1 text-right">
                   {request.description}
@@ -179,41 +130,39 @@ const ServiceRequestsTable = memo(({
             <div className="col-span-2 flex items-center justify-center">
               <div className="text-center">
                 <p className="text-sm font-medium text-gray-900">
-                  {formatDate(request.created_at || '')}
+                  {new Date(request.date).toLocaleDateString('he-IL')}
                 </p>
               </div>
             </div>
 
             <div className="col-span-1 flex items-center justify-center">
-              {getStatusBadge(request.status || 'pending')}
+              {getStatusBadge(request.status)}
             </div>
 
             <div className="col-span-1 flex items-center justify-center">
-              {getPriorityBadge(request.priority || 'medium')}
+              {getPriorityBadge(request.priority)}
             </div>
 
-            <div className="col-span-1 flex items-center justify-center gap-2">
+            <div className="col-span-2 flex items-center justify-center gap-2">
               <Button
                 className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
                 onClick={() => onViewRequest(request)}
                 variant="outline"
                 size="sm"
               >
-                <Eye className="w-3 h-3 ml-1" />
+                <i className="fas fa-eye ml-1"></i>
                 צפה
               </Button>
               
-              {onDeleteRequest && (
-                <Button
-                  className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
-                  onClick={() => onDeleteRequest(request)}
-                  variant="outline"
-                  size="sm"
-                >
-                  <Trash2 className="w-3 h-3 ml-1" />
-                  מחק
-                </Button>
-              )}
+              <Button
+                className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
+                onClick={() => onDeleteRequest(request.id)}
+                variant="outline"
+                size="sm"
+              >
+                <i className="fas fa-trash ml-1"></i>
+                מחק
+              </Button>
             </div>
           </div>
         ))}

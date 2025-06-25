@@ -1,7 +1,6 @@
 
 import React, { memo } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
 
 interface ServiceRequestsPaginationProps {
   currentPage: number;
@@ -45,7 +44,7 @@ const ServiceRequestsPagination = memo(({
         variant="outline"
         size="sm"
       >
-        <ChevronRight className="w-5 h-5" />
+        <i className="fas fa-chevron-right"></i>
       </Button>
       
       {getVisiblePages().map(page => (
@@ -71,7 +70,7 @@ const ServiceRequestsPagination = memo(({
         variant="outline"
         size="sm"
       >
-        <ChevronLeft className="w-5 h-5" />
+        <i className="fas fa-chevron-left"></i>
       </Button>
     </div>
   );
