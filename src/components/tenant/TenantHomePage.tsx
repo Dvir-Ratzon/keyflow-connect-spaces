@@ -1,13 +1,15 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Building, Calendar, MessageSquare, Wrench, Plus, Phone, User, Home, FileText } from "lucide-react";
+import { 
+  Building, Calendar, MessageSquare, Wrench, Plus, Phone, User, Home, 
+  FileText, Clock, CheckCircle, AlertTriangle, Users, Bell, Settings
+} from "lucide-react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
@@ -156,60 +158,56 @@ const TenantHomePage = () => {
     enabled: !!profile?.id,
   });
 
+  // חישוב סטטיסטיקות
+  const stats = {
+    activeRequests: recentRequests?.filter(req => req.status === 'pending' || req.status === 'in_progress').length || 0,
+    completedRequests: recentRequests?.filter(req => req.status === 'completed').length || 0,
+    waitingRequests: recentRequests?.filter(req => req.status === 'pending').length || 0,
+    totalRequests: recentRequests?.length || 0
+  };
+
   if (loadingProject) {
     return (
-      <Layout title="דף הבית">
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
         <div className="flex justify-center items-center h-40">
           <Spinner />
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (projectError) {
     return (
-      <Layout title="דף הבית">
-        <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-          <Card className="p-8 text-center">
-            <div className="flex flex-col items-center justify-center gap-4">
-              <Building className="h-12 w-12 text-red-500" />
-              <h2 className="text-xl font-medium text-right">שגיאה בטעינת נתוני הפרויקט</h2>
-              <p className="text-muted-foreground text-right">
-                אירעה שגיאה בעת טעינת פרטי הפרויקט. אנא נסה לרענן את הדף.
-              </p>
-              <Button onClick={() => window.location.reload()}>
-                רענן דף
-              </Button>
-            </div>
-          </Card>
-        </div>
-      </Layout>
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+        <Card className="p-8 text-center">
+          <div className="flex flex-col items-center justify-center gap-4">
+            <Building className="h-12 w-12 text-red-500" />
+            <h2 className="text-xl font-medium text-right">שגיאה בטעינת נתוני הפרויקט</h2>
+            <p className="text-muted-foreground text-right">
+              אירעה שגיאה בעת טעינת פרטי הפרויקט. אנא נסה לרענן את הדף.
+            </p>
+            <Button onClick={() => window.location.reload()}>
+              רענן דף
+            </Button>
+          </div>
+        </Card>
+      </div>
     );
   }
 
   if (!tenantProject) {
     return (
-      <Layout title="דף הבית">
-        <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-          <Card className="p-8 text-center">
-            <div className="flex flex-col items-center justify-center gap-4">
-              <Building className="h-12 w-12 text-muted-foreground" />
-              <h2 className="text-xl font-medium text-right">לא נמצא פרויקט משויך</h2>
-              <p className="text-muted-foreground text-right">
-                נראה שאינך משויך לאף פרויקט כעת. פנה למנהל המערכת או השתמש בקוד גישה שקיבלת מהקבלן.
-              </p>
-              <div className="mt-4">
-                <p className="text-sm text-gray-500 mb-2">
-                  פרטי חשבון: {profile?.email}
-                </p>
-                <p className="text-sm text-gray-500">
-                  תפקיד: {profile?.role}
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </Layout>
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+        <Card className="p-8 text-center">
+          <div className="flex flex-col items-center justify-center gap-4">
+            <Building className="h-12 w-12 text-muted-foreground" />
+            <h2 className="text-xl font-medium text-right">לא נמצא פרויקט משויך</h2>
+            <p className="text-muted-foreground text-right">
+              נראה שאינך משויך לאף פרויקט כעת. פנה למנהל המערכת או השתמש בקוד גישה שקיבלת מהקבלן.
+            </p>
+          </div>
+        </Card>
+      </div>
     );
   }
 
@@ -229,205 +227,199 @@ const TenantHomePage = () => {
   }] : [];
 
   return (
-    <Layout title="דף הבית">
-      <div className="min-h-screen bg-gray-50" dir="rtl">
-        <div className="container max-w-7xl mx-auto p-4 md:p-8">
-          {/* כותרת ברוכים הבאים */}
-          <div className="mb-8 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-              שלום, {profile?.full_name?.split(' ')[0] || 'דייר יקר'} 👋
+    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+      <div className="max-w-7xl mx-auto space-y-6">
+        
+        {/* כותרת ברוכים הבאים ופעולות מהירות */}
+        <div className="flex justify-between items-center mb-8">
+          <div className="text-right">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              שלום, {profile?.full_name?.split(' ')[0] || 'דייר יקר'}!
             </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              שומרים עליך מחובר לפרויקט - כל מה שאתה צריך נמצא כאן 🧭
+            <p className="text-gray-600">
+              ברוך הבא לפלטפורמת ניהול הדיירים שלך
             </p>
           </div>
-
-          {/* רשת הכרטיסים הראשית */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            {/* הודעות אחרונות */}
-            <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-right text-xl">
-                  <MessageSquare className="h-6 w-6 text-blue-600" />
-                  הודעות אחרונות
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {(!recentAnnouncements || recentAnnouncements.length === 0) ? (
-                  <div className="text-center py-12">
-                    <MessageSquare className="h-16 w-16 mx-auto text-gray-300 mb-4" />
-                    <p className="text-gray-500 text-lg">אין הודעות חדשות</p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {recentAnnouncements.map((announcement) => (
-                      <div key={announcement.id} className="border-r-4 border-blue-500 pr-4 py-2">
-                        <h4 className="font-semibold text-right mb-1 text-gray-900">{announcement.title}</h4>
-                        <p className="text-sm text-gray-600 text-right line-clamp-2 mb-2">
-                          {announcement.content}
-                        </p>
-                        <p className="text-xs text-gray-400 text-right">
-                          {formatDate(announcement.created_at)}
-                        </p>
-                      </div>
-                    ))}
-                    <div className="pt-4 border-t">
-                      <Link to="/tenant/announcements">
-                        <Button variant="outline" className="w-full">
-                          <MessageSquare className="h-4 w-4 ml-2" />
-                          לצפייה בכל ההודעות
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* פרטי הפרויקט */}
-            <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-right text-xl">
-                  <Building className="h-6 w-6 text-green-600" />
-                  פרטי הפרויקט
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h3 className="font-bold text-xl text-right text-gray-900 mb-2">{tenantProject.project?.name}</h3>
-                  <p className="text-gray-600 text-right mb-2">{tenantProject.project?.address}</p>
-                  {tenantProject.unit_number && (
-                    <p className="text-sm text-gray-500 text-right">
-                      דירה מס׳ {tenantProject.unit_number}
-                    </p>
-                  )}
-                </div>
-                
-                <Separator />
-                
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 text-right">
-                    <User className="h-5 w-5 text-gray-400" />
-                    <span className="font-medium text-gray-700">קבלן:</span>
-                    <span className="text-gray-900">{tenantProject.project?.contractor?.full_name}</span>
-                  </div>
-                  
-                  {tenantProject.project?.contractor?.phone && (
-                    <div className="flex items-center gap-3 text-right">
-                      <Phone className="h-5 w-5 text-gray-400" />
-                      <span className="font-medium text-gray-700">טלפון שירות:</span>
-                      <span dir="ltr" className="text-gray-900">{tenantProject.project?.contractor.phone}</span>
-                    </div>
-                  )}
-                  
-                  <div className="flex items-center gap-3 text-right">
-                    <Calendar className="h-5 w-5 text-gray-400" />
-                    <span className="font-medium text-gray-700">הצטרפת:</span>
-                    <span className="text-gray-900">{formatDate(tenantProject.joined_at)}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* פעולות מהירות */}
-            <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-right text-xl">
-                  <Wrench className="h-6 w-6 text-purple-600" />
-                  פעולות מהירות
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Button 
-                  onClick={() => setShowCreateRequest(true)}
-                  className="w-full h-12 text-lg font-medium bg-blue-600 hover:bg-blue-700"
-                >
-                  <Plus className="h-5 w-5 ml-2" />
-                  פנייה חדשה
-                </Button>
-                
-                <Link to="/tenant/announcements" className="block">
-                  <Button variant="outline" className="w-full h-12 text-lg">
-                    <MessageSquare className="h-5 w-5 ml-2" />
-                    כל ההודעות
-                  </Button>
-                </Link>
-                
-                <Link to="/tenant/service-requests" className="block">
-                  <Button variant="outline" className="w-full h-12 text-lg">
-                    <FileText className="h-5 w-5 ml-2" />
-                    כל הפניות
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            {/* פניות שירות אחרונות */}
-            <Card className="shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-right text-xl">
-                  <Wrench className="h-6 w-6 text-orange-600" />
-                  פניות שירות אחרונות
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {(!recentRequests || recentRequests.length === 0) ? (
-                  <div className="text-center py-12">
-                    <Wrench className="h-16 w-16 mx-auto text-gray-300 mb-4" />
-                    <p className="text-gray-500 text-lg mb-4">אין פניות שירות עדיין</p>
-                    <Button 
-                      onClick={() => setShowCreateRequest(true)}
-                      variant="outline"
-                      className="bg-blue-50 hover:bg-blue-100 border-blue-200"
-                    >
-                      <Plus className="h-4 w-4 ml-2" />
-                      צור פנייה ראשונה
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {recentRequests.map((request) => {
-                      const statusInfo = getStatusInfo(request.status);
-                      return (
-                        <div key={request.id} className="flex justify-between items-center p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                          <div className="text-right flex-1">
-                            <h4 className="font-semibold text-right text-gray-900 mb-1">{request.title}</h4>
-                            <p className="text-sm text-gray-500 text-right">
-                              {formatDate(request.created_at)}
-                            </p>
-                          </div>
-                          <Badge className={`${statusInfo.color} mr-4`}>
-                            {statusInfo.label}
-                          </Badge>
-                        </div>
-                      );
-                    })}
-                    <div className="pt-4 border-t">
-                      <Link to="/tenant/service-requests">
-                        <Button variant="outline" className="w-full">
-                          <FileText className="h-4 w-4 ml-2" />
-                          צפה בכל הפניות
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+          <div className="flex gap-3">
+            <Button 
+              onClick={() => setShowCreateRequest(true)}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Plus className="h-4 w-4 ml-2" />
+              הודעה חדשה
+            </Button>
+            <Button variant="outline">
+              כל הפרויקטים
+            </Button>
           </div>
         </div>
 
-        <CreateServiceRequestDialog
-          open={showCreateRequest}
-          onOpenChange={setShowCreateRequest}
-          projects={projectsForDialog}
-          onRequestCreated={() => {
-            setShowCreateRequest(false);
-            toast.success("הפנייה נוצרה בהצלחה!");
-          }}
-        />
+        {/* כרטיסיות סטטיסטיקה */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-right flex-1">
+                  <p className="text-sm font-medium text-gray-600 mb-1">דיירים פעילים</p>
+                  <p className="text-3xl font-bold text-purple-600">45</p>
+                </div>
+                <div className="bg-purple-100 p-3 rounded-full">
+                  <Users className="h-6 w-6 text-purple-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-right flex-1">
+                  <p className="text-sm font-medium text-gray-600 mb-1">בקשות שהושלמו</p>
+                  <p className="text-3xl font-bold text-green-600">133</p>
+                </div>
+                <div className="bg-green-100 p-3 rounded-full">
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-right flex-1">
+                  <p className="text-sm font-medium text-gray-600 mb-1">בקשות ממתינות</p>
+                  <p className="text-3xl font-bold text-orange-600">23</p>
+                </div>
+                <div className="bg-orange-100 p-3 rounded-full">
+                  <Clock className="h-6 w-6 text-orange-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-right flex-1">
+                  <p className="text-sm font-medium text-gray-600 mb-1">סה"כ בקשות</p>
+                  <p className="text-3xl font-bold text-blue-600">156</p>
+                </div>
+                <div className="bg-blue-100 p-3 rounded-full">
+                  <FileText className="h-6 w-6 text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* תוכן ראשי - שתי עמודות */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          {/* פעילות אחרונה */}
+          <Card className="shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader>
+              <CardTitle className="text-right text-xl font-semibold flex items-center gap-2">
+                <Clock className="h-5 w-5 text-gray-600" />
+                פעילות אחרונה
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg border-r-4 border-green-500">
+                <div className="bg-green-100 p-2 rounded-full">
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                </div>
+                <div className="flex-1 text-right">
+                  <h4 className="font-medium text-gray-900">תזמונה עבודת חוזקה למחר</h4>
+                  <p className="text-sm text-gray-600 mt-1">לפני שעתיים</p>
+                </div>
+                <Badge className="bg-green-100 text-green-800 text-xs">דחוף</Badge>
+              </div>
+
+              <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg border-r-4 border-blue-500">
+                <div className="bg-blue-100 p-2 rounded-full">
+                  <Wrench className="h-4 w-4 text-blue-600" />
+                </div>
+                <div className="flex-1 text-right">
+                  <h4 className="font-medium text-gray-900">צינור סתום בקשה - דירה 12</h4>
+                  <p className="text-sm text-gray-600 mt-1">לפני 3 שעות</p>
+                </div>
+                <Badge className="bg-blue-100 text-blue-800 text-xs">אחוזי</Badge>
+              </div>
+
+              <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg border-r-4 border-orange-500">
+                <div className="bg-orange-100 p-2 rounded-full">
+                  <AlertTriangle className="h-4 w-4 text-orange-600" />
+                </div>
+                <div className="flex-1 text-right">
+                  <h4 className="font-medium text-gray-900">נשלח הודעה כללית לדיירים מגדל דניה הירוקה</h4>
+                  <p className="text-sm text-gray-600 mt-1">לפני יומיים</p>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t">
+                <Button variant="outline" className="w-full">
+                  <Clock className="h-4 w-4 ml-2" />
+                  צפה בכל הפעילות
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* פעולות מהירות */}
+          <Card className="shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader>
+              <CardTitle className="text-right text-xl font-semibold">פעולות מהירות</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <Button 
+                  className="h-20 flex flex-col gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={() => setShowCreateRequest(true)}
+                >
+                  <MessageSquare className="h-5 w-5" />
+                  <span className="text-sm">שליחת הודעה לדיירים</span>
+                </Button>
+
+                <Button 
+                  variant="outline"
+                  className="h-20 flex flex-col gap-2 border-purple-200 hover:bg-purple-50 text-purple-700"
+                >
+                  <Wrench className="h-5 w-5" />
+                  <span className="text-sm">צור פרויקט חדש</span>
+                </Button>
+
+                <Button 
+                  variant="outline"
+                  className="h-20 flex flex-col gap-2 border-green-200 hover:bg-green-50 text-green-700"
+                >
+                  <FileText className="h-5 w-5" />
+                  <span className="text-sm">טיפול בקריאות שירות</span>
+                </Button>
+
+                <Button 
+                  variant="outline"
+                  className="h-20 flex flex-col gap-2 border-orange-200 hover:bg-orange-50 text-orange-700"
+                >
+                  <Settings className="h-5 w-5" />
+                  <span className="text-sm">צפייה בדוחות</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </Layout>
+
+      <CreateServiceRequestDialog
+        open={showCreateRequest}
+        onOpenChange={setShowCreateRequest}
+        projects={projectsForDialog}
+        onRequestCreated={() => {
+          setShowCreateRequest(false);
+          toast.success("הפנייה נוצרה בהצלחה!");
+        }}
+      />
+    </div>
   );
 };
 

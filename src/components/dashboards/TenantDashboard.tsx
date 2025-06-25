@@ -5,16 +5,16 @@ import TenantServiceRequestsPage from '@/components/tenant/TenantServiceRequests
 import TenantAnnouncementsPage from '@/components/tenant/TenantAnnouncementsPage';
 import TenantProfilePage from '@/components/tenant/TenantProfilePage';
 import TenantSettingsPage from '@/components/tenant/TenantSettingsPage';
-import TenantSidebar from '@/components/ui/TenantSidebar';
+import TenantSidebarNew from '@/components/ui/TenantSidebarNew';
 
 const TenantDashboard = () => {
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
-      <TenantSidebar />
+    <div className="min-h-screen bg-gray-50 flex" dir="rtl">
+      <TenantSidebarNew />
       
       {/* Main content with proper RTL padding for desktop sidebar */}
-      <div className="md:pr-64">
-        <main className="p-4 md:p-8">
+      <div className="flex-1 pr-64">
+        <main className="p-6">
           <Routes>
             <Route index element={<TenantHomePage />} />
             <Route path="service-requests" element={<TenantServiceRequestsPage />} />
