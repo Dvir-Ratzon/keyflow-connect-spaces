@@ -6,10 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Search, Filter, Eye, Trash2 } from 'lucide-react';
+import { Search, Eye, Trash2 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 type Project = Database['public']['Tables']['projects']['Row'];
@@ -30,26 +31,6 @@ const ServiceRequestsTable = ({
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterProject, setFilterProject] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
-
-  const getStatusBadge = (status: string) => {
-    const statusMap = {
-      pending: { label: 'ממתין', variant: 'destructive' as const },
-      in_progress: { label: 'בטיפול', variant: 'default' as const },
-      completed: { label: 'הושלם', variant: 'secondary' as const },
-      cancelled: { label: 'בוטל', variant: 'secondary' as const },
-    };
-    return statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };
-  };
-
-  const getPriorityBadge = (priority: string) => {
-    const priorityMap = {
-      low: { label: 'נמוכה', variant: 'secondary' as const },
-      medium: { label: 'בינונית', variant: 'default' as const },
-      high: { label: 'גבוהה', variant: 'destructive' as const },
-      urgent: { label: 'דחופה', variant: 'destructive' as const },
-    };
-    return priorityMap[priority as keyof typeof priorityMap] || { label: priority, variant: 'secondary' as const };
-  };
 
   const getProjectName = (projectId: string) => {
     const project = projects.find(p => p.id === projectId);
@@ -168,26 +149,26 @@ const ServiceRequestsTable = ({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-right w-8">מס׳</TableHead>
-                  <TableHead className="text-right min-w-[200px]">כותרת ותיאור</TableHead>
-                  <TableHead className="text-right w-24">קטגוריה</TableHead>
-                  <TableHead className="text-right w-32">סטטוס</TableHead>
-                  <TableHead className="text-right w-32">עדיפות</TableHead>
+                  <TableHead className="text-right w-16">מס׳</TableHead>
+                  <TableHead className="text-right min-w-[250px]">כותרת ותיאור</TableHead>
+                  <TableHead className="text-right w-32">קטגוריה</TableHead>
+                  <TableHead className="text-right w-36">סטטוס</TableHead>
+                  <TableHead className="text-right w-36">עדיפות</TableHead>
                   <TableHead className="text-right w-32">תאריך</TableHead>
-                  {isContractor && <TableHead className="text-right w-40">פעולות</TableHead>}
+                  {isContractor && <TableHead className="text-right w-48">פעולות</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredRequests.map((request, index) => {
-                  const statusInfo = getStatusBadge(request.status || 'pending');
-                  const priorityInfo = getPriorityBadge(request.priority || 'medium');
+                  const statusInfo = getStatusInfo(request.status || 'pending');
+                  const priorityInfo = getPriorityInfo(request.priority || 'medium');
                   
                   return (
                     <TableRow key={request.id}>
-                      <TableCell className="font-medium text-center w-8">
+                      <TableCell className="font-medium text-center w-16">
                         {index + 1}
                       </TableCell>
-                      <TableCell className="min-w-[200px]">
+                      <TableCell className="min-w-[250px]">
                         <div className="space-y-1">
                           <div className="font-medium text-right">{request.title}</div>
                           <div className="text-sm text-gray-500 text-right line-clamp-2">
@@ -195,17 +176,17 @@ const ServiceRequestsTable = ({
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="w-24">
-                        <span className="text-sm">{request.category}</span>
-                      </TableCell>
                       <TableCell className="w-32">
+                        <span className="text-sm">{getCategoryName(request.category)}</span>
+                      </TableCell>
+                      <TableCell className="w-36">
                         {isContractor ? (
                           <Select
                             value={request.status || 'pending'}
                             onValueChange={(value) => updateRequestStatus(request.id, value)}
                             dir="rtl"
                           >
-                            <SelectTrigger className="w-28 h-8 text-xs">
+                            <SelectTrigger className="w-32 h-9 text-xs">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent align="end">
@@ -219,14 +200,14 @@ const ServiceRequestsTable = ({
                           <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                         )}
                       </TableCell>
-                      <TableCell className="w-32">
+                      <TableCell className="w-36">
                         {isContractor ? (
                           <Select
                             value={request.priority || 'medium'}
                             onValueChange={(value) => updateRequestPriority(request.id, value)}
                             dir="rtl"
                           >
-                            <SelectTrigger className="w-28 h-8 text-xs">
+                            <SelectTrigger className="w-32 h-9 text-xs">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent align="end">
@@ -242,11 +223,11 @@ const ServiceRequestsTable = ({
                       </TableCell>
                       <TableCell className="w-32">
                         <span className="text-sm">
-                          {new Date(request.created_at).toLocaleDateString('he-IL')}
+                          {formatDate(request.created_at)}
                         </span>
                       </TableCell>
                       {isContractor && (
-                        <TableCell className="w-40">
+                        <TableCell className="w-48">
                           <div className="flex gap-2 justify-end">
                             <Button
                               variant="outline"

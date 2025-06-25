@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useServiceRequests, useUpdateServiceRequest } from '@/hooks/useServiceRequests';
@@ -19,29 +18,19 @@ import {
   DialogDescription
 } from "@/components/ui/dialog";
 import {
-  Search,
-  Filter,
   Eye,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
   FileText,
   CalendarDays,
   User,
   MessageSquare,
   Tag,
   Hash,
-  ArrowUpNarrowWide,
-  ArrowDownNarrowWide,
   Plus,
   X,
   ChevronLeft,
   ChevronRight,
-  ListFilter,
   Mail,
   Phone,
-  MapPin,
   Info,
   Check,
   CircleDot,
@@ -49,33 +38,17 @@ import {
   Ban,
   ClipboardList,
   Trash2,
-  Send
+  Send,
+  Clock
 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
-import { formatDate } from '@/lib/serviceRequestUtils';
+import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
 import { toast } from 'sonner';
+import ServiceRequestFilters from './service-requests/ServiceRequestFilters';
+import ServiceRequestStats from './service-requests/ServiceRequestStats';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
-
-interface RecentRequest {
-  id: string;
-  tenantName: string;
-  apartmentNumber: string;
-  subject: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  createdAt: string;
-  description?: string;
-  contactInfo?: {
-    email?: string;
-    phone?: string;
-  };
-  address?: string;
-  assignedTo?: string;
-  attachments?: string[];
-  comments?: { user: string; text: string; date: string }[];
-}
 
 const ContractorServiceRequestsPage = () => {
   const { profile } = useAuth();
@@ -103,67 +76,6 @@ const ContractorServiceRequestsPage = () => {
     contactPhone: ''
   });
 
-  // Status mapping
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100';
-      case 'in_progress':
-        return 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100';
-      case 'completed':
-        return 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100';
-      case 'cancelled':
-        return 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100';
-      default:
-        return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
-    }
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'urgent':
-        return 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100';
-      case 'high':
-        return 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100';
-      case 'medium':
-        return 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100';
-      case 'low':
-        return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
-      default:
-        return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'ממתין';
-      case 'in_progress':
-        return 'בטיפול';
-      case 'completed':
-        return 'הושלם';
-      case 'cancelled':
-        return 'בוטל';
-      default:
-        return status;
-    }
-  };
-
-  const getPriorityText = (priority: string) => {
-    switch (priority) {
-      case 'urgent':
-        return 'דחוף';
-      case 'high':
-        return 'גבוה';
-      case 'medium':
-        return 'בינוני';
-      case 'low':
-        return 'נמוך';
-      default:
-        return priority;
-    }
-  };
-
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'pending':
@@ -177,23 +89,6 @@ const ContractorServiceRequestsPage = () => {
       default:
         return <Info className="w-4 h-4" />;
     }
-  };
-
-  // Category mapping
-  const getCategoryName = (category: string) => {
-    const categories: Record<string, string> = {
-      electricity: 'חשמל',
-      plumbing: 'אינסטלציה',
-      hvac: 'מיזוג אוויר',
-      gas: 'גז',
-      dampness: 'רטיבות',
-      windows: 'חלונות',
-      doors: 'דלתות',
-      cleaning: 'ניקיון',
-      painting: 'צביעה',
-      other: 'אחר'
-    };
-    return categories[category] || category;
   };
 
   // Filter requests
@@ -224,22 +119,6 @@ const ContractorServiceRequestsPage = () => {
     pending: serviceRequests.filter(r => r.status === 'pending').length,
     in_progress: serviceRequests.filter(r => r.status === 'in_progress').length,
     completed: serviceRequests.filter(r => r.status === 'completed').length
-  };
-
-  // Handle status update
-  const handleStatusUpdate = (requestId: string, newStatus: string) => {
-    updateRequestMutation.mutate({
-      id: requestId,
-      updates: { status: newStatus as any }
-    });
-  };
-
-  // Handle priority update
-  const handlePriorityUpdate = (requestId: string, newPriority: string) => {
-    updateRequestMutation.mutate({
-      id: requestId,
-      updates: { priority: newPriority as any }
-    });
   };
 
   // Handle view details
@@ -435,128 +314,26 @@ const ContractorServiceRequestsPage = () => {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-            <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-sm text-muted-foreground mb-2 font-medium">סה״כ בקשות</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.total}</p>
-                </div>
-                <div className="w-14 h-14 bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <FileText className="w-7 h-7 text-blue-600" />
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-sm text-muted-foreground mb-2 font-medium">בקשות ממתינות</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.pending}</p>
-                </div>
-                <div className="w-14 h-14 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <Clock className="w-7 h-7 text-yellow-600" />
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-sm text-muted-foreground mb-2 font-medium">בטיפול</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.in_progress}</p>
-                </div>
-                <div className="w-14 h-14 bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <AlertTriangle className="w-7 h-7 text-blue-600" />
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <p className="text-sm text-muted-foreground mb-2 font-medium">בקשות שהושלמו</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.completed}</p>
-                </div>
-                <div className="w-14 h-14 bg-gradient-to-r from-green-50 to-green-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <CheckCircle2 className="w-7 h-7 text-green-600" />
-                </div>
-              </div>
-            </Card>
-          </div>
+          <ServiceRequestStats
+            total={stats.total}
+            pending={stats.pending}
+            in_progress={stats.in_progress}
+            completed={stats.completed}
+          />
 
           {/* Filters */}
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <Input
-                placeholder="חפש בקשה לפי נושא או תיאור..."
-                className="w-full h-11 pr-10 text-right border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                dir="rtl"
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
-                <ListFilter className="w-4 h-4 ml-2 text-blue-600" />
-                <SelectValue className="font-medium text-right">
-                  {statusFilter === 'all' ? 'כל הסטטוסים' : getStatusText(statusFilter)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="text-right" dir="rtl">
-                <SelectItem value="all" className="text-right">כל הסטטוסים</SelectItem>
-                <SelectItem value="pending" className="text-right">ממתין</SelectItem>
-                <SelectItem value="in_progress" className="text-right">בטיפול</SelectItem>
-                <SelectItem value="completed" className="text-right">הושלם</SelectItem>
-                <SelectItem value="cancelled" className="text-right">בוטל</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
-                <Tag className="w-4 h-4 ml-2 text-blue-600" />
-                <SelectValue className="font-medium text-right">
-                  {priorityFilter === 'all' ? 'כל העדיפויות' : getPriorityText(priorityFilter)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="text-right" dir="rtl">
-                <SelectItem value="all" className="text-right">כל העדיפויות</SelectItem>
-                <SelectItem value="urgent" className="text-right">דחוף</SelectItem>
-                <SelectItem value="high" className="text-right">גבוה</SelectItem>
-                <SelectItem value="medium" className="text-right">בינוני</SelectItem>
-                <SelectItem value="low" className="text-right">נמוך</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
-                <Filter className="w-4 h-4 ml-2 text-blue-600" />
-                <SelectValue className="font-medium text-right">
-                  {categoryFilter === 'all' ? 'כל הקטגוריות' : getCategoryName(categoryFilter)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className="text-right" dir="rtl">
-                <SelectItem value="all" className="text-right">כל הקטגוריות</SelectItem>
-                <SelectItem value="electricity" className="text-right">חשמל</SelectItem>
-                <SelectItem value="plumbing" className="text-right">אינסטלציה</SelectItem>
-                <SelectItem value="hvac" className="text-right">מיזוג אוויר</SelectItem>
-                <SelectItem value="gas" className="text-right">גז</SelectItem>
-                <SelectItem value="dampness" className="text-right">רטיבות</SelectItem>
-                <SelectItem value="windows" className="text-right">חלונות</SelectItem>
-                <SelectItem value="doors" className="text-right">דלתות</SelectItem>
-                <SelectItem value="cleaning" className="text-right">ניקיון</SelectItem>
-                <SelectItem value="painting" className="text-right">צביעה</SelectItem>
-                <SelectItem value="other" className="text-right">אחר</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2"
-              onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
-            >
-              {sortOrder === 'newest' ? <ArrowDownNarrowWide className="w-4 h-4" /> : <ArrowUpNarrowWide className="w-4 h-4" />}
-              {sortOrder === 'newest' ? 'החדשים ביותר' : 'הישנים ביותר'}
-            </Button>
-          </div>
+          <ServiceRequestFilters
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            priorityFilter={priorityFilter}
+            setPriorityFilter={setPriorityFilter}
+            categoryFilter={categoryFilter}
+            setCategoryFilter={setCategoryFilter}
+            sortOrder={sortOrder}
+            setSortOrder={setSortOrder}
+          />
 
           {/* Modern Table */}
           <div className="bg-white rounded-2xl border border-border shadow-lg overflow-hidden">
@@ -778,9 +555,9 @@ const ContractorServiceRequestsPage = () => {
                       <Tag className="w-4 h-4" />
                       עדיפות
                     </Label>
-                    <Badge className={`${getPriorityColor(selectedRequest.priority || 'medium')} border font-medium px-3 py-1 text-sm flex items-center gap-1 w-fit`}>
+                    <Badge className={`${getPriorityInfo(selectedRequest.priority || 'medium').color} border font-medium px-3 py-1 text-sm flex items-center gap-1 w-fit`}>
                       <Tag className="w-3 h-3" />
-                      {getPriorityText(selectedRequest.priority || 'medium')}
+                      {getPriorityInfo(selectedRequest.priority || 'medium').label}
                     </Badge>
                   </div>
                   <div className="space-y-2">
@@ -788,9 +565,9 @@ const ContractorServiceRequestsPage = () => {
                       <Clock className="w-4 h-4" />
                       סטטוס
                     </Label>
-                    <Badge className={`${getStatusColor(selectedRequest.status || 'pending')} border font-medium px-3 py-1 text-sm flex items-center gap-1 w-fit`}>
+                    <Badge className={`${getStatusInfo(selectedRequest.status || 'pending').color} border font-medium px-3 py-1 text-sm flex items-center gap-1 w-fit`}>
                       {getStatusIcon(selectedRequest.status || 'pending')}
-                      {getStatusText(selectedRequest.status || 'pending')}
+                      {getStatusInfo(selectedRequest.status || 'pending').label}
                     </Badge>
                   </div>
                 </div>
