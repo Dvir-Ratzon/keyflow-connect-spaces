@@ -1,39 +1,37 @@
-
 import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
 import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
 import ServiceRequestDetailsModal from './service-requests/ServiceRequestDetailsModal';
-import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
+import BulkActionsBar from './service-requests/BulkActionsBar';
+import AdvancedFilters from './service-requests/AdvancedFilters';
+import { useServiceRequestsEnhanced } from '@/hooks/useServiceRequestsEnhanced';
 import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { Filter } from 'lucide-react';
 
 const ContractorServiceRequestsPage = () => {
   const { user, profile } = useAuth();
   const [selectedProject, setSelectedProject] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'priority' | 'tenant'>('newest');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedRequest, setSelectedRequest] = useState(null);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
   const requestsPerPage = 10;
 
-  // Fetch real data from Supabase
-  const { serviceRequests, projects, getTenantName, getUnitNumber, isLoading } = useOptimizedServiceRequests(user?.id, selectedProject);
+  // Use enhanced hook
+  const enhancedData = useServiceRequestsEnhanced(user?.id, selectedProject);
 
-  // Enhanced filtering with case-insensitive search
+  // Basic filtering (keeping existing functionality)
   const filteredRequests = useMemo(() => {
-    return serviceRequests
+    return enhancedData.serviceRequests
       .filter(request => {
-        // Project filter
-        if (selectedProject !== 'all' && request.project_id !== selectedProject) {
-          return false;
-        }
-        
         // Status filter
         if (statusFilter !== 'all' && request.status !== statusFilter) {
           return false;
@@ -43,21 +41,23 @@ const ContractorServiceRequestsPage = () => {
         if (priorityFilter !== 'all' && request.priority !== priorityFilter) {
           return false;
         }
+
+        // Category filter
+        if (categoryFilter !== 'all' && request.category !== categoryFilter) {
+          return false;
+        }
         
-        // Search filter - case insensitive and partial matches
+        // Search filter
         if (searchTerm) {
           const searchLower = searchTerm.toLowerCase();
-          const tenantName = getTenantName(request.tenant_id);
-          const projectName = projects.find(p => p.id === request.project_id)?.name || '';
-          const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
+          const tenantName = enhancedData.getTenantName(request.tenant_id);
+          const unitNumber = enhancedData.getUnitNumber(request.tenant_id, request.project_id);
           const dateStr = new Date(request.created_at || '').toLocaleDateString('he-IL');
           
-          // Search in multiple fields including unit number
           const searchableText = [
             request.title,
             request.description,
             tenantName,
-            projectName,
             unitNumber,
             dateStr,
             request.status || '',
@@ -78,16 +78,11 @@ const ContractorServiceRequestsPage = () => {
             return new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime();
           case 'oldest':
             return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
-          case 'priority':
-            const priorityOrder = { urgent: 3, high: 2, medium: 1, low: 0 };
-            return (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) - (priorityOrder[a.priority as keyof typeof priorityOrder] || 0);
-          case 'tenant':
-            return getTenantName(a.tenant_id).localeCompare(getTenantName(b.tenant_id), 'he');
           default:
             return 0;
         }
       });
-  }, [serviceRequests, selectedProject, statusFilter, priorityFilter, searchTerm, sortBy, getTenantName, getUnitNumber, projects]);
+  }, [enhancedData.serviceRequests, statusFilter, priorityFilter, categoryFilter, searchTerm, sortBy, enhancedData.getTenantName, enhancedData.getUnitNumber]);
 
   const totalPages = Math.ceil(filteredRequests.length / requestsPerPage);
   const currentRequests = filteredRequests.slice(
@@ -95,17 +90,17 @@ const ContractorServiceRequestsPage = () => {
     currentPage * requestsPerPage
   );
 
-  // Transform data for the table component with proper unit numbers
-  const transformedRequests = currentRequests.map((request, index) => ({
+  // Transform data for the table component
+  const transformedRequests = currentRequests.map((request) => ({
     id: request.id,
-    tenant: getTenantName(request.tenant_id),
-    apartment: getUnitNumber(request.tenant_id, request.project_id),
+    tenant: enhancedData.getTenantName(request.tenant_id),
+    apartment: enhancedData.getUnitNumber(request.tenant_id, request.project_id),
     subject: request.title,
     description: request.description,
     date: request.created_at || new Date().toISOString(),
     status: request.status || 'pending',
     priority: request.priority || 'medium',
-    project: projects.find(p => p.id === request.project_id)?.name || 'פרויקט לא ידוע'
+    project: enhancedData.projects.find(p => p.id === request.project_id)?.name || 'פרויקט לא ידוע'
   }));
 
   const handleViewRequest = (request: any) => {
@@ -113,16 +108,12 @@ const ContractorServiceRequestsPage = () => {
     setShowDetailsModal(true);
   };
 
-  const handleDeleteRequest = (requestId: string) => {
-    console.log('Delete request:', requestId);
-  };
-
   const handleRequestsUpdate = () => {
-    // Refresh the page to show updated data
-    window.location.reload();
+    // The enhanced hook will automatically refetch data
+    console.log('Requests updated - data will refresh automatically');
   };
 
-  if (isLoading) {
+  if (enhancedData.isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center" dir="rtl">
         <div className="text-center">
@@ -139,7 +130,7 @@ const ContractorServiceRequestsPage = () => {
   // Create projects for filter (adding "all projects" option)
   const projectsForFilter = [
     { id: 'all', name: 'כל הפרויקטים' },
-    ...projects
+    ...enhancedData.projects
   ];
 
   return (
@@ -156,7 +147,7 @@ const ContractorServiceRequestsPage = () => {
         {/* Main Panel */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
           <div className="p-6">
-            {/* Title */}
+            {/* Title with Advanced Filters Toggle */}
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-3xl font-bold text-gray-900 text-right flex items-center gap-3">
                 <span className="w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center">
@@ -165,18 +156,54 @@ const ContractorServiceRequestsPage = () => {
                 ניהול בקשות שירות
                 <span className="text-sm font-normal text-gray-500">({filteredRequests.length} בקשות)</span>
               </h2>
+              
+              <Button
+                variant={enhancedData.showAdvancedFilters ? "default" : "outline"}
+                onClick={() => enhancedData.setShowAdvancedFilters(!enhancedData.showAdvancedFilters)}
+                className="flex items-center gap-2"
+              >
+                <Filter className="w-4 h-4" />
+                סינון מתקדם
+              </Button>
             </div>
 
-            {/* Filters */}
+            {/* Advanced Filters */}
+            <AdvancedFilters
+              isVisible={enhancedData.showAdvancedFilters}
+              dateFrom={enhancedData.advancedFilters.dateFrom}
+              dateTo={enhancedData.advancedFilters.dateTo}
+              onDateFromChange={(date) => enhancedData.setAdvancedFilters(prev => ({ ...prev, dateFrom: date }))}
+              onDateToChange={(date) => enhancedData.setAdvancedFilters(prev => ({ ...prev, dateTo: date }))}
+              priorities={enhancedData.advancedFilters.priorities}
+              onPrioritiesChange={(priorities) => enhancedData.setAdvancedFilters(prev => ({ ...prev, priorities }))}
+              categories={enhancedData.advancedFilters.categories}
+              onCategoriesChange={(categories) => enhancedData.setAdvancedFilters(prev => ({ ...prev, categories }))}
+              tenantName={enhancedData.advancedFilters.tenantName}
+              onTenantNameChange={(tenantName) => enhancedData.setAdvancedFilters(prev => ({ ...prev, tenantName }))}
+              onClearAll={() => enhancedData.setAdvancedFilters({ priorities: [], categories: [], tenantName: '' })}
+            />
+
+            {/* Basic Filters */}
             <ServiceRequestsFilters
               statusFilter={statusFilter}
               setStatusFilter={setStatusFilter}
               priorityFilter={priorityFilter}
               setPriorityFilter={setPriorityFilter}
+              categoryFilter={categoryFilter}
+              setCategoryFilter={setCategoryFilter}
               sortOrder={sortBy}
               setSortOrder={setSortBy}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
+            />
+
+            {/* Bulk Actions Bar */}
+            <BulkActionsBar
+              selectedIds={enhancedData.selectedIds}
+              onClearSelection={() => enhancedData.setSelectedIds([])}
+              onBulkStatusUpdate={enhancedData.handleBulkStatusUpdate}
+              onBulkDelete={enhancedData.handleBulkDelete}
+              onBulkExport={enhancedData.handleExportCSV}
             />
 
             {/* Table */}
@@ -185,8 +212,11 @@ const ContractorServiceRequestsPage = () => {
               currentPage={currentPage}
               requestsPerPage={requestsPerPage}
               onViewRequest={handleViewRequest}
-              onDeleteRequest={handleDeleteRequest}
+              onDeleteRequest={() => {}}
               onRequestsUpdate={handleRequestsUpdate}
+              selectedIds={enhancedData.selectedIds}
+              onSelectionChange={enhancedData.setSelectedIds}
+              onQuickStatusChange={enhancedData.handleQuickStatusChange}
             />
 
             {/* Pagination */}

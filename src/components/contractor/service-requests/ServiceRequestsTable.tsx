@@ -1,6 +1,7 @@
 
 import React, { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -22,6 +23,9 @@ interface ServiceRequestsTableProps {
   onViewRequest: (request: ServiceRequest) => void;
   onDeleteRequest: (requestId: string) => void;
   onRequestsUpdate?: () => void;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  onQuickStatusChange?: (requestId: string, status: string) => Promise<void>;
 }
 
 const ServiceRequestsTable = memo(({
@@ -30,7 +34,10 @@ const ServiceRequestsTable = memo(({
   requestsPerPage,
   onViewRequest,
   onDeleteRequest,
-  onRequestsUpdate
+  onRequestsUpdate,
+  selectedIds = [],
+  onSelectionChange,
+  onQuickStatusChange
 }: ServiceRequestsTableProps) => {
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [editingPriority, setEditingPriority] = useState<string | null>(null);
@@ -87,30 +94,43 @@ const ServiceRequestsTable = memo(({
   };
 
   const handleStatusChange = async (requestId: string, newStatus: string) => {
-    try {
-      setUpdating(requestId);
-      const { error } = await supabase
-        .from('service_requests')
-        .update({ status: newStatus as 'pending' | 'in_progress' | 'completed' | 'cancelled' })
-        .eq('id', requestId);
+    if (onQuickStatusChange) {
+      try {
+        setUpdating(requestId);
+        await onQuickStatusChange(requestId, newStatus);
+        setEditingStatus(null);
+      } catch (error) {
+        console.error('Error updating status:', error);
+      } finally {
+        setUpdating(null);
+      }
+    } else {
+      // Fallback to direct Supabase call
+      try {
+        setUpdating(requestId);
+        const { error } = await supabase
+          .from('service_requests')
+          .update({ status: newStatus as 'pending' | 'in_progress' | 'completed' | 'cancelled' })
+          .eq('id', requestId);
 
-      if (error) {
+        if (error) {
+          console.error('Error updating status:', error);
+          toast.error('שגיאה בעדכון הסטטוס');
+          return;
+        }
+
+        toast.success('הסטטוס עודכן בהצלחה');
+        setEditingStatus(null);
+        
+        if (onRequestsUpdate) {
+          onRequestsUpdate();
+        }
+      } catch (error) {
         console.error('Error updating status:', error);
         toast.error('שגיאה בעדכון הסטטוס');
-        return;
+      } finally {
+        setUpdating(null);
       }
-
-      toast.success('הסטטוס עודכן בהצלחה');
-      setEditingStatus(null);
-      
-      if (onRequestsUpdate) {
-        onRequestsUpdate();
-      }
-    } catch (error) {
-      console.error('Error updating status:', error);
-      toast.error('שגיאה בעדכון הסטטוס');
-    } finally {
-      setUpdating(null);
     }
   };
 
@@ -172,6 +192,25 @@ const ServiceRequestsTable = memo(({
     }
   };
 
+  const handleSelectAll = (checked: boolean) => {
+    if (onSelectionChange) {
+      onSelectionChange(checked ? requests.map(r => r.id) : []);
+    }
+  };
+
+  const handleSelectRow = (requestId: string, checked: boolean) => {
+    if (onSelectionChange) {
+      if (checked) {
+        onSelectionChange([...selectedIds, requestId]);
+      } else {
+        onSelectionChange(selectedIds.filter(id => id !== requestId));
+      }
+    }
+  };
+
+  const isAllSelected = requests.length > 0 && selectedIds.length === requests.length;
+  const isPartiallySelected = selectedIds.length > 0 && selectedIds.length < requests.length;
+
   if (requests.length === 0) {
     return (
       <div className="bg-white rounded-3xl border border-gray-200 shadow-xl p-12 transition-all duration-300 hover:shadow-2xl">
@@ -196,7 +235,16 @@ const ServiceRequestsTable = memo(({
         {/* Enhanced Table Header */}
         <div className="bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-600 text-white border-b">
           <div className="grid grid-cols-12 gap-4 p-5 text-right">
-            <div className="col-span-1 text-sm font-bold text-center flex items-center justify-center">
+            {onSelectionChange && (
+              <div className="col-span-1 text-sm font-bold text-center flex items-center justify-center">
+                <Checkbox
+                  checked={isAllSelected}
+                  onCheckedChange={handleSelectAll}
+                  className="border-white data-[state=checked]:bg-white data-[state=checked]:text-blue-600"
+                />
+              </div>
+            )}
+            <div className={`${onSelectionChange ? 'col-span-1' : 'col-span-1'} text-sm font-bold text-center flex items-center justify-center`}>
               <i className="fas fa-hashtag mr-1"></i>
               מס׳
             </div>
@@ -220,7 +268,7 @@ const ServiceRequestsTable = memo(({
               <i className="fas fa-exclamation-circle mr-2"></i>
               עדיפות
             </div>
-            <div className="col-span-2 text-sm font-bold text-center flex items-center justify-center">
+            <div className="col-span-1 text-sm font-bold text-center flex items-center justify-center">
               <i className="fas fa-cogs mr-2"></i>
               פעולות
             </div>
@@ -233,6 +281,7 @@ const ServiceRequestsTable = memo(({
             const statusBadge = getStatusBadge(request.status);
             const priorityBadge = getPriorityBadge(request.priority);
             const isUpdatingThis = updating === request.id;
+            const isSelected = selectedIds.includes(request.id);
 
             return (
               <div 
@@ -240,11 +289,23 @@ const ServiceRequestsTable = memo(({
                 className={`grid grid-cols-12 gap-4 p-5 transition-all duration-300 ${
                   isUpdatingThis 
                     ? 'bg-blue-50 border-l-4 border-blue-400' 
+                    : isSelected
+                    ? 'bg-blue-25 border-l-4 border-blue-300'
                     : 'hover:bg-gradient-to-l hover:from-gray-50 hover:to-blue-50'
                 }`}
               >
+                {/* Selection Checkbox */}
+                {onSelectionChange && (
+                  <div className="col-span-1 flex items-center justify-center">
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={(checked) => handleSelectRow(request.id, checked as boolean)}
+                    />
+                  </div>
+                )}
+
                 {/* Row Number */}
-                <div className="col-span-1 flex items-center justify-center">
+                <div className={`${onSelectionChange ? 'col-span-1' : 'col-span-1'} flex items-center justify-center`}>
                   <div className="w-8 h-8 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center shadow-sm">
                     <span className="text-sm font-bold text-gray-700">
                       {(currentPage - 1) * requestsPerPage + index + 1}
@@ -365,25 +426,15 @@ const ServiceRequestsTable = memo(({
                 </div>
 
                 {/* Actions */}
-                <div className="col-span-2 flex items-center justify-center gap-3">
+                <div className="col-span-1 flex items-center justify-center gap-2">
                   <Button
-                    className="h-9 px-4 text-xs rounded-xl border-2 border-blue-200 text-blue-700 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-300 transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105"
+                    className="h-8 px-3 text-xs rounded-lg border-2 border-blue-200 text-blue-700 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-300 transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105"
                     onClick={() => onViewRequest(request)}
                     variant="outline"
                     size="sm"
                   >
-                    <i className="fas fa-eye ml-2"></i>
+                    <i className="fas fa-eye ml-1"></i>
                     צפייה
-                  </Button>
-                  
-                  <Button
-                    className="h-9 px-4 text-xs rounded-xl border-2 border-red-200 text-red-700 bg-gradient-to-r from-red-50 to-pink-50 hover:from-red-100 hover:to-pink-100 hover:border-red-300 transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105"
-                    onClick={() => setShowDeleteConfirm(request.id)}
-                    variant="outline"
-                    size="sm"
-                  >
-                    <i className="fas fa-trash ml-2"></i>
-                    מחיקה
                   </Button>
                 </div>
               </div>
