@@ -4,16 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, MessageSquare } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
-
-interface ActivityItem {
-  id: string;
-  type: 'service_request' | 'announcement' | 'tenant_joined';
-  title: string;
-  description: string;
-  time: string;
-  status?: string;
-  priority?: 'low' | 'medium' | 'high';
-}
+import { ActivityItem } from '@/hooks/useContractorActivity';
 
 interface RecentActivitySectionProps {
   activities: ActivityItem[];
