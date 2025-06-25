@@ -30,14 +30,14 @@ const ContractorDashboardHeader = ({
       </div>
       
       <div className="flex items-center gap-4">
-        <Select value={selectedProjectId} onValueChange={onProjectChange}>
-          <SelectTrigger className="w-64 bg-white border-gray-200 text-right">
-            <SelectValue placeholder="כל הפרויקטים" />
+        <Select value={selectedProjectId} onValueChange={onProjectChange} dir="rtl">
+          <SelectTrigger className="w-64 bg-white border-gray-200 flex flex-row-reverse text-right justify-between">
+            <SelectValue placeholder="כל הפרויקטים" className="text-right" />
           </SelectTrigger>
-          <SelectContent className="bg-white border-gray-200">
-            <SelectItem value="all">כל הפרויקטים</SelectItem>
+          <SelectContent className="bg-white border-gray-200" side="bottom" align="end">
+            <SelectItem value="all" className="text-right">כל הפרויקטים</SelectItem>
             {projects.map((project) => (
-              <SelectItem key={project.id} value={project.id}>
+              <SelectItem key={project.id} value={project.id} className="text-right">
                 {project.name}
               </SelectItem>
             ))}

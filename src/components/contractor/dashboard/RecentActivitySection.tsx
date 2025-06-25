@@ -1,19 +1,15 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, MessageSquare, User, FileText } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { ActivityItem } from '@/hooks/useContractorActivity';
-import { useNavigate } from 'react-router-dom';
 
 interface RecentActivitySectionProps {
   activities: ActivityItem[];
 }
 
 const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
-  const navigate = useNavigate();
-
   const getActivityIcon = (type: ActivityItem['type']) => {
     switch (type) {
       case 'service_request':
@@ -73,17 +69,10 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
     );
   };
 
-  const handleViewAllClick = () => {
-    navigate('/contractor/service-requests');
-  };
-
-  const handleActivityClick = (activity: ActivityItem) => {
-    if (activity.type === 'service_request') {
-      navigate('/contractor/service-requests');
-    } else if (activity.type === 'announcement') {
-      navigate('/contractor/announcements');
-    }
-  };
+  // Show only the last 4 activities, sorted by most recent
+  const recentActivities = activities
+    .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
+    .slice(0, 4);
 
   return (
     <Card className="h-full shadow-sm border-gray-200">
@@ -94,7 +83,7 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        {activities.length === 0 ? (
+        {recentActivities.length === 0 ? (
           <div className="text-center py-12">
             <div className="bg-gray-50 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
               <Clock className="h-8 w-8 text-gray-300" />
@@ -103,45 +92,33 @@ const RecentActivitySection = ({ activities }: RecentActivitySectionProps) => {
             <p className="text-gray-400 text-sm">כאשר יהיו פעילויות חדשות, הן יופיעו כאן</p>
           </div>
         ) : (
-          <>
-            <div className="divide-y divide-gray-100">
-              {activities.slice(0, 5).map((activity) => (
-                <div 
-                  key={activity.id} 
-                  className="p-4 hover:bg-gray-50 transition-colors cursor-pointer"
-                  onClick={() => handleActivityClick(activity)}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 mt-1 p-2 bg-gray-50 rounded-lg">
-                      {getActivityIcon(activity.type)}
-                    </div>
-                    <div className="flex-1 min-w-0 text-right">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          {getPriorityBadge(activity.priority)}
-                          {getStatusBadge(activity.status)}
-                        </div>
-                        <h4 className="text-sm font-semibold text-gray-900 truncate">
-                          {activity.title}
-                        </h4>
+          <div className="divide-y divide-gray-100">
+            {recentActivities.map((activity) => (
+              <div 
+                key={activity.id} 
+                className="p-4 hover:bg-gray-50 transition-colors"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 mt-1 p-2 bg-gray-50 rounded-lg">
+                    {getActivityIcon(activity.type)}
+                  </div>
+                  <div className="flex-1 min-w-0 text-right">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        {getPriorityBadge(activity.priority)}
+                        {getStatusBadge(activity.status)}
                       </div>
-                      <p className="text-sm text-gray-600 mb-2 line-clamp-2">{activity.description}</p>
-                      <p className="text-xs text-gray-400 font-medium">{formatDate(activity.time)}</p>
+                      <h4 className="text-sm font-semibold text-gray-900 truncate">
+                        {activity.title}
+                      </h4>
                     </div>
+                    <p className="text-sm text-gray-600 mb-2 line-clamp-2">{activity.description}</p>
+                    <p className="text-xs text-gray-400 font-medium">{formatDate(activity.time)}</p>
                   </div>
                 </div>
-              ))}
-            </div>
-            <div className="p-4 border-t border-gray-100 bg-gray-50">
-              <Button 
-                variant="outline" 
-                className="w-full bg-white hover:bg-gray-50 border-gray-300 text-gray-700 font-medium"
-                onClick={handleViewAllClick}
-              >
-                צפה בכל הפעילות
-              </Button>
-            </div>
-          </>
+              </div>
+            ))}
+          </div>
         )}
       </CardContent>
     </Card>

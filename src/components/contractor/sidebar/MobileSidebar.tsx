@@ -29,13 +29,13 @@ const MobileSidebar = () => {
               <SidebarBrand isMobile />
             </div>
 
-            {/* Mobile Navigation */}
-            <div className="flex-1 py-4">
+            {/* Mobile Navigation - takes up available space */}
+            <div className="flex-1 py-4 overflow-y-auto">
               <NavigationMenu onItemClick={handleItemClick} />
             </div>
 
-            {/* Mobile Logout */}
-            <div className="p-4 border-t border-gray-200">
+            {/* Mobile Logout - sticky at bottom */}
+            <div className="flex-shrink-0 p-4 border-t border-gray-200">
               <LogoutButton isMobile />
             </div>
           </div>
