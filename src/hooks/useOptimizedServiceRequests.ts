@@ -7,13 +7,13 @@ import { supabase } from '@/integrations/supabase/client';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
   // Get service requests
-  const { data: serviceRequests = [], isLoading: requestsLoading } = useServiceRequests(contractorId);
+  const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useServiceRequests(contractorId);
   
   // Get projects
-  const { data: projects = [], isLoading: projectsLoading } = useContractorProjects(contractorId);
+  const { data: projects = [], isLoading: projectsLoading, refetch: refetchProjects } = useContractorProjects(contractorId);
   
   // Get tenant profiles with proper names
-  const { data: tenantProfiles = [] } = useQuery({
+  const { data: tenantProfiles = [], refetch: refetchTenants } = useQuery({
     queryKey: ['tenant-profiles-with-details'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -32,7 +32,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
   });
 
   // Get project_tenants for apartment info
-  const { data: projectTenants = [] } = useQuery({
+  const { data: projectTenants = [], refetch: refetchProjectTenants } = useQuery({
     queryKey: ['project-tenants'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -48,6 +48,16 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
   });
+
+  // Combined refetch function
+  const refetch = async () => {
+    await Promise.all([
+      refetchRequests(),
+      refetchProjects(),
+      refetchTenants(),
+      refetchProjectTenants()
+    ]);
+  };
 
   // Memoized function to get unit number for a tenant in a specific project
   const getUnitNumber = useMemo(() => {
@@ -111,6 +121,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     getTenantName,
     getUnitNumber,
     stats,
-    isLoading: requestsLoading || projectsLoading
+    isLoading: requestsLoading || projectsLoading,
+    refetch
   };
 };
