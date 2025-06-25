@@ -1,419 +1,262 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+
+import React from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
-import { Phone, Mail, User, Building, FileText, Calendar } from 'lucide-react';
-import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { User, Flag, FileText, Calendar, Phone, Mail, MapPin, Edit, Trash2, X } from 'lucide-react';
+import { Database } from '@/integrations/supabase/types';
+
+type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
 interface ServiceRequestDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  requestId: string;
-  onRequestsUpdate?: () => void;
+  request?: ServiceRequest | null;
+  tenantName: string;
+  unitNumber: string;
+  projectName: string;
 }
 
-interface ServiceRequestDetails {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  status: string;
-  priority: string;
-  created_at: string;
-  tenant: {
-    id: string;
-    full_name: string;
-    email: string;
-    phone?: string;
-  };
-  project: {
-    id: string;
-    name: string;
-  };
-  unit_number?: string;
-}
+const statusMapping: Record<string, string> = {
+  'pending': 'ממתין',
+  'in_progress': 'בטיפול',
+  'completed': 'הושלם',
+  'cancelled': 'בוטל'
+};
 
-const ServiceRequestDetailsModal = ({
+const priorityMapping: Record<string, string> = {
+  'urgent': 'דחוף',
+  'high': 'דחוף',
+  'medium': 'בינוני',
+  'low': 'נמוך'
+};
+
+const ServiceRequestDetailsModal: React.FC<ServiceRequestDetailsModalProps> = ({
   isOpen,
   onClose,
-  requestId,
-  onRequestsUpdate
-}: ServiceRequestDetailsModalProps) => {
-  const [requestDetails, setRequestDetails] = useState<ServiceRequestDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  request,
+  tenantName,
+  unitNumber,
+  projectName
+}) => {
+  if (!request) return null;
 
-  useEffect(() => {
-    if (isOpen && requestId) {
-      fetchRequestDetails();
-    }
-  }, [isOpen, requestId]);
+  const hebrewStatus = statusMapping[request.status || 'pending'];
+  const hebrewPriority = priorityMapping[request.priority || 'medium'];
 
-  const fetchRequestDetails = async () => {
-    try {
-      setLoading(true);
-      console.log('Fetching request details for ID:', requestId);
-      
-      const { data, error } = await supabase
-        .from('service_requests')
-        .select(`
-          id,
-          title,
-          description,
-          category,
-          status,
-          priority,
-          created_at,
-          tenant_id,
-          project_id
-        `)
-        .eq('id', requestId)
-        .single();
-
-      if (error) {
-        console.error('Error fetching request details:', error);
-        toast.error('שגיאה בטעינת פרטי הבקשה');
-        return;
-      }
-
-      console.log('Service request data:', data);
-
-      // Get tenant details
-      const { data: tenantData, error: tenantError } = await supabase
-        .from('profiles')
-        .select('id, full_name, email, phone')
-        .eq('id', data.tenant_id)
-        .single();
-
-      if (tenantError) {
-        console.error('Error fetching tenant details:', tenantError);
-      }
-
-      // Get project details
-      const { data: projectData, error: projectError } = await supabase
-        .from('projects')
-        .select('id, name')
-        .eq('id', data.project_id)
-        .single();
-
-      if (projectError) {
-        console.error('Error fetching project details:', projectError);
-      }
-
-      // Get unit number from project_tenants
-      const { data: projectTenant, error: projectTenantError } = await supabase
-        .from('project_tenants')
-        .select('unit_number')
-        .eq('tenant_id', data.tenant_id)
-        .eq('project_id', data.project_id)
-        .single();
-
-      if (projectTenantError) {
-        console.error('Error fetching project tenant details:', projectTenantError);
-      }
-
-      setRequestDetails({
-        id: data.id,
-        title: data.title,
-        description: data.description,
-        category: data.category,
-        status: data.status,
-        priority: data.priority,
-        created_at: data.created_at,
-        tenant: {
-          id: tenantData?.id || data.tenant_id,
-          full_name: tenantData?.full_name || 'דייר לא ידוע',
-          email: tenantData?.email || '',
-          phone: tenantData?.phone
-        },
-        project: {
-          id: projectData?.id || data.project_id,
-          name: projectData?.name || 'פרויקט לא ידוע'
-        },
-        unit_number: projectTenant?.unit_number
-      });
-    } catch (error) {
-      console.error('Error fetching request details:', error);
-      toast.error('שגיאה בטעינת פרטי הבקשה');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    try {
-      setDeleting(true);
-      console.log('Deleting request:', requestId);
-
-      const { error } = await supabase
-        .from('service_requests')
-        .delete()
-        .eq('id', requestId);
-
-      if (error) {
-        console.error('Error deleting request:', error);
-        toast.error('שגיאה במחיקת הבקשה');
-        return;
-      }
-
-      toast.success('הבקשה נמחקה בהצלחה');
-      setShowDeleteConfirm(false);
-      onClose();
-      
-      // Call the update callback instead of reloading
-      if (onRequestsUpdate) {
-        onRequestsUpdate();
-      }
-    } catch (error) {
-      console.error('Error deleting request:', error);
-      toast.error('שגיאה במחיקת הבק세');
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const getStatusText = (status: string) => {
+  const getStatusBadgeColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'ממתין';
-      case 'in_progress': return 'בטיפול';
-      case 'completed': return 'הושלם';
-      default: return 'לא ידוע';
+      case 'ממתין': return 'bg-yellow-100 text-yellow-800';
+      case 'בטיפול': return 'bg-blue-100 text-blue-800';
+      case 'הושלם': return 'bg-green-100 text-green-800';
+      case 'בוטל': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const getPriorityText = (priority: string) => {
+  const getPriorityBadgeColor = (priority: string) => {
     switch (priority) {
-      case 'urgent': return 'דחוף';
-      case 'high': return 'גבוה';
-      case 'medium': return 'בינוני';
-      case 'low': return 'נמוך';
-      default: return 'בינוני';
+      case 'דחוף': return 'bg-red-100 text-red-800';
+      case 'בינוני': return 'bg-orange-100 text-orange-800';
+      case 'נמוך': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
-
-  if (loading) {
-    return (
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir="rtl">
-          <div className="flex items-center justify-center p-8">
-            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-            <span className="mr-3 text-gray-600">טוען פרטי בקשה...</span>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  if (!requestDetails) {
-    return (
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir="rtl">
-          <div className="text-center p-8">
-            <p className="text-gray-600">לא ניתן לטעון את פרטי הבקשה</p>
-            <Button onClick={onClose} className="mt-4">
-              סגור
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir="rtl">
-          <DialogHeader className="text-right border-b border-gray-200 pb-6">
-            <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-3 justify-end">
-              <span>פרטי בקשת שירות</span>
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" dir="rtl">
+        <DialogHeader className="pb-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
+                <FileText className="text-white w-6 h-6" />
               </div>
-            </DialogTitle>
-          </DialogHeader>
+              <div>
+                <DialogTitle className="text-2xl font-bold text-gray-900">פרטי בקשת שירות</DialogTitle>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="w-10 h-10 rounded-full hover:bg-gray-100"
+            >
+              <X className="w-4 h-4 text-gray-500" />
+            </Button>
+          </div>
+        </DialogHeader>
 
-          <div className="space-y-8 mt-6">
-            {/* Request Details Section */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2 justify-end">
-                <span>פרטי הבקשה</span>
-                <FileText className="w-5 h-5 text-gray-600" />
-              </h3>
-              
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="text-right">
-                    <label className="text-sm font-medium text-gray-600 block mb-2">שם הדייר</label>
-                    <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end">
-                      <span className="font-medium text-gray-900">{requestDetails.tenant.full_name}</span>
-                      <User className="w-4 h-4 text-gray-500" />
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <label className="text-sm font-medium text-gray-600 block mb-2">מספר דירה</label>
-                    <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end">
-                      <span className="font-medium text-gray-900">{requestDetails.unit_number || 'לא צוין'}</span>
-                      <Building className="w-4 h-4 text-gray-500" />
-                    </div>
-                  </div>
+        <div className="space-y-8 pt-6">
+          {/* Request Info Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-gradient-to-r from-blue-100 to-blue-50 rounded-lg flex items-center justify-center">
+                  <User className="text-blue-600 w-5 h-5" />
                 </div>
-
-                <div className="text-right">
-                  <label className="text-sm font-medium text-gray-600 block mb-2">פרויקט</label>
-                  <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end">
-                    <span className="font-medium text-gray-900">{requestDetails.project.name}</span>
-                    <Building className="w-4 h-4 text-gray-500" />
-                  </div>
+                <div className="text-right flex-1">
+                  <h4 className="text-sm font-semibold text-gray-500 mb-1">דייר ודירה</h4>
+                  <p className="text-lg font-bold text-gray-900">{tenantName}</p>
+                  <p className="text-sm text-gray-500">דירה {unitNumber}, {projectName}</p>
                 </div>
-
-                <div className="text-right">
-                  <label className="text-sm font-medium text-gray-600 block mb-2">נושא הבקשה</label>
-                  <div className="bg-white border border-gray-200 rounded-lg p-3">
-                    <p className="font-medium text-gray-900">{requestDetails.title}</p>
-                  </div>
+              </div>
+            </div>
+            
+            <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-gradient-to-r from-green-100 to-green-50 rounded-lg flex items-center justify-center">
+                  <Flag className="text-green-600 w-5 h-5" />
                 </div>
-
-                <div className="text-right">
-                  <label className="text-sm font-medium text-gray-600 block mb-2">תיאור מלא של הבקשה</label>
-                  <div className="bg-white border border-gray-200 rounded-lg p-4">
-                    <p className="text-gray-900 leading-relaxed whitespace-pre-wrap">{requestDetails.description}</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="text-right">
-                    <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס</label>
-                    <div className="bg-white border border-gray-200 rounded-lg p-3">
-                      <span className="font-medium text-gray-900">{getStatusText(requestDetails.status)}</span>
+                <div className="text-right flex-1">
+                  <h4 className="text-sm font-semibold text-gray-500 mb-1">סיווג</h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">עדיפות</p>
+                      <Badge className={`${getPriorityBadgeColor(hebrewPriority)} px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1 justify-center`}>
+                        <Flag className="w-3 h-3" />
+                        {hebrewPriority}
+                      </Badge>
                     </div>
-                  </div>
-
-                  <div className="text-right">
-                    <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות</label>
-                    <div className="bg-white border border-gray-200 rounded-lg p-3">
-                      <span className="font-medium text-gray-900">{getPriorityText(requestDetails.priority)}</span>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <label className="text-sm font-medium text-gray-600 block mb-2">תאריך יצירה</label>
-                    <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end">
-                      <span className="font-medium text-gray-900">
-                        {new Date(requestDetails.created_at).toLocaleDateString('he-IL')}
-                      </span>
-                      <Calendar className="w-4 h-4 text-gray-500" />
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">סטטוס</p>
+                      <Badge className={`${getStatusBadgeColor(hebrewStatus)} px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1 justify-center`}>
+                        {hebrewStatus}
+                      </Badge>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Contact Information Section */}
-            <div className="bg-blue-50 rounded-xl p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2 justify-end">
-                <span>פרטי יצירת קשר</span>
-                <Phone className="w-5 h-5 text-blue-600" />
-              </h3>
+          {/* Request Details Section */}
+          <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
+            <h4 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 justify-end">
+              <FileText className="text-blue-600 w-5 h-5" />
+              פרטי הבקשה
+            </h4>
+            
+            <div className="space-y-4">
+              <div>
+                <h5 className="text-sm font-semibold text-gray-500 mb-1">נושא הבקשה</h5>
+                <p className="text-lg font-bold text-gray-900">{request.title || 'ללא נושא'}</p>
+              </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="text-right">
-                  <label className="text-sm font-medium text-gray-600 block mb-2">טלפון</label>
-                  {requestDetails.tenant.phone ? (
-                    <a 
-                      href={`tel:${requestDetails.tenant.phone}`}
-                      className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end hover:bg-gray-50 transition-colors cursor-pointer"
-                    >
-                      <span className="font-medium text-blue-600">{requestDetails.tenant.phone}</span>
-                      <Phone className="w-4 h-4 text-blue-600" />
-                    </a>
-                  ) : (
-                    <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end">
-                      <span className="font-medium text-gray-500">לא צוין</span>
-                      <Phone className="w-4 h-4 text-gray-400" />
-                    </div>
-                  )}
-                </div>
+              <div>
+                <h5 className="text-sm font-semibold text-gray-500 mb-1">תיאור מפורט</h5>
+                <p className="text-gray-800 leading-relaxed">
+                  {request.description || 'אין תיאור זמין'}
+                </p>
+              </div>
 
-                <div className="text-right">
-                  <label className="text-sm font-medium text-gray-600 block mb-2">אימייל</label>
-                  <a 
-                    href={`mailto:${requestDetails.tenant.email}`}
-                    className="bg-white border border-gray-200 rounded-lg p-3 flex items-center gap-2 justify-end hover:bg-gray-50 transition-colors cursor-pointer"
-                  >
-                    <span className="font-medium text-blue-600">{requestDetails.tenant.email}</span>
-                    <Mail className="w-4 h-4 text-blue-600" />
+              {request.category && (
+                <div>
+                  <h5 className="text-sm font-semibold text-gray-500 mb-1">קטגוריה</h5>
+                  <p className="text-gray-800">{request.category}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Metadata Section */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+              <h5 className="text-sm font-semibold text-gray-500 mb-1">תאריך יצירה</h5>
+              <p className="text-gray-900 font-medium">
+                {new Date(request.created_at || '').toLocaleDateString('he-IL')}
+              </p>
+              <p className="text-xs text-gray-400">
+                {new Date(request.created_at || '').toLocaleTimeString('he-IL', { 
+                  hour: '2-digit', 
+                  minute: '2-digit' 
+                })}
+              </p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+              <h5 className="text-sm font-semibold text-gray-500 mb-1">אחראי טיפול</h5>
+              <p className="text-gray-900 font-medium">אבי אינסטלציה</p>
+              <p className="text-xs text-blue-600">05X-9876543</p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+              <h5 className="text-sm font-semibold text-gray-500 mb-1">תאריך עדכון אחרון</h5>
+              <p className="text-gray-900 font-medium">
+                {new Date(request.updated_at || request.created_at || '').toLocaleDateString('he-IL')}
+              </p>
+              <p className="text-xs text-gray-400">
+                {new Date(request.updated_at || request.created_at || '').toLocaleTimeString('he-IL', { 
+                  hour: '2-digit', 
+                  minute: '2-digit' 
+                })}
+              </p>
+            </div>
+          </div>
+
+          {/* Contact & Location Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+              <h4 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2 justify-end">
+                <User className="text-blue-600 w-5 h-5" />
+                פרטי יצירת קשר
+              </h4>
+              <div className="space-y-3">
+                <div className="flex items-center justify-end gap-3">
+                  <span className="w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center">
+                    <Mail className="text-blue-600 w-4 h-4" />
+                  </span>
+                  <a href={`mailto:${tenantName.toLowerCase().replace(' ', '.')}@example.com`} className="text-blue-600 hover:text-blue-800">
+                    {tenantName.toLowerCase().replace(' ', '.')}@example.com
                   </a>
                 </div>
+                <div className="flex items-center justify-end gap-3">
+                  <span className="w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center">
+                    <Phone className="text-blue-600 w-4 h-4" />
+                  </span>
+                  <a href="tel:0501234567" className="text-gray-900 hover:text-blue-600">050-1234567</a>
+                </div>
               </div>
             </div>
-
-            {/* Action Buttons */}
-            <div className="flex justify-between items-center pt-6 border-t border-gray-200 gap-4">
-              <div className="flex gap-3">
-                <Button
-                  onClick={() => setShowDeleteConfirm(true)}
-                  className="bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white px-6 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-                >
-                  <FileText className="w-4 h-4 ml-2" />
-                  מחק בקשה
-                </Button>
+            
+            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+              <h4 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2 justify-end">
+                <MapPin className="text-blue-600 w-5 h-5" />
+                מיקום
+              </h4>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                  <MapPin className="text-blue-600 w-5 h-5" />
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-medium">רחוב הרצל 1, תל אביב</p>
+                  <p className="text-sm text-gray-500">כניסה א', קומה 3</p>
+                  <Button
+                    variant="link"
+                    className="text-blue-600 text-sm font-medium mt-1 hover:text-blue-800 p-0 h-auto"
+                  >
+                    <MapPin className="w-3 h-3 ml-1" />
+                    הצג במפה
+                  </Button>
+                </div>
               </div>
-              
-              <Button
-                onClick={onClose}
-                variant="outline"
-                className="px-6 py-2 border-gray-300 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 rounded-lg"
-              >
-                סגור
-              </Button>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
 
-      {/* Delete Confirmation Modal */}
-      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-        <DialogContent className="max-w-md" dir="rtl">
-          <DialogHeader className="text-right">
-            <DialogTitle className="text-lg font-bold text-gray-900">אישור מחיקה</DialogTitle>
-          </DialogHeader>
-          
-          <div className="py-4">
-            <p className="text-gray-700 text-right">
-              האם אתה בטוח שברצונך למחוק את בקשת השירות הזאת?
-            </p>
-            <p className="text-sm text-gray-500 text-right mt-2">
-              פעולה זו לא ניתנת לביטול.
-            </p>
-          </div>
-          
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <Button
-              onClick={() => setShowDeleteConfirm(false)}
-              variant="outline"
-              className="px-4 py-2"
-              disabled={deleting}
-            >
-              בטל
+          {/* Action Buttons */}
+          <div className="flex gap-3 pt-4 border-t border-gray-200">
+            <Button className="h-12 px-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+              <Edit className="w-4 h-4" />
+              ערוך בקשה
             </Button>
-            <Button
-              onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2"
-              disabled={deleting}
-            >
-              {deleting ? 'מוחק...' : 'מחק'}
+            <Button className="h-12 px-6 bg-gradient-to-r from-red-600 to-pink-600 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+              <Trash2 className="w-4 h-4" />
+              מחק בקשה
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
