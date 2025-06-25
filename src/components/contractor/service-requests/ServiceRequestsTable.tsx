@@ -63,7 +63,7 @@ const ServiceRequestsTable = memo(({
     try {
       const { error } = await supabase
         .from('service_requests')
-        .update({ status: newStatus })
+        .update({ status: newStatus as 'pending' | 'in_progress' | 'completed' | 'cancelled' })
         .eq('id', requestId);
 
       if (error) {
@@ -87,7 +87,7 @@ const ServiceRequestsTable = memo(({
     try {
       const { error } = await supabase
         .from('service_requests')
-        .update({ priority: newPriority })
+        .update({ priority: newPriority as 'low' | 'medium' | 'urgent' | 'high' })
         .eq('id', requestId);
 
       if (error) {
