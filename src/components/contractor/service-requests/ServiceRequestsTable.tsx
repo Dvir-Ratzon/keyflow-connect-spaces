@@ -1,5 +1,5 @@
 
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface ServiceRequest {
@@ -28,6 +28,9 @@ const ServiceRequestsTable = memo(({
   onViewRequest,
   onDeleteRequest
 }: ServiceRequestsTableProps) => {
+  const [editingStatus, setEditingStatus] = useState<string | null>(null);
+  const [editingPriority, setEditingPriority] = useState<string | null>(null);
+
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       pending: { label: 'ממתין', color: 'bg-yellow-50 text-yellow-700 border-yellow-200' },
@@ -37,11 +40,7 @@ const ServiceRequestsTable = memo(({
     
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
     
-    return (
-      <span className={`${config.color} border font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1 w-fit`}>
-        {config.label}
-      </span>
-    );
+    return { label: config.label, color: config.color };
   };
 
   const getPriorityBadge = (priority: string) => {
@@ -53,12 +52,19 @@ const ServiceRequestsTable = memo(({
     
     const config = priorityConfig[priority as keyof typeof priorityConfig] || priorityConfig.medium;
     
-    return (
-      <span className={`${config.color} border font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1 w-fit`}>
-        <i className="fas fa-tag text-xs"></i>
-        {config.label}
-      </span>
-    );
+    return { label: config.label, color: config.color };
+  };
+
+  const handleStatusChange = (requestId: string, newStatus: string) => {
+    // Here you would typically call an API to update the status
+    console.log(`Updating request ${requestId} status to ${newStatus}`);
+    setEditingStatus(null);
+  };
+
+  const handlePriorityChange = (requestId: string, newPriority: string) => {
+    // Here you would typically call an API to update the priority
+    console.log(`Updating request ${requestId} priority to ${newPriority}`);
+    setEditingPriority(null);
   };
 
   if (requests.length === 0) {
@@ -96,76 +102,124 @@ const ServiceRequestsTable = memo(({
 
       {/* Table Body */}
       <div className="divide-y divide-gray-200">
-        {requests.map((request, index) => (
-          <div 
-            key={request.id} 
-            className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300"
-          >
-            <div className="col-span-1 flex items-center justify-center">
-              <span className="text-sm font-medium text-gray-500">
-                {(currentPage - 1) * requestsPerPage + index + 1}
-              </span>
-            </div>
+        {requests.map((request, index) => {
+          const statusBadge = getStatusBadge(request.status);
+          const priorityBadge = getPriorityBadge(request.priority);
 
-            <div className="col-span-2 flex items-center">
-              <div className="text-right w-full">
-                <p className="text-sm font-semibold text-gray-900 text-right">
-                  {request.tenant}
-                </p>
-                <p className="text-xs text-gray-500 text-right">דירה {request.apartment}</p>
+          return (
+            <div 
+              key={request.id} 
+              className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300"
+            >
+              <div className="col-span-1 flex items-center justify-center">
+                <span className="text-sm font-medium text-gray-500">
+                  {(currentPage - 1) * requestsPerPage + index + 1}
+                </span>
+              </div>
+
+              <div className="col-span-2 flex items-center">
+                <div className="text-right w-full">
+                  <p className="text-sm font-semibold text-gray-900 text-right">
+                    {request.tenant}
+                  </p>
+                  <p className="text-xs text-gray-500 text-right">דירה {request.apartment}</p>
+                </div>
+              </div>
+
+              <div className="col-span-3 flex items-center">
+                <div className="text-right w-full">
+                  <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">
+                    {request.subject}
+                  </p>
+                  <p className="text-xs text-gray-500 line-clamp-1 text-right">
+                    {request.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="col-span-2 flex items-center justify-center">
+                <div className="text-center">
+                  <p className="text-sm font-medium text-gray-900">
+                    {new Date(request.date).toLocaleDateString('he-IL')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="col-span-1 flex items-center justify-center relative">
+                {editingStatus === request.id ? (
+                  <div className="relative">
+                    <select 
+                      className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
+                      defaultValue={request.status}
+                      onChange={(e) => handleStatusChange(request.id, e.target.value)}
+                      onBlur={() => setEditingStatus(null)}
+                      autoFocus
+                    >
+                      <option value="pending">ממתין</option>
+                      <option value="in_progress">בטיפול</option>
+                      <option value="completed">הושלם</option>
+                    </select>
+                  </div>
+                ) : (
+                  <span 
+                    className={`${statusBadge.color} border font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1 w-fit cursor-pointer hover:opacity-80 transition-opacity`}
+                    onClick={() => setEditingStatus(request.id)}
+                  >
+                    {statusBadge.label}
+                  </span>
+                )}
+              </div>
+
+              <div className="col-span-1 flex items-center justify-center relative">
+                {editingPriority === request.id ? (
+                  <div className="relative">
+                    <select 
+                      className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
+                      defaultValue={request.priority}
+                      onChange={(e) => handlePriorityChange(request.id, e.target.value)}
+                      onBlur={() => setEditingPriority(null)}
+                      autoFocus
+                    >
+                      <option value="urgent">דחוף</option>
+                      <option value="medium">בינוני</option>
+                      <option value="low">נמוך</option>
+                    </select>
+                  </div>
+                ) : (
+                  <span 
+                    className={`${priorityBadge.color} border font-medium px-3 py-1 text-xs rounded-full flex items-center gap-1 w-fit cursor-pointer hover:opacity-80 transition-opacity`}
+                    onClick={() => setEditingPriority(request.id)}
+                  >
+                    <i className="fas fa-tag text-xs"></i>
+                    {priorityBadge.label}
+                  </span>
+                )}
+              </div>
+
+              <div className="col-span-2 flex items-center justify-center gap-2">
+                <Button
+                  className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
+                  onClick={() => onViewRequest(request)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <i className="fas fa-eye ml-1"></i>
+                  צפה
+                </Button>
+                
+                <Button
+                  className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
+                  onClick={() => onDeleteRequest(request.id)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <i className="fas fa-trash ml-1"></i>
+                  מחק
+                </Button>
               </div>
             </div>
-
-            <div className="col-span-3 flex items-center">
-              <div className="text-right w-full">
-                <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">
-                  {request.subject}
-                </p>
-                <p className="text-xs text-gray-500 line-clamp-1 text-right">
-                  {request.description}
-                </p>
-              </div>
-            </div>
-
-            <div className="col-span-2 flex items-center justify-center">
-              <div className="text-center">
-                <p className="text-sm font-medium text-gray-900">
-                  {new Date(request.date).toLocaleDateString('he-IL')}
-                </p>
-              </div>
-            </div>
-
-            <div className="col-span-1 flex items-center justify-center">
-              {getStatusBadge(request.status)}
-            </div>
-
-            <div className="col-span-1 flex items-center justify-center">
-              {getPriorityBadge(request.priority)}
-            </div>
-
-            <div className="col-span-2 flex items-center justify-center gap-2">
-              <Button
-                className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
-                onClick={() => onViewRequest(request)}
-                variant="outline"
-                size="sm"
-              >
-                <i className="fas fa-eye ml-1"></i>
-                צפה
-              </Button>
-              
-              <Button
-                className="h-8 px-3 text-xs rounded-lg border border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
-                onClick={() => onDeleteRequest(request.id)}
-                variant="outline"
-                size="sm"
-              >
-                <i className="fas fa-trash ml-1"></i>
-                מחק
-              </Button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

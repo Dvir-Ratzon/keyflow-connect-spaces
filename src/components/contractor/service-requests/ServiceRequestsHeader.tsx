@@ -1,6 +1,5 @@
 
 import React, { memo } from 'react';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface ServiceRequestsHeaderProps {
@@ -8,15 +7,13 @@ interface ServiceRequestsHeaderProps {
   selectedProject: string;
   setSelectedProject: (project: string) => void;
   projects: Array<{ id: string; name: string }>;
-  onCreateRequest?: () => void;
 }
 
 const ServiceRequestsHeader = memo(({
   profileName,
   selectedProject,
   setSelectedProject,
-  projects,
-  onCreateRequest
+  projects
 }: ServiceRequestsHeaderProps) => {
   return (
     <div className="p-6 bg-gradient-to-r from-white to-blue-50 border border-gray-200 shadow-lg rounded-2xl">
@@ -44,14 +41,6 @@ const ServiceRequestsHeader = memo(({
               ))}
             </SelectContent>
           </Select>
-          
-          <Button 
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 px-6 py-3 h-11 text-sm font-medium rounded-xl"
-            onClick={onCreateRequest}
-          >
-            <i className="fas fa-plus ml-2"></i>
-            בקשה חדשה
-          </Button>
         </div>
       </div>
     </div>
