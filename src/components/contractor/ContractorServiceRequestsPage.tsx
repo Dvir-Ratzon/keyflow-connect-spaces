@@ -9,7 +9,7 @@ import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests
 import { useAuth } from '@/hooks/useAuth';
 
 const ContractorServiceRequestsPage = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [selectedProject, setSelectedProject] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
@@ -134,12 +134,15 @@ const ContractorServiceRequestsPage = () => {
     );
   }
 
+  // Get contractor name from profile
+  const contractorName = profile?.full_name || profile?.email?.split('@')[0] || 'יוסי';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100" dir="rtl">
       <div className="p-6 space-y-6">
         {/* Header */}
         <ServiceRequestsHeader
-          profileName="יוסי"
+          profileName={contractorName}
           selectedProject={selectedProject}
           setSelectedProject={setSelectedProject}
           projects={projectsForFilter}

@@ -28,9 +28,9 @@ const ServiceRequestsHeader = memo(({
         <div className="flex items-center gap-4">
           <Select value={selectedProject} onValueChange={setSelectedProject}>
             <SelectTrigger className="w-64 h-11 border border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 text-right">
-              <div className="flex items-center gap-2 w-full justify-end">
-                <SelectValue className="text-right flex-1" />
+              <div className="flex items-center gap-2 w-full justify-between">
                 <i className="fas fa-building text-gray-400"></i>
+                <SelectValue className="text-right flex-1 text-right" placeholder="בחר פרויקט..." />
               </div>
             </SelectTrigger>
             <SelectContent className="bg-white border border-gray-200 rounded-xl shadow-lg">

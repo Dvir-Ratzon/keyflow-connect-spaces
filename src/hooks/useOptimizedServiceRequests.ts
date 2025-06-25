@@ -54,7 +54,10 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     const tenantMap = new Map();
     
     tenantProfiles.forEach(tenant => {
-      const displayName = tenant.full_name || tenant.email?.split('@')[0] || 'דייר לא ידוע';
+      // Prefer full_name, fallback to email username, then to unknown
+      const displayName = tenant.full_name?.trim() || 
+                         tenant.email?.split('@')[0] || 
+                         'דייר לא ידוע';
       tenantMap.set(tenant.id, displayName);
     });
     
@@ -66,11 +69,11 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
       
       // Try to find tenant in project_tenants and get more info
       const projectTenant = projectTenants.find(pt => pt.tenant_id === tenantId);
-      if (projectTenant) {
-        return tenantMap.get(tenantId) || 'דייר';
+      if (projectTenant && projectTenant.unit_number) {
+        return tenantMap.get(tenantId) || `דייר דירה ${projectTenant.unit_number}`;
       }
       
-      return 'דייר לא ידוע';
+      return tenantMap.get(tenantId) || 'דייר לא ידוע';
     };
   }, [tenantProfiles, projectTenants]);
 
