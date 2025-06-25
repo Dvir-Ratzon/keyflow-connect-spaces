@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
@@ -17,7 +18,7 @@ const ContractorServiceRequestsPage = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'priority' | 'tenant'>('newest');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
@@ -78,6 +79,14 @@ const ContractorServiceRequestsPage = () => {
             return new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime();
           case 'oldest':
             return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
+          case 'priority':
+            const priorityOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
+            return (priorityOrder[b.priority as keyof typeof priorityOrder] || 2) - 
+                   (priorityOrder[a.priority as keyof typeof priorityOrder] || 2);
+          case 'tenant':
+            const tenantA = enhancedData.getTenantName(a.tenant_id);
+            const tenantB = enhancedData.getTenantName(b.tenant_id);
+            return tenantA.localeCompare(tenantB, 'he');
           default:
             return 0;
         }
