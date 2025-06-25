@@ -1,7 +1,7 @@
 
 import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
-import ContractorSidebar from '@/components/ui/ContractorSidebar';
+import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
 import ContractorTenantsPage from '@/components/contractor/ContractorTenantsPage';
 import ContractorServiceRequestsPage from '@/components/contractor/ContractorServiceRequestsPage';
@@ -11,11 +11,11 @@ import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPa
 const ContractorDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
-      <ContractorSidebar />
+      <ContractorSidebarNew />
       
       {/* Main content with proper RTL padding for desktop sidebar */}
-      <div className="md:pr-64">
-        <main className="p-4 md:p-8">
+      <div className="lg:pr-80">
+        <main className="p-4 lg:p-8">
           <Routes>
             <Route index element={<ContractorHomePage />} />
             <Route path="projects" element={<ContractorProjectsPage />} />
