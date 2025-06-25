@@ -86,7 +86,7 @@ const ContractorHomePage = () => {
 
       const completedRequestsCount = serviceRequests?.filter(req => req.status === 'completed').length || 0;
       const pendingRequestsCount = serviceRequests?.filter(req => req.status === 'pending' || req.status === 'in_progress').length || 0;
-      const highPriorityRequestsCount = serviceRequests?.filter(req => req.priority === 'high').length || 0;
+      const highPriorityRequestsCount = serviceRequests?.filter(req => req.priority === 'high' || req.priority === 'urgent').length || 0;
 
       return {
         activeTenantsCount: activeTenantsCount || 0,
@@ -134,7 +134,7 @@ const ContractorHomePage = () => {
         description: `${request.category} - ${request.description.substring(0, 50)}...`,
         time: request.created_at,
         status: request.status,
-        priority: request.priority === 'urgent' ? 'high' as const : request.priority as 'low' | 'medium' | 'high'
+        priority: (request.priority === 'urgent' ? 'high' : request.priority) as 'low' | 'medium' | 'high'
       }));
 
       return activities;
