@@ -72,7 +72,7 @@ export const getPriorityInfo = (priority: string) => {
 export const getCategoryName = (category: string) => {
   const categories: Record<string, string> = {
     "electricity": "חשמל",
-    "plumbing": "אינסטלציה",
+    "plumbing": "אינסטלציה", 
     "hvac": "מיזוג אוויר",
     "gas": "גז",
     "dampness": "רטיבות",
@@ -85,11 +85,20 @@ export const getCategoryName = (category: string) => {
   return categories[category] || category;
 };
 
+// Status text functions for backward compatibility and filters
+export const getStatusText = (status: string) => getStatusInfo(status).label;
+export const getPriorityText = (priority: string) => getPriorityInfo(priority).label;
+
+// Badge functions for consistent styling
+export const getStatusBadge = (status: string) => getStatusInfo(status);
+export const getPriorityBadge = (priority: string) => getPriorityInfo(priority);
+
+// Date formatting functions
 export const formatDate = (dateString: string) => {
   const date = new Date(dateString);
   return new Intl.DateTimeFormat("he-IL", {
     year: "numeric",
-    month: "short",
+    month: "short", 
     day: "numeric",
     timeZone: "Asia/Jerusalem"
   }).format(date);
@@ -100,7 +109,7 @@ export const formatDateTime = (dateString: string) => {
   return new Intl.DateTimeFormat("he-IL", {
     year: "numeric",
     month: "2-digit",
-    day: "2-digit",
+    day: "2-digit", 
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Asia/Jerusalem"
@@ -122,4 +131,20 @@ export const getRelativeTime = (dateString: string) => {
   if (diffInDays < 7) return `לפני ${diffInDays} ימים`;
   
   return formatDate(dateString);
+};
+
+// Status icon helper for consistent icons across components
+export const getStatusIcon = (status: string) => {
+  switch (status) {
+    case 'pending':
+      return 'Hourglass';
+    case 'in_progress':
+      return 'CircleDot';
+    case 'completed':
+      return 'Check';
+    case 'cancelled':
+      return 'Ban';
+    default:
+      return 'Info';
+  }
 };

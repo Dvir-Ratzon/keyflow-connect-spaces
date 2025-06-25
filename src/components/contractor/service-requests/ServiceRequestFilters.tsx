@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Search, Filter, Tag, ListFilter, ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react';
-import { getCategoryName } from '@/lib/statusUtils';
+import { getCategoryName, getStatusText, getPriorityText } from '@/lib/statusUtils';
 
 interface ServiceRequestFiltersProps {
   searchTerm: string;
@@ -31,26 +31,6 @@ const ServiceRequestFilters = ({
   sortOrder,
   setSortOrder
 }: ServiceRequestFiltersProps) => {
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending': return 'ממתין';
-      case 'in_progress': return 'בטיפול';
-      case 'completed': return 'הושלם';
-      case 'cancelled': return 'בוטל';
-      default: return status;
-    }
-  };
-
-  const getPriorityText = (priority: string) => {
-    switch (priority) {
-      case 'urgent': return 'דחוף';
-      case 'high': return 'גבוה';
-      case 'medium': return 'בינוני';
-      case 'low': return 'נמוך';
-      default: return priority;
-    }
-  };
-
   return (
     <div className="flex flex-col md:flex-row gap-4 mb-6">
       <div className="relative flex-1">
@@ -63,6 +43,7 @@ const ServiceRequestFilters = ({
           dir="rtl"
         />
       </div>
+      
       <Select value={statusFilter} onValueChange={setStatusFilter}>
         <SelectTrigger className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
           <ListFilter className="w-4 h-4 ml-2 text-blue-600" />
@@ -78,6 +59,7 @@ const ServiceRequestFilters = ({
           <SelectItem value="cancelled" className="text-right">בוטל</SelectItem>
         </SelectContent>
       </Select>
+
       <Select value={priorityFilter} onValueChange={setPriorityFilter}>
         <SelectTrigger className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
           <Tag className="w-4 h-4 ml-2 text-blue-600" />
@@ -93,6 +75,7 @@ const ServiceRequestFilters = ({
           <SelectItem value="low" className="text-right">נמוך</SelectItem>
         </SelectContent>
       </Select>
+
       <Select value={categoryFilter} onValueChange={setCategoryFilter}>
         <SelectTrigger className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
           <Filter className="w-4 h-4 ml-2 text-blue-600" />
@@ -114,6 +97,7 @@ const ServiceRequestFilters = ({
           <SelectItem value="other" className="text-right">אחר</SelectItem>
         </SelectContent>
       </Select>
+
       <Button
         variant="outline"
         className="w-full md:w-48 h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2"
