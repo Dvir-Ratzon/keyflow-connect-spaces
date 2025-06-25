@@ -49,6 +49,16 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     gcTime: 10 * 60 * 1000, // 10 minutes
   });
 
+  // Memoized function to get unit number for a tenant in a specific project
+  const getUnitNumber = useMemo(() => {
+    return (tenantId: string, projectId: string) => {
+      const projectTenant = projectTenants.find(
+        pt => pt.tenant_id === tenantId && pt.project_id === projectId
+      );
+      return projectTenant?.unit_number || 'לא צוין';
+    };
+  }, [projectTenants]);
+
   // Memoized tenant name lookup with better fallback
   const getTenantName = useMemo(() => {
     const tenantMap = new Map();
@@ -99,6 +109,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     serviceRequests: filteredRequests,
     projects,
     getTenantName,
+    getUnitNumber,
     stats,
     isLoading: requestsLoading || projectsLoading
   };

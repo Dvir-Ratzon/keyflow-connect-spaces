@@ -21,6 +21,7 @@ interface ServiceRequestsTableProps {
   requestsPerPage: number;
   onViewRequest: (request: ServiceRequest) => void;
   onDeleteRequest: (requestId: string) => void;
+  onRequestsUpdate?: () => void;
 }
 
 const ServiceRequestsTable = memo(({
@@ -28,7 +29,8 @@ const ServiceRequestsTable = memo(({
   currentPage,
   requestsPerPage,
   onViewRequest,
-  onDeleteRequest
+  onDeleteRequest,
+  onRequestsUpdate
 }: ServiceRequestsTableProps) => {
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [editingPriority, setEditingPriority] = useState<string | null>(null);
@@ -75,8 +77,10 @@ const ServiceRequestsTable = memo(({
       toast.success('הסטטוס עודכן בהצלחה');
       setEditingStatus(null);
       
-      // Refresh the page to show updated data
-      window.location.reload();
+      // Call the update callback instead of reloading
+      if (onRequestsUpdate) {
+        onRequestsUpdate();
+      }
     } catch (error) {
       console.error('Error updating status:', error);
       toast.error('שגיאה בעדכון הסטטוס');
@@ -99,8 +103,10 @@ const ServiceRequestsTable = memo(({
       toast.success('העדיפות עודכנה בהצלחה');
       setEditingPriority(null);
       
-      // Refresh the page to show updated data
-      window.location.reload();
+      // Call the update callback instead of reloading
+      if (onRequestsUpdate) {
+        onRequestsUpdate();
+      }
     } catch (error) {
       console.error('Error updating priority:', error);
       toast.error('שגיאה בעדכון העדיפות');
@@ -126,8 +132,10 @@ const ServiceRequestsTable = memo(({
       toast.success('הבקשה נמחקה בהצלחה');
       setShowDeleteConfirm(null);
       
-      // Refresh the page to update the list
-      window.location.reload();
+      // Call the update callback instead of reloading
+      if (onRequestsUpdate) {
+        onRequestsUpdate();
+      }
     } catch (error) {
       console.error('Error deleting request:', error);
       toast.error('שגיאה במחיקת הבקשה');
@@ -192,7 +200,9 @@ const ServiceRequestsTable = memo(({
                     <p className="text-sm font-semibold text-gray-900 text-right">
                       {request.tenant}
                     </p>
-                    <p className="text-xs text-gray-500 text-right">דירה {request.apartment}</p>
+                    <p className="text-xs text-gray-500 text-right">
+                      {request.apartment !== 'לא צוין' ? `דירה ${request.apartment}` : 'מספר דירה לא צוין'}
+                    </p>
                   </div>
                 </div>
 

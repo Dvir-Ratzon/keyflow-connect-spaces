@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
@@ -22,7 +23,7 @@ const ContractorServiceRequestsPage = () => {
   const requestsPerPage = 10;
 
   // Fetch real data from Supabase
-  const { serviceRequests, projects, getTenantName, isLoading } = useOptimizedServiceRequests(user?.id, selectedProject);
+  const { serviceRequests, projects, getTenantName, getUnitNumber, isLoading } = useOptimizedServiceRequests(user?.id, selectedProject);
 
   // Enhanced filtering with case-insensitive search
   const filteredRequests = useMemo(() => {
@@ -48,14 +49,16 @@ const ContractorServiceRequestsPage = () => {
           const searchLower = searchTerm.toLowerCase();
           const tenantName = getTenantName(request.tenant_id);
           const projectName = projects.find(p => p.id === request.project_id)?.name || '';
+          const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
           const dateStr = new Date(request.created_at || '').toLocaleDateString('he-IL');
           
-          // Search in multiple fields
+          // Search in multiple fields including unit number
           const searchableText = [
             request.title,
             request.description,
             tenantName,
             projectName,
+            unitNumber,
             dateStr,
             request.status || '',
             request.priority || '',
@@ -84,7 +87,7 @@ const ContractorServiceRequestsPage = () => {
             return 0;
         }
       });
-  }, [serviceRequests, selectedProject, statusFilter, priorityFilter, searchTerm, sortBy, getTenantName, projects]);
+  }, [serviceRequests, selectedProject, statusFilter, priorityFilter, searchTerm, sortBy, getTenantName, getUnitNumber, projects]);
 
   const totalPages = Math.ceil(filteredRequests.length / requestsPerPage);
   const currentRequests = filteredRequests.slice(
@@ -92,11 +95,11 @@ const ContractorServiceRequestsPage = () => {
     currentPage * requestsPerPage
   );
 
-  // Transform data for the table component
+  // Transform data for the table component with proper unit numbers
   const transformedRequests = currentRequests.map((request, index) => ({
     id: request.id,
     tenant: getTenantName(request.tenant_id),
-    apartment: 'N/A', // We'll need to add apartment info to the service_requests table or join with project_tenants
+    apartment: getUnitNumber(request.tenant_id, request.project_id),
     subject: request.title,
     description: request.description,
     date: request.created_at || new Date().toISOString(),
@@ -112,7 +115,11 @@ const ContractorServiceRequestsPage = () => {
 
   const handleDeleteRequest = (requestId: string) => {
     console.log('Delete request:', requestId);
-    // Handle delete logic here
+  };
+
+  const handleRequestsUpdate = () => {
+    // Refresh the page to show updated data
+    window.location.reload();
   };
 
   if (isLoading) {
@@ -179,6 +186,7 @@ const ContractorServiceRequestsPage = () => {
               requestsPerPage={requestsPerPage}
               onViewRequest={handleViewRequest}
               onDeleteRequest={handleDeleteRequest}
+              onRequestsUpdate={handleRequestsUpdate}
             />
 
             {/* Pagination */}
@@ -199,6 +207,7 @@ const ContractorServiceRequestsPage = () => {
               setShowDetailsModal(false);
               setSelectedRequestId(null);
             }}
+            onRequestsUpdate={handleRequestsUpdate}
           />
         )}
       </div>

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -15,6 +14,7 @@ interface ServiceRequestDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   requestId: string;
+  onRequestsUpdate?: () => void;
 }
 
 interface ServiceRequestDetails {
@@ -41,7 +41,8 @@ interface ServiceRequestDetails {
 const ServiceRequestDetailsModal = ({
   isOpen,
   onClose,
-  requestId
+  requestId,
+  onRequestsUpdate
 }: ServiceRequestDetailsModalProps) => {
   const [requestDetails, setRequestDetails] = useState<ServiceRequestDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -165,11 +166,13 @@ const ServiceRequestDetailsModal = ({
       setShowDeleteConfirm(false);
       onClose();
       
-      // Refresh the page to update the list
-      window.location.reload();
+      // Call the update callback instead of reloading
+      if (onRequestsUpdate) {
+        onRequestsUpdate();
+      }
     } catch (error) {
       console.error('Error deleting request:', error);
-      toast.error('שגיאה במחיקת הבקשה');
+      toast.error('שגיאה במחיקת הבק세');
     } finally {
       setDeleting(false);
     }
