@@ -52,7 +52,7 @@ export const getPriorityInfo = (priority: string) => {
       label: 'גבוהה', 
       variant: 'destructive' as const,
       color: 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100',
-      bgColor: 'bg-yellow-100 text-yellow-800'
+      bgColor: 'bg-orange-100 text-orange-800'
     },
     urgent: { 
       label: 'דחופה', 

@@ -1,6 +1,8 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useServiceRequests, useUpdateServiceRequest } from '@/hooks/useServiceRequests';
+import { useContractorProjects } from '@/hooks/useContractorProjects';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -39,20 +41,22 @@ import {
   ClipboardList,
   Trash2,
   Send,
-  Clock
+  Clock,
+  ChevronDown
 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
 import { toast } from 'sonner';
-import ServiceRequestFilters from './service-requests/ServiceRequestFilters';
-import ServiceRequestStats from './service-requests/ServiceRequestStats';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
 const ContractorServiceRequestsPage = () => {
   const { profile } = useAuth();
   const { data: serviceRequests = [], isLoading } = useServiceRequests(profile?.id);
+  const { data: projects = [] } = useContractorProjects(profile?.id);
   const updateRequestMutation = useUpdateServiceRequest();
 
   // State for filters
@@ -63,32 +67,27 @@ const ContractorServiceRequestsPage = () => {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [requestsPerPage] = useState(10);
+  const [selectedProject, setSelectedProject] = useState<string>('all');
   const [isRequestDetailsModalOpen, setIsRequestDetailsModalOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
-  const [isNewRequestModalOpen, setIsNewRequestModalOpen] = useState(false);
-  const [newRequestForm, setNewRequestForm] = useState({
-    tenantName: '',
-    apartmentNumber: '',
-    subject: '',
-    description: '',
-    priority: 'medium' as 'low' | 'medium' | 'high' | 'urgent',
-    contactEmail: '',
-    contactPhone: ''
+
+  // Fetch tenant profiles for displaying names
+  const { data: tenantProfiles = [] } = useQuery({
+    queryKey: ['tenant-profiles'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .eq('role', 'tenant');
+      
+      if (error) throw error;
+      return data || [];
+    }
   });
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return <Hourglass className="w-4 h-4" />;
-      case 'in_progress':
-        return <CircleDot className="w-4 h-4" />;
-      case 'completed':
-        return <Check className="w-4 h-4" />;
-      case 'cancelled':
-        return <Ban className="w-4 h-4" />;
-      default:
-        return <Info className="w-4 h-4" />;
-    }
+  const getTenantName = (tenantId: string) => {
+    const tenant = tenantProfiles.find(t => t.id === tenantId);
+    return tenant?.full_name || 'דייר לא ידוע';
   };
 
   // Filter requests
@@ -98,7 +97,8 @@ const ContractorServiceRequestsPage = () => {
     const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || request.priority === priorityFilter;
     const matchesCategory = categoryFilter === 'all' || request.category === categoryFilter;
-    return matchesSearch && matchesStatus && matchesPriority && matchesCategory;
+    const matchesProject = selectedProject === 'all' || request.project_id === selectedProject;
+    return matchesSearch && matchesStatus && matchesPriority && matchesCategory && matchesProject;
   }).sort((a, b) => {
     const dateA = new Date(a.created_at || '').getTime();
     const dateB = new Date(b.created_at || '').getTime();
@@ -113,482 +113,349 @@ const ContractorServiceRequestsPage = () => {
 
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
-  // Calculate stats
-  const stats = {
-    total: serviceRequests.length,
-    pending: serviceRequests.filter(r => r.status === 'pending').length,
-    in_progress: serviceRequests.filter(r => r.status === 'in_progress').length,
-    completed: serviceRequests.filter(r => r.status === 'completed').length
-  };
-
   // Handle view details
   const handleViewRequestDetails = (request: ServiceRequest) => {
     setSelectedRequest(request);
     setIsRequestDetailsModalOpen(true);
   };
 
-  // Handle new request submit
-  const handleNewRequestSubmit = () => {
-    console.log('שליחת בקשה חדשה:', newRequestForm);
-    setNewRequestForm({
-      tenantName: '',
-      apartmentNumber: '',
-      subject: '',
-      description: '',
-      priority: 'medium',
-      contactEmail: '',
-      contactPhone: ''
-    });
-    setIsNewRequestModalOpen(false);
-    toast.success('הבקשה נוצרה בהצלחה');
+  const getStatusBadge = (status: string) => {
+    const info = getStatusInfo(status);
+    return (
+      <Badge className={`${info.bgColor} border-0 text-xs font-medium px-2 py-1 rounded-md`}>
+        {info.label}
+      </Badge>
+    );
+  };
+
+  const getPriorityBadge = (priority: string) => {
+    const info = getPriorityInfo(priority);
+    return (
+      <Badge className={`${info.bgColor} border-0 text-xs font-medium px-2 py-1 rounded-md`}>
+        {info.label}
+      </Badge>
+    );
   };
 
   return (
     <LoadingOverlay isLoading={isLoading} message="טוען פניות...">
-      <div className="space-y-6" dir="rtl">
-        {/* Header */}
-        <Card className="p-6 bg-background border border-border shadow-lg rounded-2xl">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-3xl font-bold text-foreground text-right flex items-center gap-3">
-              <ClipboardList className="w-7 h-7 text-blue-600" />
-              ניהול בקשות שירות
-            </h2>
-            <Dialog open={isNewRequestModalOpen} onOpenChange={setIsNewRequestModalOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 px-5 py-2 h-11 text-sm font-medium rounded-xl">
-                  <Plus className="w-4 h-4 ml-2" />
-                  בקשה חדשה
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-8" dir="rtl" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                <DialogHeader className="border-b border-border pb-6 mb-6 mt-4">
-                  <DialogTitle className="text-3xl font-bold text-foreground text-right flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-                      <MessageSquare className="w-5 h-5 text-white" />
-                    </div>
-                    יצירת בקשת שירות חדשה
-                  </DialogTitle>
-                  <DialogDescription className="text-muted-foreground text-right mt-2 text-lg">
-                    מלא את הפרטים ליצירת בקשת שירות חדשה עבור דייר.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="space-y-6 mt-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <Label htmlFor="tenantName" className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                        <User className="w-4 h-4" />
-                        שם דייר
-                      </Label>
-                      <Input
-                        id="tenantName"
-                        value={newRequestForm.tenantName}
-                        onChange={(e) => setNewRequestForm(prev => ({ ...prev, tenantName: e.target.value }))}
-                        placeholder="שם מלא של הדייר"
-                        className="text-right h-12 text-lg border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg"
-                        dir="rtl"
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <Label htmlFor="apartmentNumber" className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                        <Hash className="w-4 h-4" />
-                        מספר דירה
-                      </Label>
-                      <Input
-                        id="apartmentNumber"
-                        value={newRequestForm.apartmentNumber}
-                        onChange={(e) => setNewRequestForm(prev => ({ ...prev, apartmentNumber: e.target.value }))}
-                        placeholder="לדוגמה: דירה 12"
-                        className="text-right h-12 text-lg border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg"
-                        dir="rtl"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label htmlFor="subject" className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <FileText className="w-4 h-4" />
-                      נושא הבקשה
-                    </Label>
-                    <Input
-                      id="subject"
-                      value={newRequestForm.subject}
-                      onChange={(e) => setNewRequestForm(prev => ({ ...prev, subject: e.target.value }))}
-                      placeholder="כותרת קצרה לבקשה"
-                      className="text-right h-12 text-lg border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg"
-                      dir="rtl"
-                    />
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label htmlFor="description" className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4" />
-                      תיאור מפורט
-                    </Label>
-                    <Textarea
-                      id="description"
-                      value={newRequestForm.description}
-                      onChange={(e) => setNewRequestForm(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="תיאור מפורט של הבעיה או הבקשה..."
-                      className="min-h-32 text-right resize-none text-lg border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg leading-relaxed"
-                      dir="rtl"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                        <Tag className="w-4 h-4" />
-                        עדיפות
-                      </Label>
-                      <Select
-                        value={newRequestForm.priority}
-                        onValueChange={(value: 'low' | 'medium' | 'high' | 'urgent') =>
-                          setNewRequestForm(prev => ({ ...prev, priority: value }))
-                        }
-                      >
-                        <SelectTrigger className="text-right h-12 text-lg border-border focus:border-blue-500 rounded-lg" dir="rtl">
-                          <SelectValue placeholder="בחר עדיפות..." />
-                        </SelectTrigger>
-                        <SelectContent dir="rtl" className="text-right">
-                          <SelectItem value="urgent" className="text-right">דחוף</SelectItem>
-                          <SelectItem value="high" className="text-right">גבוה</SelectItem>
-                          <SelectItem value="medium" className="text-right">בינוני</SelectItem>
-                          <SelectItem value="low" className="text-right">נמוך</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-3">
-                      <Label htmlFor="contactEmail" className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                        <Mail className="w-4 h-4" />
-                        אימייל ליצירת קשר (אופציונלי)
-                      </Label>
-                      <Input
-                        id="contactEmail"
-                        type="email"
-                        value={newRequestForm.contactEmail}
-                        onChange={(e) => setNewRequestForm(prev => ({ ...prev, contactEmail: e.target.value }))}
-                        placeholder="example@domain.com"
-                        className="text-right h-12 text-lg border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg"
-                        dir="rtl"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-3">
-                    <Label htmlFor="contactPhone" className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <Phone className="w-4 h-4" />
-                      טלפון ליצירת קשר (אופציונלי)
-                    </Label>
-                    <Input
-                      id="contactPhone"
-                      type="tel"
-                      value={newRequestForm.contactPhone}
-                      onChange={(e) => setNewRequestForm(prev => ({ ...prev, contactPhone: e.target.value }))}
-                      placeholder="05X-XXXXXXX"
-                      className="text-right h-12 text-lg border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg"
-                      dir="rtl"
-                    />
-                  </div>
-                </div>
-
-                <DialogFooter className="flex gap-4 pt-6 border-t border-border mt-8">
-                  <Button
-                    onClick={handleNewRequestSubmit}
-                    disabled={!newRequestForm.tenantName.trim() || !newRequestForm.apartmentNumber.trim() || !newRequestForm.subject.trim() || !newRequestForm.description.trim()}
-                    className="flex-1 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 text-lg font-medium rounded-lg"
-                  >
-                    <Send className="w-5 h-5 ml-2" />
-                    צור בקשה
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsNewRequestModalOpen(false)}
-                    className="px-8 h-12 border-border text-muted-foreground hover:bg-muted hover:border-border transition-all duration-200 text-lg rounded-lg"
-                  >
-                    <X className="w-5 h-5 ml-2" />
-                    ביטול
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {/* Stats Cards */}
-          <ServiceRequestStats
-            total={stats.total}
-            pending={stats.pending}
-            in_progress={stats.in_progress}
-            completed={stats.completed}
-          />
-
-          {/* Filters */}
-          <ServiceRequestFilters
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            priorityFilter={priorityFilter}
-            setPriorityFilter={setPriorityFilter}
-            categoryFilter={categoryFilter}
-            setCategoryFilter={setCategoryFilter}
-            sortOrder={sortOrder}
-            setSortOrder={setSortOrder}
-          />
-
-          {/* Modern Table */}
-          <div className="bg-white rounded-2xl border border-border shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-border">
-              <div className="grid grid-cols-12 gap-6 p-4 text-right">
-                <div className="col-span-1 text-sm font-bold text-foreground text-center">מס׳</div>
-                <div className="col-span-3 text-sm font-bold text-foreground text-right">כותרת ותיאור</div>
-                <div className="col-span-1 text-sm font-bold text-foreground text-center">קטגוריה</div>
-                <div className="col-span-1 text-sm font-bold text-foreground text-center">סטטוס</div>
-                <div className="col-span-1 text-sm font-bold text-foreground text-center">עדיפות</div>
-                <div className="col-span-2 text-sm font-bold text-foreground text-center">תאריך</div>
-                <div className="col-span-3 text-sm font-bold text-foreground text-center">פעולות</div>
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+        {/* Header Section */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                <User className="w-6 h-6 text-blue-600" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  שלום, {profile?.full_name || profile?.company_name || 'קבלן'}!
+                </h1>
+                <p className="text-gray-600 text-sm">ברוך הבא לפלטפורמת ניהול הדיירים שלך</p>
               </div>
             </div>
 
-            <div className="divide-y divide-border">
+            <div className="flex items-center gap-4">
+              <Select value={selectedProject} onValueChange={setSelectedProject} dir="rtl">
+                <SelectTrigger className="w-48 bg-white border-gray-200">
+                  <SelectValue placeholder="כל הפרויקטים" />
+                  <ChevronDown className="w-4 h-4" />
+                </SelectTrigger>
+                <SelectContent align="end" dir="rtl">
+                  <SelectItem value="all">כל הפרויקטים</SelectItem>
+                  {projects.map((project) => (
+                    <SelectItem key={project.id} value={project.id}>
+                      {project.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg shadow-sm">
+                <Plus className="w-4 h-4 ml-2" />
+                בקשה חדשה
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Filters Section */}
+        <Card className="mb-6 bg-white shadow-sm border-gray-200">
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              <div className="relative">
+                <Input
+                  placeholder="חיפוש בבקשות..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pr-10"
+                  dir="rtl"
+                />
+              </div>
+              
+              <Select value={statusFilter} onValueChange={setStatusFilter} dir="rtl">
+                <SelectTrigger>
+                  <SelectValue placeholder="כל הסטטוסים" />
+                </SelectTrigger>
+                <SelectContent align="end" dir="rtl">
+                  <SelectItem value="all">כל הסטטוסים</SelectItem>
+                  <SelectItem value="pending">ממתין</SelectItem>
+                  <SelectItem value="in_progress">בטיפול</SelectItem>
+                  <SelectItem value="completed">הושלם</SelectItem>
+                  <SelectItem value="cancelled">בוטל</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={priorityFilter} onValueChange={setPriorityFilter} dir="rtl">
+                <SelectTrigger>
+                  <SelectValue placeholder="כל העדיפויות" />
+                </SelectTrigger>
+                <SelectContent align="end" dir="rtl">
+                  <SelectItem value="all">כל העדיפויות</SelectItem>
+                  <SelectItem value="urgent">דחוף</SelectItem>
+                  <SelectItem value="high">גבוה</SelectItem>
+                  <SelectItem value="medium">בינוני</SelectItem>
+                  <SelectItem value="low">נמוך</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={categoryFilter} onValueChange={setCategoryFilter} dir="rtl">
+                <SelectTrigger>
+                  <SelectValue placeholder="כל הקטגוריות" />
+                </SelectTrigger>
+                <SelectContent align="end" dir="rtl">
+                  <SelectItem value="all">כל הקטגוריות</SelectItem>
+                  <SelectItem value="electricity">חשמל</SelectItem>
+                  <SelectItem value="plumbing">אינסטלציה</SelectItem>
+                  <SelectItem value="hvac">מיזוג אוויר</SelectItem>
+                  <SelectItem value="gas">גז</SelectItem>
+                  <SelectItem value="dampness">רטיבות</SelectItem>
+                  <SelectItem value="windows">חלונות</SelectItem>
+                  <SelectItem value="doors">דלתות</SelectItem>
+                  <SelectItem value="cleaning">ניקיון</SelectItem>
+                  <SelectItem value="painting">צביעה</SelectItem>
+                  <SelectItem value="other">אחר</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as 'newest' | 'oldest')} dir="rtl">
+                <SelectTrigger>
+                  <SelectValue placeholder="מיון לפי תאריך" />
+                </SelectTrigger>
+                <SelectContent align="end" dir="rtl">
+                  <SelectItem value="newest">החדשים ביותר</SelectItem>
+                  <SelectItem value="oldest">הישנים ביותר</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Table Section */}
+        <Card className="bg-white shadow-sm border-gray-200">
+          <CardHeader className="border-b border-gray-100 bg-gray-50">
+            <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <ClipboardList className="w-5 h-5" />
+              ניהול בקשות שירות
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {/* Table Header */}
+            <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-700">
+              <div className="col-span-1 text-center">מס׳</div>
+              <div className="col-span-2 text-right">דייר</div>
+              <div className="col-span-3 text-right">נושא הבקשה</div>
+              <div className="col-span-1 text-center">תאריך</div>
+              <div className="col-span-2 text-center">סטטוס</div>
+              <div className="col-span-1 text-center">עדיפות</div>
+              <div className="col-span-2 text-center">פעולות</div>
+            </div>
+
+            {/* Table Body */}
+            <div className="divide-y divide-gray-100">
               {currentRequests.length > 0 ? (
                 currentRequests.map((request, index) => (
-                  <div key={request.id} className="grid grid-cols-12 gap-6 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300 cursor-pointer">
+                  <div key={request.id} className="grid grid-cols-12 gap-4 p-4 hover:bg-gray-50 transition-colors">
                     <div className="col-span-1 flex items-center justify-center">
-                      <span className="text-sm font-medium text-muted-foreground">
+                      <span className="text-sm font-medium text-gray-600">
                         {(currentPage - 1) * requestsPerPage + index + 1}
                       </span>
                     </div>
 
-                    <div className="col-span-3 flex items-center">
-                      <div className="text-right w-full">
-                        <p className="text-sm font-semibold text-foreground line-clamp-1 text-right">{request.title}</p>
-                        <p className="text-xs text-muted-foreground line-clamp-1 text-right">
-                          {request.description || 'אין תיאור נוסף'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="col-span-1 flex items-center justify-center">
-                      <span className="text-xs bg-gray-100 px-2 py-1 rounded-md font-medium">
-                        {getCategoryName(request.category)}
+                    <div className="col-span-2 flex items-center text-right">
+                      <span className="text-sm font-medium text-gray-900">
+                        {getTenantName(request.tenant_id)}
                       </span>
                     </div>
 
-                    <div className="col-span-1 flex items-center justify-center">
-                      <div className="flex justify-end" dir="rtl">
-                        <Select
-                          value={request.status || 'pending'}
-                          onValueChange={(value) =>
-                            updateRequestMutation.mutate({
-                              id: request.id,
-                              updates: { status: value as any }
-                            })
-                          }
-                          disabled={updateRequestMutation.isPending}
-                          dir="rtl"
-                        >
-                          <SelectTrigger className="w-32 text-right" dir="rtl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="text-right" align="end" dir="rtl">
-                            <SelectItem value="pending" className="text-right justify-end" dir="rtl">ממתין</SelectItem>
-                            <SelectItem value="in_progress" className="text-right justify-end" dir="rtl">בטיפול</SelectItem>
-                            <SelectItem value="completed" className="text-right justify-end" dir="rtl">הושלם</SelectItem>
-                            <SelectItem value="cancelled" className="text-right justify-end" dir="rtl">בוטל</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="col-span-1 flex items-center justify-center">
-                      <div className="flex justify-end" dir="rtl">
-                        <Select
-                          value={request.priority || 'medium'}
-                          onValueChange={(value) =>
-                            updateRequestMutation.mutate({
-                              id: request.id,
-                              updates: { priority: value as any }
-                            })
-                          }
-                          disabled={updateRequestMutation.isPending}
-                          dir="rtl"
-                        >
-                          <SelectTrigger className="w-24 text-right" dir="rtl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="text-right" align="end" dir="rtl">
-                            <SelectItem value="urgent" className="text-right justify-end" dir="rtl">דחוף</SelectItem>
-                            <SelectItem value="high" className="text-right justify-end" dir="rtl">גבוה</SelectItem>
-                            <SelectItem value="medium" className="text-right justify-end" dir="rtl">בינוני</SelectItem>
-                            <SelectItem value="low" className="text-right justify-end" dir="rtl">נמוך</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="col-span-2 flex items-center justify-center">
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-foreground">
-                          {formatDate(request.created_at || '')}
+                    <div className="col-span-3 flex items-center text-right">
+                      <div className="w-full">
+                        <p className="text-sm font-medium text-gray-900 line-clamp-1">
+                          {request.title}
+                        </p>
+                        <p className="text-xs text-gray-500 line-clamp-1 mt-1">
+                          {getCategoryName(request.category)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="col-span-3 flex items-center justify-center gap-2">
+                    <div className="col-span-1 flex items-center justify-center">
+                      <span className="text-xs text-gray-600">
+                        {formatDate(request.created_at || '')}
+                      </span>
+                    </div>
+
+                    <div className="col-span-2 flex items-center justify-center">
+                      {getStatusBadge(request.status || 'pending')}
+                    </div>
+
+                    <div className="col-span-1 flex items-center justify-center">
+                      {getPriorityBadge(request.priority || 'medium')}
+                    </div>
+
+                    <div className="col-span-2 flex items-center justify-center gap-2">
                       <Button
-                        variant="outline"
                         size="sm"
-                        className="h-8 px-3 text-xs rounded-lg border-border text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
-                        onClick={(e) => { e.stopPropagation(); handleViewRequestDetails(request); }}
+                        className="w-8 h-8 p-0 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
+                        onClick={() => handleViewRequestDetails(request)}
                       >
-                        <Eye className="w-3 h-3 ml-1" />
-                        צפה
+                        <Eye className="w-4 h-4" />
                       </Button>
                       <Button
-                        variant="outline"
                         size="sm"
-                        className="h-8 px-3 text-xs rounded-lg border-border text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
+                        className="w-8 h-8 p-0 bg-red-600 hover:bg-red-700 text-white rounded-md"
                       >
-                        <Trash2 className="w-3 h-3 ml-1" />
-                        מחק
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="p-8 text-center">
+                <div className="p-12 text-center">
                   <div className="flex flex-col items-center gap-4">
                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                       <FileText className="w-8 h-8 text-gray-400" />
                     </div>
                     <div className="text-center">
-                      <p className="text-lg font-medium text-foreground mb-1">לא נמצאו בקשות</p>
-                      <p className="text-sm text-muted-foreground">לא נמצאו בקשות התואמות את החיפוש או הסינון שלך</p>
+                      <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו בקשות</p>
+                      <p className="text-sm text-gray-500">לא נמצאו בקשות התואמות את החיפוש או הסינון שלך</p>
                     </div>
                   </div>
                 </div>
               )}
             </div>
-          </div>
-
-          {/* Pagination */}
-          {filteredRequests.length > requestsPerPage && (
-            <div className="flex justify-center items-center gap-2 mt-8">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => paginate(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="rounded-full w-10 h-10 border-border hover:bg-blue-50 hover:border-blue-300"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </Button>
-              {Array.from({ length: totalPages }, (_, i) => (
-                <Button
-                  key={i + 1}
-                  variant={currentPage === i + 1 ? 'default' : 'outline'}
-                  size="icon"
-                  onClick={() => paginate(i + 1)}
-                  className={`rounded-full w-10 h-10 text-lg font-semibold ${currentPage === i + 1 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white' : 'border-border text-foreground hover:bg-blue-50 hover:border-blue-300'}`}
-                >
-                  {i + 1}
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => paginate(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className="rounded-full w-10 h-10 border-border hover:bg-blue-50 hover:border-blue-300"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
-            </div>
-          )}
+          </CardContent>
         </Card>
+
+        {/* Pagination */}
+        {filteredRequests.length > requestsPerPage && (
+          <div className="flex justify-center items-center gap-2 mt-6">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => paginate(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="rounded-full w-10 h-10"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </Button>
+            {Array.from({ length: totalPages }, (_, i) => (
+              <Button
+                key={i + 1}
+                variant={currentPage === i + 1 ? 'default' : 'outline'}
+                size="icon"
+                onClick={() => paginate(i + 1)}
+                className={`rounded-full w-10 h-10 ${currentPage === i + 1 ? 'bg-blue-600 text-white' : ''}`}
+              >
+                {i + 1}
+              </Button>
+            ))}
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => paginate(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="rounded-full w-10 h-10"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </Button>
+          </div>
+        )}
 
         {/* Request Details Modal */}
         <Dialog open={isRequestDetailsModalOpen} onOpenChange={setIsRequestDetailsModalOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-8" dir="rtl" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            <DialogHeader className="border-b border-border pb-6 mb-6 mt-4">
-              <DialogTitle className="text-3xl font-bold text-foreground text-right flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-white" />
+          <DialogContent className="max-w-2xl" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold text-right flex items-center gap-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <FileText className="w-4 h-4 text-blue-600" />
                 </div>
                 פרטי בקשת שירות
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground text-right mt-2 text-lg">
-                צפה בפרטים המלאים של בקשת השירות.
-              </DialogDescription>
             </DialogHeader>
 
             {selectedRequest && (
-              <div className="space-y-6 mt-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <FileText className="w-4 h-4" />
-                      כותרת
-                    </Label>
-                    <p className="text-foreground text-base font-medium">{selectedRequest.title}</p>
+              <div className="space-y-4 mt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">כותרת</Label>
+                    <p className="text-gray-900 mt-1">{selectedRequest.title}</p>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <Tag className="w-4 h-4" />
-                      קטגוריה
-                    </Label>
-                    <p className="text-foreground text-base font-medium">{getCategoryName(selectedRequest.category)}</p>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">דייר</Label>
+                    <p className="text-gray-900 mt-1">{getTenantName(selectedRequest.tenant_id)}</p>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4" />
-                    תיאור
-                  </Label>
-                  <p className="text-foreground text-base leading-relaxed">{selectedRequest.description || 'אין תיאור.'}</p>
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">תיאור</Label>
+                  <p className="text-gray-900 mt-1 whitespace-pre-wrap">
+                    {selectedRequest.description || 'אין תיאור'}
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <Tag className="w-4 h-4" />
-                      עדיפות
-                    </Label>
-                    <Badge className={`${getPriorityInfo(selectedRequest.priority || 'medium').color} border font-medium px-3 py-1 text-sm flex items-center gap-1 w-fit`}>
-                      <Tag className="w-3 h-3" />
-                      {getPriorityInfo(selectedRequest.priority || 'medium').label}
-                    </Badge>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">סטטוס</Label>
+                    <div className="mt-1">
+                      {getStatusBadge(selectedRequest.status || 'pending')}
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      סטטוס
-                    </Label>
-                    <Badge className={`${getStatusInfo(selectedRequest.status || 'pending').color} border font-medium px-3 py-1 text-sm flex items-center gap-1 w-fit`}>
-                      {getStatusIcon(selectedRequest.status || 'pending')}
-                      {getStatusInfo(selectedRequest.status || 'pending').label}
-                    </Badge>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">עדיפות</Label>
+                    <div className="mt-1">
+                      {getPriorityBadge(selectedRequest.priority || 'medium')}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">קטגוריה</Label>
+                    <p className="text-gray-900 mt-1">{getCategoryName(selectedRequest.category)}</p>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-right font-bold text-foreground text-lg flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4" />
-                    תאריך יצירה
-                  </Label>
-                  <p className="text-foreground text-base font-medium">{formatDate(selectedRequest.created_at || '')}</p>
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">תאריך יצירה</Label>
+                  <p className="text-gray-900 mt-1">{formatDate(selectedRequest.created_at || '')}</p>
                 </div>
+
+                {selectedRequest.image_url && (
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">תמונה</Label>
+                    <img 
+                      src={selectedRequest.image_url} 
+                      alt="תמונת הבקשה" 
+                      className="mt-2 max-w-full h-auto rounded-lg border max-h-64"
+                    />
+                  </div>
+                )}
               </div>
             )}
 
-            <DialogFooter className="flex gap-4 pt-6 border-t border-border mt-8">
+            <DialogFooter className="flex gap-2 mt-6">
               <Button
                 variant="outline"
                 onClick={() => setIsRequestDetailsModalOpen(false)}
-                className="px-8 h-12 border-border text-muted-foreground hover:bg-muted hover:border-border transition-all duration-200 text-lg rounded-lg"
               >
-                <X className="w-5 h-5 ml-2" />
                 סגור
               </Button>
             </DialogFooter>
