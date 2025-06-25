@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ interface ServiceRequestFiltersProps {
   setSortOrder: (order: 'newest' | 'oldest') => void;
 }
 
-const ServiceRequestFilters = ({
+const ServiceRequestFilters = memo(({
   searchTerm,
   setSearchTerm,
   statusFilter,
@@ -108,6 +108,8 @@ const ServiceRequestFilters = ({
       </Button>
     </div>
   );
-};
+});
+
+ServiceRequestFilters.displayName = 'ServiceRequestFilters';
 
 export default ServiceRequestFilters;

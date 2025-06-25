@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Card } from '@/components/ui/card';
 import { FileText, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
@@ -10,7 +10,7 @@ interface ServiceRequestStatsProps {
   completed: number;
 }
 
-const ServiceRequestStats = ({
+const ServiceRequestStats = memo(({
   total,
   pending,
   in_progress,
@@ -67,6 +67,8 @@ const ServiceRequestStats = ({
       </Card>
     </div>
   );
-};
+});
+
+ServiceRequestStats.displayName = 'ServiceRequestStats';
 
 export default ServiceRequestStats;

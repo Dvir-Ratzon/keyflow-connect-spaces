@@ -12,22 +12,35 @@ export const useServiceRequests = (contractorId?: string) => {
     queryFn: async (): Promise<ServiceRequest[]> => {
       if (!contractorId) return [];
 
-      const { data, error } = await supabase
-        .from('service_requests')
-        .select('*')
-        .eq('contractor_id', contractorId)
-        .order('created_at', { ascending: false });
+      console.log('Fetching service requests for contractor:', contractorId);
 
-      if (error) {
-        console.error('Error fetching service requests:', error);
+      try {
+        const { data, error } = await supabase
+          .from('service_requests')
+          .select('*')
+          .eq('contractor_id', contractorId)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error fetching service requests:', error);
+          throw error;
+        }
+
+        console.log('Successfully fetched service requests:', data?.length || 0);
+        return data || [];
+      } catch (error) {
+        console.error('Service requests fetch error:', error);
         throw error;
       }
-
-      return data || [];
     },
     enabled: !!contractorId,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
+    retry: (failureCount, error) => {
+      console.log('Retrying service requests fetch, attempt:', failureCount + 1);
+      return failureCount < 3;
+    },
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 };
 
@@ -36,12 +49,24 @@ export const useUpdateServiceRequest = () => {
 
   return useMutation({
     mutationFn: async ({ id, updates }: { id: string, updates: Partial<ServiceRequest> }) => {
-      const { error } = await supabase
-        .from('service_requests')
-        .update(updates)
-        .eq('id', id);
+      console.log('Updating service request:', id, updates);
 
-      if (error) throw error;
+      try {
+        const { error } = await supabase
+          .from('service_requests')
+          .update(updates)
+          .eq('id', id);
+
+        if (error) {
+          console.error('Error updating service request:', error);
+          throw error;
+        }
+
+        console.log('Successfully updated service request:', id);
+      } catch (error) {
+        console.error('Service request update error:', error);
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["service-requests"] });
@@ -49,7 +74,7 @@ export const useUpdateServiceRequest = () => {
     },
     onError: (error) => {
       console.error('Error updating service request:', error);
-      toast.error('שגיאה בעדכון הפנייה');
+      toast.error('שגיאה בעדכון הפנייה - אנא נסה שוב');
     },
   });
 };

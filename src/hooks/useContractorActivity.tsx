@@ -16,43 +16,66 @@ export const useContractorActivity = (userId?: string, selectedProjectId: string
   return useQuery({
     queryKey: ['contractor-recent-activity', userId, selectedProjectId],
     queryFn: async (): Promise<ActivityItem[]> => {
-      if (!userId) return [];
-
-      // Get recent service requests
-      let requestsQuery = supabase
-        .from('service_requests')
-        .select(`
-          id,
-          title,
-          description,
-          status,
-          priority,
-          created_at,
-          category
-        `)
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-      if (selectedProjectId !== 'all') {
-        requestsQuery = requestsQuery.eq('project_id', selectedProjectId);
-      } else {
-        requestsQuery = requestsQuery.eq('contractor_id', userId);
+      if (!userId) {
+        console.log('No userId provided for activity');
+        return [];
       }
 
-      const { data: requests } = await requestsQuery;
+      console.log('Fetching contractor activity for:', userId, 'project:', selectedProjectId);
 
-      const activities = (requests || []).map(request => ({
-        id: request.id,
-        type: 'service_request' as const,
-        title: request.title,
-        description: `${request.category} - ${request.description.substring(0, 50)}...`,
-        time: request.created_at,
-        status: request.status,
-        priority: (request.priority === 'urgent' ? 'high' : request.priority) as 'low' | 'medium' | 'high'
-      }));
+      try {
+        // Get recent service requests
+        let requestsQuery = supabase
+          .from('service_requests')
+          .select(`
+            id,
+            title,
+            description,
+            status,
+            priority,
+            created_at,
+            category
+          `)
+          .order('created_at', { ascending: false })
+          .limit(10);
 
-      return activities;
+        if (selectedProjectId !== 'all') {
+          requestsQuery = requestsQuery.eq('project_id', selectedProjectId);
+        } else {
+          requestsQuery = requestsQuery.eq('contractor_id', userId);
+        }
+
+        const { data: requests, error } = await requestsQuery;
+
+        if (error) {
+          console.error('Error fetching recent activity:', error);
+          throw error;
+        }
+
+        const activities = (requests || []).map(request => ({
+          id: request.id,
+          type: 'service_request' as const,
+          title: request.title,
+          description: `${request.category} - ${request.description.substring(0, 50)}...`,
+          time: request.created_at,
+          status: request.status,
+          priority: (request.priority === 'urgent' ? 'high' : request.priority) as 'low' | 'medium' | 'high'
+        }));
+
+        console.log('Successfully fetched contractor activity:', activities.length);
+        return activities;
+      } catch (error) {
+        console.error('Contractor activity fetch error:', error);
+        throw error;
+      }
     },
-    enabled: !!userId
+    enabled: !!userId,
+    staleTime: 1 * 60 * 1000, // 1 minute
+    gcTime: 5 * 60 * 1000, // 5 minutes
+    retry: (failureCount, error) => {
+      console.log('Retrying contractor activity fetch, attempt:', failureCount + 1);
+      return failureCount < 2;
+    },
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
   });
 };
