@@ -5,9 +5,11 @@ import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
 import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
 import RequestDetailsModal from './service-requests/RequestDetailsModal';
-import { serviceRequestsData } from './service-requests/mockData';
+import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
+import { useAuth } from '@/hooks/useAuth';
 
 const ContractorServiceRequestsPage = () => {
+  const { user } = useAuth();
   const [selectedProject, setSelectedProject] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
@@ -19,19 +21,21 @@ const ContractorServiceRequestsPage = () => {
 
   const requestsPerPage = 10;
 
-  const projects = [
+  // Fetch real data from Supabase
+  const { serviceRequests, projects, getTenantName, isLoading } = useOptimizedServiceRequests(user?.id, selectedProject);
+
+  const projectsForFilter = [
     { id: 'all', name: 'כל הפרויקטים' },
-    { id: '1', name: 'מגדלי הים התיכון' },
-    { id: '2', name: 'שכונת הדרים' },
-    { id: '3', name: 'פארק המושבה' },
-    { id: '4', name: 'מתחם הצפון' },
-    { id: '5', name: 'עיר הדרום' }
+    ...projects.map(project => ({ 
+      id: project.id, 
+      name: project.name 
+    }))
   ];
 
   // Filter and sort requests
-  const filteredRequests = serviceRequestsData
+  const filteredRequests = serviceRequests
     .filter(request => {
-      if (selectedProject !== 'all' && request.project !== projects.find(p => p.id === selectedProject)?.name) {
+      if (selectedProject !== 'all' && request.project_id !== selectedProject) {
         return false;
       }
       if (statusFilter !== 'all' && request.status !== statusFilter) {
@@ -40,24 +44,28 @@ const ContractorServiceRequestsPage = () => {
       if (priorityFilter !== 'all' && request.priority !== priorityFilter) {
         return false;
       }
-      if (searchTerm && !request.subject.toLowerCase().includes(searchTerm.toLowerCase()) &&
-          !request.tenant.toLowerCase().includes(searchTerm.toLowerCase()) &&
-          !request.apartment.toLowerCase().includes(searchTerm.toLowerCase())) {
-        return false;
+      if (searchTerm) {
+        const searchLower = searchTerm.toLowerCase();
+        const tenantName = getTenantName(request.tenant_id);
+        if (!request.title.toLowerCase().includes(searchLower) &&
+            !request.description.toLowerCase().includes(searchLower) &&
+            !tenantName.toLowerCase().includes(searchLower)) {
+          return false;
+        }
       }
       return true;
     })
     .sort((a, b) => {
       switch (sortBy) {
         case 'newest':
-          return new Date(b.date).getTime() - new Date(a.date).getTime();
+          return new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime();
         case 'oldest':
-          return new Date(a.date).getTime() - new Date(b.date).getTime();
+          return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
         case 'priority':
-          const priorityOrder = { urgent: 3, medium: 2, low: 1 };
-          return priorityOrder[b.priority] - priorityOrder[a.priority];
+          const priorityOrder = { urgent: 3, high: 2, medium: 1, low: 0 };
+          return (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) - (priorityOrder[a.priority as keyof typeof priorityOrder] || 0);
         case 'tenant':
-          return a.tenant.localeCompare(b.tenant, 'he');
+          return getTenantName(a.tenant_id).localeCompare(getTenantName(b.tenant_id), 'he');
         default:
           return 0;
       }
@@ -69,15 +77,39 @@ const ContractorServiceRequestsPage = () => {
     currentPage * requestsPerPage
   );
 
-  const handleViewRequest = (request) => {
+  // Transform data for the table component
+  const transformedRequests = currentRequests.map((request, index) => ({
+    id: request.id,
+    tenant: getTenantName(request.tenant_id),
+    apartment: 'N/A', // We'll need to add apartment info to the service_requests table or join with project_tenants
+    subject: request.title,
+    description: request.description,
+    date: request.created_at || new Date().toISOString(),
+    status: request.status || 'pending',
+    priority: request.priority || 'medium',
+    project: projects.find(p => p.id === request.project_id)?.name || 'פרויקט לא ידוע'
+  }));
+
+  const handleViewRequest = (request: any) => {
     setSelectedRequest(request);
     setShowDetailsModal(true);
   };
 
-  const handleDeleteRequest = (requestId) => {
+  const handleDeleteRequest = (requestId: string) => {
     console.log('Delete request:', requestId);
     // Handle delete logic here
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center" dir="rtl">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">טוען בקשות שירות...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100" dir="rtl">
@@ -87,7 +119,7 @@ const ContractorServiceRequestsPage = () => {
           profileName="יוסי"
           selectedProject={selectedProject}
           setSelectedProject={setSelectedProject}
-          projects={projects}
+          projects={projectsForFilter}
         />
 
         {/* Main Panel */}
@@ -100,6 +132,7 @@ const ContractorServiceRequestsPage = () => {
                   <i className="fas fa-clipboard-list text-blue-600 text-lg"></i>
                 </span>
                 ניהול בקשות שירות
+                <span className="text-sm font-normal text-gray-500">({filteredRequests.length} בקשות)</span>
               </h2>
             </div>
 
@@ -117,7 +150,7 @@ const ContractorServiceRequestsPage = () => {
 
             {/* Table */}
             <ServiceRequestsTable
-              requests={currentRequests}
+              requests={transformedRequests}
               currentPage={currentPage}
               requestsPerPage={requestsPerPage}
               onViewRequest={handleViewRequest}
