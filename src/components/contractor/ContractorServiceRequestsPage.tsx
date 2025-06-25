@@ -1,10 +1,9 @@
-
 import React, { useState, useMemo } from 'react';
 import ServiceRequestsHeader from './service-requests/ServiceRequestsHeader';
 import ServiceRequestsFilters from './service-requests/ServiceRequestsFilters';
 import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
-import RequestDetailsModal from './service-requests/RequestDetailsModal';
+import NewRequestDetailsModal from './service-requests/NewRequestDetailsModal';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -23,14 +22,6 @@ const ContractorServiceRequestsPage = () => {
 
   // Fetch real data from Supabase
   const { serviceRequests, projects, getTenantName, isLoading } = useOptimizedServiceRequests(user?.id, selectedProject);
-
-  const projectsForFilter = [
-    { id: 'all', name: 'כל הפרויקטים' },
-    ...projects.map(project => ({ 
-      id: project.id, 
-      name: project.name 
-    }))
-  ];
 
   // Enhanced filtering with case-insensitive search
   const filteredRequests = useMemo(() => {
@@ -192,9 +183,9 @@ const ContractorServiceRequestsPage = () => {
           </div>
         </div>
 
-        {/* Request Details Modal */}
+        {/* New Request Details Modal */}
         {showDetailsModal && selectedRequest && (
-          <RequestDetailsModal
+          <NewRequestDetailsModal
             isOpen={showDetailsModal}
             request={selectedRequest}
             onClose={() => {
