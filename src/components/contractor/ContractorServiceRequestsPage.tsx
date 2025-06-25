@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+
+import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
 import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
@@ -60,7 +61,7 @@ const ContractorServiceRequestsPage = () => {
   const updateServiceRequest = useUpdateServiceRequest();
 
   // Get data from hooks
-  const { serviceRequests, projects, getTenantName, getUnitNumber, isLoading } = useOptimizedServiceRequests(
+  const { serviceRequests, projects, getTenantName, getUnitNumber, isLoading, refetch } = useOptimizedServiceRequests(
     user?.id,
     selectedProject
   );
@@ -147,6 +148,7 @@ const ContractorServiceRequestsPage = () => {
       });
       toast.success('הסטטוס עודכן בהצלחה');
     } catch (error) {
+      console.error('Error updating status:', error);
       toast.error('שגיאה בעדכון הסטטוס');
     }
   };
@@ -159,6 +161,7 @@ const ContractorServiceRequestsPage = () => {
       });
       toast.success('העדיפות עודכנה בהצלחה');
     } catch (error) {
+      console.error('Error updating priority:', error);
       toast.error('שגיאה בעדכון העדיפות');
     }
   };
@@ -168,19 +171,26 @@ const ContractorServiceRequestsPage = () => {
     
     try {
       setIsDeleting(true);
+      console.log('Attempting to delete request:', requestToDelete);
+
       const { error } = await supabase
         .from('service_requests')
         .delete()
         .eq('id', requestToDelete);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase delete error:', error);
+        throw error;
+      }
 
+      console.log('Delete successful, refreshing data...');
       toast.success('הבקשה נמחקה בהצלחה');
       setShowDeleteModal(false);
       setRequestToDelete(null);
       
-      // Force refetch instead of page reload
-      window.location.reload();
+      // Refresh the data using the refetch function
+      await refetch();
+      
     } catch (error) {
       console.error('Error deleting request:', error);
       toast.error('שגיאה במחיקת הבקשה');
@@ -226,12 +236,12 @@ const ContractorServiceRequestsPage = () => {
               <div className="flex items-center gap-4">
                 <div className="relative w-72">
                   <Select value={selectedProject} onValueChange={setSelectedProject}>
-                    <SelectTrigger className="w-full h-11 border border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-200 bg-white">
+                    <SelectTrigger className="w-full h-11 border border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-200 bg-white text-right">
                       <SelectValue placeholder="בחר פרויקט..." />
                     </SelectTrigger>
-                    <SelectContent className="text-right" dir="rtl">
+                    <SelectContent className="text-right bg-white border border-gray-200 rounded-xl shadow-xl z-50" dir="rtl">
                       {projectsForFilter.map(project => (
-                        <SelectItem key={project.id} value={project.id} className="text-right">
+                        <SelectItem key={project.id} value={project.id} className="text-right hover:bg-blue-50 cursor-pointer px-4 py-2">
                           {project.name}
                         </SelectItem>
                       ))}
@@ -271,33 +281,33 @@ const ContractorServiceRequestsPage = () => {
               </div>
 
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full md:w-48 h-11 border border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl text-sm font-medium">
+                <SelectTrigger className="w-full md:w-48 h-11 border border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl text-sm font-medium text-right">
                   <SelectValue placeholder="כל הסטטוסים" />
                 </SelectTrigger>
-                <SelectContent className="text-right" dir="rtl">
-                  <SelectItem value="all">כל הסטטוסים</SelectItem>
-                  <SelectItem value="pending">ממתין</SelectItem>
-                  <SelectItem value="in_progress">בטיפול</SelectItem>
-                  <SelectItem value="completed">הושלם</SelectItem>
-                  <SelectItem value="cancelled">בוטל</SelectItem>
+                <SelectContent className="text-right bg-white border border-gray-200 rounded-xl shadow-xl z-50" dir="rtl">
+                  <SelectItem value="all" className="text-right hover:bg-blue-50 cursor-pointer">כל הסטטוסים</SelectItem>
+                  <SelectItem value="pending" className="text-right hover:bg-blue-50 cursor-pointer">ממתין</SelectItem>
+                  <SelectItem value="in_progress" className="text-right hover:bg-blue-50 cursor-pointer">בטיפול</SelectItem>
+                  <SelectItem value="completed" className="text-right hover:bg-blue-50 cursor-pointer">הושלם</SelectItem>
+                  <SelectItem value="cancelled" className="text-right hover:bg-blue-50 cursor-pointer">בוטל</SelectItem>
                 </SelectContent>
               </Select>
 
               <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                <SelectTrigger className="w-full md:w-48 h-11 border border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl text-sm font-medium">
+                <SelectTrigger className="w-full md:w-48 h-11 border border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl text-sm font-medium text-right">
                   <SelectValue placeholder="כל העדיפויות" />
                 </SelectTrigger>
-                <SelectContent className="text-right" dir="rtl">
-                  <SelectItem value="all">כל העדיפויות</SelectItem>
-                  <SelectItem value="urgent">דחוף</SelectItem>
-                  <SelectItem value="medium">בינוני</SelectItem>
-                  <SelectItem value="low">נמוך</SelectItem>
+                <SelectContent className="text-right bg-white border border-gray-200 rounded-xl shadow-xl z-50" dir="rtl">
+                  <SelectItem value="all" className="text-right hover:bg-blue-50 cursor-pointer">כל העדיפויות</SelectItem>
+                  <SelectItem value="urgent" className="text-right hover:bg-blue-50 cursor-pointer">דחוף</SelectItem>
+                  <SelectItem value="medium" className="text-right hover:bg-blue-50 cursor-pointer">בינוני</SelectItem>
+                  <SelectItem value="low" className="text-right hover:bg-blue-50 cursor-pointer">נמוך</SelectItem>
                 </SelectContent>
               </Select>
 
               <Button
                 variant="outline"
-                className="w-full md:w-48 h-11 rounded-xl text-sm flex items-center justify-center gap-2"
+                className="w-full md:w-48 h-11 rounded-xl text-sm flex items-center justify-center gap-2 text-right"
                 onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : sortOrder === 'oldest' ? 'priority' : sortOrder === 'priority' ? 'tenant' : 'newest')}
               >
                 {sortOrder === 'newest' ? 'החדשים ביותר' : 
@@ -306,10 +316,10 @@ const ContractorServiceRequestsPage = () => {
               </Button>
             </div>
 
-            {/* Requests Table - תיקון הפרופורציות */}
+            {/* Requests Table */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
               <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
-                <div className="grid grid-cols-12 gap-4 p-4 text-right">
+                <div className="grid grid-cols-12 gap-3 p-4 text-right">
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">מס׳</div>
                   <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
                   <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
@@ -336,17 +346,17 @@ const ContractorServiceRequestsPage = () => {
                     const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
 
                     return (
-                      <div key={request.id} className="grid grid-cols-12 gap-4 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
+                      <div key={request.id} className="grid grid-cols-12 gap-3 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
                         <div className="col-span-1 flex items-center justify-center">
                           <span className="text-sm font-medium text-gray-500">{displayIndex}</span>
                         </div>
-                        <div className="col-span-2 flex items-center">
+                        <div className="col-span-2 flex items-center justify-end">
                           <div className="text-right w-full">
                             <p className="text-sm font-semibold text-gray-900 text-right">{tenantName}</p>
                             <p className="text-xs text-gray-500 text-right">דירה {unitNumber}</p>
                           </div>
                         </div>
-                        <div className="col-span-3 flex items-center">
+                        <div className="col-span-3 flex items-center justify-end">
                           <div className="text-right w-full">
                             <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">{request.title || 'ללא נושא'}</p>
                             <p className="text-xs text-gray-500 line-clamp-1 text-right">{request.description}</p>
@@ -365,13 +375,13 @@ const ContractorServiceRequestsPage = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className={`border px-2 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || ''}`}
+                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
                               >
-                                {hebrewStatus}
                                 <ChevronDown className="w-3 h-3" />
+                                <span>{hebrewStatus}</span>
                               </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-32 p-2" align="center">
+                            <PopoverContent className="w-36 p-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50" align="center" dir="rtl">
                               <div className="space-y-1">
                                 {(['ממתין', 'בטיפול', 'הושלם', 'בוטל']).map((status) => (
                                   <Button
@@ -379,7 +389,7 @@ const ContractorServiceRequestsPage = () => {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleStatusChange(request.id, status === 'ממתין' ? 'pending' : status === 'בטיפול' ? 'in_progress' : status === 'הושלם' ? 'completed' : 'cancelled')}
-                                    className={`w-full justify-end text-sm ${hebrewStatus === status ? 'bg-gray-100' : ''} hover:bg-gray-50`}
+                                    className={`w-full justify-end text-sm text-right hover:bg-gray-50 ${hebrewStatus === status ? 'bg-blue-50 text-blue-700' : ''}`}
                                   >
                                     {status}
                                   </Button>
@@ -396,13 +406,13 @@ const ContractorServiceRequestsPage = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className={`border px-2 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || ''}`}
+                                className={`border px-3 py-1 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
                               >
-                                {hebrewPriority}
                                 <ChevronDown className="w-3 h-3" />
+                                <span>{hebrewPriority}</span>
                               </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-32 p-2" align="center">
+                            <PopoverContent className="w-32 p-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50" align="center" dir="rtl">
                               <div className="space-y-1">
                                 {(['דחוף', 'בינוני', 'נמוך']).map((priority) => (
                                   <Button
@@ -410,7 +420,7 @@ const ContractorServiceRequestsPage = () => {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handlePriorityChange(request.id, priority === 'דחוף' ? 'urgent' : priority === 'בינוני' ? 'medium' : 'low')}
-                                    className={`w-full justify-end text-sm ${hebrewPriority === priority ? 'bg-gray-100' : ''} hover:bg-gray-50`}
+                                    className={`w-full justify-end text-sm text-right hover:bg-gray-50 ${hebrewPriority === priority ? 'bg-blue-50 text-blue-700' : ''}`}
                                   >
                                     {priority}
                                   </Button>
@@ -420,7 +430,7 @@ const ContractorServiceRequestsPage = () => {
                           </Popover>
                         </div>
                         
-                        {/* כפתורי פעולות חדשים */}
+                        {/* Action Buttons */}
                         <div className="col-span-3 flex items-center justify-center gap-2">
                           <Button
                             variant="outline"
@@ -428,8 +438,8 @@ const ContractorServiceRequestsPage = () => {
                             onClick={() => handleViewRequest(request.id)}
                             className="h-8 px-3 text-xs rounded-lg border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 flex items-center gap-1"
                           >
-                            <Eye className="w-3 h-3" />
                             <span className="text-xs font-medium">צפה בפרטים</span>
+                            <Eye className="w-3 h-3" />
                           </Button>
                           <Button
                             variant="outline"
@@ -437,8 +447,8 @@ const ContractorServiceRequestsPage = () => {
                             onClick={() => openDeleteModal(request.id)}
                             className="h-8 px-3 text-xs rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all duration-200 flex items-center gap-1"
                           >
-                            <Trash2 className="w-3 h-3" />
                             <span className="text-xs font-medium">מחק</span>
+                            <Trash2 className="w-3 h-3" />
                           </Button>
                         </div>
                       </div>
@@ -524,30 +534,30 @@ const ContractorServiceRequestsPage = () => {
                 <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Trash2 className="w-8 h-8 text-red-600" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">אישור מחיקה</h3>
-                <p className="text-gray-600">
+                <h3 className="text-xl font-bold text-gray-900 mb-2 text-right">אישור מחיקה</h3>
+                <p className="text-gray-600 text-right">
                   האם אתה בטוח שברצונך למחוק את בקשת השירות הזאת?
                 </p>
-                <p className="text-sm text-red-600 mt-2">
+                <p className="text-sm text-red-600 mt-2 text-right">
                   פעולה זו לא ניתנת לביטול
                 </p>
               </div>
               
-              <div className="flex gap-4">
+              <div className="flex gap-4 justify-center">
                 <Button
                   onClick={() => {
                     setShowDeleteModal(false);
                     setRequestToDelete(null);
                   }}
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 text-right"
                   disabled={isDeleting}
                 >
                   ביטול
                 </Button>
                 <Button
                   onClick={handleDeleteRequest}
-                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white text-right"
                   disabled={isDeleting}
                 >
                   {isDeleting ? 'מוחק...' : 'מחק'}
