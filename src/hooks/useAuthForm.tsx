@@ -8,19 +8,32 @@ export const useAuthForm = () => {
   const { handleLogin: loginHandler, isSubmitting: isLoginSubmitting } = useLoginHandler();
   const { handleSignup: signupHandler, isSubmitting: isSignupSubmitting } = useSignupHandler();
 
-  const clearError = () => setError('');
+  const clearError = () => {
+    console.log('🧹 Clearing form error');
+    setError('');
+  };
 
   const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
+    console.log('🎯 useAuthForm - Starting login process with role:', expectedRole);
     setError('');
     
     try {
-      console.log('🎯 useAuthForm - Starting login process');
+      console.log('📧 Login attempt for email:', data.email);
       const result = await loginHandler(data, expectedRole);
       console.log('✅ useAuthForm - Login completed successfully');
       return result;
     } catch (err: any) {
       console.error('❌ useAuthForm - Login failed:', err);
-      const errorMessage = err.message || 'שגיאה בהתחברות. אנא נסה שוב.';
+      
+      let errorMessage = 'שגיאה בהתחברות. אנא נסה שוב.';
+      
+      if (err.message) {
+        errorMessage = err.message;
+      } else if (err.error?.message) {
+        errorMessage = err.error.message;
+      }
+      
+      console.log('📝 Setting error message:', errorMessage);
       setError(errorMessage);
       return { error: err };
     }
@@ -34,16 +47,26 @@ export const useAuthForm = () => {
     projectCode?: string;
     unitNumber?: string;
   }) => {
+    console.log('🎯 useAuthForm - Starting signup process');
     setError('');
     
     try {
-      console.log('🎯 useAuthForm - Starting signup process');
+      console.log('📧 Signup attempt for email:', data.email, 'role:', data.role);
       const result = await signupHandler(data);
       console.log('✅ useAuthForm - Signup completed successfully');
       return result;
     } catch (err: any) {
       console.error('❌ useAuthForm - Signup failed:', err);
-      const errorMessage = err.message || 'שגיאה בהרשמה. אנא נסה שוב.';
+      
+      let errorMessage = 'שגיאה בהרשמה. אנא נסה שוב.';
+      
+      if (err.message) {
+        errorMessage = err.message;
+      } else if (err.error?.message) {
+        errorMessage = err.error.message;
+      }
+      
+      console.log('📝 Setting signup error message:', errorMessage);
       setError(errorMessage);
       
       if (err.message?.includes('המשתמש כבר רשום במערכת')) {

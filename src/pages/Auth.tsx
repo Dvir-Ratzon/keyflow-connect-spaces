@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,12 +10,28 @@ import { SignupForm } from '@/components/forms/SignupForm';
 import { Link } from 'react-router-dom';
 
 const Auth = () => {
-  const { loading } = useAuth();
+  const { loading, user, profile } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
 
+  // Debug logging for auth state
+  useEffect(() => {
+    console.log('🔍 Auth page - Current auth state:', {
+      loading,
+      hasUser: !!user,
+      hasProfile: !!profile,
+      userRole: profile?.role
+    });
+  }, [loading, user, profile]);
+
   const onLoginSubmit = async (data: { email: string; password: string }) => {
-    await handleLogin(data, 'tenant'); // Validate tenant role
+    console.log('🎯 Auth page - Login form submitted');
+    try {
+      await handleLogin(data, 'tenant'); // Validate tenant role
+      console.log('✅ Auth page - Login completed');
+    } catch (err) {
+      console.error('❌ Auth page - Login error:', err);
+    }
   };
 
   const onSignupSubmit = async (data: {
@@ -26,13 +42,20 @@ const Auth = () => {
     projectCode?: string;
     unitNumber?: string;
   }) => {
-    const result = await handleSignup(data);
-    if (result?.switchToLogin) {
-      setIsLogin(true);
+    console.log('🎯 Auth page - Signup form submitted');
+    try {
+      const result = await handleSignup(data);
+      if (result?.switchToLogin) {
+        console.log('🔄 Auth page - Switching to login tab');
+        setIsLogin(true);
+      }
+    } catch (err) {
+      console.error('❌ Auth page - Signup error:', err);
     }
   };
   
   const handleTabChange = (value: string) => {
+    console.log('🔄 Auth page - Tab changed to:', value);
     setIsLogin(value === 'login');
     clearError();
   };
@@ -88,8 +111,26 @@ const Auth = () => {
                 />
               </TabsContent>
             </Tabs>
+            
+            {/* Debug information in development */}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="mt-4 p-2 bg-gray-100 rounded text-xs text-gray-600">
+                <div>Auth State: {loading ? 'Loading' : 'Ready'}</div>
+                <div>User: {user ? 'Logged in' : 'Not logged in'}</div>
+                <div>Profile: {profile ? `${profile.role} - ${profile.full_name}` : 'Not loaded'}</div>
+              </div>
+            )}
           </CardContent>
         </Card>
+
+        <div className="text-center mt-6">
+          <Link
+            to="/login-contractor"
+            className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
+          >
+            קבלן? התחבר כאן
+          </Link>
+        </div>
       </div>
     </div>
   );
