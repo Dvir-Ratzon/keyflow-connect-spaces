@@ -40,6 +40,12 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
             id,
             email,
             full_name
+          ),
+          service_categories!category_id (
+            id,
+            name,
+            icon,
+            color
           )
         `)
         .eq("project_id", project.id)
@@ -124,28 +130,11 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
     }
   };
 
-  // פונקציה להצגת שם קטגוריה
-  const getCategoryName = (category: string) => {
-    const categories: Record<string, string> = {
-      "electricity": "חשמל",
-      "plumbing": "אינסטלציה",
-      "hvac": "מיזוג אוויר",
-      "gas": "גז",
-      "dampness": "רטיבות",
-      "windows": "חלונות",
-      "doors": "דלתות",
-      "cleaning": "ניקיון",
-      "painting": "צביעה",
-      "other": "אחר"
-    };
-    return categories[category] || category;
-  };
-
   // פונקציה להצגת שם עדיפות
   const getPriorityName = (priority: string) => {
     const priorities: Record<string, string> = {
       "low": "נמוכה",
-      "medium": "בינונית",
+      "medium": "בינונית", 
       "high": "גבוהה",
       "urgent": "דחופה"
     };
@@ -209,9 +198,14 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
                           <Badge className={getPriorityColor(request.priority)}>
                             {getPriorityName(request.priority)}
                           </Badge>
-                          <Badge variant="outline">
-                            {getCategoryName(request.category)}
-                          </Badge>
+                          {request.service_categories && (
+                            <Badge 
+                              variant="outline"
+                              style={{ borderColor: request.service_categories.color, color: request.service_categories.color }}
+                            >
+                              {request.service_categories.icon} {request.service_categories.name}
+                            </Badge>
+                          )}
                         </div>
                         
                         <Select

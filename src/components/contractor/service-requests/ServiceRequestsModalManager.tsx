@@ -12,11 +12,17 @@ interface ServiceRequest {
   priority: string;
   created_at: string;
   assigned_to: string;
-  category: string;
+  category_id: string;
   completed_at: string;
   contractor_id: string;
   image_url: string;
   updated_at: string;
+  service_categories?: {
+    id: string;
+    name: string;
+    icon?: string;
+    color?: string;
+  };
 }
 
 interface ServiceRequestsModalManagerProps {
@@ -79,11 +85,12 @@ const ServiceRequestsModalManager = ({
     priority: validatePriority(selectedRequest.priority || 'medium'),
     created_at: selectedRequest.created_at || new Date().toISOString(),
     assigned_to: selectedRequest.assigned_to || '',
-    category: selectedRequest.category || 'other',
+    category_id: selectedRequest.category_id || '',
     completed_at: selectedRequest.completed_at || '',
     contractor_id: selectedRequest.contractor_id || '',
     image_url: selectedRequest.image_url || '',
-    updated_at: selectedRequest.updated_at || new Date().toISOString()
+    updated_at: selectedRequest.updated_at || new Date().toISOString(),
+    service_categories: selectedRequest.service_categories
   };
 
   return (

@@ -6,8 +6,37 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
-  // Get service requests
-  const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useServiceRequests(contractorId);
+  // Get service requests with category information
+  const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
+    queryKey: ["service-requests", contractorId],
+    queryFn: async () => {
+      if (!contractorId) return [];
+
+      const { data, error } = await supabase
+        .from('service_requests')
+        .select(`
+          *,
+          service_categories!category_id (
+            id,
+            name,
+            icon,
+            color
+          )
+        `)
+        .eq('contractor_id', contractorId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching service requests:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: !!contractorId,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
   
   // Get projects
   const { data: projects = [], isLoading: projectsLoading, refetch: refetchProjects } = useContractorProjects(contractorId);

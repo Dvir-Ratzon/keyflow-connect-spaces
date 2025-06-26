@@ -65,7 +65,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
 
     if (advancedFilters.categories.length > 0) {
       requests = requests.filter(req => 
-        advancedFilters.categories.includes(req.category)
+        advancedFilters.categories.includes(req.category_id)
       );
     }
 
@@ -135,7 +135,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
       baseData.getTenantName(req.tenant_id),
       req.status,
       req.priority,
-      req.category,
+      req.service_categories?.name || 'לא ידוע',
       new Date(req.created_at || '').toLocaleDateString('he-IL')
     ]);
 

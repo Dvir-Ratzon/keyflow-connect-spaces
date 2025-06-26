@@ -17,7 +17,15 @@ export const useServiceRequests = (contractorId?: string) => {
       try {
         const { data, error } = await supabase
           .from('service_requests')
-          .select('*')
+          .select(`
+            *,
+            service_categories!category_id (
+              id,
+              name,
+              icon,
+              color
+            )
+          `)
           .eq('contractor_id', contractorId)
           .order('created_at', { ascending: false });
 

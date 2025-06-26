@@ -49,8 +49,8 @@ const ContractorServiceRequestsPage = () => {
       // Priority filter
       if (priorityFilter !== 'all' && request.priority !== priorityFilter) return false;
       
-      // Category filter
-      if (categoryFilter !== 'all' && request.category !== categoryFilter) return false;
+      // Category filter - now using category_id
+      if (categoryFilter !== 'all' && request.category_id !== categoryFilter) return false;
       
       // Search term
       if (searchTerm) {
@@ -58,13 +58,15 @@ const ContractorServiceRequestsPage = () => {
         const tenantName = getTenantName(request.tenant_id);
         const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
         const projectName = projects.find(p => p.id === request.project_id)?.name || '';
+        const categoryName = request.service_categories?.name || '';
 
         const searchableText = [
           request.title,
           request.description,
           tenantName,
           unitNumber,
-          projectName
+          projectName,
+          categoryName
         ].join(' ').toLowerCase();
 
         if (!searchableText.includes(searchLower)) return false;
