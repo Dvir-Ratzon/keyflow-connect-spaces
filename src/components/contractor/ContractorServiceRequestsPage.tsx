@@ -312,19 +312,19 @@ const ContractorServiceRequestsPage = () => {
               </Button>
             </div>
 
-            {/* Enhanced Responsive Table */}
+            {/* Enhanced Responsive Table with Perfect Alignment */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
               {/* Desktop Table View */}
               <div className="hidden lg:block">
                 <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
-                  <div className="grid grid-cols-12 gap-6 p-5 text-right">
-                    <div className="col-span-1 text-sm font-bold text-gray-900 text-center">מס׳</div>
-                    <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
-                    <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
-                    <div className="col-span-2 text-sm font-bold text-gray-900 text-center">תאריך</div>
-                    <div className="col-span-1 text-sm font-bold text-gray-900 text-center">סטטוס</div>
-                    <div className="col-span-1 text-sm font-bold text-gray-900 text-center">עדיפות</div>
-                    <div className="col-span-2 text-sm font-bold text-gray-900 text-center">פעולות</div>
+                  <div className="grid grid-cols-12 gap-4 py-6 px-6 text-right">
+                    <div className="col-span-1 text-sm font-bold text-gray-900 flex items-center justify-center min-w-[80px]">מס׳</div>
+                    <div className="col-span-2 text-sm font-bold text-gray-900 flex items-center justify-end min-w-[200px]">דייר ודירה</div>
+                    <div className="col-span-3 text-sm font-bold text-gray-900 flex items-center justify-end min-w-[250px]">נושא הבקשה</div>
+                    <div className="col-span-2 text-sm font-bold text-gray-900 flex items-center justify-center min-w-[140px]">תאריך</div>
+                    <div className="col-span-1 text-sm font-bold text-gray-900 flex items-center justify-center min-w-[120px]">סטטוס</div>
+                    <div className="col-span-1 text-sm font-bold text-gray-900 flex items-center justify-center min-w-[120px]">עדיפות</div>
+                    <div className="col-span-2 text-sm font-bold text-gray-900 flex items-center justify-center min-w-[180px]">פעולות</div>
                   </div>
                 </div>
 
@@ -344,41 +344,41 @@ const ContractorServiceRequestsPage = () => {
                       const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
 
                       return (
-                        <div key={request.id} className="grid grid-cols-12 gap-6 p-5 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
-                          <div className="col-span-1 flex items-center justify-center">
-                            <span className="text-sm font-medium text-gray-500 bg-gray-100 w-8 h-8 rounded-full flex items-center justify-center">{displayIndex}</span>
+                        <div key={request.id} className="grid grid-cols-12 gap-4 py-6 px-6 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300 min-h-[80px]">
+                          <div className="col-span-1 flex items-center justify-center min-w-[80px]">
+                            <span className="text-sm font-medium text-gray-500 bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">{displayIndex}</span>
                           </div>
-                          <div className="col-span-2 flex items-center justify-end">
+                          <div className="col-span-2 flex items-center justify-end min-w-[200px]">
                             <div className="text-right w-full">
-                              <p className="text-sm font-semibold text-gray-900 text-right mb-1">{tenantName}</p>
-                              <p className="text-xs text-gray-500 text-right">דירה {unitNumber}</p>
+                              <p className="text-sm font-semibold text-gray-900 text-right mb-1 leading-relaxed">{tenantName}</p>
+                              <p className="text-xs text-gray-500 text-right leading-relaxed">דירה {unitNumber}</p>
                             </div>
                           </div>
-                          <div className="col-span-3 flex items-center justify-end">
+                          <div className="col-span-3 flex items-center justify-end min-w-[250px]">
                             <div className="text-right w-full">
-                              <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right mb-1">{request.title || 'ללא נושא'}</p>
+                              <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right mb-1 leading-relaxed">{request.title || 'ללא נושא'}</p>
                               <p className="text-xs text-gray-500 line-clamp-2 text-right leading-relaxed">{request.description}</p>
                             </div>
                           </div>
-                          <div className="col-span-2 flex items-center justify-center">
+                          <div className="col-span-2 flex items-center justify-center min-w-[140px]">
                             <div className="text-center">
-                              <p className="text-sm font-medium text-gray-900">
+                              <p className="text-sm font-medium text-gray-900 leading-relaxed">
                                 {new Date(request.created_at || '').toLocaleDateString('he-IL')}
                               </p>
-                              <p className="text-xs text-gray-500">
+                              <p className="text-xs text-gray-500 leading-relaxed">
                                 {new Date(request.created_at || '').toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
                               </p>
                             </div>
                           </div>
                           
                           {/* Status Popover */}
-                          <div className="col-span-1 flex items-center justify-center">
+                          <div className="col-span-1 flex items-center justify-center min-w-[120px]">
                             <Popover>
                               <PopoverTrigger asChild>
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className={`border px-3 py-2 text-xs rounded-full font-medium flex items-center gap-1 ${statusClasses[hebrewStatus as keyof typeof statusClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
+                                  className={`border px-4 py-3 text-xs rounded-full font-medium flex items-center gap-2 min-h-[36px] ${statusClasses[hebrewStatus as keyof typeof statusClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
                                 >
                                   <ChevronDown className="w-3 h-3" />
                                   <span>{hebrewStatus}</span>
@@ -403,13 +403,13 @@ const ContractorServiceRequestsPage = () => {
                           </div>
                           
                           {/* Priority Popover */}
-                          <div className="col-span-1 flex items-center justify-center">
+                          <div className="col-span-1 flex items-center justify-center min-w-[120px]">
                             <Popover>
                               <PopoverTrigger asChild>
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className={`border px-3 py-2 text-xs rounded-full font-medium flex items-center gap-1 ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
+                                  className={`border px-4 py-3 text-xs rounded-full font-medium flex items-center gap-2 min-h-[36px] ${priorityClasses[hebrewPriority as keyof typeof priorityClasses] || 'bg-gray-50 text-gray-700 border-gray-200'}`}
                                 >
                                   <ChevronDown className="w-3 h-3" />
                                   <span>{hebrewPriority}</span>
@@ -433,13 +433,13 @@ const ContractorServiceRequestsPage = () => {
                             </Popover>
                           </div>
                           
-                          {/* Action Buttons */}
-                          <div className="col-span-2 flex items-center justify-center gap-2">
+                          {/* Action Buttons with Enhanced Spacing */}
+                          <div className="col-span-2 flex items-center justify-center gap-3 min-w-[180px]">
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleViewRequest(request.id)}
-                              className="h-9 px-4 text-xs rounded-lg border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 flex items-center gap-2"
+                              className="h-10 px-5 text-xs rounded-lg border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-all duration-200 flex items-center gap-2"
                             >
                               <span className="text-xs font-medium">צפה בפרטים</span>
                               <Eye className="w-3 h-3" />
@@ -448,7 +448,7 @@ const ContractorServiceRequestsPage = () => {
                               variant="outline"
                               size="sm"
                               onClick={() => openDeleteModal(request.id)}
-                              className="h-9 px-4 text-xs rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all duration-200 flex items-center gap-2"
+                              className="h-10 px-5 text-xs rounded-lg border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all duration-200 flex items-center gap-2"
                             >
                               <span className="text-xs font-medium">מחק</span>
                               <Trash2 className="w-3 h-3" />
@@ -505,7 +505,7 @@ const ContractorServiceRequestsPage = () => {
                               </p>
                             </div>
                             
-                            <div className="flex gap-2 pt-2">
+                            <div className="flex gap-3 pt-2">
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -519,7 +519,7 @@ const ContractorServiceRequestsPage = () => {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => openDeleteModal(request.id)}
-                                className="text-red-700 border-red-200 hover:bg-red-50 px-3"
+                                className="text-red-700 border-red-200 hover:bg-red-50 px-4"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
