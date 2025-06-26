@@ -1,241 +1,282 @@
 
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import Layout from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Clock, FileText, MessageSquare } from "lucide-react";
-import { Spinner } from "@/components/ui/spinner";
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import Layout from '@/components/Layout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Search, Calendar, Filter, FileText } from 'lucide-react';
+import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
+
+interface ServiceRequest {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  created_at: string;
+  completed_at: string | null;
+  image_url: string | null;
+  response_count: number;
+  last_response_at: string | null;
+  project: {
+    name: string;
+    address: string;
+  };
+  service_categories: {
+    name: string;
+    icon: string;
+    color: string;
+  } | null;
+}
 
 const TenantHistoryPage = () => {
   const { profile } = useAuth();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
 
-  // Fetch completed service requests
-  const { data: completedRequests, isLoading: loadingRequests } = useQuery({
-    queryKey: ["tenant-completed-requests", profile?.id],
-    queryFn: async () => {
+  const { data: serviceRequests = [], isLoading } = useQuery({
+    queryKey: ['tenant-service-requests-history', profile?.id, searchTerm, statusFilter, priorityFilter],
+    queryFn: async (): Promise<ServiceRequest[]> => {
       if (!profile?.id) return [];
 
-      const { data, error } = await supabase
-        .from("service_requests")
-        .select(`
-          *,
-          project:project_id (
-            name,
-            address
-          )
-        `)
-        .eq("tenant_id", profile.id)
-        .eq("status", "completed")
-        .order("completed_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: !!profile?.id,
-  });
-
-  // Fetch all announcements (history)
-  const { data: allAnnouncements, isLoading: loadingAnnouncements } = useQuery({
-    queryKey: ["tenant-all-announcements", profile?.id],
-    queryFn: async () => {
-      if (!profile?.id) return [];
-
-      // First get tenant's projects
-      const { data: tenantProjects, error: projectsError } = await supabase
-        .from("project_tenants")
-        .select("project_id")
-        .eq("tenant_id", profile.id);
-
-      if (projectsError) throw projectsError;
-
-      if (!tenantProjects || tenantProjects.length === 0) return [];
-
-      const projectIds = tenantProjects.map(tp => tp.project_id);
-
-      // Get all announcements for those projects
-      const { data, error } = await supabase
-        .from("announcements")
+      let query = supabase
+        .from('service_requests')
         .select(`
           *,
           project:project_id (
             name,
             address
           ),
-          contractor:contractor_id (
-            full_name
+          service_categories!category_id (
+            name,
+            icon,
+            color
           )
         `)
-        .in("project_id", projectIds)
-        .order("created_at", { ascending: false });
+        .eq('tenant_id', profile.id)
+        .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      return data || [];
+      // Apply filters
+      if (statusFilter !== 'all') {
+        query = query.eq('status', statusFilter);
+      }
+
+      if (priorityFilter !== 'all') {
+        query = query.eq('priority', priorityFilter);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Error fetching service requests:', error);
+        throw error;
+      }
+
+      // Apply search filter in memory (since we need to search in title and description)
+      let filteredData = data || [];
+      if (searchTerm) {
+        const searchLower = searchTerm.toLowerCase();
+        filteredData = filteredData.filter(request =>
+          request.title.toLowerCase().includes(searchLower) ||
+          request.description.toLowerCase().includes(searchLower)
+        );
+      }
+
+      return filteredData;
     },
     enabled: !!profile?.id,
   });
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("he-IL", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit"
-    }).format(date);
+  const stats = {
+    total: serviceRequests.length,
+    completed: serviceRequests.filter(r => r.status === 'completed').length,
+    pending: serviceRequests.filter(r => r.status === 'pending').length,
+    in_progress: serviceRequests.filter(r => r.status === 'in_progress').length,
   };
-
-  const getCategoryName = (category: string) => {
-    const categories: Record<string, string> = {
-      "electricity": "חשמל",
-      "plumbing": "אינסטלציה",
-      "hvac": "מיזוג אוויר",
-      "gas": "גז",
-      "dampness": "רטיבות",
-      "windows": "חלונות",
-      "doors": "דלתות",
-      "cleaning": "ניקיון",
-      "painting": "צביעה",
-      "other": "אחר"
-    };
-    return categories[category] || category;
-  };
-
-  const isLoading = loadingRequests || loadingAnnouncements;
 
   if (isLoading) {
     return (
-      <Layout title="היסטוריה">
+      <Layout title="היסטוריית פניות">
         <div className="flex justify-center items-center h-40">
-          <Spinner />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         </div>
       </Layout>
     );
   }
 
   return (
-    <Layout title="היסטוריה">
-      <div className="container max-w-4xl mx-auto p-4" dir="rtl">
-        <h1 className="text-2xl font-bold mb-6">היסטוריה</h1>
+    <Layout title="היסטוריית פניות">
+      <div className="container max-w-6xl mx-auto p-4" dir="rtl">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-right">היסטוריית פניות שירות</h1>
+          <p className="text-gray-600 text-right mt-2">צפה בכל הפניות שיצרת</p>
+        </div>
 
-        <Tabs defaultValue="requests" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="requests">פניות שהושלמו</TabsTrigger>
-            <TabsTrigger value="announcements">כל ההודעות</TabsTrigger>
-          </TabsList>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
+              <div className="text-sm text-gray-600">סה״כ פניות</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
+              <div className="text-sm text-gray-600">הושלמו</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-blue-600">{stats.in_progress}</div>
+              <div className="text-sm text-gray-600">בטיפול</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
+              <div className="text-sm text-gray-600">ממתינות</div>
+            </CardContent>
+          </Card>
+        </div>
 
-          <TabsContent value="requests">
-            {(!completedRequests || completedRequests.length === 0) ? (
-              <Card className="p-8 text-center">
-                <div className="flex flex-col items-center justify-center gap-4">
-                  <FileText className="h-12 w-12 text-muted-foreground" />
-                  <h2 className="text-xl font-medium">אין פניות שהושלמו</h2>
-                  <p className="text-muted-foreground">
-                    עדיין לא השלמת אף פנייה. פניות שיושלמו יופיעו כאן.
-                  </p>
+        {/* Filters */}
+        <Card className="mb-6">
+          <CardContent className="p-4">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="חיפוש בפניות..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pr-10 text-right"
+                  />
                 </div>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {completedRequests.map((request) => (
-                  <Card key={request.id}>
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
-                        <div className="text-right">
-                          <CardTitle className="text-lg">{request.title}</CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            {request.project?.name} - {request.project?.address}
-                          </p>
-                        </div>
-                        <Badge className="bg-green-100 text-green-800">הושלם</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex gap-2 flex-wrap">
-                          <Badge variant="outline">
-                            {getCategoryName(request.category)}
-                          </Badge>
-                        </div>
-                        
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4" />
-                            <span>נוצר: {formatDate(request.created_at)}</span>
-                          </div>
-                          {request.completed_at && (
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4" />
-                              <span>הושלם: {formatDate(request.completed_at)}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="bg-muted p-3 rounded-lg">
-                          <p className="text-sm whitespace-pre-wrap">
-                            {request.description || "ללא תיאור"}
-                          </p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
               </div>
-            )}
-          </TabsContent>
+              
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full md:w-48">
+                  <SelectValue placeholder="סטטוס" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">כל הסטטוסים</SelectItem>
+                  <SelectItem value="pending">ממתין</SelectItem>
+                  <SelectItem value="in_progress">בטיפול</SelectItem>
+                  <SelectItem value="completed">הושלם</SelectItem>
+                  <SelectItem value="cancelled">בוטל</SelectItem>
+                </SelectContent>
+              </Select>
 
-          <TabsContent value="announcements">
-            {(!allAnnouncements || allAnnouncements.length === 0) ? (
-              <Card className="p-8 text-center">
-                <div className="flex flex-col items-center justify-center gap-4">
-                  <MessageSquare className="h-12 w-12 text-muted-foreground" />
-                  <h2 className="text-xl font-medium">אין הודעות</h2>
-                  <p className="text-muted-foreground">
-                    עדיין לא התקבלו הודעות מהקבלנים שלך.
-                  </p>
-                </div>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {allAnnouncements.map((announcement: any) => (
-                  <Card key={announcement.id}>
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
-                        <div className="text-right">
-                          <CardTitle className="text-lg">{announcement.title}</CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            פרויקט: {announcement.project?.name}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            מאת: {announcement.contractor?.full_name}
-                          </p>
-                        </div>
-                        <Badge variant="outline">הודעה</Badge>
+              <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                <SelectTrigger className="w-full md:w-48">
+                  <SelectValue placeholder="עדיפות" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">כל העדיפויות</SelectItem>
+                  <SelectItem value="urgent">דחופה</SelectItem>
+                  <SelectItem value="high">גבוהה</SelectItem>
+                  <SelectItem value="medium">בינונית</SelectItem>
+                  <SelectItem value="low">נמוכה</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Service Requests List */}
+        {serviceRequests.length === 0 ? (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <FileText className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">אין פניות להצגה</h3>
+              <p className="text-gray-500">
+                {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all'
+                  ? 'לא נמצאו פניות התואמות את הקריטריונים שבחרת'
+                  : 'עדיין לא יצרת פניות שירות'}
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {serviceRequests.map((request) => {
+              const statusInfo = getStatusInfo(request.status);
+
+              return (
+                <Card key={request.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="text-right flex-1">
+                        <h3 className="text-lg font-semibold mb-1">{request.title}</h3>
+                        <p className="text-sm text-gray-600 mb-2">
+                          {request.project?.name} - {request.project?.address}
+                        </p>
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
+                    </div>
+
+                    <div className="flex gap-2 flex-wrap mb-3">
+                      <Badge className={getPriorityColor(request.priority)}>
+                        {getPriorityName(request.priority)}
+                      </Badge>
+                      {request.service_categories && (
+                        <Badge 
+                          variant="outline"
+                          style={{ 
+                            borderColor: request.service_categories.color, 
+                            color: request.service_categories.color 
+                          }}
+                        >
+                          {request.service_categories.icon} {request.service_categories.name}
+                        </Badge>
+                      )}
+                    </div>
+
+                    <p className="text-gray-700 mb-4 line-clamp-2">{request.description}</p>
+
+                    <div className="flex justify-between items-center text-sm text-gray-500">
+                      <div className="flex items-center gap-4">
+                        <span className="flex items-center gap-1">
                           <Calendar className="h-4 w-4" />
-                          <span>פורסם: {formatDate(announcement.created_at)}</span>
-                        </div>
-
-                        <div className="bg-muted p-4 rounded-lg">
-                          <p className="text-sm whitespace-pre-wrap">
-                            {announcement.content}
-                          </p>
-                        </div>
+                          נוצר: {formatDateTime(request.created_at)}
+                        </span>
+                        {request.completed_at && (
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            הושלם: {formatDateTime(request.completed_at)}
+                          </span>
+                        )}
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+                      <div className="flex items-center gap-2">
+                        <span>{request.response_count || 0} תגובות</span>
+                        {request.last_response_at && (
+                          <span>תגובה אחרונה: {formatDateTime(request.last_response_at)}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {request.image_url && (
+                      <div className="mt-4">
+                        <img 
+                          src={request.image_url} 
+                          alt="תמונת הפנייה" 
+                          className="max-w-full h-auto rounded-lg border max-h-48"
+                        />
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
     </Layout>
   );

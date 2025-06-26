@@ -1,0 +1,104 @@
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+export interface ServiceRequestResponse {
+  id: string;
+  service_request_id: string;
+  user_id: string;
+  message: string;
+  is_internal: boolean;
+  is_tenant_visible: boolean;
+  created_at: string;
+  profiles?: {
+    id: string;
+    full_name: string;
+    email: string;
+    role: string;
+  };
+}
+
+export const useServiceRequestResponses = (serviceRequestId: string) => {
+  return useQuery({
+    queryKey: ['service-request-responses', serviceRequestId],
+    queryFn: async (): Promise<ServiceRequestResponse[]> => {
+      if (!serviceRequestId) return [];
+
+      const { data, error } = await supabase
+        .from('service_request_responses')
+        .select(`
+          *,
+          profiles!user_id (
+            id,
+            full_name,
+            email,
+            role
+          )
+        `)
+        .eq('service_request_id', serviceRequestId)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        console.error('Error fetching responses:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: !!serviceRequestId,
+  });
+};
+
+export const useAddServiceRequestResponse = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      serviceRequestId,
+      message,
+      isInternal = false,
+      isTenantVisible = true,
+    }: {
+      serviceRequestId: string;
+      message: string;
+      isInternal?: boolean;
+      isTenantVisible?: boolean;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User not authenticated');
+
+      const { data, error } = await supabase
+        .from('service_request_responses')
+        .insert({
+          service_request_id: serviceRequestId,
+          user_id: user.id,
+          message,
+          is_internal: isInternal,
+          is_tenant_visible: isTenantVisible,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error adding response:', error);
+        throw error;
+      }
+
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ 
+        queryKey: ['service-request-responses', data.service_request_id] 
+      });
+      queryClient.invalidateQueries({ 
+        queryKey: ['service-requests'] 
+      });
+      toast.success('התגובה נוספה בהצלחה');
+    },
+    onError: (error) => {
+      console.error('Error adding response:', error);
+      toast.error('שגיאה בהוספת התגובה');
+    },
+  });
+};

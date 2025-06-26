@@ -347,6 +347,51 @@ export type Database = {
         }
         Relationships: []
       }
+      service_request_responses: {
+        Row: {
+          created_at: string
+          id: string
+          is_internal: boolean
+          is_tenant_visible: boolean
+          message: string
+          service_request_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_internal?: boolean
+          is_tenant_visible?: boolean
+          message: string
+          service_request_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_internal?: boolean
+          is_tenant_visible?: boolean
+          message?: string
+          service_request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_request_responses_service_request_id_fkey"
+            columns: ["service_request_id"]
+            isOneToOne: false
+            referencedRelation: "service_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_request_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_requests: {
         Row: {
           assigned_to: string | null
@@ -357,10 +402,12 @@ export type Database = {
           description: string
           id: string
           image_url: string | null
+          last_response_at: string | null
           priority:
             | Database["public"]["Enums"]["service_request_priority"]
             | null
           project_id: string
+          response_count: number | null
           status: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id: string
           title: string
@@ -375,10 +422,12 @@ export type Database = {
           description: string
           id?: string
           image_url?: string | null
+          last_response_at?: string | null
           priority?:
             | Database["public"]["Enums"]["service_request_priority"]
             | null
           project_id: string
+          response_count?: number | null
           status?: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id: string
           title: string
@@ -393,10 +442,12 @@ export type Database = {
           description?: string
           id?: string
           image_url?: string | null
+          last_response_at?: string | null
           priority?:
             | Database["public"]["Enums"]["service_request_priority"]
             | null
           project_id?: string
+          response_count?: number | null
           status?: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id?: string
           title?: string

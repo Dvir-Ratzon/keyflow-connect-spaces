@@ -1,337 +1,299 @@
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Users, Building2, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { Database } from '@/integrations/supabase/types';
-import Layout from '@/components/Layout';
-
-type Profile = Database['public']['Tables']['profiles']['Row'];
-type Project = Database['public']['Tables']['projects']['Row'];
-type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+import { 
+  Users, 
+  Building, 
+  ClipboardList, 
+  MessageSquare,
+  TrendingUp,
+  AlertCircle
+} from 'lucide-react';
+import { getStatusInfo, getPriorityColor, getPriorityName, formatDate } from '@/lib/serviceRequestUtils';
 
 const AdminDashboard = () => {
-  const { profile } = useAuth();
-  const [users, setUsers] = useState<Profile[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
-  const [stats, setStats] = useState({
-    totalUsers: 0,
-    totalContractors: 0,
-    totalTenants: 0,
-    totalProjects: 0,
-    totalServiceRequests: 0,
-    pendingRequests: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('overview');
 
-  const fetchData = async () => {
-    try {
-      // Fetch all users
-      const { data: usersData } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
+  // Statistics queries
+  const { data: stats } = useQuery({
+    queryKey: ['admin-stats'],
+    queryFn: async () => {
+      const [contractors, tenants, projects, requests] = await Promise.all([
+        supabase.from('profiles').select('id').eq('role', 'contractor'),
+        supabase.from('profiles').select('id').eq('role', 'tenant'),
+        supabase.from('projects').select('id'),
+        supabase.from('service_requests').select('id, status')
+      ]);
 
-      // Fetch all projects
-      const { data: projectsData } = await supabase
-        .from('projects')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const activeRequests = requests.data?.filter(r => r.status !== 'completed').length || 0;
+      const completedRequests = requests.data?.filter(r => r.status === 'completed').length || 0;
 
-      // Fetch all service requests
-      const { data: requestsData } = await supabase
-        .from('service_requests')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      setUsers(usersData || []);
-      setProjects(projectsData || []);
-      setServiceRequests(requestsData || []);
-
-      // Calculate stats
-      const totalUsers = usersData?.length || 0;
-      const totalContractors = usersData?.filter(u => u.role === 'contractor').length || 0;
-      const totalTenants = usersData?.filter(u => u.role === 'tenant').length || 0;
-      const totalProjects = projectsData?.length || 0;
-      const totalServiceRequests = requestsData?.length || 0;
-      const pendingRequests = requestsData?.filter(r => r.status === 'pending').length || 0;
-
-      setStats({
-        totalUsers,
-        totalContractors,
-        totalTenants,
-        totalProjects,
-        totalServiceRequests,
-        pendingRequests,
-      });
-    } catch (error) {
-      console.error('Error fetching admin data:', error);
-    } finally {
-      setLoading(false);
+      return {
+        contractors: contractors.data?.length || 0,
+        tenants: tenants.data?.length || 0,
+        projects: projects.data?.length || 0,
+        totalRequests: requests.data?.length || 0,
+        activeRequests,
+        completedRequests
+      };
     }
-  };
+  });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  // Recent activity
+  const { data: recentRequests = [] } = useQuery({
+    queryKey: ['admin-recent-requests'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('service_requests')
+        .select(`
+          *,
+          profiles!tenant_id(full_name, email),
+          projects(name),
+          service_categories!category_id(name, icon, color)
+        `)
+        .order('created_at', { ascending: false })
+        .limit(10);
 
-  const getRoleBadge = (role: string) => {
-    const roleMap = {
-      admin: { label: 'מנהל', variant: 'default' as const },
-      contractor: { label: 'קבלן', variant: 'secondary' as const },
-      tenant: { label: 'דייר', variant: 'outline' as const },
-    };
-    return roleMap[role as keyof typeof roleMap] || { label: role, variant: 'outline' as const };
-  };
+      if (error) throw error;
+      return data || [];
+    }
+  });
 
-  const getStatusBadge = (status: string) => {
-    const statusMap = {
-      planning: { label: 'תכנון', variant: 'secondary' as const },
-      active: { label: 'פעיל', variant: 'default' as const },
-      completed: { label: 'הושלם', variant: 'secondary' as const },
-      paused: { label: 'מושהה', variant: 'destructive' as const },
-      pending: { label: 'ממתין', variant: 'destructive' as const },
-      in_progress: { label: 'בטיפול', variant: 'default' as const },
-      cancelled: { label: 'בוטל', variant: 'secondary' as const },
-    };
-    return statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };
-  };
+  const { data: recentProjects = [] } = useQuery({
+    queryKey: ['admin-recent-projects'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('projects')
+        .select(`
+          *,
+          profiles!contractor_id(full_name, company_name)
+        `)
+        .order('created_at', { ascending: false })
+        .limit(5);
 
-  const getUserName = (userId: string) => {
-    const user = users.find(u => u.id === userId);
-    return user?.full_name || 'משתמש לא ידוע';
-  };
-
-  const getProjectName = (projectId: string) => {
-    const project = projects.find(p => p.id === projectId);
-    return project?.name || 'פרויקט לא ידוע';
-  };
-
-  if (loading) {
-    return (
-      <Layout title="לוח בקרה - מנהל">
-        <div className="animate-pulse space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded-lg"></div>
-            ))}
-          </div>
-        </div>
-      </Layout>
-    );
-  }
+      if (error) throw error;
+      return data || [];
+    }
+  });
 
   return (
-    <Layout title="לוח בקרה - מנהל">
-      <div className="space-y-6">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">סה"כ משתמשים</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalUsers}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">קבלנים</CardTitle>
-              <Building2 className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{stats.totalContractors}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">דיירים</CardTitle>
-              <Users className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.totalTenants}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">פרויקטים</CardTitle>
-              <Building2 className="h-4 w-4 text-purple-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-purple-600">{stats.totalProjects}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">קריאות שירות</CardTitle>
-              <CheckCircle2 className="h-4 w-4 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-600">{stats.totalServiceRequests}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">קריאות ממתינות</CardTitle>
-              <AlertTriangle className="h-4 w-4 text-red-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-red-600">{stats.pendingRequests}</div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Data Tables */}
-        <Tabs defaultValue="users" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="users">משתמשים</TabsTrigger>
-            <TabsTrigger value="projects">פרויקטים</TabsTrigger>
-            <TabsTrigger value="requests">קריאות שירות</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="users">
-            <Card>
-              <CardHeader>
-                <CardTitle>כל המשתמשים</CardTitle>
-                <CardDescription>רשימת כל המשתמשים במערכת</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-right">שם מלא</TableHead>
-                        <TableHead className="text-right">אימייל</TableHead>
-                        <TableHead className="text-right">תפקיד</TableHead>
-                        <TableHead className="text-right">טלפון</TableHead>
-                        <TableHead className="text-right">תאריך הצטרפות</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {users.map((user) => {
-                        const roleInfo = getRoleBadge(user.role);
-                        return (
-                          <TableRow key={user.id}>
-                            <TableCell className="font-medium">{user.full_name}</TableCell>
-                            <TableCell>{user.email}</TableCell>
-                            <TableCell>
-                              <Badge variant={roleInfo.variant}>{roleInfo.label}</Badge>
-                            </TableCell>
-                            <TableCell>{user.phone || 'לא הוזן'}</TableCell>
-                            <TableCell>
-                              {new Date(user.created_at || '').toLocaleDateString('he-IL')}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="projects">
-            <Card>
-              <CardHeader>
-                <CardTitle>כל הפרויקטים</CardTitle>
-                <CardDescription>רשימת כל הפרויקטים במערכת</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-right">שם הפרויקט</TableHead>
-                        <TableHead className="text-right">קבלן</TableHead>
-                        <TableHead className="text-right">כתובת</TableHead>
-                        <TableHead className="text-right">סטטוס</TableHead>
-                        <TableHead className="text-right">תאריך יצירה</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {projects.map((project) => {
-                        const statusInfo = getStatusBadge(project.status || 'planning');
-                        return (
-                          <TableRow key={project.id}>
-                            <TableCell className="font-medium">{project.name}</TableCell>
-                            <TableCell>{getUserName(project.contractor_id)}</TableCell>
-                            <TableCell>{project.address}</TableCell>
-                            <TableCell>
-                              <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                            </TableCell>
-                            <TableCell>
-                              {new Date(project.created_at || '').toLocaleDateString('he-IL')}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="requests">
-            <Card>
-              <CardHeader>
-                <CardTitle>כל קריאות השירות</CardTitle>
-                <CardDescription>רשימת כל קריאות השירות במערכת</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-right">כותרת</TableHead>
-                        <TableHead className="text-right">פרויקט</TableHead>
-                        <TableHead className="text-right">דייר</TableHead>
-                        <TableHead className="text-right">קבלן</TableHead>
-                        <TableHead className="text-right">קטגוריה</TableHead>
-                        <TableHead className="text-right">סטטוס</TableHead>
-                        <TableHead className="text-right">תאריך</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {serviceRequests.map((request) => {
-                        const statusInfo = getStatusBadge(request.status || 'pending');
-                        return (
-                          <TableRow key={request.id}>
-                            <TableCell className="font-medium">{request.title}</TableCell>
-                            <TableCell>{getProjectName(request.project_id)}</TableCell>
-                            <TableCell>{getUserName(request.tenant_id)}</TableCell>
-                            <TableCell>{getUserName(request.contractor_id)}</TableCell>
-                            <TableCell>{request.category}</TableCell>
-                            <TableCell>
-                              <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                            </TableCell>
-                            <TableCell>
-                              {new Date(request.created_at || '').toLocaleDateString('he-IL')}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+    <div className="container mx-auto p-6 max-w-7xl" dir="rtl">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-right mb-2">לוח בקרה מנהל</h1>
+        <p className="text-gray-600 text-right">סקירה כללית של המערכת</p>
       </div>
-    </Layout>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-gray-600">קבלנים</p>
+                <p className="text-2xl font-bold">{stats?.contractors || 0}</p>
+              </div>
+              <Users className="h-8 w-8 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-gray-600">דיירים</p>
+                <p className="text-2xl font-bold">{stats?.tenants || 0}</p>
+              </div>
+              <Users className="h-8 w-8 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-gray-600">פרויקטים</p>
+                <p className="text-2xl font-bold">{stats?.projects || 0}</p>
+              </div>
+              <Building className="h-8 w-8 text-purple-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-gray-600">פניות פעילות</p>
+                <p className="text-2xl font-bold">{stats?.activeRequests || 0}</p>
+              </div>
+              <AlertCircle className="h-8 w-8 text-orange-500" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="mb-6">
+          <TabsTrigger value="overview">סקירה</TabsTrigger>
+          <TabsTrigger value="requests">פניות אחרונות</TabsTrigger>
+          <TabsTrigger value="projects">פרויקטים חדשים</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-right flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5" />
+                  ביצועים
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">פניות הושלמו</span>
+                    <span className="font-semibold">{stats?.completedRequests || 0}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">סה״כ פניות</span>
+                    <span className="font-semibold">{stats?.totalRequests || 0}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">אחוז השלמה</span>
+                    <span className="font-semibold">
+                      {stats?.totalRequests ? 
+                        Math.round((stats.completedRequests / stats.totalRequests) * 100) : 0}%
+                    </span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-right flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  פעילות אחרונה
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {recentRequests.slice(0, 3).map((request) => {
+                    const statusInfo = getStatusInfo(request.status);
+                    return (
+                      <div key={request.id} className="flex justify-between items-center py-2 border-b last:border-b-0">
+                        <div className="text-right">
+                          <p className="text-sm font-medium">{request.title}</p>
+                          <p className="text-xs text-gray-500">
+                            {request.profiles?.full_name || 'לא ידוע'}
+                          </p>
+                        </div>
+                        <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="requests">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-right">פניות שירות אחרונות</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {recentRequests.map((request) => {
+                  const statusInfo = getStatusInfo(request.status);
+                  
+                  return (
+                    <div key={request.id} className="border rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="text-right flex-1">
+                          <h4 className="font-semibold">{request.title}</h4>
+                          <p className="text-sm text-gray-600 mt-1">
+                            דייר: {request.profiles?.full_name || request.profiles?.email || 'לא ידוע'}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            פרויקט: {request.projects?.name || 'לא ידוע'}
+                          </p>
+                        </div>
+                        <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
+                      </div>
+                      
+                      <div className="flex gap-2 mb-3">
+                        <Badge className={getPriorityColor(request.priority)}>
+                          {getPriorityName(request.priority)}
+                        </Badge>
+                        {request.service_categories && (
+                          <Badge 
+                            variant="outline"
+                            style={{ 
+                              borderColor: request.service_categories.color, 
+                              color: request.service_categories.color 
+                            }}
+                          >
+                            {request.service_categories.icon} {request.service_categories.name}
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      <p className="text-sm text-gray-700 mb-3">{request.description}</p>
+                      <p className="text-xs text-gray-500">
+                        נוצר: {formatDate(request.created_at)}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="projects">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-right">פרויקטים חדשים</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {recentProjects.map((project) => (
+                  <div key={project.id} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-start">
+                      <div className="text-right flex-1">
+                        <h4 className="font-semibold">{project.name}</h4>
+                        <p className="text-sm text-gray-600 mt-1">{project.address}</p>
+                        <p className="text-sm text-gray-600">
+                          קבלן: {project.profiles?.company_name || project.profiles?.full_name || 'לא ידוע'}
+                        </p>
+                      </div>
+                      <Badge variant="outline">
+                        {project.status === 'planning' ? 'בתכנון' :
+                         project.status === 'active' ? 'פעיל' :
+                         project.status === 'completed' ? 'הושלם' :
+                         project.status === 'paused' ? 'מושהה' : project.status}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-3">
+                      נוצר: {formatDate(project.created_at)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 };
 
