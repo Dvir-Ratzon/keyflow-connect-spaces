@@ -6,10 +6,8 @@ export interface StatisticsTableData {
   currentValue: number;
   previousValue: number;
   changePercentage: number;
-  status: 'positive' | 'negative' | 'neutral';
   relatedProject?: string;
   period: 'week' | 'month' | 'year';
-  lastUpdated: string;
   icon: string;
   color: string;
 }

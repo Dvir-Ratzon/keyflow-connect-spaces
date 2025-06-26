@@ -15,12 +15,10 @@ const COLUMN_HEADERS = {
   metricName: 'סוג סטטיסטיקה',
   currentValue: 'ערך נוכחי',
   changePercentage: 'שינוי מהתקופה הקודמת',
-  status: 'סטטוס',
-  relatedProject: 'פרויקט קשור',
-  lastUpdated: 'עודכן לאחרונה'
+  relatedProject: 'פרויקט קשור'
 };
 
-const SORTABLE_COLUMNS = ['currentValue', 'changePercentage', 'status', 'lastUpdated'];
+const SORTABLE_COLUMNS = ['currentValue', 'changePercentage'];
 
 const StatisticsTableHeader: React.FC<StatisticsTableHeaderProps> = ({
   filters,

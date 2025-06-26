@@ -27,13 +27,12 @@ export const calculateDateRanges = (period: 'week' | 'month' | 'year') => {
   return { currentStart, currentEnd, previousStart, previousEnd };
 };
 
-export const calculateChange = (current: number, previous: number): { changePercentage: number; status: 'positive' | 'negative' | 'neutral' } => {
+export const calculateChange = (current: number, previous: number): { changePercentage: number } => {
   if (previous === 0) {
-    return { changePercentage: current > 0 ? 100 : 0, status: current > 0 ? 'positive' : 'neutral' };
+    return { changePercentage: current > 0 ? 100 : 0 };
   }
   const change = ((current - previous) / previous) * 100;
   return {
-    changePercentage: Math.round(change * 100) / 100,
-    status: change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral'
+    changePercentage: Math.round(change * 100) / 100
   };
 };

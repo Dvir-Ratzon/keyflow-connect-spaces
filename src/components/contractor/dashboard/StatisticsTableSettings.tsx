@@ -16,9 +16,7 @@ const COLUMN_OPTIONS = [
   { key: 'metricName', label: 'סוג סטטיסטיקה' },
   { key: 'currentValue', label: 'ערך נוכחי' },
   { key: 'changePercentage', label: 'שינוי מהתקופה הקודמת' },
-  { key: 'status', label: 'סטטוס' },
-  { key: 'relatedProject', label: 'פרויקט קשור' },
-  { key: 'lastUpdated', label: 'עודכן לאחרונה' }
+  { key: 'relatedProject', label: 'פרויקט קשור' }
 ];
 
 const StatisticsTableSettings: React.FC<StatisticsTableSettingsProps> = ({

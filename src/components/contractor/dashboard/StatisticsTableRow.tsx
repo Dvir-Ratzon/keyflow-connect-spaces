@@ -1,12 +1,9 @@
 
 import React from 'react';
 import { TableCell, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { StatisticsTableData, StatisticsFilters } from '@/types/statistics';
-import { formatDistanceToNow } from 'date-fns';
-import { he } from 'date-fns/locale';
 
 interface StatisticsTableRowProps {
   data: StatisticsTableData;
@@ -21,9 +18,9 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
     return value.toLocaleString('he-IL');
   };
 
-  const formatChange = (percentage: number, status: string) => {
-    const isPositive = status === 'positive';
-    const isNegative = status === 'negative';
+  const formatChange = (percentage: number) => {
+    const isPositive = percentage > 0;
+    const isNegative = percentage < 0;
     
     return (
       <div className={`flex items-center gap-1 ${
@@ -38,36 +35,13 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
     );
   };
 
-  const getStatusBadge = (status: string) => {
-    const variants = {
-      positive: { variant: 'default' as const, label: 'חיובי', color: 'bg-green-100 text-green-800' },
-      negative: { variant: 'destructive' as const, label: 'שלילי', color: 'bg-red-100 text-red-800' },
-      neutral: { variant: 'secondary' as const, label: 'ניטרלי', color: 'bg-gray-100 text-gray-800' }
-    };
-
-    const config = variants[status as keyof typeof variants] || variants.neutral;
-    
-    return (
-      <Badge className={config.color}>
-        {config.label}
-      </Badge>
-    );
-  };
-
-  const formatDate = (dateString: string) => {
-    return formatDistanceToNow(new Date(dateString), { 
-      addSuffix: true, 
-      locale: he 
-    });
-  };
-
   return (
     <TableRow className="hover:bg-gray-50">
       {filters.visibleColumns.includes('metricName') && (
         <TableCell className="text-right">
-          <div className="flex items-center gap-2 justify-end">
+          <div className="flex items-center gap-3 justify-end">
             <span className="font-medium">{data.metricName}</span>
-            <span className="text-lg">{data.icon}</span>
+            <span className="text-xl">{data.icon}</span>
           </div>
         </TableCell>
       )}
@@ -85,13 +59,7 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
       
       {filters.visibleColumns.includes('changePercentage') && (
         <TableCell className="text-right">
-          {formatChange(data.changePercentage, data.status)}
-        </TableCell>
-      )}
-      
-      {filters.visibleColumns.includes('status') && (
-        <TableCell className="text-right">
-          {getStatusBadge(data.status)}
+          {formatChange(data.changePercentage)}
         </TableCell>
       )}
       
@@ -99,14 +67,6 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
         <TableCell className="text-right">
           <span className="text-sm text-gray-600">
             {data.relatedProject || 'כל הפרויקטים'}
-          </span>
-        </TableCell>
-      )}
-      
-      {filters.visibleColumns.includes('lastUpdated') && (
-        <TableCell className="text-right">
-          <span className="text-sm text-gray-500">
-            {formatDate(data.lastUpdated)}
           </span>
         </TableCell>
       )}

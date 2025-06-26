@@ -6,9 +6,7 @@ const DEFAULT_VISIBLE_COLUMNS = [
   'metricName',
   'currentValue', 
   'changePercentage',
-  'status',
-  'relatedProject',
-  'lastUpdated'
+  'relatedProject'
 ];
 
 export const useStatisticsFilters = () => {

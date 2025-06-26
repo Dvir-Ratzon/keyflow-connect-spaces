@@ -77,8 +77,6 @@ export const useStatisticsData = (contractorId?: string, period: 'week' | 'month
       })
     ]);
 
-    const now = new Date().toISOString();
-
     const metrics: StatisticsTableData[] = [
       {
         id: '1',
@@ -88,7 +86,6 @@ export const useStatisticsData = (contractorId?: string, period: 'week' | 'month
         previousValue: prevActiveProjectsResult.data || 0,
         ...calculateChange(activeProjectsResult.data || 0, prevActiveProjectsResult.data || 0),
         period,
-        lastUpdated: now,
         icon: '🏗️',
         color: '#3B82F6'
       },
@@ -100,7 +97,6 @@ export const useStatisticsData = (contractorId?: string, period: 'week' | 'month
         previousValue: prevActiveTenantsResult.data || 0,
         ...calculateChange(activeTenantsResult.data || 0, prevActiveTenantsResult.data || 0),
         period,
-        lastUpdated: now,
         icon: '👥',
         color: '#10B981'
       },
@@ -112,7 +108,6 @@ export const useStatisticsData = (contractorId?: string, period: 'week' | 'month
         previousValue: prevAnnouncementsResult.data || 0,
         ...calculateChange(announcementsResult.data || 0, prevAnnouncementsResult.data || 0),
         period,
-        lastUpdated: now,
         icon: '📢',
         color: '#F59E0B'
       },
@@ -124,7 +119,6 @@ export const useStatisticsData = (contractorId?: string, period: 'week' | 'month
         previousValue: prevServiceRequestsResult.data || 0,
         ...calculateChange(serviceRequestsResult.data || 0, prevServiceRequestsResult.data || 0),
         period,
-        lastUpdated: now,
         icon: '🔧',
         color: '#EF4444'
       },
@@ -136,7 +130,6 @@ export const useStatisticsData = (contractorId?: string, period: 'week' | 'month
         previousValue: Math.round((prevCompletionResult.data || 0) * 100) / 100,
         ...calculateChange(completionResult.data || 0, prevCompletionResult.data || 0),
         period,
-        lastUpdated: now,
         icon: '📊',
         color: '#8B5CF6'
       }
