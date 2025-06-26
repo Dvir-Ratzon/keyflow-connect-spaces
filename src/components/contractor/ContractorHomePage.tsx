@@ -23,7 +23,7 @@ const ContractorHomePage = () => {
   const { data: stats, isLoading: statsLoading } = useContractorStats(user?.id, selectedProjectId, projects);
 
   // Fetch recent activity
-  const { data: recentActivity = [] } = useContractorActivity(user?.id);
+  const { data: recentActivity = [], isLoading: activityLoading, error: activityError } = useContractorActivity(user?.id);
 
   const handleNewMessage = () => {
     navigate('/contractor/announcements');
@@ -63,7 +63,11 @@ const ContractorHomePage = () => {
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RecentActivitySection activities={recentActivity} />
+        <RecentActivitySection 
+          activities={recentActivity} 
+          isLoading={activityLoading}
+          error={activityError?.message}
+        />
         <QuickActionsSection />
       </div>
 
