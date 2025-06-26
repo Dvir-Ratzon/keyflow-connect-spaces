@@ -28,10 +28,6 @@ const ContractorHomePage = () => {
     navigate('/contractor/announcements');
   };
 
-  const handleShowAllActivity = () => {
-    navigate('/activity-log');
-  };
-
   if (projectsLoading || statsLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
@@ -69,7 +65,6 @@ const ContractorHomePage = () => {
         <RecentActivitySection 
           activities={recentActivity} 
           onMarkAsRead={markActivityAsRead}
-          onShowAll={handleShowAllActivity}
         />
         <QuickActionsSection />
       </div>

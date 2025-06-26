@@ -9,11 +9,10 @@ interface RecentActivitySectionProps {
   activities: ActivityItem[];
   isLoading?: boolean;
   error?: string;
-  onShowAll?: () => void; // Optional callback for 'Show All'
-  onMarkAsRead?: (id: string) => void; // Optional callback for 'Mark as Read'
+  onMarkAsRead?: (id: string) => void;
 }
 
-const RecentActivitySection = ({ activities, isLoading, error, onShowAll, onMarkAsRead }: RecentActivitySectionProps) => {
+const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: RecentActivitySectionProps) => {
   const [marking, setMarking] = useState<string | null>(null);
 
   const getActivityIcon = (type: ActivityItem['type']) => {
@@ -84,11 +83,6 @@ const RecentActivitySection = ({ activities, isLoading, error, onShowAll, onMark
             <span>פעילות אחרונה</span>
             <Clock className="h-5 w-5 text-blue-600" />
           </CardTitle>
-          {onShowAll && (
-            <button className="text-blue-600 hover:underline text-sm font-medium" onClick={onShowAll}>
-              הצג הכל
-            </button>
-          )}
         </CardHeader>
         <CardContent className="p-4">
           <div className="space-y-4">
@@ -119,11 +113,6 @@ const RecentActivitySection = ({ activities, isLoading, error, onShowAll, onMark
             <span>פעילות אחרונה</span>
             <Clock className="h-5 w-5 text-blue-600" />
           </CardTitle>
-          {onShowAll && (
-            <button className="text-blue-600 hover:underline text-sm font-medium" onClick={onShowAll}>
-              הצג הכל
-            </button>
-          )}
         </CardHeader>
         <CardContent className="p-0">
           <div className="text-center py-12">
@@ -150,11 +139,6 @@ const RecentActivitySection = ({ activities, isLoading, error, onShowAll, onMark
           <span>פעילות אחרונה</span>
           <Activity className="h-5 w-5 text-blue-600" />
         </CardTitle>
-        {onShowAll && (
-          <button className="text-blue-600 hover:underline text-sm font-medium" onClick={onShowAll}>
-            הצג הכל
-          </button>
-        )}
       </CardHeader>
       <CardContent className="p-0">
         {recentActivities.length === 0 ? (
