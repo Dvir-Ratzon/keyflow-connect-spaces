@@ -62,13 +62,19 @@ const TenantHistoryPage = () => {
         .eq('tenant_id', profile.id)
         .order('created_at', { ascending: false });
 
-      // Apply filters
+      // Apply filters with proper type checking
       if (statusFilter !== 'all') {
-        query = query.eq('status', statusFilter);
+        const validStatuses = ['pending', 'in_progress', 'completed', 'cancelled'];
+        if (validStatuses.includes(statusFilter)) {
+          query = query.eq('status', statusFilter as 'pending' | 'in_progress' | 'completed' | 'cancelled');
+        }
       }
 
       if (priorityFilter !== 'all') {
-        query = query.eq('priority', priorityFilter);
+        const validPriorities = ['low', 'medium', 'high', 'urgent'];
+        if (validPriorities.includes(priorityFilter)) {
+          query = query.eq('priority', priorityFilter as 'low' | 'medium' | 'high' | 'urgent');
+        }
       }
 
       const { data, error } = await query;

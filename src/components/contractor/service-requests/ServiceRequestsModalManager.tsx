@@ -29,7 +29,7 @@ interface ServiceRequestsModalManagerProps {
   showDetailsModal: boolean;
   selectedRequestId: string | null;
   serviceRequests: ServiceRequest[];
-  projects: Array<{ id: string; name: string }>;
+  projects: Array<{ id: string; name: string; address: string }>;
   getTenantName: (tenantId: string) => string;
   getUnitNumber: (tenantId: string, projectId: string) => string;
   onClose: () => void;
@@ -53,10 +53,6 @@ const ServiceRequestsModalManager = ({
   if (!selectedRequest) {
     return null;
   }
-
-  const tenantName = getTenantName(selectedRequest.tenant_id);
-  const unitNumber = getUnitNumber(selectedRequest.tenant_id, selectedRequest.project_id);
-  const projectName = projects.find(p => p.id === selectedRequest.project_id)?.name || '';
 
   // Ensure priority is one of the allowed values
   const validatePriority = (priority: string): "low" | "medium" | "high" | "urgent" => {
@@ -84,13 +80,10 @@ const ServiceRequestsModalManager = ({
     status: validateStatus(selectedRequest.status || 'pending'),
     priority: validatePriority(selectedRequest.priority || 'medium'),
     created_at: selectedRequest.created_at || new Date().toISOString(),
-    assigned_to: selectedRequest.assigned_to || '',
     category_id: selectedRequest.category_id || '',
-    completed_at: selectedRequest.completed_at || '',
-    contractor_id: selectedRequest.contractor_id || '',
     image_url: selectedRequest.image_url || '',
-    updated_at: selectedRequest.updated_at || new Date().toISOString(),
-    service_categories: selectedRequest.service_categories
+    response_count: 0,
+    last_response_at: null
   };
 
   return (
@@ -98,9 +91,9 @@ const ServiceRequestsModalManager = ({
       isOpen={showDetailsModal}
       onClose={onClose}
       request={formattedRequest}
-      tenantName={tenantName}
-      unitNumber={unitNumber}
-      projectName={projectName}
+      projects={projects}
+      getTenantName={getTenantName}
+      getUnitNumber={getUnitNumber}
     />
   );
 };

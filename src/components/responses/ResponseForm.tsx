@@ -46,6 +46,14 @@ const ResponseForm = ({ serviceRequestId, onResponseAdded }: ResponseFormProps) 
     }
   };
 
+  const handleInternalChange = (checked: boolean | 'indeterminate') => {
+    setIsInternal(checked === true);
+  };
+
+  const handleTenantVisibleChange = (checked: boolean | 'indeterminate') => {
+    setIsTenantVisible(checked === true);
+  };
+
   const isContractor = profile?.role === 'contractor';
 
   return (
@@ -72,7 +80,7 @@ const ResponseForm = ({ serviceRequestId, onResponseAdded }: ResponseFormProps) 
                 <Checkbox
                   id="internal"
                   checked={isInternal}
-                  onCheckedChange={setIsInternal}
+                  onCheckedChange={handleInternalChange}
                 />
                 <Label htmlFor="internal" className="text-sm">
                   הערה פנימית (רק לקבלן)
@@ -83,7 +91,7 @@ const ResponseForm = ({ serviceRequestId, onResponseAdded }: ResponseFormProps) 
                 <Checkbox
                   id="tenantVisible"
                   checked={isTenantVisible}
-                  onCheckedChange={setIsTenantVisible}
+                  onCheckedChange={handleTenantVisibleChange}
                 />
                 <Label htmlFor="tenantVisible" className="text-sm">
                   גלוי לדייר
