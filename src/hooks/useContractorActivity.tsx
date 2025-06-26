@@ -1,5 +1,5 @@
-
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface ActivityItem {
@@ -10,10 +10,36 @@ export interface ActivityItem {
   time: string;
   status?: string;
   priority?: string;
+  read?: boolean;
+}
+
+const READ_KEY = 'contractor_activity_read_ids';
+
+function getReadIds(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(READ_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function addReadId(id: string) {
+  const ids = getReadIds();
+  if (!ids.includes(id)) {
+    ids.push(id);
+    localStorage.setItem(READ_KEY, JSON.stringify(ids));
+  }
 }
 
 export const useContractorActivity = (contractorId?: string) => {
-  return useQuery({
+  const [_, setForceUpdate] = useState(0); // for re-render after marking as read
+
+  const markActivityAsRead = (id: string) => {
+    addReadId(id);
+    setForceUpdate((n) => n + 1);
+  };
+
+  const queryResult = useQuery({
     queryKey: ['contractor-activity', contractorId],
     queryFn: async (): Promise<ActivityItem[]> => {
       if (!contractorId) return [];
@@ -72,6 +98,7 @@ export const useContractorActivity = (contractorId?: string) => {
 
         // Combine all activities
         const activities: ActivityItem[] = [];
+        const readIds = getReadIds();
 
         // Add service requests
         (serviceRequests || []).forEach(request => {
@@ -82,7 +109,8 @@ export const useContractorActivity = (contractorId?: string) => {
             description: `קטגוריה: ${request.service_categories?.name || 'לא ידוע'} - ${request.description}`,
             time: request.created_at,
             status: request.status,
-            priority: request.priority || 'medium'
+            priority: request.priority || 'medium',
+            read: readIds.includes(request.id)
           });
         });
 
@@ -93,7 +121,8 @@ export const useContractorActivity = (contractorId?: string) => {
             type: 'announcement',
             title: announcement.title,
             description: announcement.content,
-            time: announcement.created_at
+            time: announcement.created_at,
+            read: readIds.includes(announcement.id)
           });
         });
 
@@ -105,7 +134,8 @@ export const useContractorActivity = (contractorId?: string) => {
             type: 'tenant_joined',
             title: 'דייר חדש הצטרף',
             description: `${tenantName} הצטרף לפרויקט`,
-            time: tenant.joined_at
+            time: tenant.joined_at,
+            read: readIds.includes(tenant.id)
           });
         });
 
@@ -123,4 +153,9 @@ export const useContractorActivity = (contractorId?: string) => {
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
   });
+
+  return {
+    ...queryResult,
+    markActivityAsRead,
+  };
 };

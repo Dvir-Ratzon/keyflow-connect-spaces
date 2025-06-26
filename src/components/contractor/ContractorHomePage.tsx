@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -22,11 +21,15 @@ const ContractorHomePage = () => {
   // Fetch dashboard statistics
   const { data: stats, isLoading: statsLoading } = useContractorStats(user?.id, selectedProjectId, projects);
 
-  // Fetch recent activity
-  const { data: recentActivity = [], isLoading: activityLoading, error: activityError } = useContractorActivity(user?.id);
+  // Fetch recent activity with mark-as-read support
+  const { data: recentActivity = [], markActivityAsRead } = useContractorActivity(user?.id);
 
   const handleNewMessage = () => {
     navigate('/contractor/announcements');
+  };
+
+  const handleShowAllActivity = () => {
+    navigate('/activity-log');
   };
 
   if (projectsLoading || statsLoading) {
@@ -65,8 +68,8 @@ const ContractorHomePage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RecentActivitySection 
           activities={recentActivity} 
-          isLoading={activityLoading}
-          error={activityError?.message}
+          onMarkAsRead={markActivityAsRead}
+          onShowAll={handleShowAllActivity}
         />
         <QuickActionsSection />
       </div>

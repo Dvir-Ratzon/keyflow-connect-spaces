@@ -1,4 +1,4 @@
-
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, Clock, MessageSquare, User, FileText, Activity } from 'lucide-react';
@@ -9,9 +9,13 @@ interface RecentActivitySectionProps {
   activities: ActivityItem[];
   isLoading?: boolean;
   error?: string;
+  onShowAll?: () => void; // Optional callback for 'Show All'
+  onMarkAsRead?: (id: string) => void; // Optional callback for 'Mark as Read'
 }
 
-const RecentActivitySection = ({ activities, isLoading, error }: RecentActivitySectionProps) => {
+const RecentActivitySection = ({ activities, isLoading, error, onShowAll, onMarkAsRead }: RecentActivitySectionProps) => {
+  const [marking, setMarking] = useState<string | null>(null);
+
   const getActivityIcon = (type: ActivityItem['type']) => {
     switch (type) {
       case 'service_request':
@@ -75,11 +79,16 @@ const RecentActivitySection = ({ activities, isLoading, error }: RecentActivityS
   if (isLoading) {
     return (
       <Card className="h-full shadow-sm border-gray-200" dir="rtl">
-        <CardHeader className="pb-4 border-b border-gray-100">
+        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
           <CardTitle className="text-xl font-semibold text-right text-gray-900 flex flex-row-reverse items-center gap-2">
             <span>פעילות אחרונה</span>
             <Clock className="h-5 w-5 text-blue-600" />
           </CardTitle>
+          {onShowAll && (
+            <button className="text-blue-600 hover:underline text-sm font-medium" onClick={onShowAll}>
+              הצג הכל
+            </button>
+          )}
         </CardHeader>
         <CardContent className="p-4">
           <div className="space-y-4">
@@ -105,11 +114,16 @@ const RecentActivitySection = ({ activities, isLoading, error }: RecentActivityS
   if (error) {
     return (
       <Card className="h-full shadow-sm border-gray-200" dir="rtl">
-        <CardHeader className="pb-4 border-b border-gray-100">
+        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
           <CardTitle className="text-xl font-semibold text-right text-gray-900 flex flex-row-reverse items-center gap-2">
             <span>פעילות אחרונה</span>
             <Clock className="h-5 w-5 text-blue-600" />
           </CardTitle>
+          {onShowAll && (
+            <button className="text-blue-600 hover:underline text-sm font-medium" onClick={onShowAll}>
+              הצג הכל
+            </button>
+          )}
         </CardHeader>
         <CardContent className="p-0">
           <div className="text-center py-12">
@@ -131,11 +145,16 @@ const RecentActivitySection = ({ activities, isLoading, error }: RecentActivityS
 
   return (
     <Card className="h-full shadow-sm border-gray-200" dir="rtl">
-      <CardHeader className="pb-4 border-b border-gray-100">
+      <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
         <CardTitle className="text-xl font-semibold text-right text-gray-900 flex flex-row-reverse items-center gap-2">
           <span>פעילות אחרונה</span>
           <Activity className="h-5 w-5 text-blue-600" />
         </CardTitle>
+        {onShowAll && (
+          <button className="text-blue-600 hover:underline text-sm font-medium" onClick={onShowAll}>
+            הצג הכל
+          </button>
+        )}
       </CardHeader>
       <CardContent className="p-0">
         {recentActivities.length === 0 ? (
@@ -151,29 +170,41 @@ const RecentActivitySection = ({ activities, isLoading, error }: RecentActivityS
             {recentActivities.map((activity) => (
               <div 
                 key={activity.id} 
-                className="p-4 hover:bg-gray-50 transition-colors"
+                className="p-4 hover:bg-gray-50 transition-colors group flex flex-row-reverse items-start gap-3"
                 dir="rtl"
               >
-                <div className="flex flex-row-reverse items-start gap-3">
-                  <div className="flex-shrink-0 mt-1 p-2 bg-gray-50 rounded-lg">
-                    {getActivityIcon(activity.type)}
-                  </div>
-                  <div className="flex-1 min-w-0 text-right">
-                    <div className="flex flex-row-reverse items-center justify-between mb-2">
-                      <h4 className="text-sm font-semibold text-gray-900 truncate">
-                        {activity.title}
-                      </h4>
-                      <div className="flex flex-row-reverse items-center gap-2">
-                        {getPriorityBadge(activity.priority)}
-                        {getStatusBadge(activity.status)}
-                      </div>
+                <div className="flex-shrink-0 mt-1 p-2 bg-gray-50 rounded-lg">
+                  {getActivityIcon(activity.type)}
+                </div>
+                <div className="flex-1 min-w-0 text-right">
+                  <div className="flex flex-row-reverse items-center justify-between mb-2">
+                    <h4 className="text-sm font-semibold text-gray-900 truncate">
+                      {activity.title}
+                    </h4>
+                    <div className="flex flex-row-reverse items-center gap-2">
+                      {getPriorityBadge(activity.priority)}
+                      {getStatusBadge(activity.status)}
                     </div>
-                    <p className="text-sm text-gray-600 mb-2 line-clamp-2 text-right">
-                      {activity.description}
-                    </p>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-2 line-clamp-2 text-right">
+                    {activity.description}
+                  </p>
+                  <div className="flex flex-row-reverse items-center justify-between">
                     <p className="text-xs text-gray-400 font-medium text-right">
                       {formatDate(activity.time)}
                     </p>
+                    {onMarkAsRead && !activity.read && (
+                      <button
+                        className={`text-xs text-blue-500 hover:underline ml-2 ${marking === activity.id ? 'opacity-50 pointer-events-none' : ''}`}
+                        onClick={async () => {
+                          setMarking(activity.id);
+                          await onMarkAsRead(activity.id);
+                          setMarking(null);
+                        }}
+                      >
+                        סמן כנקרא
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
