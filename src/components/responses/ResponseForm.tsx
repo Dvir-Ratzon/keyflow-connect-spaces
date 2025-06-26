@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Send } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAddServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
+import { useLogActivity } from '@/hooks/useActivityLog';
 
 interface ResponseFormProps {
   serviceRequestId: string;
@@ -21,6 +22,7 @@ const ResponseForm = ({ serviceRequestId, onResponseAdded }: ResponseFormProps) 
   const [isTenantVisible, setIsTenantVisible] = useState(true);
   
   const addResponse = useAddServiceRequestResponse();
+  const logActivity = useLogActivity();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +37,18 @@ const ResponseForm = ({ serviceRequestId, onResponseAdded }: ResponseFormProps) 
         message: message.trim(),
         isInternal,
         isTenantVisible,
+      });
+
+      // Log the activity manually (in addition to the trigger)
+      logActivity.mutate({
+        action: 'response_submitted',
+        entityType: 'service_request_response',
+        entityId: serviceRequestId,
+        details: {
+          message_length: message.trim().length,
+          is_internal: isInternal,
+          is_tenant_visible: isTenantVisible,
+        },
       });
       
       setMessage('');

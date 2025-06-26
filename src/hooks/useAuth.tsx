@@ -62,6 +62,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             if (profileData) {
               console.log('✅ useAuth - Profile loaded successfully');
               setProfile(profileData);
+
+              // Log login activity
+              if (event === 'SIGNED_IN') {
+                try {
+                  await supabase.rpc('log_activity', {
+                    p_user_id: session.user.id,
+                    p_action: 'user_login',
+                    p_entity_type: 'user',
+                    p_entity_id: session.user.id,
+                    p_project_id: null,
+                    p_details: {
+                      email: session.user.email,
+                      role: profileData.role,
+                    },
+                  });
+                } catch (error) {
+                  console.error('Error logging login activity:', error);
+                }
+              }
             } else {
               console.warn('⚠️ useAuth - Profile data not found, retrying...');
               // Try one more time with a longer delay if profile is not found
@@ -78,6 +97,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           }, 100);
         } else {
           console.log('🚪 useAuth - No user session, clearing profile');
+          
+          // Log logout activity if we had a user before
+          if (event === 'SIGNED_OUT' && user) {
+            try {
+              await supabase.rpc('log_activity', {
+                p_user_id: user.id,
+                p_action: 'user_logout',
+                p_entity_type: 'user',
+                p_entity_id: user.id,
+                p_project_id: null,
+                p_details: {
+                  email: user.email,
+                },
+              });
+            } catch (error) {
+              console.error('Error logging logout activity:', error);
+            }
+          }
+          
           setProfile(null);
         }
       }
@@ -113,7 +151,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         clearTimeout(refreshTimer);
       }
     };
-  }, [fetchProfile, handleTokenExpiry, setupTokenRefresh, updateAuthState, setProfile]);
+  }, [fetchProfile, handleTokenExpiry, setupTokenRefresh, updateAuthState, setProfile, user]);
 
   const value = {
     user,
