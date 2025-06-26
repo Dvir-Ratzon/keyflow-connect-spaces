@@ -5,7 +5,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { useAuthState } from './auth/useAuthState';
 import { useProfileFetcher } from './auth/useProfileFetcher';
-import { useTokenManager } from './auth/useTokenManager';
 import { useAuthActions } from './auth/useAuthActions';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
@@ -24,47 +23,32 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const { user, session, profile, loading, authChecked, setProfile, updateAuthState, clearAuthState } = useAuthState();
+  const { user, session, profile, loading, authChecked, setProfile, updateAuthState } = useAuthState();
   const { fetchProfile } = useProfileFetcher();
-  const { handleTokenExpiry, setupTokenRefresh } = useTokenManager();
   const { signIn, signUp, signOut } = useAuthActions();
 
   useEffect(() => {
-    let refreshTimer: NodeJS.Timeout;
-
     console.log('🔧 useAuth - Setting up auth state listener...');
 
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('🔄 useAuth - Auth state changed:', event, session?.user?.id);
 
-        if (refreshTimer) {
-          clearTimeout(refreshTimer);
-        }
-
         updateAuthState(session);
 
-        if (session?.user) {
-          const now = Math.floor(Date.now() / 1000);
-          if (session.expires_at && session.expires_at < now) {
-            console.warn('⚠️ useAuth - Session is expired');
-            handleTokenExpiry();
-            return;
-          }
-
-          refreshTimer = setupTokenRefresh(session);
+        if (session?.user && event === 'SIGNED_IN') {
+          console.log('👤 useAuth - User signed in, fetching profile...');
           
-          console.log('👤 useAuth - User authenticated, fetching profile...');
-          
-          // Defer profile fetching to prevent blocking auth state updates
+          // Use setTimeout to prevent blocking the auth state change
           setTimeout(async () => {
-            const profileData = await fetchProfile(session.user.id);
-            if (profileData) {
-              console.log('✅ useAuth - Profile loaded successfully');
-              setProfile(profileData);
+            try {
+              const profileData = await fetchProfile(session.user.id);
+              if (profileData) {
+                console.log('✅ useAuth - Profile loaded successfully');
+                setProfile(profileData);
 
-              // Log login activity
-              if (event === 'SIGNED_IN') {
+                // Log login activity
                 try {
                   await supabase.rpc('log_activity', {
                     p_user_id: session.user.id,
@@ -80,78 +64,44 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 } catch (error) {
                   console.error('Error logging login activity:', error);
                 }
+              } else {
+                console.warn('⚠️ useAuth - Profile data not found');
               }
-            } else {
-              console.warn('⚠️ useAuth - Profile data not found, retrying...');
-              // Try one more time with a longer delay if profile is not found
-              setTimeout(async () => {
-                const retryProfileData = await fetchProfile(session.user.id);
-                if (retryProfileData) {
-                  console.log('✅ useAuth - Profile loaded on retry');
-                  setProfile(retryProfileData);
-                } else {
-                  console.error('❌ useAuth - Failed to fetch profile data after retry');
-                }
-              }, 1500);
+            } catch (error) {
+              console.error('❌ useAuth - Error fetching profile:', error);
             }
           }, 100);
-        } else {
-          console.log('🚪 useAuth - No user session, clearing profile');
-          
-          // Log logout activity if we had a user before
-          if (event === 'SIGNED_OUT' && user) {
-            try {
-              await supabase.rpc('log_activity', {
-                p_user_id: user.id,
-                p_action: 'user_logout',
-                p_entity_type: 'user',
-                p_entity_id: user.id,
-                p_project_id: null,
-                p_details: {
-                  email: user.email,
-                },
-              });
-            } catch (error) {
-              console.error('Error logging logout activity:', error);
-            }
-          }
-          
+        } else if (event === 'SIGNED_OUT') {
+          console.log('🚪 useAuth - User signed out');
           setProfile(null);
         }
       }
     );
 
+    // Check for existing session
     console.log('🔍 useAuth - Checking for existing session...');
     supabase.auth.getSession().then(({ data: { session } }) => {
       console.log('📋 useAuth - Initial session check:', session?.user?.id);
-
-      if (session) {
-        const now = Math.floor(Date.now() / 1000);
-        if (session.expires_at && session.expires_at < now) {
-          console.warn('⚠️ useAuth - Initial session is expired');
-          handleTokenExpiry();
-          return;
-        }
-      }
-
+      
       updateAuthState(session);
+      
       if (session?.user) {
         console.log('👤 useAuth - Initial session found, fetching profile...');
         fetchProfile(session.user.id).then(profileData => {
           if (profileData) {
             setProfile(profileData);
           }
+        }).catch(error => {
+          console.error('❌ useAuth - Error fetching initial profile:', error);
         });
       }
     });
 
     return () => {
+      console.log('🧹 useAuth - Cleaning up auth listener');
       subscription.unsubscribe();
-      if (refreshTimer) {
-        clearTimeout(refreshTimer);
-      }
     };
-  }, [fetchProfile, handleTokenExpiry, setupTokenRefresh, updateAuthState, setProfile, user]);
+  }, []); // Empty dependency array to prevent re-running
 
   const value = {
     user,
