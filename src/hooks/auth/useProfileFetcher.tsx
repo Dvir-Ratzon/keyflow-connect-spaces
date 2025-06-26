@@ -82,7 +82,21 @@ export const useProfileFetcher = () => {
 
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('id, email, full_name, role, phone, company_name, created_at, updated_at')
+          .select(`
+            id, 
+            email, 
+            full_name, 
+            role, 
+            phone, 
+            company_name, 
+            company_logo_url,
+            company_website,
+            company_description,
+            company_phone,
+            company_address,
+            created_at, 
+            updated_at
+          `)
           .eq('id', userId)
           .single();
 
