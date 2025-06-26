@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const useLoginHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { fetchProfileWithRetry } = useProfileFetcher();
+  const { fetchProfile } = useProfileFetcher(); // Changed from fetchProfileWithRetry to fetchProfile
   const navigate = useNavigate();
 
   const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
@@ -56,7 +56,7 @@ export const useLoginHandler = () => {
         // Add delay to ensure profile is available after signup
         await new Promise(resolve => setTimeout(resolve, 1000));
 
-        const profile = await fetchProfileWithRetry(authData.user.id, expectedRole);
+        const profile = await fetchProfile(authData.user.id); // Changed from fetchProfileWithRetry to fetchProfile
 
         if (!profile) {
           console.error('❌ Profile fetch failed after retries');
