@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Search, Filter, Eye, ChevronDown, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { Search, Eye, ChevronDown, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -297,18 +297,18 @@ const ContractorServiceRequestsPage = () => {
               </Select>
             </div>
 
-            {/* Table matching the reference image */}
+            {/* Table */}
             <div className="bg-white border rounded-lg overflow-hidden">
               {/* Table Header */}
               <div className="bg-gray-50 border-b">
-                <div className="grid grid-cols-12 gap-2 py-3 px-4 text-sm font-medium text-gray-700">
-                  <div className="col-span-1 text-center">מס׳</div>
-                  <div className="col-span-2 text-right">דייר ודירה</div>
-                  <div className="col-span-3 text-right">נושא הבקשה</div>
-                  <div className="col-span-1 text-center">תאריך</div>
-                  <div className="col-span-1 text-center">סטטוס</div>
-                  <div className="col-span-1 text-center">עדיפות</div>
-                  <div className="col-span-3 text-center">פעולות</div>
+                <div className="flex">
+                  <div className="w-16 py-4 px-4 text-sm font-medium text-gray-700 text-center">מס׳</div>
+                  <div className="w-40 py-4 px-4 text-sm font-medium text-gray-700 text-right">דייר ודירה</div>
+                  <div className="flex-1 py-4 px-4 text-sm font-medium text-gray-700 text-right">נושא הבקשה</div>
+                  <div className="w-32 py-4 px-4 text-sm font-medium text-gray-700 text-center">תאריך</div>
+                  <div className="w-24 py-4 px-4 text-sm font-medium text-gray-700 text-center">סטטוס</div>
+                  <div className="w-24 py-4 px-4 text-sm font-medium text-gray-700 text-center">עדיפות</div>
+                  <div className="w-32 py-4 px-4 text-sm font-medium text-gray-700 text-center">פעולות</div>
                 </div>
               </div>
 
@@ -329,33 +329,33 @@ const ContractorServiceRequestsPage = () => {
                     const hebrewPriority = priorityMapping[request.priority as ServiceRequestPriority] || request.priority;
 
                     return (
-                      <div key={request.id} className="grid grid-cols-12 gap-2 py-4 px-4 hover:bg-gray-25 transition-colors">
-                        <div className="col-span-1 flex items-center justify-center">
+                      <div key={request.id} className="flex hover:bg-gray-25 transition-colors">
+                        <div className="w-16 py-4 px-4 flex items-center justify-center">
                           <span className="text-sm font-medium text-gray-900">{displayIndex}</span>
                         </div>
                         
-                        <div className="col-span-2 flex items-center justify-end">
+                        <div className="w-40 py-4 px-4 flex items-center justify-end">
                           <div className="text-right">
                             <p className="text-sm font-medium text-gray-900">{tenantName}</p>
                             <p className="text-xs text-gray-500">דירה {unitNumber}</p>
                           </div>
                         </div>
                         
-                        <div className="col-span-3 flex items-center justify-end">
+                        <div className="flex-1 py-4 px-4 flex items-center justify-end">
                           <div className="text-right">
                             <p className="text-sm font-medium text-gray-900 line-clamp-1">{request.title || 'ללא נושא'}</p>
                             <p className="text-xs text-gray-500 line-clamp-1">{request.description}</p>
                           </div>
                         </div>
                         
-                        <div className="col-span-1 flex items-center justify-center">
+                        <div className="w-32 py-4 px-4 flex items-center justify-center">
                           <p className="text-sm text-gray-900">
                             {new Date(request.created_at || '').toLocaleDateString('he-IL')}
                           </p>
                         </div>
                         
                         {/* Status with Popover */}
-                        <div className="col-span-1 flex items-center justify-center">
+                        <div className="w-24 py-4 px-4 flex items-center justify-center">
                           <Popover>
                             <PopoverTrigger asChild>
                               <Button
@@ -386,7 +386,7 @@ const ContractorServiceRequestsPage = () => {
                         </div>
                         
                         {/* Priority with Popover */}
-                        <div className="col-span-1 flex items-center justify-center">
+                        <div className="w-24 py-4 px-4 flex items-center justify-center">
                           <Popover>
                             <PopoverTrigger asChild>
                               <Button
@@ -417,7 +417,7 @@ const ContractorServiceRequestsPage = () => {
                         </div>
                         
                         {/* Action Buttons */}
-                        <div className="col-span-3 flex items-center justify-center gap-3">
+                        <div className="w-32 py-4 px-4 flex items-center justify-center gap-2">
                           <Button
                             variant="outline"
                             size="sm"
