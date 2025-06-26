@@ -130,13 +130,13 @@ export const useStatisticsTable = (contractorId?: string) => {
       })
     ]);
 
-    const calculateChange = (current: number, previous: number): { percentage: number; status: 'positive' | 'negative' | 'neutral' } => {
+    const calculateChange = (current: number, previous: number): { changePercentage: number; status: 'positive' | 'negative' | 'neutral' } => {
       if (previous === 0) {
-        return { percentage: current > 0 ? 100 : 0, status: current > 0 ? 'positive' : 'neutral' };
+        return { changePercentage: current > 0 ? 100 : 0, status: current > 0 ? 'positive' : 'neutral' };
       }
       const change = ((current - previous) / previous) * 100;
       return {
-        percentage: Math.round(change * 100) / 100,
+        changePercentage: Math.round(change * 100) / 100,
         status: change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral'
       };
     };
