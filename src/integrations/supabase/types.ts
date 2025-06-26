@@ -108,6 +108,60 @@ export type Database = {
           },
         ]
       }
+      csv_import_temp: {
+        Row: {
+          contractor_id: string
+          created_at: string | null
+          email: string | null
+          error_message: string | null
+          full_name: string | null
+          id: string
+          import_status: string | null
+          phone: string | null
+          project_id: string
+          unit_number: string | null
+        }
+        Insert: {
+          contractor_id: string
+          created_at?: string | null
+          email?: string | null
+          error_message?: string | null
+          full_name?: string | null
+          id?: string
+          import_status?: string | null
+          phone?: string | null
+          project_id: string
+          unit_number?: string | null
+        }
+        Update: {
+          contractor_id?: string
+          created_at?: string | null
+          email?: string | null
+          error_message?: string | null
+          full_name?: string | null
+          id?: string
+          import_status?: string | null
+          phone?: string | null
+          project_id?: string
+          unit_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "csv_import_temp_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csv_import_temp_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           announcement_notifications: boolean
@@ -643,6 +697,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_csv_import_temp: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       delete_project_cascade: {
         Args: { project_id_param: string }
         Returns: undefined
@@ -681,6 +739,13 @@ export type Database = {
           p_details?: Json
         }
         Returns: undefined
+      }
+      process_csv_import: {
+        Args: { import_batch_id: string }
+        Returns: {
+          success_count: number
+          error_count: number
+        }[]
       }
       validate_project_code: {
         Args: { code: string }
