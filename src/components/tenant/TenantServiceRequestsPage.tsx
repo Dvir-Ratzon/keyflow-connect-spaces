@@ -1,17 +1,16 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Calendar, AlertCircle } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Plus, AlertCircle } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import CreateServiceRequestDialog from "@/components/dialogs/CreateServiceRequestDialog";
-import { useCategoryById } from "@/hooks/useServiceCategories";
-import { getStatusInfo, getPriorityName, getPriorityColor, formatDateTime } from "@/lib/serviceRequestUtils";
+import TenantServiceRequestDetails from "./TenantServiceRequestDetails";
 
 const TenantServiceRequestsPage = () => {
   const { profile } = useAuth();
@@ -41,7 +40,7 @@ const TenantServiceRequestsPage = () => {
     enabled: !!profile?.id,
   });
 
-  // Fetch service requests with category information
+  // Fetch service requests with enhanced category and cost information
   const { data: serviceRequests, isLoading, refetch } = useQuery({
     queryKey: ["tenant-service-requests", profile?.id],
     queryFn: async () => {
@@ -139,64 +138,12 @@ const TenantServiceRequestsPage = () => {
                 </Card>
               ) : (
                 <div className="space-y-4">
-                  {filteredRequests.map((request) => {
-                    const statusInfo = getStatusInfo(request.status);
-                    const category = request.service_categories;
-
-                    return (
-                      <Card key={request.id}>
-                        <CardHeader>
-                          <div className="flex justify-between items-start">
-                            <div className="text-right">
-                              <CardTitle className="text-lg">{request.title}</CardTitle>
-                              <p className="text-sm text-muted-foreground mt-1">
-                                {request.project?.name} - {request.project?.address}
-                              </p>
-                            </div>
-                            <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-3">
-                            <div className="flex gap-2 flex-wrap">
-                              <Badge className={getPriorityColor(request.priority)}>
-                                {getPriorityName(request.priority)}
-                              </Badge>
-                              {category && (
-                                <Badge 
-                                  variant="outline"
-                                  style={{ borderColor: category.color, color: category.color }}
-                                >
-                                  {category.icon} {category.name}
-                                </Badge>
-                              )}
-                            </div>
-                            
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <Calendar className="h-4 w-4" />
-                              <span>נוצר: {formatDateTime(request.created_at)}</span>
-                            </div>
-
-                            <div className="bg-muted p-3 rounded-lg">
-                              <p className="text-sm whitespace-pre-wrap">
-                                {request.description || "ללא תיאור"}
-                              </p>
-                            </div>
-
-                            {request.image_url && (
-                              <div>
-                                <img 
-                                  src={request.image_url} 
-                                  alt="תמונת הפנייה" 
-                                  className="max-w-full h-auto rounded-lg border max-h-48"
-                                />
-                              </div>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
+                  {filteredRequests.map((request) => (
+                    <TenantServiceRequestDetails
+                      key={request.id}
+                      request={request}
+                    />
+                  ))}
                 </div>
               )}
             </TabsContent>

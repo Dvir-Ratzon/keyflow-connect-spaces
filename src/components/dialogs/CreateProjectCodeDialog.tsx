@@ -1,174 +1,136 @@
 
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { LoadingOverlay } from "@/components/ui/loading-overlay";
-import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
-import { Database } from "@/integrations/supabase/types";
-import { generateUniqueProjectCode, createProjectCode } from "@/utils/projectCodeUtils";
-
-type Project = Database['public']['Tables']['projects']['Row'];
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Copy, Settings } from 'lucide-react';
 
 interface CreateProjectCodeDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  project: Project;
+  projectId: string;
+  onCodeCreated: () => void;
 }
 
-export function CreateProjectCodeDialog({ isOpen, onClose, project }: CreateProjectCodeDialogProps) {
-  const [code, setCode] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const queryClient = useQueryClient();
-
-  const generateRandomCode = async () => {
-    setIsGenerating(true);
-    try {
-      const newCode = await generateUniqueProjectCode();
-      setCode(newCode);
-    } catch (error) {
-      toast.error("שגיאה ביצירת קוד ייחודי");
-    } finally {
-      // Add slight delay for better UX
-      setTimeout(() => {
-        setIsGenerating(false);
-      }, 300);
-    }
-  };
+const CreateProjectCodeDialog = ({ isOpen, onClose, projectId, onCodeCreated }: CreateProjectCodeDialogProps) => {
+  const [description, setDescription] = useState('');
+  const [maxTenants, setMaxTenants] = useState(100);
+  const [expiresAt, setExpiresAt] = useState('');
+  const [isPublic, setIsPublic] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!code.trim()) {
-      toast.error("יש להזין או לייצר קוד גישה");
-      return;
-    }
-    
-    if (code.trim().length !== 6) {
-      toast.error("קוד גישה חייב להיות באורך 6 תווים");
-      return;
-    }
+    setIsLoading(true);
 
-    setIsSubmitting(true);
-    
     try {
-      await createProjectCode(project.id, code.trim());
-      
-      // Refresh the data in the UI
-      queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
-      queryClient.invalidateQueries({ queryKey: ["contractor-projects"] });
-      
-      toast.success(`קוד גישה חדש נוצר בהצלחה: ${code.trim().toUpperCase()}`);
-      setCode("");
+      const { data, error } = await supabase
+        .from('project_codes')
+        .insert({
+          project_id: projectId,
+          description: description.trim() || null,
+          max_tenants: maxTenants,
+          expires_at: expiresAt || null,
+          is_public: isPublic,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast.success('קוד פרויקט נוצר בהצלחה');
+      setDescription('');
+      setMaxTenants(100);
+      setExpiresAt('');
+      setIsPublic(false);
+      onCodeCreated();
       onClose();
-      
-    } catch (error: any) {
-      console.error("Create project code error:", error);
-      toast.error(error.message || "שגיאה ביצירת קוד גישה");
+    } catch (error) {
+      console.error('Error creating project code:', error);
+      toast.error('שגיאה ביצירת קוד הפרויקט');
     } finally {
-      setIsSubmitting(false);
+      setIsLoading(false);
     }
   };
 
-  const handleClose = () => {
-    if (!isSubmitting) {
-      setCode("");
-      onClose();
-    }
+  const handleMaxTenantsChange = (checked: boolean | 'indeterminate') => {
+    setIsPublic(checked === true);
   };
-  
+
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[425px]" dir="rtl">
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md" dir="rtl">
         <DialogHeader>
-          <DialogTitle>יצירת קוד גישה חדש לפרויקט</DialogTitle>
+          <DialogTitle className="text-right flex items-center gap-2">
+            <Settings className="h-5 w-5" />
+            יצירת קוד פרויקט חדש
+          </DialogTitle>
         </DialogHeader>
-        
-        <LoadingOverlay isLoading={isSubmitting} message="יוצר קוד גישה...">
-          <form onSubmit={handleSubmit} className="space-y-4 py-4">
-            <div className="space-y-1">
-              <Label>פרויקט</Label>
-              <div className="bg-muted/50 p-3 rounded-md border">
-                <div className="font-medium">{project?.name}</div>
-                <div className="text-sm text-muted-foreground">{project?.address}</div>
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <Label htmlFor="accessCode">קוד גישה</Label>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm"
-                  onClick={generateRandomCode}
-                  disabled={isGenerating || isSubmitting}
-                  className="text-xs h-8 gap-2"
-                >
-                  {isGenerating ? (
-                    <>
-                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current" />
-                      מייצר...
-                    </>
-                  ) : (
-                    "ייצר קוד"
-                  )}
-                </Button>
-              </div>
-              
-              <Input
-                id="accessCode"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="הזן קוד או לחץ על 'ייצר קוד'"
-                className="uppercase text-center font-mono text-lg tracking-wider"
-                maxLength={6}
-                disabled={isSubmitting}
-              />
-              <p className="text-sm text-muted-foreground text-center">
-                קוד גישה צריך להיות באנגלית, 6 תווים בדיוק
-              </p>
-            </div>
-            
-            <div className="space-y-2 pt-4">
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <p className="text-sm text-amber-800 flex items-center gap-2">
-                  <span className="text-amber-600">⚠️</span>
-                  שים לב! יצירת קוד חדש תבטל את כל הקודים הקודמים לפרויקט זה.
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex justify-end gap-3 pt-4">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={handleClose} 
-                disabled={isSubmitting}
-              >
-                ביטול
-              </Button>
-              <Button 
-                type="submit" 
-                disabled={isSubmitting || !code.trim()}
-                className="gap-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current" />
-                    יוצר...
-                  </>
-                ) : (
-                  "צור קוד חדש"
-                )}
-              </Button>
-            </div>
-          </form>
-        </LoadingOverlay>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="description">תיאור הקוד (אופציונלי)</Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="תיאור קצר לקוד הפרויקט..."
+              className="text-right"
+              dir="rtl"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="maxTenants">מספר דיירים מקסימלי</Label>
+            <Input
+              id="maxTenants"
+              type="number"
+              min="1"
+              max="1000"
+              value={maxTenants}
+              onChange={(e) => setMaxTenants(parseInt(e.target.value) || 100)}
+              className="text-right"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="expiresAt">תאריך תפוגה (אופציונלי)</Label>
+            <Input
+              id="expiresAt"
+              type="datetime-local"
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center space-x-2 space-x-reverse">
+            <Checkbox
+              id="isPublic"
+              checked={isPublic}
+              onCheckedChange={handleMaxTenantsChange}
+            />
+            <Label htmlFor="isPublic" className="text-sm">
+              קוד ציבורי (גלוי לכולם)
+            </Label>
+          </div>
+
+          <div className="flex gap-2 pt-4">
+            <Button type="submit" disabled={isLoading} className="flex-1">
+              {isLoading ? 'יוצר...' : 'צור קוד'}
+            </Button>
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+              ביטול
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default CreateProjectCodeDialog;

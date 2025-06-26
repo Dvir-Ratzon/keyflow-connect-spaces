@@ -208,8 +208,11 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          last_login_at: string | null
           phone: string | null
+          preferred_language: string | null
           role: Database["public"]["Enums"]["user_role"]
+          timezone: string | null
           updated_at: string | null
         }
         Insert: {
@@ -223,8 +226,11 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          last_login_at?: string | null
           phone?: string | null
+          preferred_language?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          timezone?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -238,8 +244,11 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          last_login_at?: string | null
           phone?: string | null
+          preferred_language?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          timezone?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -248,25 +257,37 @@ export type Database = {
         Row: {
           code: string
           created_at: string | null
+          current_tenants: number | null
+          description: string | null
           expires_at: string | null
           id: string
           is_active: boolean | null
+          is_public: boolean | null
+          max_tenants: number | null
           project_id: string
         }
         Insert: {
           code: string
           created_at?: string | null
+          current_tenants?: number | null
+          description?: string | null
           expires_at?: string | null
           id?: string
           is_active?: boolean | null
+          is_public?: boolean | null
+          max_tenants?: number | null
           project_id: string
         }
         Update: {
           code?: string
           created_at?: string | null
+          current_tenants?: number | null
+          description?: string | null
           expires_at?: string | null
           id?: string
           is_active?: boolean | null
+          is_public?: boolean | null
+          max_tenants?: number | null
           project_id?: string
         }
         Relationships: [
@@ -448,14 +469,19 @@ export type Database = {
       }
       service_requests: {
         Row: {
+          actual_completion_date: string | null
+          actual_cost: number | null
           assigned_to: string | null
           category_id: string
           completed_at: string | null
           contractor_id: string
+          cost_estimate: number | null
           created_at: string | null
           description: string
+          estimated_completion_date: string | null
           id: string
           image_url: string | null
+          internal_notes: string | null
           last_response_at: string | null
           priority:
             | Database["public"]["Enums"]["service_request_priority"]
@@ -464,18 +490,24 @@ export type Database = {
           response_count: number | null
           status: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id: string
+          tenant_notes: string | null
           title: string
           updated_at: string | null
         }
         Insert: {
+          actual_completion_date?: string | null
+          actual_cost?: number | null
           assigned_to?: string | null
           category_id: string
           completed_at?: string | null
           contractor_id: string
+          cost_estimate?: number | null
           created_at?: string | null
           description: string
+          estimated_completion_date?: string | null
           id?: string
           image_url?: string | null
+          internal_notes?: string | null
           last_response_at?: string | null
           priority?:
             | Database["public"]["Enums"]["service_request_priority"]
@@ -484,18 +516,24 @@ export type Database = {
           response_count?: number | null
           status?: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id: string
+          tenant_notes?: string | null
           title: string
           updated_at?: string | null
         }
         Update: {
+          actual_completion_date?: string | null
+          actual_cost?: number | null
           assigned_to?: string | null
           category_id?: string
           completed_at?: string | null
           contractor_id?: string
+          cost_estimate?: number | null
           created_at?: string | null
           description?: string
+          estimated_completion_date?: string | null
           id?: string
           image_url?: string | null
+          internal_notes?: string | null
           last_response_at?: string | null
           priority?:
             | Database["public"]["Enums"]["service_request_priority"]
@@ -504,6 +542,7 @@ export type Database = {
           response_count?: number | null
           status?: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id?: string
+          tenant_notes?: string | null
           title?: string
           updated_at?: string | null
         }

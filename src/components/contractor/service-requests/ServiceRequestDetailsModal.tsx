@@ -1,11 +1,19 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { Calendar, MapPin, User, MessageSquare } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Calendar, MapPin, User, MessageSquare, DollarSign, Clock, FileText } from 'lucide-react';
 import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
 import { useServiceCategories } from '@/hooks/useServiceCategories';
+import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
 import ServiceRequestResponses from '@/components/responses/ServiceRequestResponses';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 interface ServiceRequest {
   id: string;
@@ -20,6 +28,12 @@ interface ServiceRequest {
   image_url?: string;
   response_count?: number;
   last_response_at?: string;
+  estimated_completion_date?: string;
+  actual_completion_date?: string;
+  cost_estimate?: number;
+  actual_cost?: number;
+  internal_notes?: string;
+  tenant_notes?: string;
 }
 
 interface ServiceRequestDetailsModalProps {
@@ -40,6 +54,14 @@ const ServiceRequestDetailsModal = ({
   getUnitNumber,
 }: ServiceRequestDetailsModalProps) => {
   const { data: categories = [] } = useServiceCategories();
+  const updateRequest = useUpdateServiceRequest();
+  
+  const [estimatedDate, setEstimatedDate] = useState('');
+  const [actualDate, setActualDate] = useState('');
+  const [costEstimate, setCostEstimate] = useState('');
+  const [actualCost, setActualCost] = useState('');
+  const [internalNotes, setInternalNotes] = useState('');
+  const [tenantNotes, setTenantNotes] = useState('');
 
   if (!request) return null;
 
@@ -49,11 +71,34 @@ const ServiceRequestDetailsModal = ({
   const tenantName = getTenantName(request.tenant_id);
   const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 
+  const handleSaveEstimates = async () => {
+    try {
+      const updates: any = {};
+      
+      if (estimatedDate) updates.estimated_completion_date = estimatedDate;
+      if (actualDate) updates.actual_completion_date = actualDate;
+      if (costEstimate) updates.cost_estimate = parseFloat(costEstimate);
+      if (actualCost) updates.actual_cost = parseFloat(actualCost);
+      if (internalNotes) updates.internal_notes = internalNotes;
+      if (tenantNotes) updates.tenant_notes = tenantNotes;
+
+      if (Object.keys(updates).length > 0) {
+        await updateRequest.mutateAsync({
+          id: request.id,
+          updates
+        });
+        toast.success('הפרטים עודכנו בהצלחה');
+      }
+    } catch (error) {
+      toast.error('שגיאה בעדכון הפרטים');
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col" dir="rtl">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col" dir="rtl">
         <DialogHeader>
-          <DialogTitle className="text-right text-xl">פרטי פנייה</DialogTitle>
+          <DialogTitle className="text-right text-xl">פרטי פנייה מפורטים</DialogTitle>
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto space-y-6 p-1">
@@ -122,6 +167,98 @@ const ServiceRequestDetailsModal = ({
                   />
                 </div>
               )}
+            </CardContent>
+          </Card>
+
+          {/* Cost and Timeline Management */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-right flex items-center gap-2">
+                <DollarSign className="h-5 w-5" />
+                ניהול עלויות ולוחות זמנים
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-right">תאריך סיום משוער</Label>
+                  <Input
+                    type="date"
+                    value={estimatedDate || request.estimated_completion_date || ''}
+                    onChange={(e) => setEstimatedDate(e.target.value)}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="text-right">תאריך סיום בפועל</Label>
+                  <Input
+                    type="date"
+                    value={actualDate || request.actual_completion_date || ''}
+                    onChange={(e) => setActualDate(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-right">הערכת עלות (₪)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={costEstimate || request.cost_estimate || ''}
+                    onChange={(e) => setCostEstimate(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-right">עלות בפועל (₪)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={actualCost || request.actual_cost || ''}
+                    onChange={(e) => setActualCost(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-right flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    הערות פנימיות (לקבלן בלבד)
+                  </Label>
+                  <Textarea
+                    placeholder="הערות פנימיות לקבלן..."
+                    value={internalNotes || request.internal_notes || ''}
+                    onChange={(e) => setInternalNotes(e.target.value)}
+                    className="min-h-[80px]"
+                    dir="rtl"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-right flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    הערות לדייר
+                  </Label>
+                  <Textarea
+                    placeholder="הערות גלויות לדייר..."
+                    value={tenantNotes || request.tenant_notes || ''}
+                    onChange={(e) => setTenantNotes(e.target.value)}
+                    className="min-h-[80px]"
+                    dir="rtl"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Button onClick={handleSaveEstimates} disabled={updateRequest.isPending}>
+                  <Clock className="w-4 h-4 ml-2" />
+                  {updateRequest.isPending ? 'שומר...' : 'שמור עדכונים'}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 

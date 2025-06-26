@@ -60,9 +60,20 @@ export const useUpdateServiceRequest = () => {
       console.log('Updating service request:', id, updates);
 
       try {
+        // Handle date fields properly
+        const processedUpdates = { ...updates };
+        
+        // Ensure dates are properly formatted
+        if (processedUpdates.estimated_completion_date) {
+          processedUpdates.estimated_completion_date = new Date(processedUpdates.estimated_completion_date).toISOString().split('T')[0];
+        }
+        if (processedUpdates.actual_completion_date) {
+          processedUpdates.actual_completion_date = new Date(processedUpdates.actual_completion_date).toISOString().split('T')[0];
+        }
+
         const { error } = await supabase
           .from('service_requests')
-          .update(updates)
+          .update(processedUpdates)
           .eq('id', id);
 
         if (error) {
@@ -78,11 +89,50 @@ export const useUpdateServiceRequest = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["service-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["tenant-service-requests"] });
       toast.success('הפנייה עודכנה בהצלחה');
     },
     onError: (error) => {
       console.error('Error updating service request:', error);
       toast.error('שגיאה בעדכון הפנייה - אנא נסה שוב');
+    },
+  });
+};
+
+export const useCreateServiceRequest = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (newRequest: Partial<ServiceRequest>) => {
+      console.log('Creating service request:', newRequest);
+
+      try {
+        const { data, error } = await supabase
+          .from('service_requests')
+          .insert([newRequest])
+          .select()
+          .single();
+
+        if (error) {
+          console.error('Error creating service request:', error);
+          throw error;
+        }
+
+        console.log('Successfully created service request:', data);
+        return data;
+      } catch (error) {
+        console.error('Service request creation error:', error);
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["service-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["tenant-service-requests"] });
+      toast.success('הפנייה נוצרה בהצלחה');
+    },
+    onError: (error) => {
+      console.error('Error creating service request:', error);
+      toast.error('שגיאה ביצירת הפנייה - אנא נסה שוב');
     },
   });
 };
