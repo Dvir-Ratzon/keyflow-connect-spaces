@@ -74,7 +74,15 @@ export const useActivityLog = (filters?: {
         throw error;
       }
 
-      return data || [];
+      // Transform the data to match our interface, handling potential type mismatches
+      const transformedData: ActivityLogEntry[] = (data || []).map(item => ({
+        ...item,
+        ip_address: item.ip_address ? String(item.ip_address) : null,
+        user_agent: item.user_agent || null,
+        details: item.details || {},
+      }));
+
+      return transformedData;
     },
     enabled: !!profile?.id,
   });
