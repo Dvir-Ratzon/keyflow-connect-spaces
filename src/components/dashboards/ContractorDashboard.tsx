@@ -15,7 +15,7 @@ const ContractorDashboard = () => {
       <ContractorSidebarNew />
       
       {/* Main content with proper RTL padding for desktop sidebar */}
-      <div className="lg:pr-80">
+      <div className="lg:pr-64">
         <main className="p-4 lg:p-8">
           <Routes>
             <Route index element={<ContractorHomePage />} />

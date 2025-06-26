@@ -51,13 +51,13 @@ const ContractorSidebarNew = () => {
   const SidebarContent = () => (
     <div className="flex h-full flex-col" dir="rtl">
       {/* Header */}
-      <div className="flex h-16 items-center border-b border-gray-200 px-6">
+      <div className="flex h-14 items-center border-b border-gray-200 px-4">
         <BrandedHeader />
       </div>
 
       {/* Navigation */}
-      <ScrollArea className="flex-1 px-3 py-4">
-        <nav className="space-y-2">
+      <ScrollArea className="flex-1 px-2 py-3">
+        <nav className="space-y-1">
           {navigation.map((item) => {
             const isActive = location.pathname === item.href;
             return (
@@ -66,14 +66,14 @@ const ContractorSidebarNew = () => {
                 to={item.href}
                 onClick={() => setIsMobileOpen(false)}
                 className={cn(
-                  'flex flex-row-reverse items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-right',
+                  'flex flex-row-reverse items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
                   isActive
                     ? 'bg-blue-50 text-blue-700'
                     : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                 )}
               >
-                <span className="text-right">{item.name}</span>
-                <item.icon className="h-5 w-5 flex-shrink-0" />
+                <span className="text-right truncate">{item.name}</span>
+                <item.icon className="h-4 w-4 flex-shrink-0" />
               </Link>
             );
           })}
@@ -81,25 +81,25 @@ const ContractorSidebarNew = () => {
       </ScrollArea>
 
       {/* User Profile */}
-      <div className="border-t border-gray-200 p-4">
+      <div className="border-t border-gray-200 p-3">
         <div className="flex flex-row-reverse items-center justify-between">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleLogout}
-            className="h-8 w-8 p-0 text-gray-500 hover:text-red-600"
+            className="h-7 w-7 p-0 text-gray-500 hover:text-red-600"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </Button>
-          <div className="flex flex-row-reverse items-center gap-3">
-            <div className="flex flex-col text-right">
-              <span className="text-sm font-medium text-gray-900">
+          <div className="flex flex-row-reverse items-center gap-2 min-w-0">
+            <div className="flex flex-col text-right min-w-0">
+              <span className="text-sm font-medium text-gray-900 truncate">
                 {profile?.full_name || 'משתמש'}
               </span>
               <span className="text-xs text-gray-500">קבלן</span>
             </div>
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-blue-600 text-white text-sm">
+            <Avatar className="h-7 w-7 flex-shrink-0">
+              <AvatarFallback className="bg-blue-600 text-white text-xs">
                 {profile?.full_name ? getInitials(profile.full_name) : 'U'}
               </AvatarFallback>
             </Avatar>
@@ -112,7 +112,7 @@ const ContractorSidebarNew = () => {
   return (
     <>
       {/* Desktop Sidebar */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-80 lg:flex-col" dir="rtl">
+      <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col" dir="rtl">
         <div className="flex grow flex-col gap-y-5 overflow-y-auto border-l border-gray-200 bg-gray-50 px-0">
           <SidebarContent />
         </div>
@@ -129,7 +129,7 @@ const ContractorSidebarNew = () => {
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="w-80 p-0" dir="rtl">
+        <SheetContent side="right" className="w-64 p-0" dir="rtl">
           <SidebarContent />
         </SheetContent>
       </Sheet>
