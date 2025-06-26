@@ -108,6 +108,63 @@ export type Database = {
           },
         ]
       }
+      contractor_activities: {
+        Row: {
+          activity_type: string
+          contractor_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          is_viewed: boolean | null
+          metadata: Json | null
+          project_id: string | null
+          related_entity_id: string | null
+          related_entity_type: string | null
+          title: string
+        }
+        Insert: {
+          activity_type: string
+          contractor_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_viewed?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          title: string
+        }
+        Update: {
+          activity_type?: string
+          contractor_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_viewed?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contractor_activities_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contractor_activities_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       csv_import_temp: {
         Row: {
           contractor_id: string
@@ -710,6 +767,10 @@ export type Database = {
         Returns: string
       }
       generate_project_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
