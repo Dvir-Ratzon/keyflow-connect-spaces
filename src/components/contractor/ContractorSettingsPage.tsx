@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, User, Building2, Bell, LogOut, Lock } from 'lucide-react';
+import { Settings, User, Building2, Bell, LogOut, Lock, Palette } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -19,6 +19,10 @@ interface ExtendedProfile {
   phone?: string;
   role: 'admin' | 'contractor' | 'tenant';
   company_name?: string;
+  company_website?: string;
+  company_description?: string;
+  company_phone?: string;
+  company_address?: string;
   created_at: string;
   updated_at: string;
 }
@@ -147,6 +151,33 @@ const ContractorSettingsPage = () => {
               {loading ? 'שומר...' : 'שמור שינויים'}
             </Button>
           </form>
+        </CardContent>
+      </Card>
+
+      {/* Company Branding */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Palette className="h-5 w-5" />
+            מיתוג החברה
+          </CardTitle>
+          <CardDescription>נהל את המיתוג והמראה של החברה שלך</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium">לוגו וזהות חזותית</h4>
+                <p className="text-sm text-gray-500">נהל את הלוגו, הצבעים והמראה של החברה</p>
+              </div>
+              <Button variant="outline" asChild>
+                <Link to="/contractor/branding">
+                  <Palette className="ml-2 h-4 w-4" />
+                  נהל מיתוג
+                </Link>
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 

@@ -1,12 +1,138 @@
 
-import DesktopSidebar from '@/components/contractor/sidebar/DesktopSidebar';
-import MobileSidebar from '@/components/contractor/sidebar/MobileSidebar';
+import { useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import BrandedHeader from '@/components/ui/BrandedHeader';
+import {
+  Home,
+  Building2,
+  Users,
+  MessageSquare,
+  Settings,
+  Megaphone,
+  LogOut,
+  Menu,
+  Palette
+} from 'lucide-react';
 
 const ContractorSidebarNew = () => {
+  const location = useLocation();
+  const { profile, signOut } = useAuth();
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const navigation = [
+    { name: 'דף הבית', href: '/contractor', icon: Home },
+    { name: 'פרויקטים', href: '/contractor/projects', icon: Building2 },
+    { name: 'דיירים', href: '/contractor/tenants', icon: Users },
+    { name: 'פניות שירות', href: '/contractor/service-requests', icon: MessageSquare },
+    { name: 'הודעות', href: '/contractor/announcements', icon: Megaphone },
+    { name: 'מיתוג החברה', href: '/contractor/branding', icon: Palette },
+    { name: 'הגדרות', href: '/contractor/settings', icon: Settings },
+  ];
+
+  const handleLogout = async () => {
+    await signOut();
+  };
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase();
+  };
+
+  const SidebarContent = () => (
+    <div className="flex h-full flex-col" dir="rtl">
+      {/* Header */}
+      <div className="flex h-16 items-center border-b border-gray-200 px-6">
+        <BrandedHeader />
+      </div>
+
+      {/* Navigation */}
+      <ScrollArea className="flex-1 px-3 py-4">
+        <nav className="space-y-2">
+          {navigation.map((item) => {
+            const isActive = location.pathname === item.href;
+            return (
+              <Link
+                key={item.name}
+                to={item.href}
+                onClick={() => setIsMobileOpen(false)}
+                className={cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                )}
+              >
+                <item.icon className="h-5 w-5" />
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+      </ScrollArea>
+
+      {/* User Profile */}
+      <div className="border-t border-gray-200 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Avatar className="h-8 w-8">
+              <AvatarFallback className="bg-blue-600 text-white text-sm">
+                {profile?.full_name ? getInitials(profile.full_name) : 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-gray-900">
+                {profile?.full_name || 'משתמש'}
+              </span>
+              <span className="text-xs text-gray-500">קבלן</span>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            className="h-8 w-8 p-0 text-gray-500 hover:text-red-600"
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <DesktopSidebar />
-      <MobileSidebar />
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-80 lg:flex-col">
+        <div className="flex grow flex-col gap-y-5 overflow-y-auto border-l border-gray-200 bg-gray-50 px-0">
+          <SidebarContent />
+        </div>
+      </div>
+
+      {/* Mobile Sidebar */}
+      <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+        <SheetTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="lg:hidden fixed top-4 right-4 z-40 bg-white shadow-md"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="right" className="w-80 p-0">
+          <SidebarContent />
+        </SheetContent>
+      </Sheet>
     </>
   );
 };
