@@ -4,9 +4,9 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import Auth from './pages/Auth';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { ContractorDashboard } from './components/dashboards/ContractorDashboard';
-import { TenantDashboard } from './components/dashboards/TenantDashboard';
-import { AdminDashboard } from './components/dashboards/AdminDashboard';
+import ContractorDashboard from './components/dashboards/ContractorDashboard';
+import TenantDashboard from './components/dashboards/TenantDashboard';
+import AdminDashboard from './components/dashboards/AdminDashboard';
 import ActivityLogPage from '@/components/activity/ActivityLogPage';
 
 function App() {
