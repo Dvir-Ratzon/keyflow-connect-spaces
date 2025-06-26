@@ -40,7 +40,11 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
         <TableCell className="text-right">
           <div className="flex flex-row-reverse items-center gap-2 justify-end min-h-[32px]">
             <span className="text-xl flex-shrink-0">{data.icon || ''}</span>
-            <span className="font-medium whitespace-nowrap">{data.metricName || ''}</span>
+            <span className="font-medium whitespace-nowrap">
+              {data.metricType === 'completed_requests_percentage'
+                ? 'אחוז טיפול וסגירת קריאות שירות'
+                : data.metricName || ''}
+            </span>
           </div>
         </TableCell>
       )}
