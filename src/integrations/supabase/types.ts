@@ -770,9 +770,49 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_active_projects_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_active_tenants_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_monthly_announcements_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_monthly_service_requests_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_service_requests_completion_percentage: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
       }
       is_admin: {
         Args: { user_id: string }

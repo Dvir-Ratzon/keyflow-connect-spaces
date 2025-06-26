@@ -8,7 +8,7 @@ import { useContractorStats } from '@/hooks/useContractorStats';
 import { useContractorActivity } from '@/hooks/useContractorActivity';
 import StatsCards from '@/components/contractor/dashboard/StatsCards';
 import RecentActivitySection from '@/components/contractor/dashboard/RecentActivitySection';
-import QuickActionsSection from '@/components/contractor/dashboard/QuickActionsSection';
+import StatisticsTable from '@/components/contractor/dashboard/StatisticsTable';
 import ContractorDashboardHeader from '@/components/contractor/dashboard/ContractorDashboardHeader';
 
 const ContractorHomePage = () => {
@@ -61,15 +61,15 @@ const ContractorHomePage = () => {
         highPriorityRequestsCount: 0
       }} />
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RecentActivitySection 
-          activities={recentActivity} 
-          isLoading={activityLoading}
-          onMarkAsRead={markActivityAsRead}
-        />
-        <QuickActionsSection />
-      </div>
+      {/* Statistics Table */}
+      <StatisticsTable contractorId={user?.id} />
+
+      {/* Recent Activity Section */}
+      <RecentActivitySection 
+        activities={recentActivity} 
+        isLoading={activityLoading}
+        onMarkAsRead={markActivityAsRead}
+      />
 
     </div>
   );
