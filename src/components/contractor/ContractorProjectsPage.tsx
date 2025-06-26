@@ -309,7 +309,11 @@ const ContractorProjectsPage = () => {
             setIsCodeDialogOpen(false);
             setActiveProject(null);
           }}
-          project={activeProject}
+          projectId={activeProject.id}
+          onCodeCreated={() => {
+            queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes"] });
+            toast.success('קוד פרויקט נוצר בהצלחה');
+          }}
         />
       )}
 
