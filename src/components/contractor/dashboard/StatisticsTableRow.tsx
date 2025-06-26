@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
@@ -39,9 +38,9 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
     <TableRow className="hover:bg-gray-50">
       {filters.visibleColumns.includes('metricName') && (
         <TableCell className="text-right">
-          <div className="flex items-center gap-3 justify-end">
-            <span className="font-medium">{data.metricName}</span>
-            <span className="text-xl">{data.icon}</span>
+          <div className="flex flex-row-reverse items-center gap-2 justify-end min-h-[32px]">
+            <span className="text-xl flex-shrink-0">{data.icon || ''}</span>
+            <span className="font-medium whitespace-nowrap">{data.metricName || ''}</span>
           </div>
         </TableCell>
       )}
