@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -24,6 +23,16 @@ const CreateProjectCodeDialog = ({ isOpen, onClose, projectId, onCodeCreated }: 
   const [isPublic, setIsPublic] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Generate a random project code
+  const generateCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -33,6 +42,7 @@ const CreateProjectCodeDialog = ({ isOpen, onClose, projectId, onCodeCreated }: 
         .from('project_codes')
         .insert({
           project_id: projectId,
+          code: generateCode(),
           description: description.trim() || null,
           max_tenants: maxTenants,
           expires_at: expiresAt || null,

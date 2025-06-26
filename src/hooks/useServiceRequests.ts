@@ -5,6 +5,7 @@ import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+type ServiceRequestInsert = Database['public']['Tables']['service_requests']['Insert'];
 
 export const useServiceRequests = (contractorId?: string) => {
   return useQuery({
@@ -103,13 +104,13 @@ export const useCreateServiceRequest = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (newRequest: Partial<ServiceRequest>) => {
+    mutationFn: async (newRequest: ServiceRequestInsert) => {
       console.log('Creating service request:', newRequest);
 
       try {
         const { data, error } = await supabase
           .from('service_requests')
-          .insert([newRequest])
+          .insert(newRequest)
           .select()
           .single();
 

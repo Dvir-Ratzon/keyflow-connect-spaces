@@ -94,6 +94,9 @@ export const useProfileFetcher = () => {
             company_description,
             company_phone,
             company_address,
+            preferred_language,
+            timezone,
+            last_login_at,
             created_at, 
             updated_at
           `)

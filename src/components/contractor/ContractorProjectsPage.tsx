@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Plus, Building2, QrCode, Trash2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { EnhancedCreateProjectDialog } from '@/components/dialogs/EnhancedCreateProjectDialog';
-import { CreateProjectCodeDialog } from '@/components/dialogs/CreateProjectCodeDialog';
+import CreateProjectCodeDialog from '@/components/dialogs/CreateProjectCodeDialog';
 import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
 import { ProjectCardSkeleton } from '@/components/ui/enhanced-skeleton';
 import { toast } from 'sonner';
