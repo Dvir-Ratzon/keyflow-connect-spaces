@@ -1,4 +1,3 @@
-
 import React, { memo, useState } from 'react';
 import {
   Dialog,
@@ -9,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import CategorySelector from '@/components/ui/CategorySelector';
 
 interface CreateRequestModalProps {
   isOpen: boolean;
@@ -26,7 +26,8 @@ const CreateRequestModal = memo(({
     description: '',
     priority: 'medium',
     email: '',
-    phone: ''
+    phone: '',
+    category_id: ''
   });
 
   const handleInputChange = (field: string, value: string) => {
@@ -89,6 +90,16 @@ const CreateRequestModal = memo(({
               className="text-right h-11 rounded-xl border-gray-300"
               dir="rtl"
               required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="category" className="text-right font-medium text-gray-900">קטגוריה</Label>
+            <CategorySelector
+              value={formData.category_id}
+              onValueChange={(value) => handleInputChange('category_id', value)}
+              placeholder="בחר קטגוריה"
+              className="h-11 rounded-xl border-gray-300"
             />
           </div>
 
@@ -157,6 +168,7 @@ const CreateRequestModal = memo(({
             <Button 
               type="submit"
               className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 h-12 rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
+              disabled={!formData.category_id}
             >
               <i className="fas fa-paper-plane ml-2"></i>
               צור בקשה

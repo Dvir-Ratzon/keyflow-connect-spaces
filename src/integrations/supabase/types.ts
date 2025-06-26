@@ -314,10 +314,43 @@ export type Database = {
           },
         ]
       }
+      service_categories: {
+        Row: {
+          color: string | null
+          created_at: string | null
+          icon: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          sort_order: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       service_requests: {
         Row: {
           assigned_to: string | null
-          category: string
+          category_id: string
           completed_at: string | null
           contractor_id: string
           created_at: string | null
@@ -335,7 +368,7 @@ export type Database = {
         }
         Insert: {
           assigned_to?: string | null
-          category: string
+          category_id: string
           completed_at?: string | null
           contractor_id: string
           created_at?: string | null
@@ -353,7 +386,7 @@ export type Database = {
         }
         Update: {
           assigned_to?: string | null
-          category?: string
+          category_id?: string
           completed_at?: string | null
           contractor_id?: string
           created_at?: string | null
@@ -375,6 +408,13 @@ export type Database = {
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
             referencedColumns: ["id"]
           },
           {

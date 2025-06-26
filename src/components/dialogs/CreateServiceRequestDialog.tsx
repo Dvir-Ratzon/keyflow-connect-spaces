@@ -1,15 +1,16 @@
+
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Upload, X } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
+import CategorySelector from '@/components/ui/CategorySelector';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 
@@ -34,19 +35,9 @@ const CreateServiceRequestDialog = ({
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category: '',
+    category_id: '',
     project_id: '',
   });
-
-  const categories = [
-    'אינסטלציה',
-    'חשמל',
-    'איטום',
-    'צבע',
-    'נקיון',
-    'מיזוג אוויר',
-    'אחר'
-  ];
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -100,7 +91,7 @@ const CreateServiceRequestDialog = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profile?.id || !formData.title || !formData.description || !formData.project_id) return;
+    if (!profile?.id || !formData.title || !formData.description || !formData.project_id || !formData.category_id) return;
 
     setLoading(true);
     try {
@@ -121,8 +112,8 @@ const CreateServiceRequestDialog = ({
         .insert({
           title: formData.title,
           description: formData.description,
-          category: formData.category,
-          priority: 'medium', // Default priority - only contractor can change this
+          category_id: formData.category_id,
+          priority: 'medium',
           project_id: formData.project_id,
           tenant_id: profile.id,
           contractor_id: project.contractor_id,
@@ -138,7 +129,7 @@ const CreateServiceRequestDialog = ({
       setFormData({
         title: '',
         description: '',
-        category: '',
+        category_id: '',
         project_id: '',
       });
       removeImage();
@@ -161,21 +152,21 @@ const CreateServiceRequestDialog = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="project">פרויקט</Label>
-            <Select
+            <select
+              id="project"
               value={formData.project_id}
-              onValueChange={(value) => setFormData({ ...formData, project_id: value })}
+              onChange={(e) => setFormData({ ...formData, project_id: e.target.value })}
+              className="w-full h-10 px-3 border border-gray-300 rounded-md text-right"
+              required
+              dir="rtl"
             >
-              <SelectTrigger>
-                <SelectValue placeholder="בחר פרויקט" />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
-                    {project.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <option value="">בחר פרויקט</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="space-y-2">
@@ -186,26 +177,17 @@ const CreateServiceRequestDialog = ({
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="תאר את הבעיה בקצרה..."
               required
+              dir="rtl"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="category">קטגוריה</Label>
-            <Select
-              value={formData.category}
-              onValueChange={(value) => setFormData({ ...formData, category: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="בחר קטגוריה" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CategorySelector
+              value={formData.category_id}
+              onValueChange={(value) => setFormData({ ...formData, category_id: value })}
+              placeholder="בחר קטגוריה"
+            />
           </div>
 
           <div className="space-y-2">
@@ -217,6 +199,7 @@ const CreateServiceRequestDialog = ({
               placeholder="תאר את הבעיה בפירוט..."
               className="min-h-[100px]"
               required
+              dir="rtl"
             />
           </div>
 
@@ -265,7 +248,7 @@ const CreateServiceRequestDialog = ({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               ביטול
             </Button>
-            <Button type="submit" disabled={loading || uploadingImage}>
+            <Button type="submit" disabled={loading || uploadingImage || !formData.category_id}>
               {loading ? 'שולח...' : uploadingImage ? 'מעלה תמונה...' : 'שלח קריאה'}
             </Button>
           </div>

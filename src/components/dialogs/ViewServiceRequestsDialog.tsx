@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Calendar } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
-import { getStatusInfo, getCategoryName, getPriorityName, getPriorityColor, formatDateTime } from "@/lib/serviceRequestUtils";
+import { getStatusInfo, getPriorityName, getPriorityColor, formatDateTime } from "@/lib/serviceRequestUtils";
 
 interface ViewServiceRequestsDialogProps {
   isOpen: boolean;
@@ -32,6 +32,12 @@ export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewSe
           *,
           projects:project_id(
             name
+          ),
+          service_categories!category_id (
+            id,
+            name,
+            icon,
+            color
           )
         `)
         .eq("tenant_id", profile.id)
@@ -83,6 +89,7 @@ export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewSe
                 <div className="space-y-4">
                   {filteredRequests.map((request) => {
                     const statusInfo = getStatusInfo(request.status);
+                    const category = request.service_categories;
 
                     return (
                       <div key={request.id} className="bg-card p-4 rounded-lg border">
@@ -91,15 +98,21 @@ export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewSe
                             <Badge className={getPriorityColor(request.priority)}>
                               {getPriorityName(request.priority)}
                             </Badge>
-                            <Badge variant="outline">
-                              {getCategoryName(request.category)}
-                            </Badge>
+                            {category && (
+                              <Badge 
+                                variant="outline"
+                                style={{ borderColor: category.color, color: category.color }}
+                              >
+                                {category.icon} {category.name}
+                              </Badge>
+                            )}
                           </div>
                           <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
                         </div>
 
                         <div className="mt-3">
-                          <div className="flex items-center gap-2 text-sm">
+                          <h3 className="font-medium text-lg">{request.title}</h3>
+                          <div className="flex items-center gap-2 text-sm mt-1">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
                             <span>
                               <span className="font-medium">תאריך פנייה:</span> {formatDateTime(request.created_at)}
