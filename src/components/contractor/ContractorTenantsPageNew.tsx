@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
@@ -210,25 +209,27 @@ const ContractorTenantsPageNew: React.FC = () => {
 
   if (error) {
     return (
-      <div className="space-y-6" dir="rtl">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
-          <p className="text-gray-600 mt-2">רשימת הדיירים בכל הפרויקטים שלך</p>
-        </div>
-        <Card className="text-center py-12">
-          <div className="p-6">
-            <p className="text-red-600">שגיאה בטעינת נתוני הדיירים</p>
-            <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
+      <div className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6" dir="rtl">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
+            <p className="text-gray-600 mt-2">רשימת הדיירים בכל הפרויקטים שלך</p>
           </div>
-        </Card>
+          <Card className="text-center py-12">
+            <div className="p-6">
+              <p className="text-red-600">שגיאה בטעינת נתוני הדיירים</p>
+              <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
+            </div>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 sm:p-6" dir="rtl">
+    <div className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6" dir="rtl">
       <div className="max-w-7xl mx-auto space-y-6">
-        <Card className="p-4 sm:p-6 bg-background border border-border shadow-lg rounded-2xl">
+        <div className="p-4 sm:p-6">
           <div className="mb-6">
             <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-right flex items-center gap-2 sm:gap-3">
               <Users className="w-6 h-6 sm:w-7 sm:h-7 text-blue-600" />
@@ -241,7 +242,7 @@ const ContractorTenantsPageNew: React.FC = () => {
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
               <Input
                 placeholder="חפש דייר..."
-                className="w-full h-10 sm:h-11 pr-10 text-right border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl text-sm"
+                className="w-full h-10 sm:h-11 pr-10 text-right border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl text-sm bg-white"
                 value={tenantSearchTerm}
                 onChange={(e) => setTenantSearchTerm(e.target.value)}
                 dir="rtl"
@@ -251,13 +252,13 @@ const ContractorTenantsPageNew: React.FC = () => {
             {/* Filters and Sort for larger screens */}
             <div className="hidden md:flex gap-4">
               <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
-                <SelectTrigger className="w-full md:w-48 h-10 sm:h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm">
+                <SelectTrigger className="w-full md:w-48 h-10 sm:h-11 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm bg-white">
                   <Building className="w-4 h-4 ml-2 text-blue-600" />
                   <SelectValue className="font-medium text-right">
                     {tenantFilterProject === 'all' ? 'כל הפרויקטים' : projects.find(p => p.id === tenantFilterProject)?.name}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="text-right" dir="rtl">
+                <SelectContent className="text-right bg-white" dir="rtl">
                   <SelectItem value="all" className="text-right">כל הפרויקטים</SelectItem>
                   {projects.map((project) => (
                     <SelectItem key={project.id} value={project.id} className="text-right">
@@ -269,7 +270,7 @@ const ContractorTenantsPageNew: React.FC = () => {
 
               <Button
                 variant="outline"
-                className="w-full md:w-48 h-10 sm:h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2"
+                className="w-full md:w-48 h-10 sm:h-11 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2 bg-white"
                 onClick={() => setTenantSortOrder(tenantSortOrder === 'name' ? 'newest' : tenantSortOrder === 'newest' ? 'oldest' : 'name')}
               >
                 {tenantSortOrder === 'name' ? <User className="w-4 h-4" /> : tenantSortOrder === 'newest' ? <ArrowDownNarrowWide className="w-4 h-4" /> : <ArrowUpNarrowWide className="w-4 h-4" />}
@@ -282,13 +283,13 @@ const ContractorTenantsPageNew: React.FC = () => {
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
-                  className="md:hidden w-full h-10 sm:h-11 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2"
+                  className="md:hidden w-full h-10 sm:h-11 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2 bg-white"
                 >
                   <Filter className="w-4 h-4" />
                   סינון ומיון
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px] rounded-xl" dir="rtl">
+              <DialogContent className="sm:max-w-[425px] rounded-xl bg-white" dir="rtl">
                 <DialogHeader>
                   <DialogTitle className="text-right">סינון ומיון דיירים</DialogTitle>
                   <DialogDescription className="text-right">
@@ -299,12 +300,12 @@ const ContractorTenantsPageNew: React.FC = () => {
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="project" className="text-right col-span-1">פרויקט</Label>
                     <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
-                      <SelectTrigger className="col-span-3 h-10 border border-border text-foreground rounded-xl text-sm">
+                      <SelectTrigger className="col-span-3 h-10 border border-border text-foreground rounded-xl text-sm bg-white">
                         <SelectValue className="font-medium text-right">
                           {tenantFilterProject === 'all' ? 'כל הפרויקטים' : projects.find(p => p.id === tenantFilterProject)?.name}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent className="text-right" dir="rtl">
+                      <SelectContent className="text-right bg-white" dir="rtl">
                         <SelectItem value="all" className="text-right">כל הפרויקטים</SelectItem>
                         {projects.map((project) => (
                           <SelectItem key={project.id} value={project.id} className="text-right">
@@ -318,7 +319,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                     <Label htmlFor="sort" className="text-right col-span-1">מיון</Label>
                     <Button
                       variant="outline"
-                      className="col-span-3 h-10 border border-border text-foreground hover:bg-background hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2"
+                      className="col-span-3 h-10 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2 bg-white"
                       onClick={() => setTenantSortOrder(tenantSortOrder === 'name' ? 'newest' : tenantSortOrder === 'newest' ? 'oldest' : 'name')}
                     >
                       {tenantSortOrder === 'name' ? <User className="w-4 h-4" /> : tenantSortOrder === 'newest' ? <ArrowDownNarrowWide className="w-4 h-4" /> : <ArrowUpNarrowWide className="w-4 h-4" />}
@@ -432,7 +433,7 @@ const ContractorTenantsPageNew: React.FC = () => {
           <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
             {currentTenants.length > 0 ? (
               currentTenants.map((tenant) => (
-                <Card key={tenant.id} className="p-4 border border-border shadow-md rounded-xl flex flex-col gap-3">
+                <Card key={tenant.id} className="p-4 border border-border shadow-md rounded-xl flex flex-col gap-3 bg-white">
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-semibold text-foreground">{tenant.tenant?.full_name || 'שם לא זמין'}</h3>
                     <Badge className={`${getStatusColorTenant('active')} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
@@ -506,7 +507,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                 size="icon"
                 onClick={() => paginateTenants(tenantCurrentPage - 1)}
                 disabled={tenantCurrentPage === 1}
-                className="rounded-full w-9 h-9 sm:w-10 sm:h-10 border-border hover:bg-blue-50 hover:border-blue-300"
+                className="rounded-full w-9 h-9 sm:w-10 sm:h-10 border-border hover:bg-blue-50 hover:border-blue-300 bg-white"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </Button>
@@ -516,7 +517,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                   variant={tenantCurrentPage === i + 1 ? 'default' : 'outline'}
                   size="icon"
                   onClick={() => paginateTenants(i + 1)}
-                  className={`rounded-full w-9 h-9 sm:w-10 sm:h-10 text-sm sm:text-lg font-semibold ${tenantCurrentPage === i + 1 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white' : 'border-border text-foreground hover:bg-blue-50 hover:border-blue-300'}`}
+                  className={`rounded-full w-9 h-9 sm:w-10 sm:h-10 text-sm sm:text-lg font-semibold ${tenantCurrentPage === i + 1 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white' : 'border-border text-foreground hover:bg-blue-50 hover:border-blue-300 bg-white'}`}
                 >
                   {i + 1}
                 </Button>
@@ -526,13 +527,13 @@ const ContractorTenantsPageNew: React.FC = () => {
                 size="icon"
                 onClick={() => paginateTenants(tenantCurrentPage + 1)}
                 disabled={tenantCurrentPage === totalTenantPages}
-                className="rounded-full w-9 h-9 sm:w-10 sm:h-10 border-border hover:bg-blue-50 hover:border-blue-300"
+                className="rounded-full w-9 h-9 sm:w-10 sm:h-10 border-border hover:bg-blue-50 hover:border-blue-300 bg-white"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </Button>
             </div>
           )}
-        </Card>
+        </div>
       </div>
     </div>
   );
