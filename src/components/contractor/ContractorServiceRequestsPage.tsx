@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -87,17 +86,20 @@ const getPriorityConfig = (priority: string) => {
     'גבוה': { 
       color: 'bg-orange-50 text-orange-800 border-orange-300 shadow-md',
       iconColor: 'text-orange-600',
-      bgGradient: 'bg-gradient-to-r from-orange-50 to-amber-50'
+      bgGradient: 'bg-gradient-to-r from-orange-50 to-amber-50',
+      pulse: ''
     },
     'בינוני': { 
       color: 'bg-yellow-50 text-yellow-800 border-yellow-300 shadow-sm',
       iconColor: 'text-yellow-600',
-      bgGradient: 'bg-gradient-to-r from-yellow-50 to-amber-50'
+      bgGradient: 'bg-gradient-to-r from-yellow-50 to-amber-50',
+      pulse: ''
     },
     'נמוך': { 
       color: 'bg-gray-50 text-gray-700 border-gray-200 shadow-sm',
       iconColor: 'text-gray-500',
-      bgGradient: 'bg-gradient-to-r from-gray-50 to-slate-50'
+      bgGradient: 'bg-gradient-to-r from-gray-50 to-slate-50',
+      pulse: ''
     }
   };
   return configs[priority as keyof typeof configs] || configs['בינוני'];
@@ -396,7 +398,7 @@ const ContractorServiceRequestsPage = () => {
                         <div className="w-14 h-14 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
                           <span className="text-white font-bold text-lg">#{displayIndex}</span>
                         </div>
-                        <div className={`px-4 py-2 rounded-xl font-bold text-sm border-2 ${priorityConfig.color} ${priorityConfig.pulse || ''}`}>
+                        <div className={`px-4 py-2 rounded-xl font-bold text-sm border-2 ${priorityConfig.color} ${priorityConfig.pulse}`}>
                           <AlertCircle className={`w-4 h-4 inline-block ml-2 ${priorityConfig.iconColor}`} />
                           {hebrewPriority}
                         </div>
