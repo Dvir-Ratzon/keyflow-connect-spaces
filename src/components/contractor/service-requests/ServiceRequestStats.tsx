@@ -1,74 +1,56 @@
 
-import React, { memo } from 'react';
-import { Card } from '@/components/ui/card';
-import { FileText, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import React from 'react';
 
 interface ServiceRequestStatsProps {
-  total: number;
-  pending: number;
-  in_progress: number;
-  completed: number;
+  contractorName: string;
+  stats: {
+    total: number;
+    pending: number;
+    inProgress: number;
+    urgent: number;
+  };
 }
 
-const ServiceRequestStats = memo(({
-  total,
-  pending,
-  in_progress,
-  completed
-}: ServiceRequestStatsProps) => {
+const ServiceRequestStats: React.FC<ServiceRequestStatsProps> = ({
+  contractorName,
+  stats
+}) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-      <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-        <div className="flex items-center justify-between">
-          <div className="text-right">
-            <p className="text-sm text-muted-foreground mb-2 font-medium">סה״כ בקשות</p>
-            <p className="text-3xl font-bold text-foreground">{total}</p>
+    <div className="mb-8">
+      <div className="bg-white rounded-2xl shadow-xl p-8 border-2 border-blue-100">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-3 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              ניהול בקשות שירות
+            </h1>
+            <p className="text-gray-600 text-lg">
+              שלום <span className="font-semibold text-blue-600">{contractorName}</span>, כאן תוכל לנהל את כל בקשות השירות מהדיירים
+            </p>
           </div>
-          <div className="w-14 h-14 bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center shadow-md">
-            <FileText className="w-7 h-7 text-blue-600" />
-          </div>
-        </div>
-      </Card>
-
-      <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-        <div className="flex items-center justify-between">
-          <div className="text-right">
-            <p className="text-sm text-muted-foreground mb-2 font-medium">בקשות ממתינות</p>
-            <p className="text-3xl font-bold text-foreground">{pending}</p>
-          </div>
-          <div className="w-14 h-14 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-2xl flex items-center justify-center shadow-md">
-            <Clock className="w-7 h-7 text-yellow-600" />
-          </div>
-        </div>
-      </Card>
-
-      <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-        <div className="flex items-center justify-between">
-          <div className="text-right">
-            <p className="text-sm text-muted-foreground mb-2 font-medium">בטיפול</p>
-            <p className="text-3xl font-bold text-foreground">{in_progress}</p>
-          </div>
-          <div className="w-14 h-14 bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center shadow-md">
-            <AlertTriangle className="w-7 h-7 text-blue-600" />
+          <div className="flex items-center gap-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-4 rounded-xl text-center shadow-lg">
+                <div className="text-2xl font-bold">{stats.total}</div>
+                <div className="text-sm">סה״כ בקשות</div>
+              </div>
+              <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-4 rounded-xl text-center shadow-lg">
+                <div className="text-2xl font-bold">{stats.pending}</div>
+                <div className="text-sm">ממתינות</div>
+              </div>
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-6 py-4 rounded-xl text-center shadow-lg">
+                <div className="text-2xl font-bold">{stats.inProgress}</div>
+                <div className="text-sm">בטיפול</div>
+              </div>
+              <div className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-4 rounded-xl text-center shadow-lg animate-pulse">
+                <div className="text-2xl font-bold">{stats.urgent}</div>
+                <div className="text-sm">דחופות</div>
+              </div>
+            </div>
           </div>
         </div>
-      </Card>
-
-      <Card className="p-6 bg-background border border-border shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 rounded-2xl">
-        <div className="flex items-center justify-between">
-          <div className="text-right">
-            <p className="text-sm text-muted-foreground mb-2 font-medium">בקשות שהושלמו</p>
-            <p className="text-3xl font-bold text-foreground">{completed}</p>
-          </div>
-          <div className="w-14 h-14 bg-gradient-to-r from-green-50 to-green-100 rounded-2xl flex items-center justify-center shadow-md">
-            <CheckCircle2 className="w-7 h-7 text-green-600" />
-          </div>
-        </div>
-      </Card>
+      </div>
     </div>
   );
-});
-
-ServiceRequestStats.displayName = 'ServiceRequestStats';
+};
 
 export default ServiceRequestStats;
