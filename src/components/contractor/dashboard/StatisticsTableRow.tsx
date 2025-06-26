@@ -50,9 +50,6 @@ const StatisticsTableRow: React.FC<StatisticsTableRowProps> = ({ data, filters }
           <div className="font-semibold text-lg" style={{ color: data.color }}>
             {formatValue(data.currentValue, data.metricType)}
           </div>
-          {data.metricType === 'completed_requests_percentage' && (
-            <Progress value={data.currentValue} className="mt-1 h-2" />
-          )}
         </TableCell>
       )}
       
