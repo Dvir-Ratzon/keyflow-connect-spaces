@@ -52,6 +52,14 @@ const ServiceRequestsModalManager = ({
   const unitNumber = getUnitNumber(selectedRequest.tenant_id, selectedRequest.project_id);
   const projectName = projects.find(p => p.id === selectedRequest.project_id)?.name || '';
 
+  // Ensure priority is one of the allowed values
+  const validatePriority = (priority: string): "low" | "medium" | "high" | "urgent" => {
+    if (priority === "low" || priority === "medium" || priority === "high" || priority === "urgent") {
+      return priority;
+    }
+    return "medium"; // default fallback
+  };
+
   // Create a properly formatted request object with defaults for missing values
   const formattedRequest = {
     id: selectedRequest.id,
@@ -60,7 +68,7 @@ const ServiceRequestsModalManager = ({
     title: selectedRequest.title,
     description: selectedRequest.description,
     status: selectedRequest.status,
-    priority: selectedRequest.priority || 'medium',
+    priority: validatePriority(selectedRequest.priority || 'medium'),
     created_at: selectedRequest.created_at || new Date().toISOString(),
     assigned_to: selectedRequest.assigned_to || '',
     category: selectedRequest.category || 'other',
