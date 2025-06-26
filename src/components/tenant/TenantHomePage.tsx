@@ -6,9 +6,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, CheckCircle, Clock, Plus, Home, FileText, Bell, formatDate } from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, Plus, Home, FileText, Bell } from 'lucide-react';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
-import { getStatusInfo, getPriorityColor, getPriorityName } from '@/lib/serviceRequestUtils';
+import { getStatusInfo, getPriorityColor, getPriorityName, formatDate } from '@/lib/serviceRequestUtils';
 import { Database } from '@/integrations/supabase/types';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
@@ -21,20 +21,14 @@ const TenantHomePage = () => {
   // Get tenant's projects
   const { data: projects = [], isLoading: projectsLoading } = useQuery({
     queryKey: ['tenant-projects', user?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<Project[]> => {
       if (!user?.id) return [];
 
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`
           *,
-          projects (
-            id,
-            name,
-            description,
-            address,
-            status
-          )
+          projects (*)
         `)
         .eq('tenant_id', user.id);
 

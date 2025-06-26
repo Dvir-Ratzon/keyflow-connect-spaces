@@ -23,7 +23,7 @@ const ContractorHomePage = () => {
   const { data: stats, isLoading: statsLoading } = useContractorStats(user?.id, selectedProjectId, projects);
 
   // Fetch recent activity
-  const { data: recentActivity = [] } = useContractorActivity(user?.id, selectedProjectId);
+  const { data: recentActivity = [] } = useContractorActivity(user?.id);
 
   const handleNewMessage = () => {
     navigate('/contractor/announcements');
