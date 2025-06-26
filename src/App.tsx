@@ -1,9 +1,9 @@
-
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './hooks/useAuth';
 import Auth from './pages/Auth';
+import ContractorLogin from './pages/ContractorLogin';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import ContractorDashboard from './components/dashboards/ContractorDashboard';
 import TenantDashboard from './components/dashboards/TenantDashboard';
@@ -30,6 +30,7 @@ function App() {
               <Route path="/auth" element={<Auth />} />
               <Route path="/login" element={<Auth />} />
               <Route path="/register" element={<Auth />} />
+              <Route path="/login-contractor" element={<ContractorLogin />} />
 
               <Route
                 path="/contractor/*"
