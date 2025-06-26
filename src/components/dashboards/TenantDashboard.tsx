@@ -5,6 +5,7 @@ import TenantServiceRequestsPage from '@/components/tenant/TenantServiceRequests
 import TenantAnnouncementsPage from '@/components/tenant/TenantAnnouncementsPage';
 import TenantProfilePage from '@/components/tenant/TenantProfilePage';
 import TenantSettingsPage from '@/components/tenant/TenantSettingsPage';
+import TenantDocumentsPage from '@/components/tenant/TenantDocumentsPage';
 import TenantSidebar from '@/components/ui/TenantSidebar';
 
 const TenantDashboard = () => {
@@ -19,6 +20,7 @@ const TenantDashboard = () => {
             <Route index element={<TenantHomePage />} />
             <Route path="service-requests" element={<TenantServiceRequestsPage />} />
             <Route path="announcements" element={<TenantAnnouncementsPage />} />
+            <Route path="documents" element={<TenantDocumentsPage />} />
             <Route path="profile" element={<TenantProfilePage />} />
             <Route path="settings" element={<TenantSettingsPage />} />
             {/* Catch-all route for 404 within tenant dashboard */}
