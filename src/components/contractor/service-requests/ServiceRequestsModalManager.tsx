@@ -60,6 +60,14 @@ const ServiceRequestsModalManager = ({
     return "medium"; // default fallback
   };
 
+  // Ensure status is one of the allowed values
+  const validateStatus = (status: string): "pending" | "in_progress" | "completed" | "cancelled" => {
+    if (status === "pending" || status === "in_progress" || status === "completed" || status === "cancelled") {
+      return status;
+    }
+    return "pending"; // default fallback
+  };
+
   // Create a properly formatted request object with defaults for missing values
   const formattedRequest = {
     id: selectedRequest.id,
@@ -67,7 +75,7 @@ const ServiceRequestsModalManager = ({
     project_id: selectedRequest.project_id,
     title: selectedRequest.title,
     description: selectedRequest.description,
-    status: selectedRequest.status,
+    status: validateStatus(selectedRequest.status || 'pending'),
     priority: validatePriority(selectedRequest.priority || 'medium'),
     created_at: selectedRequest.created_at || new Date().toISOString(),
     assigned_to: selectedRequest.assigned_to || '',
