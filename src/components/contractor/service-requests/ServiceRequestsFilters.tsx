@@ -63,7 +63,7 @@ const ServiceRequestsFilters = memo(({
           </div>
           <input 
             type="text" 
-            placeholder="חפש..." 
+            placeholder="חפש" 
             className="w-full h-12 pr-12 pl-4 text-right border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 text-gray-900 placeholder-gray-500 bg-gradient-to-l from-gray-50 to-white"
             dir="rtl"
             value={searchTerm}

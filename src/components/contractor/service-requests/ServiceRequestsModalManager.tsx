@@ -11,6 +11,12 @@ interface ServiceRequest {
   status: string;
   priority?: string;
   created_at?: string;
+  assigned_to?: string;
+  category?: string;
+  completed_at?: string;
+  contractor_id?: string;
+  image_url?: string;
+  updated_at?: string;
 }
 
 interface ServiceRequestsModalManagerProps {
