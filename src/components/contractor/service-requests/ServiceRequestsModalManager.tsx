@@ -9,14 +9,14 @@ interface ServiceRequest {
   title: string;
   description: string;
   status: string;
-  priority?: string;
-  created_at?: string;
-  assigned_to?: string;
-  category?: string;
-  completed_at?: string;
-  contractor_id?: string;
-  image_url?: string;
-  updated_at?: string;
+  priority: string;
+  created_at: string;
+  assigned_to: string;
+  category: string;
+  completed_at: string;
+  contractor_id: string;
+  image_url: string;
+  updated_at: string;
 }
 
 interface ServiceRequestsModalManagerProps {
@@ -52,11 +52,29 @@ const ServiceRequestsModalManager = ({
   const unitNumber = getUnitNumber(selectedRequest.tenant_id, selectedRequest.project_id);
   const projectName = projects.find(p => p.id === selectedRequest.project_id)?.name || '';
 
+  // Create a properly formatted request object with defaults for missing values
+  const formattedRequest = {
+    id: selectedRequest.id,
+    tenant_id: selectedRequest.tenant_id,
+    project_id: selectedRequest.project_id,
+    title: selectedRequest.title,
+    description: selectedRequest.description,
+    status: selectedRequest.status,
+    priority: selectedRequest.priority || 'medium',
+    created_at: selectedRequest.created_at || new Date().toISOString(),
+    assigned_to: selectedRequest.assigned_to || '',
+    category: selectedRequest.category || 'other',
+    completed_at: selectedRequest.completed_at || '',
+    contractor_id: selectedRequest.contractor_id || '',
+    image_url: selectedRequest.image_url || '',
+    updated_at: selectedRequest.updated_at || new Date().toISOString()
+  };
+
   return (
     <ServiceRequestDetailsModal
       isOpen={showDetailsModal}
       onClose={onClose}
-      request={selectedRequest}
+      request={formattedRequest}
       tenantName={tenantName}
       unitNumber={unitNumber}
       projectName={projectName}
