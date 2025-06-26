@@ -63,3 +63,13 @@ export const formatDateTime = (dateString: string) => {
     minute: "2-digit"
   }).format(date);
 };
+
+// Add the missing formatDate function
+export const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return new Intl.DateTimeFormat("he-IL", {
+    year: "numeric",
+    month: "2-digit", 
+    day: "2-digit"
+  }).format(date);
+};

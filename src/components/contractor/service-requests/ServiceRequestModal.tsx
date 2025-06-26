@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { FileText, User, Hash, MessageSquare, Tag, Clock, CalendarDays, Info, MapPin, Mail, Phone, X } from 'lucide-react';
-import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
+import { getStatusInfo, getPriorityInfo, formatDate } from '@/lib/statusUtils';
 import { Database } from '@/integrations/supabase/types';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
@@ -48,6 +48,11 @@ const ServiceRequestModal = memo(({
         {info.label}
       </span>
     );
+  };
+
+  const getCategoryName = (categoryId: string) => {
+    // For now, return a placeholder - this will be properly handled with service_categories data
+    return request.service_categories?.name || 'לא ידוע';
   };
 
   return (
@@ -133,7 +138,7 @@ const ServiceRequestModal = memo(({
                 <User className="w-4 h-4" />
                 קטגוריה
               </h3>
-              <p className="text-gray-900 text-base font-medium">{getCategoryName(request.category)}</p>
+              <p className="text-gray-900 text-base font-medium">{getCategoryName(request.category_id)}</p>
             </div>
           </div>
 

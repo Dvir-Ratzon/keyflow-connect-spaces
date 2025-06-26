@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   Dialog,
@@ -27,19 +26,6 @@ const priorityMapping: Record<string, string> = {
   'high': 'דחוף',
   'medium': 'בינוני', 
   'low': 'נמוך'
-};
-
-const categoryMapping: Record<string, string> = {
-  'electricity': 'חשמל',
-  'plumbing': 'אינסטלציה',
-  'hvac': 'מיזוג אוויר',
-  'gas': 'גז',
-  'dampness': 'לחות',
-  'windows': 'חלונות',
-  'doors': 'דלתות',
-  'cleaning': 'ניקיון',
-  'painting': 'צביעה',
-  'other': 'אחר'
 };
 
 interface ServiceRequestDetailsModalProps {
@@ -96,8 +82,9 @@ const ServiceRequestDetailsModal: React.FC<ServiceRequestDetailsModalProps> = ({
     });
   };
 
-  const getCategoryName = (category: string) => {
-    return categoryMapping[category] || category;
+  const getCategoryName = (categoryId: string) => {
+    // For now, return a placeholder - this will be properly handled with service_categories data
+    return request.service_categories?.name || 'לא ידוע';
   };
 
   const hebrewStatus = statusMapping[request.status || 'pending'] || request.status;
@@ -250,7 +237,7 @@ const ServiceRequestDetailsModal: React.FC<ServiceRequestDetailsModalProps> = ({
                 <Zap className="text-purple-600 w-6 h-6" />
               </div>
               <p className="text-purple-900 font-bold text-right text-lg">
-                {getCategoryName(request.category || 'other')}
+                {getCategoryName(request.category_id)}
               </p>
             </div>
             

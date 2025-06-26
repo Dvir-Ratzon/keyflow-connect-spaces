@@ -10,9 +10,16 @@ import { Search, Eye, Trash2 } from 'lucide-react';
 import { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { getStatusInfo, getPriorityInfo, getCategoryName, formatDate } from '@/lib/statusUtils';
+import { getStatusInfo, getPriorityInfo, formatDate } from '@/lib/statusUtils';
 
-type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
+type ServiceRequest = Database['public']['Tables']['service_requests']['Row'] & {
+  service_categories?: {
+    id: string;
+    name: string;
+    icon?: string;
+    color?: string;
+  };
+};
 type Project = Database['public']['Tables']['projects']['Row'];
 
 interface ServiceRequestsTableProps {
@@ -177,7 +184,9 @@ const ServiceRequestsTable = ({
                         </div>
                       </TableCell>
                       <TableCell className="w-32">
-                        <span className="text-sm">{getCategoryName(request.category)}</span>
+                        <span className="text-sm">
+                          {request.service_categories?.name || 'לא ידוע'}
+                        </span>
                       </TableCell>
                       <TableCell className="w-36">
                         {isContractor ? (

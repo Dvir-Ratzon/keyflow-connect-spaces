@@ -9,73 +9,118 @@ export interface ActivityItem {
   description: string;
   time: string;
   status?: string;
-  priority?: 'low' | 'medium' | 'high';
+  priority?: string;
 }
 
-export const useContractorActivity = (userId?: string, selectedProjectId: string = 'all') => {
+export const useContractorActivity = (contractorId?: string) => {
   return useQuery({
-    queryKey: ['contractor-recent-activity', userId, selectedProjectId],
+    queryKey: ['contractor-activity', contractorId],
     queryFn: async (): Promise<ActivityItem[]> => {
-      if (!userId) {
-        console.log('No userId provided for activity');
-        return [];
-      }
-
-      console.log('Fetching contractor activity for:', userId, 'project:', selectedProjectId);
+      if (!contractorId) return [];
 
       try {
-        // Get recent service requests
-        let requestsQuery = supabase
+        // Get recent service requests with category information
+        const { data: serviceRequests, error: serviceError } = await supabase
           .from('service_requests')
           .select(`
-            id,
-            title,
-            description,
-            status,
-            priority,
-            created_at,
-            category
+            *,
+            service_categories!category_id (
+              id,
+              name,
+              icon,
+              color
+            )
           `)
+          .eq('contractor_id', contractorId)
           .order('created_at', { ascending: false })
           .limit(10);
 
-        if (selectedProjectId !== 'all') {
-          requestsQuery = requestsQuery.eq('project_id', selectedProjectId);
-        } else {
-          requestsQuery = requestsQuery.eq('contractor_id', userId);
+        if (serviceError) {
+          console.error('Error fetching service requests:', serviceError);
+          throw serviceError;
         }
 
-        const { data: requests, error } = await requestsQuery;
+        // Get recent announcements
+        const { data: announcements, error: announcementError } = await supabase
+          .from('announcements')
+          .select('*')
+          .eq('contractor_id', contractorId)
+          .order('created_at', { ascending: false })
+          .limit(5);
 
-        if (error) {
-          console.error('Error fetching recent activity:', error);
-          throw error;
+        if (announcementError) {
+          console.error('Error fetching announcements:', announcementError);
+          throw announcementError;
         }
 
-        const activities = (requests || []).map(request => ({
-          id: request.id,
-          type: 'service_request' as const,
-          title: request.title,
-          description: `${request.category} - ${request.description.substring(0, 50)}...`,
-          time: request.created_at,
-          status: request.status,
-          priority: (request.priority === 'urgent' ? 'high' : request.priority) as 'low' | 'medium' | 'high'
-        }));
+        // Get recent tenant joins (from project_tenants for projects owned by this contractor)
+        const { data: recentTenants, error: tenantError } = await supabase
+          .from('project_tenants')
+          .select(`
+            *,
+            projects!inner(contractor_id),
+            profiles!tenant_id(full_name, email)
+          `)
+          .eq('projects.contractor_id', contractorId)
+          .order('joined_at', { ascending: false })
+          .limit(5);
 
-        console.log('Successfully fetched contractor activity:', activities.length);
-        return activities;
+        if (tenantError) {
+          console.error('Error fetching recent tenants:', tenantError);
+          throw tenantError;
+        }
+
+        // Combine all activities
+        const activities: ActivityItem[] = [];
+
+        // Add service requests
+        (serviceRequests || []).forEach(request => {
+          activities.push({
+            id: request.id,
+            type: 'service_request',
+            title: request.title,
+            description: `קטגוריה: ${request.service_categories?.name || 'לא ידוע'} - ${request.description}`,
+            time: request.created_at,
+            status: request.status,
+            priority: request.priority || 'medium'
+          });
+        });
+
+        // Add announcements
+        (announcements || []).forEach(announcement => {
+          activities.push({
+            id: announcement.id,
+            type: 'announcement',
+            title: announcement.title,
+            description: announcement.content,
+            time: announcement.created_at
+          });
+        });
+
+        // Add tenant joins
+        (recentTenants || []).forEach(tenant => {
+          const tenantName = tenant.profiles?.full_name || tenant.profiles?.email || 'דייר';
+          activities.push({
+            id: tenant.id,
+            type: 'tenant_joined',
+            title: 'דייר חדש הצטרף',
+            description: `${tenantName} הצטרף לפרויקט`,
+            time: tenant.joined_at
+          });
+        });
+
+        // Sort by time and return latest 10
+        return activities
+          .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
+          .slice(0, 10);
+
       } catch (error) {
-        console.error('Contractor activity fetch error:', error);
+        console.error('Error fetching contractor activity:', error);
         throw error;
       }
     },
-    enabled: !!userId,
-    staleTime: 1 * 60 * 1000, // 1 minute
-    gcTime: 5 * 60 * 1000, // 5 minutes
-    retry: (failureCount, error) => {
-      console.log('Retrying contractor activity fetch, attempt:', failureCount + 1);
-      return failureCount < 2;
-    },
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
+    enabled: !!contractorId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
   });
 };
