@@ -75,7 +75,16 @@ export const useContractorActivity = (contractorId?: string) => {
           activity_type: activity.activity_type as 'service_request' | 'document_upload' | 'announcement',
           title: activity.title,
           description: activity.description,
-          metadata: activity.metadata || {},
+          metadata: (activity.metadata && typeof activity.metadata === 'object' && !Array.isArray(activity.metadata)) 
+            ? activity.metadata as {
+                status?: string;
+                priority?: string;
+                category_id?: string;
+                file_size?: number;
+                file_type?: string;
+                content?: string;
+              }
+            : {},
           created_at: activity.created_at,
           related_entity_id: activity.related_entity_id,
           related_entity_type: activity.related_entity_type as 'service_request' | 'document' | 'announcement' | null,
