@@ -21,8 +21,8 @@ interface ServiceRequestFiltersProps {
   setPriorityFilter: (priority: string) => void;
   categoryFilter: string;
   setCategoryFilter: (category: string) => void;
-  sortOrder: string;
-  setSortOrder: (order: string) => void;
+  sortOrder: 'newest' | 'oldest' | 'priority' | 'tenant';
+  setSortOrder: (order: 'newest' | 'oldest' | 'priority' | 'tenant') => void;
   projects: Project[];
 }
 
@@ -114,7 +114,7 @@ const ServiceRequestFilters: React.FC<ServiceRequestFiltersProps> = ({
           </Select>
 
           {/* Sort */}
-          <Select value={sortOrder} onValueChange={setSortOrder}>
+          <Select value={sortOrder} onValueChange={(value: string) => setSortOrder(value as 'newest' | 'oldest' | 'priority' | 'tenant')}>
             <SelectTrigger className="text-right h-12 border-2 border-gray-200 focus:border-blue-500 shadow-sm">
               <SelectValue placeholder="מיון" />
             </SelectTrigger>
