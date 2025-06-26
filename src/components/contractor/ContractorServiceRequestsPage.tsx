@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -66,6 +65,7 @@ const ContractorServiceRequestsPage = () => {
     selectedProject
   );
 
+  // Calculate filtered requests
   const filteredRequests = useMemo(() => {
     return serviceRequests
       .filter(request => {
@@ -316,15 +316,15 @@ const ContractorServiceRequestsPage = () => {
               </Button>
             </div>
 
-            {/* Requests Table */}
+            {/* Requests Table - Reorganized with moved columns */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
               <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-200">
                 <div className="grid grid-cols-12 gap-3 p-4 text-right">
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">מס׳</div>
-                  <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
-                  <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">תאריך</div>
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">סטטוס</div>
+                  <div className="col-span-2 text-sm font-bold text-gray-900 text-right">דייר ודירה</div>
+                  <div className="col-span-3 text-sm font-bold text-gray-900 text-right">נושא הבקשה</div>
                   <div className="col-span-1 text-sm font-bold text-gray-900 text-center">עדיפות</div>
                   <div className="col-span-3 text-sm font-bold text-gray-900 text-center">פעולות</div>
                 </div>
@@ -347,28 +347,27 @@ const ContractorServiceRequestsPage = () => {
 
                     return (
                       <div key={request.id} className="grid grid-cols-12 gap-3 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300">
+                        {/* Row Number */}
                         <div className="col-span-1 flex items-center justify-center">
                           <span className="text-sm font-medium text-gray-500">{displayIndex}</span>
                         </div>
-                        <div className="col-span-2 flex items-center justify-end">
-                          <div className="text-right w-full">
-                            <p className="text-sm font-semibold text-gray-900 text-right">{tenantName}</p>
-                            <p className="text-xs text-gray-500 text-right">דירה {unitNumber}</p>
-                          </div>
-                        </div>
-                        <div className="col-span-3 flex items-center justify-end">
-                          <div className="text-right w-full">
-                            <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">{request.title || 'ללא נושא'}</p>
-                            <p className="text-xs text-gray-500 line-clamp-1 text-right">{request.description}</p>
-                          </div>
-                        </div>
+                        
+                        {/* Date - Moved to 2nd position */}
                         <div className="col-span-1 flex items-center justify-center">
-                          <p className="text-xs font-medium text-gray-900 text-center">
-                            {new Date(request.created_at || '').toLocaleDateString('he-IL')}
-                          </p>
+                          <div className="text-center">
+                            <p className="text-sm font-medium text-gray-900">
+                              {new Date(request.created_at || '').toLocaleDateString('he-IL')}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {new Date(request.created_at || '').toLocaleTimeString('he-IL', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })}
+                            </p>
+                          </div>
                         </div>
                         
-                        {/* Status Popover */}
+                        {/* Status - Moved to 3rd position */}
                         <div className="col-span-1 flex items-center justify-center">
                           <Popover>
                             <PopoverTrigger asChild>
@@ -398,8 +397,24 @@ const ContractorServiceRequestsPage = () => {
                             </PopoverContent>
                           </Popover>
                         </div>
+
+                        {/* Tenant Info */}
+                        <div className="col-span-2 flex items-center justify-end">
+                          <div className="text-right w-full">
+                            <p className="text-sm font-semibold text-gray-900 text-right">{tenantName}</p>
+                            <p className="text-xs text-gray-500 text-right">דירה {unitNumber}</p>
+                          </div>
+                        </div>
                         
-                        {/* Priority Popover */}
+                        {/* Request Details */}
+                        <div className="col-span-3 flex items-center justify-end">
+                          <div className="text-right w-full">
+                            <p className="text-sm font-semibold text-gray-900 line-clamp-1 text-right">{request.title || 'ללא נושא'}</p>
+                            <p className="text-xs text-gray-500 line-clamp-1 text-right">{request.description}</p>
+                          </div>
+                        </div>
+                        
+                        {/* Priority */}
                         <div className="col-span-1 flex items-center justify-center">
                           <Popover>
                             <PopoverTrigger asChild>
