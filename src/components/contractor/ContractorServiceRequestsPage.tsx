@@ -34,6 +34,12 @@ const ContractorServiceRequestsPage = () => {
     refetch 
   } = useOptimizedServiceRequests(user?.id, selectedProject);
 
+  // Add "all projects" option to the projects list for the dropdown
+  const projectsWithAll = useMemo(() => [
+    { id: 'all', name: 'כל הפרוייקטים' },
+    ...projects
+  ], [projects]);
+
   // Filter and sort requests
   const filteredAndSortedRequests = useMemo(() => {
     let filtered = serviceRequests.filter(request => {

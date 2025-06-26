@@ -89,8 +89,9 @@ const ServiceRequestsFilters = memo(({
           >
             <option value="all">🏷️ כל הסטטוסים</option>
             <option value="pending">⏳ ממתין</option>
-            <option value="in_progress">🔧 בטיפול</option>
+            <option value="in_progress">🔧 بטיפול</option>
             <option value="completed">✅ הושלם</option>
+            <option value="cancelled">❌ בוטל</option>
           </select>
           <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
             <i className="fas fa-flag text-gray-400"></i>
@@ -110,6 +111,7 @@ const ServiceRequestsFilters = memo(({
           >
             <option value="all">🎯 כל העדיפויות</option>
             <option value="urgent">🚨 דחוף</option>
+            <option value="high">🔴 גבוה</option>
             <option value="medium">⚖️ בינוני</option>
             <option value="low">⬇️ נמוך</option>
           </select>
@@ -178,7 +180,7 @@ const ServiceRequestsFilters = memo(({
             {statusFilter !== 'all' && (
               <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                 <i className="fas fa-flag"></i>
-                {statusFilter === 'pending' ? 'ממתין' : statusFilter === 'in_progress' ? 'בטיפול' : 'הושלם'}
+                {statusFilter === 'pending' ? 'ממתין' : statusFilter === 'in_progress' ? 'בטיפול' : statusFilter === 'completed' ? 'הושלם' : 'בוטל'}
                 <button onClick={() => setStatusFilter('all')} className="text-green-600 hover:text-green-800 mr-1">
                   <i className="fas fa-times text-xs"></i>
                 </button>
@@ -188,7 +190,7 @@ const ServiceRequestsFilters = memo(({
             {priorityFilter !== 'all' && (
               <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                 <i className="fas fa-exclamation-circle"></i>
-                {priorityFilter === 'urgent' ? 'דחוף' : priorityFilter === 'medium' ? 'בינוני' : 'נמוך'}
+                {priorityFilter === 'urgent' ? 'דחוף' : priorityFilter === 'high' ? 'גבוה' : priorityFilter === 'medium' ? 'בינוני' : 'נמוך'}
                 <button onClick={() => setPriorityFilter('all')} className="text-orange-600 hover:text-orange-800 mr-1">
                   <i className="fas fa-times text-xs"></i>
                 </button>
