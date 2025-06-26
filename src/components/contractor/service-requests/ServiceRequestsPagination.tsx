@@ -1,71 +1,81 @@
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface ServiceRequestsPaginationProps {
   currentPage: number;
   totalPages: number;
-  setCurrentPage: (page: number) => void;
+  onPageChange: (page: number) => void;
 }
 
-const ServiceRequestsPagination: React.FC<ServiceRequestsPaginationProps> = ({
+const ServiceRequestsPagination = memo(({
   currentPage,
   totalPages,
-  setCurrentPage
-}) => {
-  if (totalPages <= 1) {
-    return null;
-  }
+  onPageChange
+}: ServiceRequestsPaginationProps) => {
+  if (totalPages <= 1) return null;
+
+  const getVisiblePages = () => {
+    const pages = [];
+    const maxVisible = 5;
+    
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      const start = Math.max(1, currentPage - 2);
+      const end = Math.min(totalPages, start + maxVisible - 1);
+      
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+    }
+    
+    return pages;
+  };
 
   return (
-    <div className="flex justify-center items-center gap-3 mt-12 bg-white p-6 rounded-2xl shadow-xl border-2 border-gray-100">
+    <div className="flex justify-center items-center gap-2 mt-8">
       <Button
+        className="rounded-full w-10 h-10 border border-gray-300 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
+        onClick={() => onPageChange(currentPage + 1)}
+        disabled={currentPage >= totalPages}
         variant="outline"
-        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="h-12 px-6 border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all"
+        size="sm"
       >
-        הקודם
+        <i className="fas fa-chevron-right"></i>
       </Button>
-
-      {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-        let pageNum;
-        if (totalPages <= 5) {
-          pageNum = i + 1;
-        } else if (currentPage <= 3) {
-          pageNum = i + 1;
-        } else if (currentPage >= totalPages - 2) {
-          pageNum = totalPages - 4 + i;
-        } else {
-          pageNum = currentPage - 2 + i;
-        }
-
-        return (
-          <Button
-            key={pageNum}
-            onClick={() => setCurrentPage(pageNum)}
-            variant={currentPage === pageNum ? "default" : "outline"}
-            className={`w-12 h-12 border-2 transition-all ${
-              currentPage === pageNum 
-                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg' 
-                : 'border-gray-300 hover:border-blue-500 hover:bg-blue-50'
-            }`}
-          >
-            {pageNum}
-          </Button>
-        );
-      })}
-
+      
+      {getVisiblePages().map(page => (
+        <Button
+          key={page}
+          className={`rounded-full w-10 h-10 text-lg font-semibold ${
+            page === currentPage 
+              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white' 
+              : 'border border-gray-300 text-gray-900 hover:bg-blue-50 hover:border-blue-300'
+          }`}
+          onClick={() => onPageChange(page)}
+          variant={page === currentPage ? "default" : "outline"}
+          size="sm"
+        >
+          {page}
+        </Button>
+      ))}
+      
       <Button
+        className="rounded-full w-10 h-10 border border-gray-300 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage <= 1}
         variant="outline"
-        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="h-12 px-6 border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all"
+        size="sm"
       >
-        הבא
+        <i className="fas fa-chevron-left"></i>
       </Button>
     </div>
   );
-};
+});
+
+ServiceRequestsPagination.displayName = 'ServiceRequestsPagination';
 
 export default ServiceRequestsPagination;
