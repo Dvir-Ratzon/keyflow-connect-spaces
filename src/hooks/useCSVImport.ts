@@ -43,7 +43,12 @@ export const useCSVImport = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data || [];
+      
+      // Type cast the import_status to the expected union type
+      return (data || []).map(record => ({
+        ...record,
+        import_status: record.import_status as 'pending' | 'success' | 'error'
+      }));
     },
     enabled: !!profile?.id && profile.role === 'contractor',
   });

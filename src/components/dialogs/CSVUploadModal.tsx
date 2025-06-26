@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Upload, FileText, AlertCircle } from 'lucide-react';
 import { useCSVImport } from '@/hooks/useCSVImport';
 import { useContractorProjects } from '@/hooks/useContractorProjects';
+import { useAuth } from '@/hooks/useAuth';
 
 interface CSVUploadModalProps {
   isOpen: boolean;
@@ -21,7 +22,8 @@ const CSVUploadModal = ({ isOpen, onClose }: CSVUploadModalProps) => {
   const [error, setError] = useState('');
   
   const { parseCSV, setParsedData, uploadCSVData } = useCSVImport();
-  const { projects } = useContractorProjects();
+  const { profile } = useAuth();
+  const { data: projects = [] } = useContractorProjects(profile?.id);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
