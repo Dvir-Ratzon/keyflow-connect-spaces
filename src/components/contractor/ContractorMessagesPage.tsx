@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Search, Send, Users, Eye, Trash2, MessageCircle, Calendar, Building2 } from 'lucide-react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { formatDate } from '@/lib/serviceRequestUtils';
+import { useNavigate } from 'react-router-dom';
 
 interface Announcement {
   id: string;
@@ -30,6 +31,7 @@ interface Announcement {
 
 const ContractorMessagesPage: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProject, setSelectedProject] = useState<string>('all');
 
@@ -105,6 +107,13 @@ const ContractorMessagesPage: React.FC = () => {
     avgPerProject: announcements.length > 0 ? Math.round(announcements.length / Math.max(1, new Set(announcements.map(a => a.project_id)).size)) : 0
   };
 
+  const handleNewMessage = () => {
+    // For now, we'll show a placeholder - in a real app this would open a dialog
+    console.log('Opening new message dialog...');
+    // TODO: Implement CreateAnnouncementDialog
+    alert('פיצ\'ר יצירת הודעה חדשה יתווסף בקרוב');
+  };
+
   if (projectsLoading || announcementsLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
@@ -135,7 +144,10 @@ const ContractorMessagesPage: React.FC = () => {
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3">
-            <Button className="gap-2 bg-blue-600 hover:bg-blue-700 shadow-md transition-all duration-200 hover:shadow-lg">
+            <Button 
+              className="gap-2 bg-blue-600 hover:bg-blue-700 shadow-md transition-all duration-200 hover:shadow-lg"
+              onClick={handleNewMessage}
+            >
               <Plus className="h-4 w-4" />
               הודעה חדשה
             </Button>
@@ -143,45 +155,61 @@ const ContractorMessagesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {/* Stats Cards - Updated to match home page design */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-md hover:shadow-lg transition-shadow">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <MessageCircle className="w-6 h-6 text-white" />
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-blue-50 to-blue-100">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-blue-700 mb-1">סה״כ הודעות</p>
+                <p className="text-2xl font-bold text-blue-900">{stats.total}</p>
+              </div>
+              <div className="text-blue-700">
+                <MessageCircle className="h-8 w-8" />
+              </div>
             </div>
-            <div className="text-3xl font-bold text-blue-900 mb-1">{stats.total}</div>
-            <div className="text-blue-700 font-medium">סה״כ הודעות</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 shadow-md hover:shadow-lg transition-shadow">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Calendar className="w-6 h-6 text-white" />
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-green-50 to-green-100">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-green-700 mb-1">החודש</p>
+                <p className="text-2xl font-bold text-green-900">{stats.thisMonth}</p>
+              </div>
+              <div className="text-green-700">
+                <Calendar className="h-8 w-8" />
+              </div>
             </div>
-            <div className="text-3xl font-bold text-green-900 mb-1">{stats.thisMonth}</div>
-            <div className="text-green-700 font-medium">החודש</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200 shadow-md hover:shadow-lg transition-shadow">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Building2 className="w-6 h-6 text-white" />
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-purple-50 to-purple-100">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-purple-700 mb-1">פרויקטים פעילים</p>
+                <p className="text-2xl font-bold text-purple-900">{stats.projects}</p>
+              </div>
+              <div className="text-purple-700">
+                <Building2 className="h-8 w-8" />
+              </div>
             </div>
-            <div className="text-3xl font-bold text-purple-900 mb-1">{stats.projects}</div>
-            <div className="text-purple-700 font-medium">פרויקטים פעילים</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 shadow-md hover:shadow-lg transition-shadow">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-6 h-6 text-white" />
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-orange-50 to-orange-100">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-orange-700 mb-1">ממוצע לפרויקט</p>
+                <p className="text-2xl font-bold text-orange-900">{stats.avgPerProject}</p>
+              </div>
+              <div className="text-orange-700">
+                <Users className="h-8 w-8" />
+              </div>
             </div>
-            <div className="text-3xl font-bold text-orange-900 mb-1">{stats.avgPerProject}</div>
-            <div className="text-orange-700 font-medium">ממוצע לפרויקט</div>
           </CardContent>
         </Card>
       </div>
