@@ -1,0 +1,80 @@
+
+import React from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { Calendar, Building2, Users } from 'lucide-react';
+import { formatDate } from '@/lib/serviceRequestUtils';
+
+interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  project_id: string;
+  contractor_id: string;
+  created_at: string;
+  updated_at: string;
+  projects?: {
+    id: string;
+    name: string;
+  };
+}
+
+interface ViewAnnouncementDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  announcement: Announcement | null;
+}
+
+const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
+  open,
+  onOpenChange,
+  announcement
+}) => {
+  if (!announcement) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl" dir="rtl">
+        <DialogHeader>
+          <DialogTitle className="text-right flex items-center gap-2">
+            צפייה בהודעה
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 justify-end">
+            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+              <Building2 className="w-3 h-3 ml-1" />
+              {announcement.projects?.name}
+            </Badge>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900 text-right text-xl mb-2">
+              {announcement.title}
+            </h3>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4">
+            <p className="text-gray-700 text-right whitespace-pre-wrap leading-relaxed">
+              {announcement.content}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t">
+            <div className="flex items-center gap-1">
+              <Calendar className="h-4 w-4" />
+              {formatDate(announcement.created_at)}
+            </div>
+            <div className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
+              <span>נשלח לכל הדיירים</span>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default ViewAnnouncementDialog;

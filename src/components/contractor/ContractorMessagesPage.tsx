@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Send, Users, Eye, Trash2, MessageCircle, Calendar, Building2 } from 'lucide-react';
+import { Plus, Search, Users, Eye, Trash2, MessageCircle, Calendar, Building2 } from 'lucide-react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { useNavigate } from 'react-router-dom';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
+import ViewAnnouncementDialog from '@/components/dialogs/ViewAnnouncementDialog';
+import DeleteAnnouncementDialog from '@/components/dialogs/DeleteAnnouncementDialog';
+import { useToast } from '@/hooks/use-toast';
 
 interface Announcement {
   id: string;
@@ -32,9 +35,13 @@ interface Announcement {
 const ContractorMessagesPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProject, setSelectedProject] = useState<string>('all');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [viewAnnouncement, setViewAnnouncement] = useState<Announcement | null>(null);
+  const [deleteAnnouncement, setDeleteAnnouncement] = useState<Announcement | null>(null);
 
   // Fetch contractor's projects with all required properties
   const { data: projects = [], isLoading: projectsLoading } = useQuery({
@@ -86,6 +93,35 @@ const ContractorMessagesPage: React.FC = () => {
     enabled: !!user?.id,
   });
 
+  // Delete announcement mutation
+  const deleteAnnouncementMutation = useMutation({
+    mutationFn: async (announcementId: string) => {
+      const { error } = await supabase
+        .from('announcements')
+        .delete()
+        .eq('id', announcementId)
+        .eq('contractor_id', user?.id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({
+        title: "הצלחה",
+        description: "ההודעה נמחקה בהצלחה",
+      });
+      queryClient.invalidateQueries({ queryKey: ['contractor-announcements'] });
+      setDeleteAnnouncement(null);
+    },
+    onError: (error) => {
+      console.error('Error deleting announcement:', error);
+      toast({
+        title: "שגיאה",
+        description: "אירעה שגיאה במחיקת ההודעה",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Filter announcements
   const filteredAnnouncements = announcements.filter(announcement => {
     const matchesSearch = announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -116,6 +152,20 @@ const ContractorMessagesPage: React.FC = () => {
     refetchAnnouncements();
   };
 
+  const handleViewAnnouncement = (announcement: Announcement) => {
+    setViewAnnouncement(announcement);
+  };
+
+  const handleDeleteAnnouncement = (announcement: Announcement) => {
+    setDeleteAnnouncement(announcement);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deleteAnnouncement) {
+      deleteAnnouncementMutation.mutate(deleteAnnouncement.id);
+    }
+  };
+
   if (projectsLoading || announcementsLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
@@ -141,7 +191,7 @@ const ContractorMessagesPage: React.FC = () => {
               </h1>
               <p className="text-gray-600 mb-2">נהל הודעות ועדכונים לדיירים בפרויקטים שלך</p>
               <div className="flex items-center gap-2 text-gray-600">
-                <Send className="h-5 w-5 text-blue-500" />
+                <Plus className="h-5 w-5 text-blue-500" />
                 <span className="text-sm font-medium">שלח עדכונים לכל הדיירים או לפרויקט ספציפי</span>
               </div>
             </div>
@@ -291,15 +341,21 @@ const ContractorMessagesPage: React.FC = () => {
                         </Badge>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Button size="sm" variant="outline" className="gap-1">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="gap-1"
+                          onClick={() => handleViewAnnouncement(announcement)}
+                        >
                           <Eye className="h-3 w-3" />
                           צפייה
                         </Button>
-                        <Button size="sm" variant="outline" className="gap-1">
-                          <Send className="h-3 w-3" />
-                          שלח מחדש
-                        </Button>
-                        <Button size="sm" variant="outline" className="gap-1 text-red-600 hover:text-red-700">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="gap-1 text-red-600 hover:text-red-700"
+                          onClick={() => handleDeleteAnnouncement(announcement)}
+                        >
                           <Trash2 className="h-3 w-3" />
                           מחיקה
                         </Button>
@@ -333,6 +389,22 @@ const ContractorMessagesPage: React.FC = () => {
         onOpenChange={setShowCreateDialog}
         projects={projects}
         onAnnouncementCreated={handleAnnouncementCreated}
+      />
+
+      {/* View Announcement Dialog */}
+      <ViewAnnouncementDialog
+        open={!!viewAnnouncement}
+        onOpenChange={(open) => !open && setViewAnnouncement(null)}
+        announcement={viewAnnouncement}
+      />
+
+      {/* Delete Announcement Dialog */}
+      <DeleteAnnouncementDialog
+        open={!!deleteAnnouncement}
+        onOpenChange={(open) => !open && setDeleteAnnouncement(null)}
+        announcement={deleteAnnouncement}
+        onConfirm={handleConfirmDelete}
+        isDeleting={deleteAnnouncementMutation.isPending}
       />
     </>
   );
