@@ -5,7 +5,8 @@ import {
   Users, 
   Settings,
   Bell, 
-  Wrench
+  Wrench,
+  Palette
 } from 'lucide-react';
 
 export const navigationLinks = [
@@ -15,14 +16,14 @@ export const navigationLinks = [
     icon: <Home className="h-5 w-5" />,
   },
   {
-    label: "בקשות שירות",
+    label: "פניות שירות",
     href: "/contractor/service-requests",
     icon: <Wrench className="h-5 w-5" />,
   },
   {
-    label: "דיירים",
-    href: "/contractor/tenants",
-    icon: <Users className="h-5 w-5" />,
+    label: "הודעות",
+    href: "/contractor/announcements",
+    icon: <Bell className="h-5 w-5" />,
   },
   {
     label: "פרויקטים",
@@ -30,9 +31,14 @@ export const navigationLinks = [
     icon: <Building2 className="h-5 w-5" />,
   },
   {
-    label: "הודעות",
-    href: "/contractor/announcements",
-    icon: <Bell className="h-5 w-5" />,
+    label: "דיירים",
+    href: "/contractor/tenants",
+    icon: <Users className="h-5 w-5" />,
+  },
+  {
+    label: "מיתוג החברה",
+    href: "/contractor/branding",
+    icon: <Palette className="h-5 w-5" />,
   },
   {
     label: "הגדרות",

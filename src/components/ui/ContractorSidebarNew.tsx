@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -28,10 +27,10 @@ const ContractorSidebarNew = () => {
 
   const navigation = [
     { name: 'דף הבית', href: '/contractor', icon: Home },
-    { name: 'פרויקטים', href: '/contractor/projects', icon: Building2 },
-    { name: 'דיירים', href: '/contractor/tenants', icon: Users },
     { name: 'פניות שירות', href: '/contractor/service-requests', icon: MessageSquare },
     { name: 'הודעות', href: '/contractor/announcements', icon: Megaphone },
+    { name: 'פרויקטים', href: '/contractor/projects', icon: Building2 },
+    { name: 'דיירים', href: '/contractor/tenants', icon: Users },
     { name: 'מיתוג החברה', href: '/contractor/branding', icon: Palette },
     { name: 'הגדרות', href: '/contractor/settings', icon: Settings },
   ];
