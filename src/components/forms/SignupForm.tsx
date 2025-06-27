@@ -159,8 +159,8 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   };
 
   const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Allow both uppercase and lowercase letters, and numbers
-    const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    // Allow uppercase and lowercase letters, and numbers - convert to uppercase
+    const value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     if (value.length <= 6) {
       setProjectCode(value);
       if (codeError) {
