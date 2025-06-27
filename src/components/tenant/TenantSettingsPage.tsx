@@ -1,226 +1,154 @@
 
-import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { Link } from 'react-router-dom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, User, Bell, LogOut, Lock } from 'lucide-react';
-import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-
-interface ExtendedProfile {
-  id: string;
-  email: string;
-  full_name: string;
-  phone?: string;
-  role: 'admin' | 'contractor' | 'tenant';
-  unit_number?: string;
-  created_at: string;
-  updated_at: string;
-}
+import { Settings, Bell, Shield, Palette, Globe } from 'lucide-react';
 
 const TenantSettingsPage = () => {
-  const { profile, signOut } = useAuth();
-  const extendedProfile = profile as ExtendedProfile;
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    full_name: extendedProfile?.full_name || '',
-    email: extendedProfile?.email || '',
-    phone: extendedProfile?.phone || '',
-    unit_number: extendedProfile?.unit_number || '',
-  });
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!extendedProfile?.id) return;
-
-    setLoading(true);
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          full_name: formData.full_name,
-          phone: formData.phone,
-          unit_number: formData.unit_number,
-        })
-        .eq('id', extendedProfile.id);
-
-      if (error) throw error;
-
-      toast.success('הפרופיל עודכן בהצלחה');
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      toast.error('שגיאה בעדכון הפרופיל');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await signOut();
-      toast.success('התנתקת בהצלחה');
-    } catch (error) {
-      toast.error('שגיאה בהתנתקות');
-    }
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase();
-  };
-
   return (
-    <div className="space-y-6" dir="rtl">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">הגדרות</h1>
-        <p className="text-gray-600 mt-2">נהל את הפרופיל והעדפות החשבון שלך</p>
+    <div className="p-8" dir="rtl">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">הגדרות</h1>
+        <p className="text-gray-600">נהל את העדפות המערכת שלך</p>
       </div>
 
-      {/* Profile Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16">
-              <AvatarFallback className="bg-green-600 text-white text-lg">
-                {extendedProfile?.full_name ? getInitials(extendedProfile.full_name) : 'U'}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                פרופיל אישי
-              </CardTitle>
-              <CardDescription>עדכן את הפרטים האישיים שלך</CardDescription>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Notifications Settings */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-5 w-5" />
+              התראות
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="email-notifications">התראות אימייל</Label>
+                <p className="text-sm text-gray-600">קבל התראות על עדכוני פניות</p>
+              </div>
+              <Switch id="email-notifications" defaultChecked />
             </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleUpdateProfile} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="full_name">שם מלא</Label>
-                <Input
-                  id="full_name"
-                  value={formData.full_name}
-                  onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                  placeholder="הזן שם מלא"
-                />
+
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="push-notifications">התראות דחיפה</Label>
+                <p className="text-sm text-gray-600">הודעות מיידיות על הדפדפן</p>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">אימייל</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  disabled
-                  className="bg-gray-50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">טלפון</Label>
-                <Input
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  placeholder="הזן מספר טלפון"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="unit_number">מספר דירה</Label>
-                <Input
-                  id="unit_number"
-                  value={formData.unit_number}
-                  onChange={(e) => setFormData({ ...formData, unit_number: e.target.value })}
-                  placeholder="הזן מספר דירה"
-                />
-              </div>
+              <Switch id="push-notifications" defaultChecked />
             </div>
-            <Button type="submit" disabled={loading} className="w-full md:w-auto">
-              {loading ? 'שומר...' : 'שמור שינויים'}
+
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="announcement-notifications">התראות הודעות</Label>
+                <p className="text-sm text-gray-600">הודעות חדשות מהקבלן</p>
+              </div>
+              <Switch id="announcement-notifications" defaultChecked />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Privacy Settings */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5" />
+              פרטיות ואבטחה
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="profile-visibility">נראות פרופיל</Label>
+                <p className="text-sm text-gray-600">הצג פרטים לקבלנים</p>
+              </div>
+              <Switch id="profile-visibility" defaultChecked />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="contact-sharing">שיתוף פרטי קשר</Label>
+                <p className="text-sm text-gray-600">אפשר לקבלנים ליצור קשר</p>
+              </div>
+              <Switch id="contact-sharing" defaultChecked />
+            </div>
+
+            <Button variant="outline" className="w-full">
+              <Shield className="h-4 w-4 ml-2" />
+              שנה סיסמה
             </Button>
-          </form>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Notifications */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bell className="h-5 w-5" />
-            הגדרות התראות
-          </CardTitle>
-          <CardDescription>בחר איך תרצה לקבל התראות</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
+        {/* Appearance Settings */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Palette className="h-5 w-5" />
+              מראה
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-medium">התראות אימייל</h4>
-                <p className="text-sm text-gray-500">קבל התראות בדוא"ל על פעילות חשובה</p>
+                <Label htmlFor="dark-mode">מצב כהה</Label>
+                <p className="text-sm text-gray-600">שנה למצב כהה</p>
               </div>
-              <Button variant="outline" disabled>
-                בקרוב
-              </Button>
+              <Switch id="dark-mode" />
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium">התראות פוש</h4>
-                <p className="text-sm text-gray-500">קבל התראות בזמן אמת בדפדפן</p>
-              </div>
-              <Button variant="outline" disabled>
-                בקרוב
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* Account Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5" />
-            פעולות חשבון
-          </CardTitle>
-          <CardDescription>פעולות ניהול החשבון שלך</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-medium">שינוי סיסמה</h4>
-                <p className="text-sm text-gray-500">עדכן את סיסמת החשבון שלך</p>
+                <Label htmlFor="compact-view">תצוגה דחוסה</Label>
+                <p className="text-sm text-gray-600">הצג יותר מידע במסך</p>
               </div>
-              <Button variant="outline" asChild>
-                <Link to="/change-password">
-                  <Lock className="ml-2 h-4 w-4" />
-                  שנה סיסמה
-                </Link>
-              </Button>
+              <Switch id="compact-view" />
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium text-red-600">התנתקות</h4>
-                <p className="text-sm text-gray-500">התנתק מהחשבון שלך</p>
-              </div>
-              <Button variant="outline" onClick={handleLogout} className="text-red-600 hover:text-red-700">
-                <LogOut className="ml-2 h-4 w-4" />
-                התנתק
-              </Button>
+          </CardContent>
+        </Card>
+
+        {/* Language & Region Settings */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="h-5 w-5" />
+              שפה ואזור
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="language">שפה</Label>
+              <p className="text-sm text-gray-600 mb-2">בחר את שפת המערכת</p>
+              <select className="w-full p-2 border rounded-lg" defaultValue="he">
+                <option value="he">עברית</option>
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+              </select>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+
+            <div>
+              <Label htmlFor="timezone">אזור זמן</Label>
+              <p className="text-sm text-gray-600 mb-2">בחר את אזור הזמן שלך</p>
+              <select className="w-full p-2 border rounded-lg" defaultValue="Asia/Jerusalem">
+                <option value="Asia/Jerusalem">ירושלים (GMT+2/+3)</option>
+                <option value="Europe/London">לונדון (GMT+0/+1)</option>
+                <option value="America/New_York">ניו יורק (GMT-5/-4)</option>
+              </select>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Save Button */}
+      <div className="mt-8 text-center">
+        <Button size="lg">
+          <Settings className="h-4 w-4 ml-2" />
+          שמור הגדרות
+        </Button>
+      </div>
     </div>
   );
 };

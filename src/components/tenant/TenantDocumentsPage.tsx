@@ -1,103 +1,175 @@
 
 import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useTenantDocuments } from '@/hooks/useTenantDocuments';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { FileText, Upload, Download, Trash2, Calendar } from 'lucide-react';
+import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
-import { DocumentUploadModal } from '@/components/tenant/DocumentUploadModal';
-import { DocumentsList } from '@/components/tenant/DocumentsList';
-import {
-  FileText,
-  Upload,
-  Search,
-  Download,
-  Plus
-} from 'lucide-react';
+import { formatDateTime } from '@/lib/serviceRequestUtils';
+import DocumentUploadModal from './DocumentUploadModal';
 
-const TenantDocumentsPage: React.FC = () => {
+const TenantDocumentsPage = () => {
   const { profile } = useAuth();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  
-  const { documents, isLoading, error } = useTenantDocuments();
+  const queryClient = useQueryClient();
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
-  const filteredDocuments = documents.filter(doc => 
-    doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (doc.description && doc.description.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  // Get documents
+  const { data: documents = [], isLoading } = useQuery({
+    queryKey: ['tenant-documents', profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return [];
+
+      const { data, error } = await supabase
+        .from('tenant_documents')
+        .select('*')
+        .eq('tenant_id', profile.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!profile?.id,
+  });
+
+  // Delete document mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (documentId: string) => {
+      const { error } = await supabase
+        .from('tenant_documents')
+        .delete()
+        .eq('id', documentId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+      toast.success('המסמך נמחק בהצלחה');
+    },
+    onError: () => {
+      toast.error('שגיאה במחיקת המסמך');
+    },
+  });
+
+  const handleDownload = async (document: any) => {
+    try {
+      const { data, error } = await supabase.storage
+        .from('tenant-documents')
+        .download(document.file_path);
+
+      if (error) throw error;
+
+      const url = URL.createObjectURL(data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = document.file_name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      toast.error('שגיאה בהורדת המסמך');
+    }
+  };
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <Spinner />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6" dir="rtl">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">המסמכים שלי</h1>
-            <p className="text-gray-600 mt-2">נהל את המסמכים האישיים שלך</p>
-          </div>
-          <Card className="text-center py-12">
-            <div className="p-6">
-              <p className="text-red-600">שגיאה בטעינת המסמכים</p>
-              <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
-            </div>
-          </Card>
+      <div className="p-8">
+        <div className="flex justify-center items-center h-40">
+          <Spinner />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6" dir="rtl">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="p-4 sm:p-6">
-          <div className="mb-6">
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-right flex items-center gap-2 sm:gap-3">
-              <FileText className="w-6 h-6 sm:w-7 sm:h-7 text-blue-600" />
-              המסמכים שלי
-            </h2>
-            <p className="text-gray-600 mt-2">נהל את המסמכים האישיים שלך</p>
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-3 sm:gap-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-              <Input
-                placeholder="חפש מסמך..."
-                className="w-full h-10 sm:h-11 pr-10 text-right border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl text-sm bg-white"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                dir="rtl"
-              />
-            </div>
-
-            <Button
-              onClick={() => setIsUploadModalOpen(true)}
-              className="w-full md:w-auto h-10 sm:h-11 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              <Plus className="w-4 h-4" />
-              העלה מסמך חדש
-            </Button>
-          </div>
-
-          <DocumentsList 
-            documents={filteredDocuments}
-            showTenant={false}
-          />
+    <div className="p-8" dir="rtl">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-3xl font-bold">מסמכים</h1>
+          <Button onClick={() => setShowUploadModal(true)}>
+            <Upload className="h-4 w-4 ml-2" />
+            העלה מסמך
+          </Button>
         </div>
+        <p className="text-gray-600">נהל את המסמכים האישיים שלך</p>
+      </div>
+
+      {/* Documents List */}
+      <div className="space-y-4">
+        {documents.length === 0 ? (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <FileText className="h-16 w-16 mx-auto text-gray-400 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">אין מסמכים עדיין</h3>
+              <p className="text-gray-600 mb-6">העלה את המסמך הראשון שלך</p>
+              <Button onClick={() => setShowUploadModal(true)}>
+                <Upload className="h-4 w-4 ml-2" />
+                העלה מסמך
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {documents.map((document) => (
+              <Card key={document.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="text-right">
+                      <CardTitle className="text-lg truncate">{document.file_name}</CardTitle>
+                      <p className="text-sm text-gray-600 mt-1">{document.document_type}</p>
+                    </div>
+                    <FileText className="h-8 w-8 text-blue-500 flex-shrink-0" />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {document.description && (
+                    <p className="text-sm text-gray-700 mb-3">{document.description}</p>
+                  )}
+                  
+                  <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+                    <Calendar className="h-3 w-3" />
+                    <span>{formatDateTime(document.created_at)}</span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDownload(document)}
+                      className="flex-1"
+                    >
+                      <Download className="h-3 w-3 ml-1" />
+                      הורד
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => deleteMutation.mutate(document.id)}
+                      disabled={deleteMutation.isPending}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
 
       <DocumentUploadModal
-        isOpen={isUploadModalOpen}
-        onClose={() => setIsUploadModalOpen(false)}
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onUploadComplete={() => {
+          queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+          setShowUploadModal(false);
+        }}
       />
     </div>
   );

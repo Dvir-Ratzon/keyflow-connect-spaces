@@ -15,7 +15,7 @@ const TenantDashboard = () => {
       
       {/* Main content with proper RTL padding for desktop sidebar */}
       <div className="md:pr-64">
-        <main className="p-4 md:p-8">
+        <main className="min-h-screen">
           <Routes>
             <Route index element={<TenantHomePage />} />
             <Route path="service-requests" element={<TenantServiceRequestsPage />} />
@@ -25,7 +25,7 @@ const TenantDashboard = () => {
             <Route path="settings" element={<TenantSettingsPage />} />
             {/* Catch-all route for 404 within tenant dashboard */}
             <Route path="*" element={
-              <div className="text-center py-12" dir="rtl">
+              <div className="text-center py-12 p-8" dir="rtl">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">דף לא נמצא</h2>
                 <p className="text-gray-600 mb-6">הדף שאתה מחפש לא קיים</p>
                 <button 
