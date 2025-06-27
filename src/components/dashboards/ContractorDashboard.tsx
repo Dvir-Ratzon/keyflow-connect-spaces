@@ -1,3 +1,4 @@
+
 import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
@@ -7,7 +8,6 @@ import ContractorServiceRequestsPage from '@/components/contractor/ContractorSer
 import ContractorMessagesPage from '@/components/contractor/ContractorMessagesPage';
 import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPage';
 import ContractorBrandingSettings from '@/components/contractor/ContractorBrandingSettings';
-import ActivityLogPage from '@/components/activity/ActivityLogPage';
 
 const ContractorDashboard = () => {
   return (
@@ -25,7 +25,6 @@ const ContractorDashboard = () => {
             <Route path="announcements" element={<ContractorMessagesPage />} />
             <Route path="settings" element={<ContractorSettingsPage />} />
             <Route path="branding" element={<ContractorBrandingSettings />} />
-            <Route path="activity-log" element={<ActivityLogPage />} />
             {/* Catch-all route for 404 within contractor dashboard */}
             <Route path="*" element={
               <div className="text-center py-12" dir="rtl">
@@ -47,3 +46,4 @@ const ContractorDashboard = () => {
 };
 
 export default ContractorDashboard;
+

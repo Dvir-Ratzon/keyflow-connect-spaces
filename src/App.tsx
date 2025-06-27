@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -8,7 +9,6 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import ContractorDashboard from './components/dashboards/ContractorDashboard';
 import TenantDashboard from './components/dashboards/TenantDashboard';
 import AdminDashboard from './components/dashboards/AdminDashboard';
-import ActivityLogPage from '@/components/activity/ActivityLogPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -56,15 +56,6 @@ function App() {
                   </ProtectedRoute>
                 }
               />
-              
-              <Route
-                path="/activity-log"
-                element={
-                  <ProtectedRoute>
-                    <ActivityLogPage />
-                  </ProtectedRoute>
-                }
-              />
 
               <Route path="/" element={<Auth />} />
             </Routes>
@@ -76,3 +67,4 @@ function App() {
 }
 
 export default App;
+

@@ -1,8 +1,9 @@
 
+
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Clock, MessageSquare, User, FileText, Activity, ArrowRight } from 'lucide-react';
+import { AlertTriangle, Clock, MessageSquare, User, FileText, Activity } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { ActivityItem } from '@/hooks/useContractorActivity';
 import { ActivityItemComponent } from './ActivityItem';
@@ -117,22 +118,11 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
     <>
       <Card className="h-full shadow-sm border-0 hover:shadow-lg transition-all duration-300 bg-white group" dir="rtl">
         <CardHeader className="pb-4 border-b border-gray-100">
-          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center justify-between">
-            <div className="flex flex-row-reverse items-center gap-3">
-              <span>פעילות אחרונה</span>
-              <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-2 rounded-xl group-hover:from-blue-200 group-hover:to-blue-300 transition-all duration-200">
-                <Activity className="h-5 w-5 text-blue-600" />
-              </div>
+          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3">
+            <span>פעילות אחרונה</span>
+            <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-2 rounded-xl group-hover:from-blue-200 group-hover:to-blue-300 transition-all duration-200">
+              <Activity className="h-5 w-5 text-blue-600" />
             </div>
-            {recentActivities.length > 0 && (
-              <button 
-                onClick={() => navigate('/contractor/activity-log')}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1 transition-colors duration-200"
-              >
-                <ArrowRight className="h-4 w-4" />
-                <span>צפה בהכל</span>
-              </button>
-            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -170,3 +160,4 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
 };
 
 export default RecentActivitySection;
+
