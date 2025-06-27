@@ -27,21 +27,75 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [fullName, setFullName] = useState('');
   const [projectCode, setProjectCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [codeError, setCodeError] = useState('');
+
+  const validateProjectCode = (code: string) => {
+    const trimmedCode = code.trim();
+    if (!trimmedCode) {
+      setCodeError('קוד פרויקט הוא שדה חובה');
+      return false;
+    }
+    if (trimmedCode.length !== 6) {
+      setCodeError('קוד פרויקט חייב להכיל 6 תווים בדיוק');
+      return false;
+    }
+    if (!/^[A-Z0-9]+$/.test(trimmedCode)) {
+      setCodeError('קוד פרויקט יכול להכיל רק אותיות באנגלית ומספרים');
+      return false;
+    }
+    setCodeError('');
+    return true;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !password.trim() || !projectCode.trim()) {
-      toast.error('נא למלא את כל השדות');
+    
+    // Clear previous errors
+    setCodeError('');
+    
+    // Validation
+    if (!fullName.trim()) {
+      toast.error('נא למלא את השם המלא');
       return;
     }
+    
+    if (!email.trim()) {
+      toast.error('נא למלא את כתובת האימייל');
+      return;
+    }
+    
+    if (!password.trim()) {
+      toast.error('נא למלא את הסיסמה');
+      return;
+    }
+    
+    if (password.length < 6) {
+      toast.error('הסיסמה חייבת להכיל לפחות 6 תווים');
+      return;
+    }
+    
+    if (!validateProjectCode(projectCode)) {
+      return;
+    }
+
     await onSubmit({
       email,
       password,
       fullName,
       role: 'tenant', // Always tenant for this form
-      projectCode,
+      projectCode: projectCode.toUpperCase().trim(),
       unitNumber: undefined // Removed unit number field
     });
+  };
+
+  const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (value.length <= 6) {
+      setProjectCode(value);
+      if (codeError) {
+        setCodeError('');
+      }
+    }
   };
 
   return (
@@ -49,8 +103,9 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="fullName" className="text-right block text-sm font-medium text-gray-700">
-            שם מלא
-          </Label>          <Input
+            שם מלא *
+          </Label>
+          <Input
             id="fullName"
             type="text"
             value={fullName}
@@ -65,8 +120,9 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
         <div className="space-y-2">
           <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700">
-            כתובת אימייל
-          </Label>          <Input
+            כתובת אימייל *
+          </Label>
+          <Input
             id="email"
             type="email"
             value={email}
@@ -81,19 +137,20 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
         <div className="space-y-2">
           <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
-            סיסמה
+            סיסמה *
           </Label>
-          <div className="relative">            <Input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
-            placeholder="הקלד את הסיסמה שלך כאן..."
-            disabled={loading}
-            dir="rtl"
-          />
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
+              placeholder="הקלד את הסיסמה שלך כאן..."
+              disabled={loading}
+              dir="rtl"
+            />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
@@ -112,14 +169,19 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             id="projectCode"
             type="text"
             value={projectCode}
-            onChange={(e) => setProjectCode(e.target.value.toUpperCase())}
+            onChange={handleProjectCodeChange}
             required
-            className="text-center h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 font-mono tracking-widest"
+            className={`text-center h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 font-mono tracking-widest ${
+              codeError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''
+            }`}
             placeholder="ABC123"
             maxLength={6}
             disabled={loading}
             dir="ltr"
           />
+          {codeError && (
+            <p className="text-xs text-red-500 text-right mt-1">{codeError}</p>
+          )}
           <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
         </div>
       </div>
@@ -133,7 +195,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       <Button
         type="submit"
         className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
-        disabled={loading}
+        disabled={loading || !projectCode.trim() || !!codeError}
       >
         {loading ? 'נרשם...' : 'התחבר כדייר'}
       </Button>

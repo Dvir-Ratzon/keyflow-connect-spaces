@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useAuthActions } from './useAuthActions';
+import { supabase } from '@/integrations/supabase/client';
 
 export const useSignupHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,6 +24,37 @@ export const useSignupHandler = () => {
     try {
       if (data.role === 'tenant' && !data.projectCode?.trim()) {
         throw new Error('נדרש קוד פרויקט עבור דיירים');
+      }
+
+      // Validate project code before attempting signup
+      if (data.role === 'tenant' && data.projectCode) {
+        const codeToValidate = data.projectCode.toUpperCase().trim();
+        console.log('useSignupHandler - Validating project code:', codeToValidate);
+        
+        const { data: validationData, error: validationError } = await supabase
+          .from('project_codes')
+          .select('id, is_active, expires_at')
+          .eq('code', codeToValidate)
+          .eq('is_active', true)
+          .maybeSingle();
+
+        if (validationError) {
+          console.error('useSignupHandler - Validation error:', validationError);
+          throw new Error('שגיאה בבדיקת קוד הפרויקט');
+        }
+
+        if (!validationData) {
+          console.log('useSignupHandler - Project code not found or inactive');
+          throw new Error('קוד הפרויקט שגוי או לא פעיל');
+        }
+
+        // Check if code is expired
+        if (validationData.expires_at && new Date(validationData.expires_at) < new Date()) {
+          console.log('useSignupHandler - Project code expired');
+          throw new Error('קוד הפרויקט פג תוקף');
+        }
+
+        console.log('useSignupHandler - Project code validation successful');
       }
 
       const additionalData: any = {
