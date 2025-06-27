@@ -1,3 +1,4 @@
+
 import { Building2, Sparkles, BarChart3 } from 'lucide-react';
 
 interface WelcomeHeaderProps {
@@ -27,17 +28,17 @@ const WelcomeHeader = ({ contractorName, isLoading }: WelcomeHeaderProps) => {
               שלום, {contractorName || 'החברה שלך'}!
             </h1>
           </div>
-          <p className="text-gray-600 text-lg font-medium text-right">
+          <p className="text-gray-600 text-lg font-medium text-right mb-4">
             הנה מבט מהיר על הפרויקטים והפעילות שלך
           </p>
+          <div className="flex items-center gap-2 text-gray-600 justify-start">
+            <BarChart3 className="h-5 w-5 text-blue-500" />
+            <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
+          </div>
         </div>
         <div className="bg-gradient-to-br from-blue-100 to-purple-100 p-4 rounded-2xl ml-2">
           <Building2 className="h-10 w-10 text-blue-600" />
         </div>
-      </div>
-      <div className="flex items-center gap-2 text-gray-600 justify-start mt-2">
-        <BarChart3 className="h-5 w-5 text-blue-500" />
-        <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
       </div>
     </div>
   );
