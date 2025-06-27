@@ -127,37 +127,6 @@ const ServiceRequestsFilters = memo(({
             <i className="fas fa-exclamation-circle text-gray-400"></i>
           </div>
         </div>
-
-        {/* Category Filter */}
-        <div className="relative">
-          <select 
-            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-green-400 focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            dir="rtl"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-              backgroundPosition: 'left 0.75rem center',
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: '1.5em 1.5em'
-            }}
-          >
-            <option value="all">📋 כל הקטגוריות</option>
-            <option value="electricity">⚡ חשמל</option>
-            <option value="plumbing">🚰 אינסטלציה</option>
-            <option value="hvac">❄️ מיזוג אוויר</option>
-            <option value="gas">🔥 גז</option>
-            <option value="dampness">💧 רטיבות</option>
-            <option value="windows">🪟 חלונות</option>
-            <option value="doors">🚪 דלתות</option>
-            <option value="cleaning">🧽 ניקיון</option>
-            <option value="painting">🎨 צביעה</option>
-            <option value="other">📦 אחר</option>
-          </select>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-tags text-gray-400"></i>
-          </div>
-        </div>
         
         {/* Sort Button */}
         <button 
