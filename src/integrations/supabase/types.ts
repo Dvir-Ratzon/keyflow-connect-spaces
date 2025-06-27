@@ -9,60 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      activity_log: {
-        Row: {
-          action: string
-          created_at: string
-          details: Json | null
-          entity_id: string | null
-          entity_type: string | null
-          id: string
-          ip_address: unknown | null
-          project_id: string | null
-          user_agent: string | null
-          user_id: string
-        }
-        Insert: {
-          action: string
-          created_at?: string
-          details?: Json | null
-          entity_id?: string | null
-          entity_type?: string | null
-          id?: string
-          ip_address?: unknown | null
-          project_id?: string | null
-          user_agent?: string | null
-          user_id: string
-        }
-        Update: {
-          action?: string
-          created_at?: string
-          details?: Json | null
-          entity_id?: string | null
-          entity_type?: string | null
-          id?: string
-          ip_address?: unknown | null
-          project_id?: string | null
-          user_agent?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "activity_log_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "activity_log_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       announcements: {
         Row: {
           content: string
@@ -510,39 +456,6 @@ export type Database = {
           },
         ]
       }
-      service_categories: {
-        Row: {
-          color: string | null
-          created_at: string | null
-          icon: string | null
-          id: string
-          is_active: boolean | null
-          name: string
-          sort_order: number | null
-          updated_at: string | null
-        }
-        Insert: {
-          color?: string | null
-          created_at?: string | null
-          icon?: string | null
-          id?: string
-          is_active?: boolean | null
-          name: string
-          sort_order?: number | null
-          updated_at?: string | null
-        }
-        Update: {
-          color?: string | null
-          created_at?: string | null
-          icon?: string | null
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          sort_order?: number | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       service_request_responses: {
         Row: {
           created_at: string
@@ -593,7 +506,7 @@ export type Database = {
           actual_completion_date: string | null
           actual_cost: number | null
           assigned_to: string | null
-          category_id: string
+          category: string
           completed_at: string | null
           contractor_id: string
           cost_estimate: number | null
@@ -619,7 +532,7 @@ export type Database = {
           actual_completion_date?: string | null
           actual_cost?: number | null
           assigned_to?: string | null
-          category_id: string
+          category?: string
           completed_at?: string | null
           contractor_id: string
           cost_estimate?: number | null
@@ -645,7 +558,7 @@ export type Database = {
           actual_completion_date?: string | null
           actual_cost?: number | null
           assigned_to?: string | null
-          category_id?: string
+          category?: string
           completed_at?: string | null
           contractor_id?: string
           cost_estimate?: number | null
@@ -673,13 +586,6 @@ export type Database = {
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "service_requests_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "service_categories"
             referencedColumns: ["id"]
           },
           {

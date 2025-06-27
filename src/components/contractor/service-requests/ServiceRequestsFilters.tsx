@@ -86,12 +86,6 @@ const ServiceRequestsFilters = memo(({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             dir="rtl"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-              backgroundPosition: 'left 0.75rem center',
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: '1.5em 1.5em'
-            }}
           >
             <option value="all">🏷️ כל הסטטוסים</option>
             <option value="pending">⏳ ממתין</option>
@@ -102,6 +96,9 @@ const ServiceRequestsFilters = memo(({
           <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
             <i className="fas fa-flag text-gray-400"></i>
           </div>
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            <i className="fas fa-chevron-down text-gray-400 text-sm"></i>
+          </div>
         </div>
         
         {/* Priority Filter */}
@@ -111,20 +108,18 @@ const ServiceRequestsFilters = memo(({
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
             dir="rtl"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-              backgroundPosition: 'left 0.75rem center',
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: '1.5em 1.5em'
-            }}
           >
             <option value="all">🎯 כל העדיפויות</option>
-            <option value="low">⬇️ נמוך</option>
-            <option value="medium">⚖️ בינוני</option>
+            <option value="urgent">🚨 דחוף</option>
             <option value="high">🔴 גבוה</option>
+            <option value="medium">⚖️ בינוני</option>
+            <option value="low">⬇️ נמוך</option>
           </select>
           <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
             <i className="fas fa-exclamation-circle text-gray-400"></i>
+          </div>
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            <i className="fas fa-chevron-down text-gray-400 text-sm"></i>
           </div>
         </div>
         
@@ -167,7 +162,7 @@ const ServiceRequestsFilters = memo(({
             {priorityFilter !== 'all' && (
               <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                 <i className="fas fa-exclamation-circle"></i>
-                {priorityFilter === 'high' ? 'גבוה' : priorityFilter === 'medium' ? 'בינוני' : 'נמוך'}
+                {priorityFilter === 'urgent' ? 'דחוף' : priorityFilter === 'high' ? 'גבוה' : priorityFilter === 'medium' ? 'בינוני' : 'נמוך'}
                 <button onClick={() => setPriorityFilter('all')} className="text-orange-600 hover:text-orange-800 mr-1">
                   <i className="fas fa-times text-xs"></i>
                 </button>
