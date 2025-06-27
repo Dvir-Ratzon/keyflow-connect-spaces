@@ -1,3 +1,4 @@
+
 import React, { memo, useState } from 'react';
 import {
   Dialog,
@@ -8,7 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import CategorySelector from '@/components/ui/CategorySelector';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface CreateRequestModalProps {
   isOpen: boolean;
@@ -27,7 +28,7 @@ const CreateRequestModal = memo(({
     priority: 'medium',
     email: '',
     phone: '',
-    category_id: ''
+    category: 'other'
   });
 
   const handleInputChange = (field: string, value: string) => {
@@ -95,12 +96,27 @@ const CreateRequestModal = memo(({
 
           <div className="space-y-2">
             <Label htmlFor="category" className="text-right font-medium text-gray-900">קטגוריה</Label>
-            <CategorySelector
-              value={formData.category_id}
-              onValueChange={(value) => handleInputChange('category_id', value)}
-              placeholder="בחר קטגוריה"
-              className="h-11 rounded-xl border-gray-300"
-            />
+            <Select
+              value={formData.category}
+              onValueChange={(value) => handleInputChange('category', value)}
+              dir="rtl"
+            >
+              <SelectTrigger className="h-11 rounded-xl border-gray-300">
+                <SelectValue placeholder="בחר קטגוריה" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="electricity">חשמל</SelectItem>
+                <SelectItem value="plumbing">אינסטלציה</SelectItem>
+                <SelectItem value="hvac">מיזוג אוויר</SelectItem>
+                <SelectItem value="gas">גז</SelectItem>
+                <SelectItem value="dampness">רטיבות</SelectItem>
+                <SelectItem value="windows">חלונות</SelectItem>
+                <SelectItem value="doors">דלתות</SelectItem>
+                <SelectItem value="cleaning">ניקיון</SelectItem>
+                <SelectItem value="painting">צביעה</SelectItem>
+                <SelectItem value="other">אחר</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
@@ -117,23 +133,21 @@ const CreateRequestModal = memo(({
 
           <div className="space-y-2">
             <Label htmlFor="priority" className="text-right font-medium text-gray-900">עדיפות</Label>
-            <select
-              id="priority"
+            <Select
               value={formData.priority}
-              onChange={(e) => handleInputChange('priority', e.target.value)}
-              className="w-full h-11 border border-gray-300 text-gray-900 rounded-xl text-sm pr-4 pl-10 appearance-none bg-white"
+              onValueChange={(value) => handleInputChange('priority', value)}
               dir="rtl"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`,
-                backgroundPosition: 'left 0.5rem center',
-                backgroundRepeat: 'no-repeat',
-                backgroundSize: '1.5em 1.5em'
-              }}
             >
-              <option value="low">נמוך</option>
-              <option value="medium">בינוני</option>
-              <option value="urgent">דחוף</option>
-            </select>
+              <SelectTrigger className="h-11 rounded-xl border-gray-300">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="low">נמוך</SelectItem>
+                <SelectItem value="medium">בינוני</SelectItem>
+                <SelectItem value="high">גבוה</SelectItem>
+                <SelectItem value="urgent">דחוף</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -168,7 +182,6 @@ const CreateRequestModal = memo(({
             <Button 
               type="submit"
               className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 h-12 rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
-              disabled={!formData.category_id}
             >
               <i className="fas fa-paper-plane ml-2"></i>
               צור בקשה

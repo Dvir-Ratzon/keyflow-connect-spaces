@@ -5,7 +5,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { Calendar, User, MapPin } from 'lucide-react';
 import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
-import { useServiceCategories } from '@/hooks/useServiceCategories';
 import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
 
 interface ServiceRequest {
@@ -17,7 +16,7 @@ interface ServiceRequest {
   created_at: string;
   tenant_id: string;
   project_id: string;
-  category_id: string;
+  category: string;
   image_url?: string;
 }
 
@@ -38,14 +37,12 @@ const ServiceRequestModal = ({
   getTenantName,
   getUnitNumber,
 }: ServiceRequestModalProps) => {
-  const { data: categories = [] } = useServiceCategories();
   const updateRequest = useUpdateServiceRequest();
 
   if (!request) return null;
 
   const statusInfo = getStatusInfo(request.status);
   const project = projects.find(p => p.id === request.project_id);
-  const category = categories.find(c => c.id === request.category_id);
   const tenantName = getTenantName(request.tenant_id);
   const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 
@@ -64,6 +61,23 @@ const ServiceRequestModal = ({
       id: request.id,
       updates: { priority: newPriority as any }
     });
+  };
+
+  // Helper function to get category display name
+  const getCategoryDisplayName = (category: string) => {
+    const categoryMap: { [key: string]: string } = {
+      'electricity': 'חשמל',
+      'plumbing': 'אינסטלציה',
+      'hvac': 'מיזוג אוויר',
+      'gas': 'גז',
+      'dampness': 'רטיבות',
+      'windows': 'חלונות',
+      'doors': 'דלתות',
+      'cleaning': 'ניקיון',
+      'painting': 'צביעה',
+      'other': 'אחר'
+    };
+    return categoryMap[category] || category;
   };
 
   return (
@@ -110,14 +124,9 @@ const ServiceRequestModal = ({
             <Badge className={getPriorityColor(request.priority)}>
               {getPriorityName(request.priority)}
             </Badge>
-            {category && (
-              <Badge 
-                variant="outline"
-                style={{ borderColor: category.color, color: category.color }}
-              >
-                {category.icon} {category.name}
-              </Badge>
-            )}
+            <Badge variant="outline">
+              {getCategoryDisplayName(request.category)}
+            </Badge>
           </div>
 
           {request.image_url && (

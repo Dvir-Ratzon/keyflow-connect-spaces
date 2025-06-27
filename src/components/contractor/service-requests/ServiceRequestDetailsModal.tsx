@@ -1,45 +1,35 @@
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import React from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Calendar, MapPin, User, MessageSquare, DollarSign, Clock, FileText } from 'lucide-react';
-import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
-import { useServiceCategories } from '@/hooks/useServiceCategories';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
-import ServiceRequestResponses from '@/components/responses/ServiceRequestResponses';
-import { useState } from 'react';
-import { toast } from 'sonner';
 
 interface ServiceRequest {
   id: string;
-  title: string;
-  description: string;
-  status: string;
-  priority: string;
-  created_at: string;
   tenant_id: string;
   project_id: string;
-  category_id: string;
+  title: string;
+  description: string;
+  status: "pending" | "in_progress" | "completed" | "cancelled";
+  priority: "low" | "medium" | "high" | "urgent";
+  created_at: string;
+  category: string;
   image_url?: string;
   response_count?: number;
-  last_response_at?: string;
-  estimated_completion_date?: string;
-  actual_completion_date?: string;
-  cost_estimate?: number;
-  actual_cost?: number;
-  internal_notes?: string;
-  tenant_notes?: string;
+  last_response_at?: string | null;
 }
 
 interface ServiceRequestDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  request: ServiceRequest | null;
+  request: ServiceRequest;
   projects: Array<{ id: string; name: string; address: string }>;
   getTenantName: (tenantId: string) => string;
   getUnitNumber: (tenantId: string, projectId: string) => string;
@@ -51,222 +41,263 @@ const ServiceRequestDetailsModal = ({
   request,
   projects,
   getTenantName,
-  getUnitNumber,
+  getUnitNumber
 }: ServiceRequestDetailsModalProps) => {
-  const { data: categories = [] } = useServiceCategories();
   const updateRequest = useUpdateServiceRequest();
-  
-  const [estimatedDate, setEstimatedDate] = useState('');
-  const [actualDate, setActualDate] = useState('');
-  const [costEstimate, setCostEstimate] = useState('');
-  const [actualCost, setActualCost] = useState('');
-  const [internalNotes, setInternalNotes] = useState('');
-  const [tenantNotes, setTenantNotes] = useState('');
 
-  if (!request) return null;
-
-  const statusInfo = getStatusInfo(request.status);
-  const project = projects.find(p => p.id === request.project_id);
-  const category = categories.find(c => c.id === request.category_id);
-  const tenantName = getTenantName(request.tenant_id);
-  const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
-
-  const handleSaveEstimates = async () => {
-    try {
-      const updates: any = {};
-      
-      if (estimatedDate) updates.estimated_completion_date = estimatedDate;
-      if (actualDate) updates.actual_completion_date = actualDate;
-      if (costEstimate) updates.cost_estimate = parseFloat(costEstimate);
-      if (actualCost) updates.actual_cost = parseFloat(actualCost);
-      if (internalNotes) updates.internal_notes = internalNotes;
-      if (tenantNotes) updates.tenant_notes = tenantNotes;
-
-      if (Object.keys(updates).length > 0) {
-        await updateRequest.mutateAsync({
-          id: request.id,
-          updates
-        });
-        toast.success('הפרטים עודכנו בהצלחה');
-      }
-    } catch (error) {
-      toast.error('שגיאה בעדכון הפרטים');
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'completed':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800 border-red-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'ממתין';
+      case 'in_progress':
+        return 'בטיפול';
+      case 'completed':
+        return 'הושלם';
+      case 'cancelled':
+        return 'בוטל';
+      default:
+        return 'לא ידוע';
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'urgent':
+        return 'bg-red-100 text-red-800 border-red-200';
+      case 'high':
+        return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'medium':
+        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'low':
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getPriorityText = (priority: string) => {
+    switch (priority) {
+      case 'urgent':
+        return 'דחוף';
+      case 'high':
+        return 'גבוה';
+      case 'medium':
+        return 'בינוני';
+      case 'low':
+        return 'נמוך';
+      default:
+        return 'בינוני';
+    }
+  };
+
+  const getCategoryDisplayName = (category: string) => {
+    const categoryMap: { [key: string]: string } = {
+      'electricity': 'חשמל',
+      'plumbing': 'אינסטלציה',
+      'hvac': 'מיזוג אוויר',
+      'gas': 'גז',
+      'dampness': 'רטיבות',
+      'windows': 'חלונות',
+      'doors': 'דלתות',
+      'cleaning': 'ניקיון',
+      'painting': 'צביעה',
+      'other': 'אחר'
+    };
+    return categoryMap[category] || category;
+  };
+
+  const handleStatusChange = (newStatus: string) => {
+    updateRequest.mutate({
+      id: request.id,
+      updates: { 
+        status: newStatus as any,
+        completed_at: newStatus === 'completed' ? new Date().toISOString() : null
+      }
+    });
+  };
+
+  const handlePriorityChange = (newPriority: string) => {
+    updateRequest.mutate({
+      id: request.id,
+      updates: { priority: newPriority as any }
+    });
+  };
+
+  const project = projects.find(p => p.id === request.project_id);
+  const tenantName = getTenantName(request.tenant_id);
+  const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col" dir="rtl">
-        <DialogHeader>
-          <DialogTitle className="text-right text-xl">פרטי פנייה מפורטים</DialogTitle>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+        <DialogHeader className="text-right">
+          <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2 justify-end">
+            <span>פרטי בקשת שירות</span>
+            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+              <i className="fas fa-clipboard-list text-white text-sm"></i>
+            </div>
+          </DialogTitle>
         </DialogHeader>
-        
-        <div className="flex-1 overflow-y-auto space-y-6 p-1">
-          {/* Request Details Card */}
-          <Card>
-            <CardContent className="p-6 space-y-4">
-              <div className="flex items-start justify-between">
-                <div className="text-right flex-1">
-                  <h3 className="text-lg font-semibold mb-2">{request.title}</h3>
-                  <p className="text-gray-600 whitespace-pre-wrap">{request.description}</p>
-                </div>
-                <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
+
+        <div className="space-y-6 mt-6">
+          {/* Status and Priority Controls */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס</label>
+              <Select
+                value={request.status}
+                onValueChange={handleStatusChange}
+                disabled={updateRequest.isPending}
+                dir="rtl"
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">ממתין</SelectItem>
+                  <SelectItem value="in_progress">בטיפול</SelectItem>
+                  <SelectItem value="completed">הושלם</SelectItem>
+                  <SelectItem value="cancelled">בוטל</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות</label>
+              <Select
+                value={request.priority}
+                onValueChange={handlePriorityChange}
+                disabled={updateRequest.isPending}
+                dir="rtl"
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="urgent">דחוף</SelectItem>
+                  <SelectItem value="high">גבוה</SelectItem>
+                  <SelectItem value="medium">בינוני</SelectItem>
+                  <SelectItem value="low">נמוך</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Status and Priority Display */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס נוכחי</label>
+              <Badge className={`${getStatusColor(request.status)} border font-medium px-3 py-1 text-sm`}>
+                {getStatusText(request.status)}
+              </Badge>
+            </div>
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות נוכחית</label>
+              <Badge className={`${getPriorityColor(request.priority)} border font-medium px-3 py-1 text-sm`}>
+                {getPriorityText(request.priority)}
+              </Badge>
+            </div>
+          </div>
+
+          {/* Tenant and Project Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-gray-50 p-4 rounded-lg text-right">
+              <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 justify-end">
+                <span>פרטי דייר</span>
+                <i className="fas fa-user text-gray-600"></i>
+              </h3>
+              <p className="text-gray-800 font-medium">{tenantName}</p>
+              <p className="text-sm text-gray-600">דירה {unitNumber || 'לא צוין'}</p>
+            </div>
+            <div className="bg-gray-50 p-4 rounded-lg text-right">
+              <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 justify-end">
+                <span>פרויקט</span>
+                <i className="fas fa-building text-gray-600"></i>
+              </h3>
+              <p className="text-gray-800 font-medium">{project?.name || 'לא צוין'}</p>
+            </div>
+          </div>
+
+          {/* Request Details */}
+          <div className="space-y-4">
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">נושא הבקשה</label>
+              <div className="bg-white border border-gray-200 rounded-lg p-3">
+                <p className="text-gray-900 font-medium">{request.title}</p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
-                <div className="flex items-center gap-2 text-right">
-                  <User className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm">
-                    <span className="font-medium">דייר:</span> {tenantName}
-                    {unitNumber !== 'לא צוין' && ` (דירה ${unitNumber})`}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-right">
-                  <MapPin className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm">
-                    <span className="font-medium">פרויקט:</span> {project?.name || 'לא ידוע'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-right">
-                  <Calendar className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm">
-                    <span className="font-medium">נוצר:</span> {formatDateTime(request.created_at)}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-right">
-                  <MessageSquare className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm">
-                    <span className="font-medium">תגובות:</span> {request.response_count || 0}
-                  </span>
-                </div>
+            </div>
+            
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">קטגוריה</label>
+              <div className="bg-white border border-gray-200 rounded-lg p-3">
+                <p className="text-gray-900 font-medium">{getCategoryDisplayName(request.category)}</p>
               </div>
-
-              <div className="flex gap-2 flex-wrap pt-2">
-                <Badge className={getPriorityColor(request.priority)}>
-                  {getPriorityName(request.priority)}
-                </Badge>
-                {category && (
-                  <Badge 
-                    variant="outline"
-                    style={{ borderColor: category.color, color: category.color }}
-                  >
-                    {category.icon} {category.name}
-                  </Badge>
-                )}
+            </div>
+            
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">תיאור מפורט</label>
+              <div className="bg-white border border-gray-200 rounded-lg p-3">
+                <p className="text-gray-900 leading-relaxed">{request.description}</p>
               </div>
+            </div>
+          </div>
 
-              {request.image_url && (
-                <div className="pt-4">
-                  <img 
-                    src={request.image_url} 
-                    alt="תמונת הפנייה" 
-                    className="max-w-full h-auto rounded-lg border max-h-64"
-                  />
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Cost and Timeline Management */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-right flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
-                ניהול עלויות ולוחות זמנים
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-right">תאריך סיום משוער</Label>
-                  <Input
-                    type="date"
-                    value={estimatedDate || request.estimated_completion_date || ''}
-                    onChange={(e) => setEstimatedDate(e.target.value)}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label className="text-right">תאריך סיום בפועל</Label>
-                  <Input
-                    type="date"
-                    value={actualDate || request.actual_completion_date || ''}
-                    onChange={(e) => setActualDate(e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-right">הערכת עלות (₪)</Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={costEstimate || request.cost_estimate || ''}
-                    onChange={(e) => setCostEstimate(e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-right">עלות בפועל (₪)</Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={actualCost || request.actual_cost || ''}
-                    onChange={(e) => setActualCost(e.target.value)}
-                  />
-                </div>
+          {/* Image if available */}
+          {request.image_url && (
+            <div className="text-right">
+              <label className="text-sm font-medium text-gray-600 block mb-2">תמונה מצורפת</label>
+              <div className="bg-white border border-gray-200 rounded-lg p-3">
+                <img 
+                  src={request.image_url} 
+                  alt="תמונת הפנייה" 
+                  className="max-w-full h-auto rounded-lg max-h-64"
+                />
               </div>
+            </div>
+          )}
 
-              <Separator />
+          {/* Date Information */}
+          <div className="bg-blue-50 p-4 rounded-lg text-right">
+            <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 justify-end">
+              <span>תאריך יצירה</span>
+              <i className="fas fa-calendar text-blue-600"></i>
+            </h3>
+            <p className="text-gray-800 font-medium">
+              {new Date(request.created_at).toLocaleDateString('he-IL', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              })}
+            </p>
+          </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-right flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    הערות פנימיות (לקבלן בלבד)
-                  </Label>
-                  <Textarea
-                    placeholder="הערות פנימיות לקבלן..."
-                    value={internalNotes || request.internal_notes || ''}
-                    onChange={(e) => setInternalNotes(e.target.value)}
-                    className="min-h-[80px]"
-                    dir="rtl"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-right flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    הערות לדייר
-                  </Label>
-                  <Textarea
-                    placeholder="הערות גלויות לדייר..."
-                    value={tenantNotes || request.tenant_notes || ''}
-                    onChange={(e) => setTenantNotes(e.target.value)}
-                    className="min-h-[80px]"
-                    dir="rtl"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end">
-                <Button onClick={handleSaveEstimates} disabled={updateRequest.isPending}>
-                  <Clock className="w-4 h-4 ml-2" />
-                  {updateRequest.isPending ? 'שומר...' : 'שמור עדכונים'}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Responses Section */}
-          <ServiceRequestResponses 
-            serviceRequestId={request.id}
-            title={request.title}
-          />
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+            <Button
+              onClick={onClose}
+              variant="outline"
+              className="border-gray-300 hover:bg-gray-50"
+            >
+              <i className="fas fa-times ml-2"></i>
+              סגור
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

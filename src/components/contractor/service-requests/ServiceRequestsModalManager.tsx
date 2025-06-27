@@ -12,17 +12,11 @@ interface ServiceRequest {
   priority: string;
   created_at: string;
   assigned_to: string;
-  category_id: string;
+  category: string;
   completed_at: string;
   contractor_id: string;
   image_url: string;
   updated_at: string;
-  service_categories?: {
-    id: string;
-    name: string;
-    icon?: string;
-    color?: string;
-  };
 }
 
 interface ServiceRequestsModalManagerProps {
@@ -80,7 +74,7 @@ const ServiceRequestsModalManager = ({
     status: validateStatus(selectedRequest.status || 'pending'),
     priority: validatePriority(selectedRequest.priority || 'medium'),
     created_at: selectedRequest.created_at || new Date().toISOString(),
-    category_id: selectedRequest.category_id || '',
+    category: selectedRequest.category || 'other',
     image_url: selectedRequest.image_url || '',
     response_count: 0,
     last_response_at: null

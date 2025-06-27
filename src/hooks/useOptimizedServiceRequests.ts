@@ -1,12 +1,11 @@
 
 import { useMemo } from 'react';
-import { useServiceRequests } from './useServiceRequests';
-import { useContractorProjects } from './useContractorProjects';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useContractorProjects } from './useContractorProjects';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
-  // Get service requests with category information
+  // Get service requests without category information since we removed the table
   const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
     queryKey: ["service-requests", contractorId],
     queryFn: async () => {
@@ -14,15 +13,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
 
       const { data, error } = await supabase
         .from('service_requests')
-        .select(`
-          *,
-          service_categories!category_id (
-            id,
-            name,
-            icon,
-            color
-          )
-        `)
+        .select('*')
         .eq('contractor_id', contractorId)
         .order('created_at', { ascending: false });
 
