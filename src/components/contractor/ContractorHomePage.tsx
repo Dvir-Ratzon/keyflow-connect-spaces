@@ -32,10 +32,10 @@ const ContractorHomePage = () => {
 
   if (projectsLoading || statsLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/20 p-6" dir="rtl">
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
         <LoadingOverlay isLoading={true} message="טוען נתונים...">
           <div className="max-w-7xl mx-auto">
-            <div className="h-96 bg-white rounded-xl shadow-sm animate-pulse"></div>
+            <div className="h-96 bg-gray-100 animate-pulse"></div>
           </div>
         </LoadingOverlay>
       </div>
@@ -43,11 +43,11 @@ const ContractorHomePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/20" dir="rtl">
+    <div className="min-h-screen bg-gray-50" dir="rtl">
       <div className="max-w-7xl mx-auto p-6 space-y-8">
         
-        {/* Welcome Header */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        {/* Welcome Header - No container styling */}
+        <div className="p-8">
           <WelcomeHeader 
             contractorName={profile?.full_name} 
             isLoading={projectsLoading || statsLoading} 
@@ -59,7 +59,7 @@ const ContractorHomePage = () => {
               <select 
                 value={selectedProjectId} 
                 onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 dir="rtl"
               >
                 <option value="all">כל הפרויקטים</option>
@@ -80,8 +80,8 @@ const ContractorHomePage = () => {
           </div>
         </div>
 
-        {/* Enhanced Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Enhanced Stats Cards - No container styling */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-8">
           <StatsCards stats={stats || {
             activeTenantsCount: 0,
             completedRequestsCount: 0,
@@ -90,8 +90,8 @@ const ContractorHomePage = () => {
           }} />
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Content Grid - No container styling */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 px-8">
           {/* Statistics Table - Takes up 2 columns */}
           <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <StatisticsTable contractorId={user?.id} />
