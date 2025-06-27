@@ -36,7 +36,7 @@ const ContractorMessagesPage: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<string>('all');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
 
-  // Fetch contractor's projects
+  // Fetch contractor's projects with all required properties
   const { data: projects = [], isLoading: projectsLoading } = useQuery({
     queryKey: ['contractor-projects', user?.id],
     queryFn: async () => {
@@ -44,7 +44,7 @@ const ContractorMessagesPage: React.FC = () => {
 
       const { data, error } = await supabase
         .from('projects')
-        .select('id, name')
+        .select('*')
         .eq('contractor_id', user.id)
         .order('name');
 
@@ -158,59 +158,59 @@ const ContractorMessagesPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-br from-blue-50 to-blue-100">
-            <CardContent className="p-6">
+        {/* Stats Cards - Updated to match home page style */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+            <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="text-right">
-                  <p className="text-sm font-medium text-blue-700 mb-1">סה״כ הודעות</p>
-                  <p className="text-3xl font-bold text-blue-900">{stats.total}</p>
+                  <p className="text-sm text-gray-600 mb-1">סה״כ הודעות</p>
+                  <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
                 </div>
-                <div className="text-blue-700 bg-blue-200 p-3 rounded-full">
-                  <MessageCircle className="h-6 w-6" />
+                <div className="p-2 bg-blue-50 rounded-lg">
+                  <MessageCircle className="h-5 w-5 text-blue-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-br from-green-50 to-green-100">
-            <CardContent className="p-6">
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+            <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="text-right">
-                  <p className="text-sm font-medium text-green-700 mb-1">החודש</p>
-                  <p className="text-3xl font-bold text-green-900">{stats.thisMonth}</p>
+                  <p className="text-sm text-gray-600 mb-1">החודש</p>
+                  <p className="text-2xl font-bold text-gray-900">{stats.thisMonth}</p>
                 </div>
-                <div className="text-green-700 bg-green-200 p-3 rounded-full">
-                  <Calendar className="h-6 w-6" />
+                <div className="p-2 bg-green-50 rounded-lg">
+                  <Calendar className="h-5 w-5 text-green-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-br from-purple-50 to-purple-100">
-            <CardContent className="p-6">
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+            <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="text-right">
-                  <p className="text-sm font-medium text-purple-700 mb-1">פרויקטים פעילים</p>
-                  <p className="text-3xl font-bold text-purple-900">{stats.projects}</p>
+                  <p className="text-sm text-gray-600 mb-1">פרויקטים פעילים</p>
+                  <p className="text-2xl font-bold text-gray-900">{stats.projects}</p>
                 </div>
-                <div className="text-purple-700 bg-purple-200 p-3 rounded-full">
-                  <Building2 className="h-6 w-6" />
+                <div className="p-2 bg-purple-50 rounded-lg">
+                  <Building2 className="h-5 w-5 text-purple-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-br from-orange-50 to-orange-100">
-            <CardContent className="p-6">
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+            <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="text-right">
-                  <p className="text-sm font-medium text-orange-700 mb-1">ממוצע לפרויקט</p>
-                  <p className="text-3xl font-bold text-orange-900">{stats.avgPerProject}</p>
+                  <p className="text-sm text-gray-600 mb-1">ממוצע לפרויקט</p>
+                  <p className="text-2xl font-bold text-gray-900">{stats.avgPerProject}</p>
                 </div>
-                <div className="text-orange-700 bg-orange-200 p-3 rounded-full">
-                  <Users className="h-6 w-6" />
+                <div className="p-2 bg-orange-50 rounded-lg">
+                  <Users className="h-5 w-5 text-orange-600" />
                 </div>
               </div>
             </CardContent>
