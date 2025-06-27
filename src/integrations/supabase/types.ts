@@ -70,6 +70,7 @@ export type Database = {
           created_at: string | null
           id: string
           project_id: string
+          target_tenant_id: string | null
           title: string
           updated_at: string | null
         }
@@ -79,6 +80,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           project_id: string
+          target_tenant_id?: string | null
           title: string
           updated_at?: string | null
         }
@@ -88,6 +90,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           project_id?: string
+          target_tenant_id?: string | null
           title?: string
           updated_at?: string | null
         }
@@ -104,6 +107,13 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_target_tenant_id_fkey"
+            columns: ["target_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

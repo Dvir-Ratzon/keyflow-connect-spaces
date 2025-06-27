@@ -2,7 +2,7 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Building2, Users } from 'lucide-react';
+import { Calendar, Building2, Users, User } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
 
 interface Announcement {
@@ -11,6 +11,7 @@ interface Announcement {
   content: string;
   project_id: string;
   contractor_id: string;
+  target_tenant_id: string | null;
   created_at: string;
   updated_at: string;
   projects?: {
@@ -67,8 +68,11 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
               {formatDate(announcement.created_at)}
             </div>
             <div className="flex items-center gap-1">
-              <Users className="h-4 w-4" />
-              <span>נשלח לכל הדיירים</span>
+              {announcement.target_tenant_id ? (
+                <><User className="h-4 w-4" /><span>נשלח לדייר ספציפי</span></>
+              ) : (
+                <><Users className="h-4 w-4" /><span>נשלח לכל הדיירים</span></>
+              )}
             </div>
           </div>
         </div>

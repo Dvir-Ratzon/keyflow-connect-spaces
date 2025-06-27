@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Users, Eye, Trash2, MessageCircle, Calendar, Building2 } from 'lucide-react';
+import { Plus, Search, Users, Eye, Trash2, MessageCircle, Calendar, Building2, User } from 'lucide-react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +22,7 @@ interface Announcement {
   content: string;
   project_id: string;
   contractor_id: string;
+  target_tenant_id: string | null;
   created_at: string;
   updated_at: string;
   projects?: {
@@ -371,8 +373,11 @@ const ContractorMessagesPage: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4" />
-                        <span>נשלח לכל הדיירים</span>
+                        {announcement.target_tenant_id ? (
+                          <><User className="h-4 w-4" /><span>נשלח לדייר ספציפי</span></>
+                        ) : (
+                          <><Users className="h-4 w-4" /><span>נשלח לכל הדיירים</span></>
+                        )}
                       </div>
                     </div>
                   </div>
