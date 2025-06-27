@@ -1,5 +1,7 @@
+
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface TenantWithProjectData {
   id: string;
@@ -21,7 +23,9 @@ interface TenantSelectorProps {
 
 const TenantSelector = ({ tenants, selectedTenants, onTenantToggle }: TenantSelectorProps) => {
   if (tenants.length === 0) return (
-    <div className="text-sm text-gray-500 p-2">אין דיירים זמינים בפרויקט שנבחר</div>
+    <div className="text-sm text-gray-500 p-4 text-center border border-dashed rounded-md">
+      אין דיירים זמינים בפרויקט שנבחר
+    </div>
   );
 
   return (
@@ -31,15 +35,13 @@ const TenantSelector = ({ tenants, selectedTenants, onTenantToggle }: TenantSele
         {tenants.map((tenant) => (
           <div key={tenant.tenant_id} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
             <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
+              <Checkbox
                 id={tenant.tenant_id}
                 checked={selectedTenants.includes(tenant.tenant_id)}
-                onChange={() => onTenantToggle(tenant.tenant_id)}
-                className="h-4 w-4"
+                onCheckedChange={() => onTenantToggle(tenant.tenant_id)}
               />
               <Label htmlFor={tenant.tenant_id} className="cursor-pointer">
-                {tenant.tenant?.full_name}
+                {tenant.tenant?.full_name || 'שם לא זמין'}
               </Label>
             </div>
             <div className="flex items-center gap-2">

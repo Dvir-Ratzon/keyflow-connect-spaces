@@ -34,10 +34,19 @@ const CreateAnnouncementDialog = ({
   });
 
   const { createAnnouncement, loading } = useCreateAnnouncement();
-  const { data: tenants = [] } = useTenantsByProject(formData.project_id);
+  const { data: tenants = [], isLoading: tenantsLoading } = useTenantsByProject(formData.project_id);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!formData.title.trim() || !formData.content.trim() || !formData.project_id) {
+      return;
+    }
+
+    if (formData.recipient_type === 'specific' && formData.selected_tenants.length === 0) {
+      return;
+    }
+
     const success = await createAnnouncement(formData);
     
     if (success) {
@@ -82,6 +91,12 @@ const CreateAnnouncementDialog = ({
     setFormData(prev => ({ ...prev, ...data }));
   };
 
+  const isSubmitDisabled = loading || 
+    !formData.title.trim() || 
+    !formData.content.trim() || 
+    !formData.project_id ||
+    (formData.recipient_type === 'specific' && formData.selected_tenants.length === 0);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto" dir="rtl">
@@ -103,11 +118,19 @@ const CreateAnnouncementDialog = ({
           )}
 
           {formData.project_id && formData.recipient_type === 'specific' && (
-            <TenantSelector
-              tenants={tenants}
-              selectedTenants={formData.selected_tenants}
-              onTenantToggle={handleTenantToggle}
-            />
+            <>
+              {tenantsLoading ? (
+                <div className="text-center py-4">
+                  <div className="text-sm text-gray-500">טוען דיירים...</div>
+                </div>
+              ) : (
+                <TenantSelector
+                  tenants={tenants}
+                  selectedTenants={formData.selected_tenants}
+                  onTenantToggle={handleTenantToggle}
+                />
+              )}
+            </>
           )}
 
           <CreateAnnouncementForm
@@ -119,7 +142,7 @@ const CreateAnnouncementDialog = ({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               ביטול
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" disabled={isSubmitDisabled}>
               {loading ? 'שולח...' : 'שלח הודעה'}
             </Button>
           </div>

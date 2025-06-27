@@ -17,7 +17,8 @@ export const useCreateAnnouncement = () => {
   const [loading, setLoading] = useState(false);
 
   const createAnnouncement = async (formData: FormData) => {
-    if (!profile?.id || !formData.title || !formData.content || !formData.project_id) {
+    if (!profile?.id || !formData.title.trim() || !formData.content.trim() || !formData.project_id) {
+      toast.error('נדרשים כל השדות החובה');
       return false;
     }
 
@@ -33,18 +34,19 @@ export const useCreateAnnouncement = () => {
         const { error } = await supabase
           .from('announcements')
           .insert({
-            title: formData.title,
-            content: formData.content,
+            title: formData.title.trim(),
+            content: formData.content.trim(),
             project_id: formData.project_id,
             contractor_id: profile.id,
+            target_tenant_id: null,
           });
 
         if (error) throw error;
       } else {
         // Create individual announcements for selected tenants
         const announcementData = formData.selected_tenants.map(tenantId => ({
-          title: formData.title,
-          content: formData.content,
+          title: formData.title.trim(),
+          content: formData.content.trim(),
           project_id: formData.project_id,
           contractor_id: profile.id,
           target_tenant_id: tenantId,

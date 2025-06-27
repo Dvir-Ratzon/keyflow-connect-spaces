@@ -20,6 +20,8 @@ export const useTenantsByProject = (projectId: string) => {
     queryFn: async (): Promise<TenantWithProjectData[]> => {
       if (!projectId) return [];
 
+      console.log('Fetching tenants for project:', projectId);
+
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`
@@ -34,11 +36,19 @@ export const useTenantsByProject = (projectId: string) => {
 
       if (error) {
         console.error('Error fetching tenants:', error);
-        return [];
+        throw error;
       }
 
-      return (data || []).filter(t => t.tenant !== null);
+      console.log('Fetched tenants data:', data);
+      
+      // Filter out tenants with null tenant data
+      const validTenants = (data || []).filter(t => t.tenant !== null) as TenantWithProjectData[];
+      
+      console.log('Valid tenants after filtering:', validTenants);
+      
+      return validTenants;
     },
     enabled: !!projectId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 };
