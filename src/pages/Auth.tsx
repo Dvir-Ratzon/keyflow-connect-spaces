@@ -49,8 +49,10 @@ const Auth = () => {
         console.log('🔄 Auth page - Switching to login tab');
         setIsLogin(true);
       }
+      return result; // Return the result to match the expected type
     } catch (err) {
       console.error('❌ Auth page - Signup error:', err);
+      throw err; // Re-throw to maintain error handling
     }
   };
   
