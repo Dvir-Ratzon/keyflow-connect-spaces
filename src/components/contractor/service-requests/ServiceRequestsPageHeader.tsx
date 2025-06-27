@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { Card } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { ChevronDown } from 'lucide-react';
@@ -75,14 +74,6 @@ const ServiceRequestsPageHeader = ({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {/* Total Requests Card */}
-          <Card className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg">
-            <div className="text-center">
-              <p className="text-sm opacity-90">סה״כ בקשות</p>
-              <p className="text-2xl font-bold">{totalRequests}</p>
-            </div>
-          </Card>
         </div>
       </div>
     </div>
