@@ -74,35 +74,37 @@ export const ActivityItemComponent: React.FC<ActivityItemComponentProps> = ({ ac
       onClick={() => onClick(activity)}
       dir="rtl"
     >
-      <CardContent className="flex flex-row-reverse items-center justify-between p-4 gap-4">
-        <div className="flex flex-row-reverse items-center gap-3 flex-1 min-w-0">
-          <div className="flex-shrink-0">
+      <CardContent className="flex flex-row-reverse items-end justify-between p-5 gap-4">
+        <div className="flex flex-row-reverse items-start gap-3 flex-1 min-w-0">
+          <div className="flex-shrink-0 mt-1">
             {getActivityIcon(activity.activity_type)}
           </div>
           <div className="flex-1 min-w-0 text-right">
             <div className="flex flex-row-reverse items-center gap-2 mb-1">
-              <h4 className="text-sm font-medium text-gray-900 truncate">
+              <h4 className="text-base font-bold text-gray-900 truncate">
                 {activity.title}
               </h4>
-              {activity.projects && (
-                <Badge variant="secondary" className="text-xs whitespace-nowrap">
-                  {activity.projects.name}
-                </Badge>
-              )}
               {!activity.is_viewed && (
                 <Badge variant="default" className="text-xs bg-blue-500 whitespace-nowrap">
                   חדש
                 </Badge>
               )}
             </div>
+            {activity.projects && (
+              <div className="mb-1">
+                <Badge variant="secondary" className="text-xs whitespace-nowrap">
+                  {activity.projects.name}
+                </Badge>
+              </div>
+            )}
             {activity.description && (
-              <p className="text-xs text-gray-600 truncate text-right">
+              <p className="text-sm text-gray-700 mt-1 whitespace-pre-line break-words">
                 {activity.description}
               </p>
             )}
           </div>
         </div>
-        <div className="flex flex-row-reverse items-center gap-2 text-xs text-gray-500 min-w-fit">
+        <div className="flex flex-row-reverse items-center gap-2 text-xs text-gray-500 min-w-fit self-end">
           <Calendar className="h-3 w-3" />
           <span>{formatDate(activity.created_at)}</span>
         </div>
