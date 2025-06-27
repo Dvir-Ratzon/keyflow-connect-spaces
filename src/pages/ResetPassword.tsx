@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,35 +28,41 @@ const ResetPassword = () => {
         console.log('Current URL:', window.location.href);
         console.log('URL Hash:', window.location.hash);
         
-        // Check for recovery indicators in URL
+        // Parse both URL search params and hash fragments for recovery indicators
         const urlParams = new URLSearchParams(window.location.search);
-        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const hashString = window.location.hash.substring(1);
+        const hashParams = new URLSearchParams(hashString);
         
         const hasRecoveryType = urlParams.get('type') === 'recovery' || 
-                               hashParams.get('type') === 'recovery' ||
-                               window.location.hash.includes('type=recovery');
+                               hashParams.get('type') === 'recovery';
+                               
+        const hasTokens = urlParams.get('access_token') || 
+                         hashParams.get('access_token') ||
+                         urlParams.get('refresh_token') || 
+                         hashParams.get('refresh_token');
         
         console.log('Has recovery type in URL:', hasRecoveryType);
+        console.log('Has tokens in URL:', !!hasTokens);
         
-        // Wait a moment for Supabase to process tokens if recovery flow
-        if (hasRecoveryType) {
-          console.log('⏳ Waiting for Supabase to process recovery tokens...');
-          await new Promise(resolve => setTimeout(resolve, 2000));
+        // If we have recovery type or tokens, allow access even without session
+        if (hasRecoveryType || hasTokens) {
+          console.log('✅ Recovery flow detected, allowing access');
+          setIsValidSession(true);
+          setCheckingSession(false);
+          return;
         }
         
+        // Otherwise check for active session
         const { data: { session }, error } = await supabase.auth.getSession();
         
         if (error) {
           console.error('Session error:', error);
           setIsValidSession(false);
         } else if (session) {
-          console.log('✅ Valid recovery session found');
-          setIsValidSession(true);
-        } else if (hasRecoveryType) {
-          console.log('⚠️ Recovery type detected but no session - allowing access anyway');
+          console.log('✅ Valid session found');
           setIsValidSession(true);
         } else {
-          console.log('❌ No valid session found');
+          console.log('❌ No valid session or recovery flow found');
           setIsValidSession(false);
         }
       } catch (error) {

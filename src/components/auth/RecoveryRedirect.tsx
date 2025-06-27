@@ -19,41 +19,40 @@ export const RecoveryRedirect = () => {
         console.log('URL Hash:', window.location.hash);
         console.log('URL Search:', window.location.search);
         
-        // Check URL params for recovery type in both search and hash
+        // Parse both URL search params and hash fragments
         const urlParams = new URLSearchParams(window.location.search);
-        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const hashString = window.location.hash.substring(1); // Remove the #
+        const hashParams = new URLSearchParams(hashString);
         
+        // Check for recovery type and access_token in both places
         const isRecoveryFlow = urlParams.get('type') === 'recovery' || 
-                              hashParams.get('type') === 'recovery' ||
-                              window.location.hash.includes('type=recovery');
+                              hashParams.get('type') === 'recovery';
+                              
+        const hasAccessToken = urlParams.get('access_token') || 
+                              hashParams.get('access_token');
+        
+        const hasRefreshToken = urlParams.get('refresh_token') || 
+                               hashParams.get('refresh_token');
 
         console.log('Recovery flow detected:', isRecoveryFlow);
-        console.log('Hash params:', Object.fromEntries(hashParams.entries()));
-        console.log('URL params:', Object.fromEntries(urlParams.entries()));
+        console.log('Has access token:', !!hasAccessToken);
+        console.log('Has refresh token:', !!hasRefreshToken);
 
-        // If recovery flow detected, wait a moment for Supabase to process the tokens
-        if (isRecoveryFlow) {
-          console.log('🔄 Recovery flow detected, waiting for session...');
-          
-          // Wait a bit for Supabase to process the recovery tokens
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          const { data: { session }, error } = await supabase.auth.getSession();
-          
-          console.log('Session after recovery check:', !!session);
-          console.log('Session error:', error);
-          
-          if (session) {
-            console.log('✅ Recovery session found, redirecting to reset password');
-            navigate('/reset-password', { replace: true });
-            return;
-          } else {
-            console.log('⚠️ Recovery flow detected but no session found, redirecting anyway');
-            navigate('/reset-password', { replace: true });
-            return;
-          }
+        // If this is a recovery flow with tokens, redirect immediately
+        if (isRecoveryFlow && (hasAccessToken || hasRefreshToken)) {
+          console.log('🔄 Recovery flow with tokens detected, redirecting to reset password');
+          navigate('/reset-password', { replace: true });
+          return;
         }
 
+        // If this is a recovery flow without tokens, still try to redirect
+        if (isRecoveryFlow) {
+          console.log('🔄 Recovery flow detected without tokens, still redirecting');
+          navigate('/reset-password', { replace: true });
+          return;
+        }
+
+        // Check for existing session
         const { data: { session }, error } = await supabase.auth.getSession();
         
         if (error) {
