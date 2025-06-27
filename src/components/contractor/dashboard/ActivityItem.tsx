@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -71,33 +70,31 @@ export const ActivityItemComponent: React.FC<ActivityItemComponentProps> = ({ ac
 
   return (
     <Card 
-      className={`cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-md border-r-4 ${getActivityColor(activity.activity_type)} ${!activity.is_viewed ? 'ring-2 ring-blue-100' : ''}`}
+      className={`cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-md border-r-4 ${getActivityColor(activity.activity_type)} ${!activity.is_viewed ? 'ring-2 ring-blue-100' : ''} rounded-xl shadow-sm mb-2`}
       onClick={() => onClick(activity)}
       dir="rtl"
     >
-      <CardContent className="flex items-center justify-between p-4">
-        <div className="flex items-center gap-3 flex-1">
+      <CardContent className="flex flex-row-reverse items-center justify-between p-4 gap-4">
+        <div className="flex flex-row-reverse items-center gap-3 flex-1 min-w-0">
           <div className="flex-shrink-0">
             {getActivityIcon(activity.activity_type)}
           </div>
-          
           <div className="flex-1 min-w-0 text-right">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex flex-row-reverse items-center gap-2 mb-1">
               <h4 className="text-sm font-medium text-gray-900 truncate">
                 {activity.title}
               </h4>
               {activity.projects && (
-                <Badge variant="secondary" className="text-xs">
+                <Badge variant="secondary" className="text-xs whitespace-nowrap">
                   {activity.projects.name}
                 </Badge>
               )}
               {!activity.is_viewed && (
-                <Badge variant="default" className="text-xs bg-blue-500">
+                <Badge variant="default" className="text-xs bg-blue-500 whitespace-nowrap">
                   חדש
                 </Badge>
               )}
             </div>
-            
             {activity.description && (
               <p className="text-xs text-gray-600 truncate text-right">
                 {activity.description}
@@ -105,8 +102,7 @@ export const ActivityItemComponent: React.FC<ActivityItemComponentProps> = ({ ac
             )}
           </div>
         </div>
-        
-        <div className="flex items-center gap-2 text-xs text-gray-500">
+        <div className="flex flex-row-reverse items-center gap-2 text-xs text-gray-500 min-w-fit">
           <Calendar className="h-3 w-3" />
           <span>{formatDate(activity.created_at)}</span>
         </div>

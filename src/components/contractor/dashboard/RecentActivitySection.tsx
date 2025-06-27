@@ -1,5 +1,3 @@
-
-
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -56,9 +54,9 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
   if (isLoading) {
     return (
       <Card className="h-full shadow-sm border-0 hover:shadow-lg transition-shadow duration-300 bg-white" dir="rtl">
-        <CardHeader className="pb-4 border-b border-gray-100">
-          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3">
-            <span>פעילות אחרונה</span>
+        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
+          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3 w-full">
+            <span className="flex-1 text-right">פעילות אחרונה</span>
             <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-2 rounded-xl">
               <Activity className="h-5 w-5 text-blue-600" />
             </div>
@@ -88,9 +86,9 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
   if (error) {
     return (
       <Card className="h-full shadow-sm border-0 bg-white" dir="rtl">
-        <CardHeader className="pb-4 border-b border-gray-100">
-          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3">
-            <span>פעילות אחרונה</span>
+        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
+          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3 w-full">
+            <span className="flex-1 text-right">פעילות אחרונה</span>
             <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-2 rounded-xl">
               <Activity className="h-5 w-5 text-blue-600" />
             </div>
@@ -117,9 +115,9 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
   return (
     <>
       <Card className="h-full shadow-sm border-0 hover:shadow-lg transition-all duration-300 bg-white group" dir="rtl">
-        <CardHeader className="pb-4 border-b border-gray-100">
-          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3">
-            <span>פעילות אחרונה</span>
+        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
+          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3 w-full">
+            <span className="flex-1 text-right">פעילות אחרונה</span>
             <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-2 rounded-xl group-hover:from-blue-200 group-hover:to-blue-300 transition-all duration-200">
               <Activity className="h-5 w-5 text-blue-600" />
             </div>
