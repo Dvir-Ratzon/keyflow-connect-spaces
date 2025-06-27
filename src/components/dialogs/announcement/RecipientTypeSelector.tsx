@@ -1,4 +1,3 @@
-
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 
@@ -16,11 +15,11 @@ const RecipientTypeSelector = ({ recipientType, onRecipientTypeChange }: Recipie
         onValueChange={onRecipientTypeChange}
         className="space-y-2"
       >
-        <div className="flex items-center justify-start space-x-reverse space-x-2">
+        <div className="flex items-center justify-end space-x-2">
           <RadioGroupItem value="all" id="all" />
           <Label htmlFor="all" className="cursor-pointer">כל הדיירים בפרויקט</Label>
         </div>
-        <div className="flex items-center justify-start space-x-reverse space-x-2">
+        <div className="flex items-center justify-end space-x-2">
           <RadioGroupItem value="specific" id="specific" />
           <Label htmlFor="specific" className="cursor-pointer">דיירים ספציפיים</Label>
         </div>
