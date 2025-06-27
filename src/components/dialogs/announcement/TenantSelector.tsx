@@ -1,4 +1,3 @@
-
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 
@@ -21,7 +20,9 @@ interface TenantSelectorProps {
 }
 
 const TenantSelector = ({ tenants, selectedTenants, onTenantToggle }: TenantSelectorProps) => {
-  if (tenants.length === 0) return null;
+  if (tenants.length === 0) return (
+    <div className="text-sm text-gray-500 p-2">אין דיירים זמינים בפרויקט שנבחר</div>
+  );
 
   return (
     <div className="space-y-3">
