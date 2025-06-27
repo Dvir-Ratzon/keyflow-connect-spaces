@@ -1,106 +1,94 @@
+
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Eye, EyeOff, Lock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+
+const resetPasswordSchema = z.object({
+  newPassword: z.string().min(6, 'הסיסמה החדשה חייבת להכיל לפחות 6 תווים'),
+  confirmPassword: z.string().min(1, 'נדרש לאמת את הסיסמה החדשה'),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: 'הסיסמאות אינן תואמות',
+  path: ['confirmPassword'],
+});
+
+type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;
 
 const ResetPassword = () => {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [isValidSession, setIsValidSession] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<ResetPasswordForm>({
+    resolver: zodResolver(resetPasswordSchema),
+  });
 
   useEffect(() => {
-    // Check if we have a valid recovery session
-    const checkSession = async () => {
-      try {
-        console.log('🔍 Checking recovery session...');
-        console.log('Current URL:', window.location.href);
-        console.log('URL Hash:', window.location.hash);
-        
-        // Parse both URL search params and hash fragments for recovery indicators
-        const urlParams = new URLSearchParams(window.location.search);
-        const hashString = window.location.hash.substring(1);
-        const hashParams = new URLSearchParams(hashString);
-        
-        const hasRecoveryType = urlParams.get('type') === 'recovery' || 
-                               hashParams.get('type') === 'recovery';
-                               
-        const hasTokens = urlParams.get('access_token') || 
-                         hashParams.get('access_token') ||
-                         urlParams.get('refresh_token') || 
-                         hashParams.get('refresh_token');
-        
-        console.log('Has recovery type in URL:', hasRecoveryType);
-        console.log('Has tokens in URL:', !!hasTokens);
-        
-        // If we have recovery type or tokens, allow access even without session
-        if (hasRecoveryType || hasTokens) {
-          console.log('✅ Recovery flow detected, allowing access');
-          setIsValidSession(true);
-          setCheckingSession(false);
-          return;
+    // Check if we have a valid reset token in the URL hash
+    const checkToken = async () => {
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      const accessToken = hashParams.get('access_token');
+      const type = hashParams.get('type');
+
+      console.log('Reset token check:', { accessToken: !!accessToken, type });
+
+      if (accessToken && type === 'recovery') {
+        try {
+          // Set the session with the recovery token
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: hashParams.get('refresh_token') || '',
+          });
+
+          if (error) {
+            console.error('Error setting session:', error);
+            setTokenValid(false);
+            toast.error('קישור איפוס הסיסמה אינו תקין או פג תוקפו');
+          } else {
+            console.log('Recovery session set:', data);
+            setTokenValid(true);
+          }
+        } catch (error) {
+          console.error('Error processing recovery token:', error);
+          setTokenValid(false);
+          toast.error('שגיאה בעיבוד קישור איפוס הסיסמה');
         }
-        
-        // Otherwise check for active session
-        const { data: { session }, error } = await supabase.auth.getSession();
-        
-        if (error) {
-          console.error('Session error:', error);
-          setIsValidSession(false);
-        } else if (session) {
-          console.log('✅ Valid session found');
-          setIsValidSession(true);
-        } else {
-          console.log('❌ No valid session or recovery flow found');
-          setIsValidSession(false);
-        }
-      } catch (error) {
-        console.error('Error checking session:', error);
-        setIsValidSession(false);
-      } finally {
-        setCheckingSession(false);
+      } else {
+        setTokenValid(false);
+        toast.error('קישור איפוס הסיסמה אינו תקין');
       }
     };
 
-    checkSession();
+    checkToken();
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!password.trim()) {
-      toast.error('נא להזין סיסמה חדשה');
-      return;
-    }
-
-    if (password.length < 6) {
-      toast.error('הסיסמה חייבת להכיל לפחות 6 תווים');
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      toast.error('הסיסמאות אינן תואמות');
+  const onSubmit = async (data: ResetPasswordForm) => {
+    if (!tokenValid) {
+      toast.error('קישור איפוס הסיסמה אינו תקין');
       return;
     }
 
     setLoading(true);
-
     try {
-      console.log('🔄 Updating password...');
-      
       const { error } = await supabase.auth.updateUser({
-        password: password
+        password: data.newPassword,
       });
 
       if (error) {
@@ -109,11 +97,13 @@ const ResetPassword = () => {
         return;
       }
 
-      console.log('✅ Password updated successfully');
       toast.success('הסיסמה עודכנה בהצלחה!');
+      setSuccess(true);
+      reset();
       
-      // Redirect to login page after successful password reset
-      setTimeout(() => {
+      // Sign out user after successful password change
+      setTimeout(async () => {
+        await supabase.auth.signOut();
         navigate('/auth');
       }, 2000);
 
@@ -125,149 +115,165 @@ const ResetPassword = () => {
     }
   };
 
-  if (checkingSession) {
+  if (tokenValid === null) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" dir="rtl">
-        <Card className="w-full max-w-md">
-          <CardContent className="p-8 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">בודק את פרטי השחזור...</p>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     );
   }
 
-  if (!isValidSession) {
+  if (!tokenValid) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" dir="rtl">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-              <AlertCircle className="h-6 w-6 text-red-600" />
-            </div>
-            <CardTitle className="text-xl font-bold text-gray-900">
-              קישור לא תקין או פג תוקף
-            </CardTitle>
-            <CardDescription>
-              קישור שחזור הסיסמה לא תקין או שפג תוקפו
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Alert>
-              <AlertDescription className="text-right">
-                אנא בקש קישור חדש לשחזור סיסמה מדף ההתחברות
-              </AlertDescription>
-            </Alert>
-            <Button 
-              onClick={() => navigate('/auth')} 
-              className="w-full"
-            >
-              חזור לדף ההתחברות
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gray-50 py-8" dir="rtl">
+        <div className="max-w-md mx-auto px-4">
+          <Card>
+            <CardHeader className="text-center">
+              <CardTitle className="text-red-600">קישור לא תקין</CardTitle>
+              <CardDescription>
+                קישור איפוס הסיסמה אינו תקין או פג תוקפו
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                onClick={() => navigate('/auth')}
+                className="w-full"
+              >
+                חזור לעמוד ההתחברות
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-8" dir="rtl">
+        <div className="max-w-md mx-auto px-4">
+          <Card>
+            <CardHeader className="text-center">
+              <div className="flex justify-center mb-4">
+                <CheckCircle className="h-12 w-12 text-green-600" />
+              </div>
+              <CardTitle className="text-green-600">הסיסמה עודכנה בהצלחה!</CardTitle>
+              <CardDescription>
+                הסיסמה שלך שונתה בהצלחה. אתה מועבר לעמוד ההתחברות...
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" dir="rtl">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-            <Lock className="h-6 w-6 text-blue-600" />
+    <div className="min-h-screen bg-gray-50 py-8" dir="rtl">
+      <div className="max-w-md mx-auto px-4">
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-6">
+            <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
+              <Lock className="h-10 w-10 text-white" />
+            </div>
           </div>
-          <CardTitle className="text-xl font-bold text-gray-900">
-            איפוס סיסמה
-          </CardTitle>
-          <CardDescription>
-            הזן את הסיסמה החדשה שלך
-          </CardDescription>
-        </CardHeader>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
+          <p className="text-gray-600">הזן סיסמה חדשה לחשבון שלך</p>
+        </div>
 
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-right">
-                סיסמה חדשה
-              </Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="הזן סיסמה חדשה"
-                  required
-                  disabled={loading}
-                  className="text-right pr-10"
-                  dir="rtl"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  disabled={loading}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
+        <Card className="shadow-xl border-0 bg-white">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5" />
+              סיסמה חדשה
+            </CardTitle>
+            <CardDescription>
+              הזן את הסיסמה החדשה שלך
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              {/* New Password */}
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">סיסמה חדשה</Label>
+                <div className="relative">
+                  <Input
+                    id="newPassword"
+                    type={showNewPassword ? 'text' : 'password'}
+                    placeholder="הזן סיסמה חדשה (לפחות 6 תווים)"
+                    {...register('newPassword')}
+                    className={errors.newPassword ? 'border-red-500' : ''}
+                    dir="rtl"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                  >
+                    {showNewPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-400" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-400" />
+                    )}
+                  </Button>
+                </div>
+                {errors.newPassword && (
+                  <p className="text-sm text-red-600">{errors.newPassword.message}</p>
+                )}
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="text-right">
-                אימות סיסמה
-              </Label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="הזן שוב את הסיסמה החדשה"
-                  required
-                  disabled={loading}
-                  className="text-right pr-10"
-                  dir="rtl"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  disabled={loading}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
+              {/* Confirm Password */}
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">אמת סיסמה חדשה</Label>
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="הזן שוב את הסיסמה החדשה"
+                    {...register('confirmPassword')}
+                    className={errors.confirmPassword ? 'border-red-500' : ''}
+                    dir="rtl"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-400" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-400" />
+                    )}
+                  </Button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>
+                )}
               </div>
-            </div>
 
-            {password && confirmPassword && password !== confirmPassword && (
+              {/* Security Notice */}
               <Alert>
-                <AlertDescription className="text-right text-red-600">
-                  הסיסמאות אינן תואמות
+                <AlertDescription>
+                  <strong>לידיעה:</strong> לאחר שינוי הסיסמה, תתנתק אוטומטית מהמערכת ותועבר לעמוד ההתחברות.
                 </AlertDescription>
               </Alert>
-            )}
 
-            <Button
-              type="submit"
-              disabled={loading || !password || !confirmPassword || password !== confirmPassword}
-              className="w-full"
-            >
-              {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
+              >
+                {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

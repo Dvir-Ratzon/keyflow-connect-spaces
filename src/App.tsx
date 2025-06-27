@@ -5,12 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './hooks/useAuth';
 import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
-import ResetPassword from './pages/ResetPassword';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import ContractorDashboard from './components/dashboards/ContractorDashboard';
 import TenantDashboard from './components/dashboards/TenantDashboard';
 import AdminDashboard from './components/dashboards/AdminDashboard';
-import { RecoveryRedirect } from './components/auth/RecoveryRedirect';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -29,16 +27,10 @@ function App() {
         <Router>
           <div className="min-h-screen bg-gray-50">
             <Routes>
-              {/* Recovery redirect component to handle password reset flow */}
-              <Route path="/" element={<RecoveryRedirect />} />
-              
               <Route path="/auth" element={<Auth />} />
               <Route path="/login" element={<Auth />} />
               <Route path="/register" element={<Auth />} />
               <Route path="/login-contractor" element={<ContractorLogin />} />
-              
-              {/* Reset password route - NOT PROTECTED, accessible to anyone with recovery link */}
-              <Route path="/reset-password" element={<ResetPassword />} />
 
               <Route
                 path="/contractor/*"
@@ -64,6 +56,8 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+
+              <Route path="/" element={<Auth />} />
             </Routes>
           </div>
         </Router>
@@ -73,3 +67,4 @@ function App() {
 }
 
 export default App;
+
