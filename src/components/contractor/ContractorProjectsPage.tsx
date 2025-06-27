@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -7,25 +6,24 @@ import { Plus, Eye, Edit, Trash2, BarChart2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorProjectsWithStats, useDeleteProject, ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
 import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
-<<<<<<< HEAD
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import EditProjectDialog from '@/components/dialogs/EditProjectDialog';
+import DeleteProjectDialog from '@/components/dialogs/DeleteProjectDialog';
+import { toast } from 'sonner';
 
 // Placeholder data type
 interface ProjectRow {
   id: string;
   name: string;
-  startDate: string;
+  start_date: string;
   address: string;
-  tenantsCount: number;
-  stats: { handled: number; total: number };
+  tenants_count: number;
+  handled_requests: number;
+  total_requests: number;
+  status: string;
+  active_code?: string; // 6-character project code
 }
 
 const mockProjects: ProjectRow[] = [];
-=======
-import EditProjectDialog from '@/components/dialogs/EditProjectDialog';
-import DeleteProjectDialog from '@/components/dialogs/DeleteProjectDialog';
-import { toast } from 'sonner';
->>>>>>> 4cbaa2551b31c4a630de2e6fdaaf897867da35ea
 
 const ContractorProjectsPage: React.FC = () => {
   const { profile } = useAuth();
@@ -178,14 +176,15 @@ const ContractorProjectsPage: React.FC = () => {
       {/* Loading state */}
       {isLoading && (
         <div className="overflow-x-auto">
-          <Table className="min-w-[800px]">
+          <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead>שם הפרויקט</TableHead>
-                <TableHead>תאריך התחלה</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => { setSortBy('name'); setSortOrder(sortBy === 'name' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => { setSortBy('start_date'); setSortOrder(sortBy === 'start_date' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>תאריך התחלה</TableHead>
                 <TableHead>כתובת</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => { setSortBy('tenants_count'); setSortOrder(sortBy === 'tenants_count' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>מספר דיירים</TableHead>
                 <TableHead>סטטוס</TableHead>
-                <TableHead>מספר דיירים</TableHead>
+                <TableHead>קוד פרויקט</TableHead>
                 <TableHead>סטטיסטיקה</TableHead>
                 <TableHead>פעולות</TableHead>
               </TableRow>
@@ -193,7 +192,7 @@ const ContractorProjectsPage: React.FC = () => {
             <TableBody>
               {Array.from({ length: 4 }).map((_, i) => (
                 <TableRow key={i}>
-                  {Array.from({ length: 7 }).map((_, j) => (
+                  {Array.from({ length: 8 }).map((_, j) => (
                     <TableCell key={j}><Skeleton className="h-6 w-full" /></TableCell>
                   ))}
                 </TableRow>
@@ -213,75 +212,47 @@ const ContractorProjectsPage: React.FC = () => {
       {/* Projects table */}
       {!isLoading && projects.length > 0 && (
         <div className="overflow-x-auto">
-          <Table className="min-w-[800px]">
+          <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead
-                  className="cursor-pointer text-right"
-                  onClick={() => handleSort('name')}
-                >
-                  שם הפרויקט
-                  {sortBy === 'name' && (
-                    <span className="mr-1">{sortOrder === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </TableHead>
-                <TableHead
-                  className="cursor-pointer text-right"
-                  onClick={() => handleSort('start_date')}
-                >
-                  תאריך התחלה
-                  {sortBy === 'start_date' && (
-                    <span className="mr-1">{sortOrder === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </TableHead>
-                <TableHead className="text-right">כתובת</TableHead>
-                <TableHead className="text-right">סטטוס</TableHead>
-                <TableHead
-                  className="cursor-pointer text-right"
-                  onClick={() => handleSort('tenants_count')}
-                >
-                  מספר דיירים
-                  {sortBy === 'tenants_count' && (
-                    <span className="mr-1">{sortOrder === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </TableHead>
-                <TableHead className="text-right">סטטיסטיקה</TableHead>
-                <TableHead className="text-right">פעולות</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => { setSortBy('name'); setSortOrder(sortBy === 'name' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => { setSortBy('start_date'); setSortOrder(sortBy === 'start_date' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>תאריך התחלה</TableHead>
+                <TableHead>כתובת</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => { setSortBy('tenants_count'); setSortOrder(sortBy === 'tenants_count' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>מספר דיירים</TableHead>
+                <TableHead>סטטוס</TableHead>
+                <TableHead>קוד פרויקט</TableHead>
+                <TableHead>סטטיסטיקה</TableHead>
+                <TableHead>פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sorted.map((project) => (
                 <TableRow key={project.id}>
-                  <TableCell className="font-medium text-right">{project.name}</TableCell>
-                  <TableCell className="text-right">{formatDate(project.start_date)}</TableCell>
-                  <TableCell className="text-right">{project.address}</TableCell>
-                  <TableCell className="text-right">{getStatusText(project.status)}</TableCell>
-                  <TableCell className="text-right">{project.tenants_count}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center gap-1 text-sm justify-end">
-                      <span>{project.handled_requests}/{project.total_requests} קריאות טופלו</span>
+                  <TableCell className="font-medium">{project.name}</TableCell>
+                  <TableCell>{project.start_date}</TableCell>
+                  <TableCell>{project.address}</TableCell>
+                  <TableCell>{project.tenants_count}</TableCell>
+                  <TableCell>{project.status}</TableCell>
+                  <TableCell>
+                    <span className="font-mono text-base bg-gray-100 rounded px-2 py-1 inline-block text-center tracking-widest">
+                      {project.active_code || '------'}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center justify-center gap-1 text-sm">
                       <BarChart2 className="h-4 w-4 text-blue-500" />
+                      {project.handled_requests}/{project.total_requests} קריאות טופלו
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-2 justify-end">
+                    <div className="flex items-center justify-center gap-2">
                       <Button size="icon" variant="ghost" title="צפייה">
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        title="עריכה"
-                        onClick={() => handleEdit(project)}
-                      >
+                      <Button size="icon" variant="ghost" title="עריכה">
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        title="מחיקה"
-                        onClick={() => handleDelete(project)}
-                      >
+                      <Button size="icon" variant="ghost" title="מחיקה">
                         <Trash2 className="h-4 w-4 text-red-500" />
                       </Button>
                     </div>

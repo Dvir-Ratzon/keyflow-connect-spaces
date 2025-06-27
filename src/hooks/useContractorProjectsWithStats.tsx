@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -14,6 +13,7 @@ export interface ProjectWithStats {
   tenants_count: number;
   total_requests: number;
   handled_requests: number;
+  active_code?: string;
 }
 
 export const useContractorProjectsWithStats = (contractorId?: string) => {
