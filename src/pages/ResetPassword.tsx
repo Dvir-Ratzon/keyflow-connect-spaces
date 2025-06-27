@@ -25,16 +25,18 @@ const ResetPassword = () => {
     // Check if we have a valid recovery session
     const checkSession = async () => {
       try {
+        console.log('🔍 Checking recovery session...');
+        
         const { data: { session }, error } = await supabase.auth.getSession();
         
         if (error) {
           console.error('Session error:', error);
           setIsValidSession(false);
         } else if (session) {
-          console.log('Valid recovery session found');
+          console.log('✅ Valid recovery session found');
           setIsValidSession(true);
         } else {
-          console.log('No valid session found');
+          console.log('❌ No valid session found');
           setIsValidSession(false);
         }
       } catch (error) {
@@ -69,6 +71,8 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
+      console.log('🔄 Updating password...');
+      
       const { error } = await supabase.auth.updateUser({
         password: password
       });
@@ -79,6 +83,7 @@ const ResetPassword = () => {
         return;
       }
 
+      console.log('✅ Password updated successfully');
       toast.success('הסיסמה עודכנה בהצלחה!');
       
       // Redirect to login page after successful password reset

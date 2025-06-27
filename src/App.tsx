@@ -36,6 +36,8 @@ function App() {
               <Route path="/login" element={<Auth />} />
               <Route path="/register" element={<Auth />} />
               <Route path="/login-contractor" element={<ContractorLogin />} />
+              
+              {/* Reset password route - NOT PROTECTED, accessible to anyone with recovery link */}
               <Route path="/reset-password" element={<ResetPassword />} />
 
               <Route
