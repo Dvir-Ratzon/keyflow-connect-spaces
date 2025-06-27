@@ -26,7 +26,7 @@ export const useProjectCodeValidation = () => {
     try {
       console.log('Validating project code:', code.toUpperCase());
 
-      // First, check if the code exists and is active
+      // First, check if the code exists and is active - make sure we only get active codes
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
@@ -45,8 +45,12 @@ export const useProjectCodeValidation = () => {
           )
         `)
         .eq('code', code.toUpperCase().trim())
-        .eq('is_active', true)
+        .eq('is_active', true)  // Only get active codes
+        .order('created_at', { ascending: false })  // Get the most recent active code
+        .limit(1)  // Only get one result
         .maybeSingle();
+
+      console.log('Project code validation query result:', { codeData, codeError });
 
       if (codeError) {
         console.error('Error validating project code:', codeError);
@@ -57,10 +61,25 @@ export const useProjectCodeValidation = () => {
       }
 
       if (!codeData || !codeData.project) {
-        console.log('Project code not found or inactive');
+        console.log('Project code not found, inactive, or project missing');
+        
+        // Check if code exists but is inactive
+        const { data: inactiveCode } = await supabase
+          .from('project_codes')
+          .select('is_active')
+          .eq('code', code.toUpperCase().trim())
+          .maybeSingle();
+        
+        if (inactiveCode && !inactiveCode.is_active) {
+          return {
+            isValid: false,
+            errorMessage: 'קוד פרויקט זה אינו פעיל'
+          };
+        }
+        
         return {
           isValid: false,
-          errorMessage: 'קוד פרויקט לא תקין או לא פעיל'
+          errorMessage: 'קוד פרויקט לא תקין'
         };
       }
 
@@ -98,7 +117,7 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      console.log('Project code validation successful');
+      console.log('Project code validation successful for code:', code);
       return {
         isValid: true,
         projectId: codeData.project.id,

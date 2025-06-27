@@ -20,12 +20,15 @@ export const useEnhancedTenantRegistration = () => {
     setIsRegistering(true);
     
     try {
-      console.log('Starting enhanced tenant registration process');
+      console.log('Starting enhanced tenant registration process for code:', data.projectCode);
       
       // Step 1: Validate project code thoroughly
       const validation = await validateProjectCode(data.projectCode);
       
+      console.log('Project code validation result:', validation);
+      
       if (!validation.isValid) {
+        console.log('Validation failed:', validation.errorMessage);
         throw new Error(validation.errorMessage || 'קוד פרויקט לא תקין');
       }
 
@@ -40,17 +43,28 @@ export const useEnhancedTenantRegistration = () => {
       });
 
       // Step 2: Check if user already exists
-      const { data: existingUser } = await supabase
+      const { data: existingUser, error: userCheckError } = await supabase
         .from('profiles')
         .select('id, email')
         .eq('email', data.email.toLowerCase().trim())
         .maybeSingle();
+
+      console.log('Existing user check:', { existingUser, userCheckError });
 
       if (existingUser) {
         throw new Error('משתמש עם כתובת אימייל זו כבר רשום במערכת');
       }
 
       // Step 3: Create user account with enhanced metadata
+      console.log('Creating user account with metadata:', {
+        full_name: data.fullName.trim(),
+        role: 'tenant',
+        project_code: data.projectCode.toUpperCase().trim(),
+        project_id: validation.projectId,
+        contractor_id: validation.contractorId,
+        unit_number: data.unitNumber?.trim() || null
+      });
+
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: data.email.toLowerCase().trim(),
         password: data.password,
@@ -67,15 +81,17 @@ export const useEnhancedTenantRegistration = () => {
         }
       });
 
+      console.log('Auth signup result:', { authData, authError });
+
       if (authError) {
         console.error('Auth signup error:', authError);
         
         if (authError.message.includes('User already registered')) {
-          throw new Error('המשתמש כבר רשום במערכت');
+          throw new Error('המשתמש כבר רשום במערכת');
         } else if (authError.message.includes('Password should be at least')) {
           throw new Error('הסיסמה חייבת להכיל לפחות 6 תווים');
         } else {
-          throw new Error('שגיאה ביצירת החשבון');
+          throw new Error('שגיאה ביצירת החשבון: ' + authError.message);
         }
       }
 
@@ -87,7 +103,7 @@ export const useEnhancedTenantRegistration = () => {
 
       // Step 4: Verify the database trigger created the associations correctly
       // Wait a moment for the trigger to complete
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       // Verify profile was created
       const { data: profileData, error: profileError } = await supabase
@@ -95,6 +111,8 @@ export const useEnhancedTenantRegistration = () => {
         .select('id, role, full_name, email')
         .eq('id', authData.user.id)
         .maybeSingle();
+
+      console.log('Profile verification:', { profileData, profileError });
 
       if (profileError || !profileData) {
         console.error('Profile verification failed:', profileError);
@@ -119,6 +137,8 @@ export const useEnhancedTenantRegistration = () => {
         .eq('project_id', validation.projectId)
         .maybeSingle();
 
+      console.log('Project tenant verification:', { projectTenantData, projectTenantError });
+
       if (projectTenantError || !projectTenantData) {
         console.error('Project association verification failed:', projectTenantError);
         throw new Error('שגיאה בקישור הדייר לפרויקט');
@@ -126,7 +146,10 @@ export const useEnhancedTenantRegistration = () => {
 
       // Verify contractor association
       if (projectTenantData.project?.contractor_id !== validation.contractorId) {
-        console.error('Contractor association mismatch');
+        console.error('Contractor association mismatch:', {
+          expected: validation.contractorId,
+          actual: projectTenantData.project?.contractor_id
+        });
         throw new Error('שגיאה בקישור לקבלן');
       }
 
