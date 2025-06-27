@@ -126,10 +126,12 @@ const ContractorServiceRequestsPage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">טוען בקשות שירות...</p>
+      <div className="p-6 max-w-7xl mx-auto" dir="rtl">
+        <div className="flex justify-center items-center h-64">
+          <div className="text-center">
+            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600">טוען בקשות שירות...</p>
+          </div>
         </div>
       </div>
     );
@@ -138,41 +140,41 @@ const ContractorServiceRequestsPage = () => {
   const contractorName = profile?.full_name || profile?.company_name || profile?.email?.split('@')[0] || 'קבלן';
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
-      <div className="container mx-auto p-6 max-w-7xl">
-        
-        {/* Page Header */}
-        <ServiceRequestsPageHeader
-          contractorName={contractorName}
-          totalRequests={filteredAndSortedRequests.length}
-          selectedProject={selectedProject}
-          setSelectedProject={setSelectedProject}
-          projects={projects}
-        />
+    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+      
+      {/* Page Header */}
+      <ServiceRequestsPageHeader
+        contractorName={contractorName}
+        totalRequests={filteredAndSortedRequests.length}
+        selectedProject={selectedProject}
+        setSelectedProject={setSelectedProject}
+        projects={projects}
+      />
 
-        {/* Statistics Cards */}
-        <ServiceRequestStats
-          total={stats.total}
-          pending={stats.pending}
-          in_progress={stats.in_progress}
-          completed={stats.completed}
-        />
+      {/* Statistics Cards */}
+      <ServiceRequestStats
+        total={stats.total}
+        pending={stats.pending}
+        in_progress={stats.in_progress}
+        completed={stats.completed}
+      />
 
-        {/* Filters */}
-        <ServiceRequestFilters
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-          priorityFilter={priorityFilter}
-          setPriorityFilter={setPriorityFilter}
-          categoryFilter={categoryFilter}
-          setCategoryFilter={setCategoryFilter}
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
-        />
+      {/* Filters */}
+      <ServiceRequestFilters
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        priorityFilter={priorityFilter}
+        setPriorityFilter={setPriorityFilter}
+        categoryFilter={categoryFilter}
+        setCategoryFilter={setCategoryFilter}
+        sortOrder={sortOrder}
+        setSortOrder={setSortOrder}
+      />
 
-        {/* Service Requests Table */}
+      {/* Service Requests Table */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100">
         <ServiceRequestsTable
           requests={tableRequests}
           currentPage={currentPage}
@@ -184,26 +186,26 @@ const ContractorServiceRequestsPage = () => {
           }}
           onRequestsUpdate={refetch}
         />
-
-        {/* Pagination */}
-        <ServiceRequestsPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-
-        {/* Service Request Details Modal */}
-        <ServiceRequestsModalManager
-          showDetailsModal={showDetailsModal}
-          selectedRequestId={selectedRequestId}
-          serviceRequests={serviceRequests}
-          projects={projects}
-          getTenantName={getTenantName}
-          getUnitNumber={getUnitNumber}
-          onClose={handleCloseModal}
-        />
-
       </div>
+
+      {/* Pagination */}
+      <ServiceRequestsPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
+
+      {/* Service Request Details Modal */}
+      <ServiceRequestsModalManager
+        showDetailsModal={showDetailsModal}
+        selectedRequestId={selectedRequestId}
+        serviceRequests={serviceRequests}
+        projects={projects}
+        getTenantName={getTenantName}
+        getUnitNumber={getUnitNumber}
+        onClose={handleCloseModal}
+      />
+
     </div>
   );
 };
