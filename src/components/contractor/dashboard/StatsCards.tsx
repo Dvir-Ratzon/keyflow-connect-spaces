@@ -16,58 +16,45 @@ const StatsCards = ({ stats }: StatsCardsProps) => {
     {
       title: 'דיירים פעילים',
       value: stats.activeTenantsCount,
-      icon: <Users className="h-6 w-6" />,
-      bgGradient: 'bg-gradient-to-br from-purple-500 to-purple-600',
-      bgLight: 'bg-gradient-to-br from-purple-50 to-purple-100',
-      iconColor: 'text-purple-600'
+      icon: <Users className="h-8 w-8" />,
+      color: 'text-purple-700',
+      bgColor: 'bg-gradient-to-br from-purple-50 to-violet-50'
     },
     {
       title: 'בקשות שהושלמו',
       value: stats.completedRequestsCount,
-      icon: <CheckCircle className="h-6 w-6" />,
-      bgGradient: 'bg-gradient-to-br from-green-500 to-green-600',
-      bgLight: 'bg-gradient-to-br from-green-50 to-green-100',
-      iconColor: 'text-green-600'
+      icon: <CheckCircle className="h-8 w-8" />,
+      color: 'text-green-700',
+      bgColor: 'bg-gradient-to-br from-green-50 to-emerald-50'
     },
     {
       title: 'בקשות ממתינות',
       value: stats.pendingRequestsCount,
-      icon: <Clock className="h-6 w-6" />,
-      bgGradient: 'bg-gradient-to-br from-yellow-500 to-orange-500',
-      bgLight: 'bg-gradient-to-br from-yellow-50 to-orange-100',
-      iconColor: 'text-orange-600'
+      icon: <Clock className="h-8 w-8" />,
+      color: 'text-blue-700',
+      bgColor: 'bg-gradient-to-br from-blue-50 to-cyan-50'
     },
     {
       title: 'בעדיפות גבוהה',
       value: stats.highPriorityRequestsCount,
-      icon: <AlertTriangle className="h-6 w-6" />,
-      bgGradient: 'bg-gradient-to-br from-red-500 to-red-600',
-      bgLight: 'bg-gradient-to-br from-red-50 to-red-100',
-      iconColor: 'text-red-600'
+      icon: <AlertTriangle className="h-8 w-8" />,
+      color: 'text-red-700',
+      bgColor: 'bg-gradient-to-br from-red-50 to-pink-50'
     }
   ];
 
   return (
     <>
       {cards.map((card, index) => (
-        <Card key={index} className="group border-0 shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 bg-white overflow-hidden">
-          <CardContent className="p-6 relative">
-            {/* Background decoration */}
-            <div className={`absolute top-0 left-0 w-full h-1 ${card.bgGradient}`}></div>
-            
+        <Card key={index} className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200" style={{ background: card.bgColor }}>
+          <CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div className="text-right flex-1">
-                <div className="text-2xl font-bold text-gray-900 mb-1 group-hover:text-gray-800 transition-colors">
-                  {card.value.toLocaleString()}
-                </div>
-                <div className="text-sm text-gray-600 font-medium">
-                  {card.title}
-                </div>
+              <div className="text-right">
+                <p className={`text-sm font-medium ${card.color} mb-1`}>{card.title}</p>
+                <p className={`text-2xl font-bold ${card.color.replace('700', '900')}`}>{card.value.toLocaleString()}</p>
               </div>
-              <div className={`${card.bgLight} p-3 rounded-xl group-hover:scale-110 transition-transform duration-200`}>
-                <div className={card.iconColor}>
-                  {card.icon}
-                </div>
+              <div className={card.color}>
+                {card.icon}
               </div>
             </div>
           </CardContent>
