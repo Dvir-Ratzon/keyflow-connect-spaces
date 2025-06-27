@@ -35,8 +35,7 @@ const WelcomeHeader = ({ contractorName, isLoading }: WelcomeHeaderProps) => {
           <Building2 className="h-10 w-10 text-blue-600" />
         </div>
       </div>
-      {/* Quick stats preview */}
-      <div className="flex items-center gap-2 text-gray-600 justify-start">
+      <div className="flex items-center gap-2 text-gray-600 justify-start mt-2">
         <BarChart3 className="h-5 w-5 text-blue-500" />
         <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
       </div>
