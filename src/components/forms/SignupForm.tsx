@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -159,17 +158,22 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   };
 
   const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Allow uppercase and lowercase letters, and numbers - convert to uppercase
-    const value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-    if (value.length <= 6) {
-      setProjectCode(value);
+    // Get the raw input value
+    const rawValue = e.target.value;
+    
+    // Allow uppercase and lowercase letters, and numbers - then convert to uppercase
+    const filteredValue = rawValue.replace(/[^A-Za-z0-9]/g, '');
+    const uppercaseValue = filteredValue.toUpperCase();
+    
+    if (uppercaseValue.length <= 6) {
+      setProjectCode(uppercaseValue);
       if (codeError) {
         setCodeError('');
       }
       
       // Validate as user types
-      if (value.length === 6) {
-        validateProjectCodeInput(value);
+      if (uppercaseValue.length === 6) {
+        validateProjectCodeInput(uppercaseValue);
       }
     }
   };
