@@ -17,6 +17,23 @@ interface ViewServiceRequestsDialogProps {
   projectId: string;
 }
 
+// Helper function to get category display name
+const getCategoryDisplayName = (category: string) => {
+  const categoryMap: { [key: string]: string } = {
+    'electricity': 'חשמל',
+    'plumbing': 'אינסטלציה',
+    'hvac': 'מיזוג אוויר',
+    'gas': 'גז',
+    'dampness': 'רטיבות',
+    'windows': 'חלונות',
+    'doors': 'דלתות',
+    'cleaning': 'ניקיון',
+    'painting': 'צביעה',
+    'other': 'אחר'
+  };
+  return categoryMap[category] || category;
+};
+
 export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewServiceRequestsDialogProps) {
   const { profile } = useAuth();
   const [activeTab, setActiveTab] = useState("all");
@@ -32,12 +49,6 @@ export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewSe
           *,
           projects:project_id(
             name
-          ),
-          service_categories!category_id (
-            id,
-            name,
-            icon,
-            color
           )
         `)
         .eq("tenant_id", profile.id)
@@ -89,7 +100,6 @@ export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewSe
                 <div className="space-y-4">
                   {filteredRequests.map((request) => {
                     const statusInfo = getStatusInfo(request.status);
-                    const category = request.service_categories;
 
                     return (
                       <div key={request.id} className="bg-card p-4 rounded-lg border">
@@ -98,14 +108,9 @@ export function ViewServiceRequestsDialog({ isOpen, onClose, projectId }: ViewSe
                             <Badge className={getPriorityColor(request.priority)}>
                               {getPriorityName(request.priority)}
                             </Badge>
-                            {category && (
-                              <Badge 
-                                variant="outline"
-                                style={{ borderColor: category.color, color: category.color }}
-                              >
-                                {category.icon} {category.name}
-                              </Badge>
-                            )}
+                            <Badge variant="outline">
+                              {getCategoryDisplayName(request.category)}
+                            </Badge>
                           </div>
                           <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
                         </div>

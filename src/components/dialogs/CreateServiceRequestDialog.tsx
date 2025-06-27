@@ -1,261 +1,179 @@
 
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
-import { Upload, X } from 'lucide-react';
-import { Database } from '@/integrations/supabase/types';
-import CategorySelector from '@/components/ui/CategorySelector';
-
-type Project = Database['public']['Tables']['projects']['Row'];
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 interface CreateServiceRequestDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projects: Project[];
+  projects: Array<{ id: string; name: string; address: string }>;
   onRequestCreated: () => void;
 }
 
-const CreateServiceRequestDialog = ({
+export default function CreateServiceRequestDialog({
   open,
   onOpenChange,
   projects,
   onRequestCreated,
-}: CreateServiceRequestDialogProps) => {
+}: CreateServiceRequestDialogProps) {
   const { profile } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    category_id: '',
-    project_id: '',
+    project_id: "",
+    title: "",
+    description: "",
+    category: "other",
+    priority: "medium",
   });
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        toast.error('גודל הקובץ חייב להיות קטן מ-5MB');
-        return;
-      }
-
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setImagePreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-  };
-
-  const uploadImage = async (): Promise<string | null> => {
-    if (!imageFile || !profile?.id) return null;
-
-    setUploadingImage(true);
-    try {
-      const fileExt = imageFile.name.split('.').pop();
-      const fileName = `${profile.id}/${Date.now()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('service-request-images')
-        .upload(fileName, imageFile);
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage
-        .from('service-request-images')
-        .getPublicUrl(fileName);
-
-      return data.publicUrl;
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      toast.error('אירעה שגיאה בהעלאת התמונה');
-      return null;
-    } finally {
-      setUploadingImage(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profile?.id || !formData.title || !formData.description || !formData.project_id || !formData.category_id) return;
+    if (!profile?.id) return;
 
-    setLoading(true);
+    setIsSubmitting(true);
     try {
-      // Upload image if present
-      const imageUrl = await uploadImage();
-
-      // Get contractor_id from the project
-      const { data: project } = await supabase
-        .from('projects')
-        .select('contractor_id')
-        .eq('id', formData.project_id)
-        .single();
-
-      if (!project) throw new Error('Project not found');
-
-      const { error } = await supabase
-        .from('service_requests')
-        .insert({
-          title: formData.title,
-          description: formData.description,
-          category_id: formData.category_id,
-          priority: 'medium',
-          project_id: formData.project_id,
-          tenant_id: profile.id,
-          contractor_id: project.contractor_id,
-          image_url: imageUrl,
-        });
+      const { error } = await supabase.from("service_requests").insert({
+        tenant_id: profile.id,
+        project_id: formData.project_id,
+        title: formData.title,
+        description: formData.description,
+        category: formData.category,
+        priority: formData.priority,
+        contractor_id: projects.find(p => p.id === formData.project_id)?.id || "",
+      });
 
       if (error) throw error;
 
-      toast.success('קריאת שירות נוצרה', {
-        description: 'הקריאה נשלחה בהצלחה לקבלן'
-      });
-
-      setFormData({
-        title: '',
-        description: '',
-        category_id: '',
-        project_id: '',
-      });
-      removeImage();
-      onOpenChange(false);
+      toast.success("הפנייה נוצרה בהצלחה");
       onRequestCreated();
+      onOpenChange(false);
+      setFormData({
+        project_id: "",
+        title: "",
+        description: "",
+        category: "other",
+        priority: "medium",
+      });
     } catch (error) {
-      console.error('Error creating service request:', error);
-      toast.error('אירעה שגיאה ביצירת הקריאה');
+      console.error("Error creating service request:", error);
+      toast.error("שגיאה ביצירת הפנייה");
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]" dir="rtl">
+      <DialogContent className="max-w-2xl" dir="rtl">
         <DialogHeader>
-          <DialogTitle>קריאת שירות חדשה</DialogTitle>
+          <DialogTitle>יצירת פנייה חדשה</DialogTitle>
         </DialogHeader>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="project">פרויקט</Label>
-            <select
-              id="project"
+            <Select
               value={formData.project_id}
-              onChange={(e) => setFormData({ ...formData, project_id: e.target.value })}
-              className="w-full h-10 px-3 border border-gray-300 rounded-md text-right"
+              onValueChange={(value) => setFormData({ ...formData, project_id: value })}
               required
-              dir="rtl"
             >
-              <option value="">בחר פרויקט</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger>
+                <SelectValue placeholder="בחר פרויקט" />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.map((project) => (
+                  <SelectItem key={project.id} value={project.id}>
+                    {project.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="title">כותרת הקריאה</Label>
+            <Label htmlFor="title">כותרת הפנייה</Label>
             <Input
               id="title"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="תאר את הבעיה בקצרה..."
               required
-              dir="rtl"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="category">קטגוריה</Label>
-            <CategorySelector
-              value={formData.category_id}
-              onValueChange={(value) => setFormData({ ...formData, category_id: value })}
-              placeholder="בחר קטגוריה"
-            />
+            <Select
+              value={formData.category}
+              onValueChange={(value) => setFormData({ ...formData, category: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="electricity">חשמל</SelectItem>
+                <SelectItem value="plumbing">אינסטלציה</SelectItem>
+                <SelectItem value="hvac">מיזוג אוויר</SelectItem>
+                <SelectItem value="gas">גז</SelectItem>
+                <SelectItem value="dampness">רטיבות</SelectItem>
+                <SelectItem value="windows">חלונות</SelectItem>
+                <SelectItem value="doors">דלתות</SelectItem>
+                <SelectItem value="cleaning">ניקיון</SelectItem>
+                <SelectItem value="painting">צביעה</SelectItem>
+                <SelectItem value="other">אחר</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">תיאור מפורט</Label>
+            <Label htmlFor="priority">עדיפות</Label>
+            <Select
+              value={formData.priority}
+              onValueChange={(value) => setFormData({ ...formData, priority: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="low">נמוכה</SelectItem>
+                <SelectItem value="medium">בינונית</SelectItem>
+                <SelectItem value="high">גבוהה</SelectItem>
+                <SelectItem value="urgent">דחופה</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">תיאור הבעיה</Label>
             <Textarea
               id="description"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="תאר את הבעיה בפירוט..."
-              className="min-h-[100px]"
+              rows={4}
               required
-              dir="rtl"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label>תמונה (אופציונלי)</Label>
-            {!imagePreview ? (
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                <p className="text-sm text-gray-600 mb-2">העלה תמונה של הבעיה</p>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                  id="image-upload"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => document.getElementById('image-upload')?.click()}
-                >
-                  בחר תמונה
-                </Button>
-              </div>
-            ) : (
-              <div className="relative">
-                <img
-                  src={imagePreview}
-                  alt="Preview"
-                  className="w-full h-48 object-cover rounded-lg"
-                />
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  className="absolute top-2 left-2"
-                  onClick={removeImage}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
-          </div>
-
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               ביטול
             </Button>
-            <Button type="submit" disabled={loading || uploadingImage || !formData.category_id}>
-              {loading ? 'שולח...' : uploadingImage ? 'מעלה תמונה...' : 'שלח קריאה'}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "יוצר..." : "צור פנייה"}
             </Button>
           </div>
         </form>
       </DialogContent>
     </Dialog>
   );
-};
-
-export default CreateServiceRequestDialog;
+}

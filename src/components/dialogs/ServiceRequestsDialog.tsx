@@ -22,6 +22,23 @@ interface ServiceRequestsDialogProps {
   onClose: () => void;
 }
 
+// Helper function to get category display name
+const getCategoryDisplayName = (category: string) => {
+  const categoryMap: { [key: string]: string } = {
+    'electricity': 'חשמל',
+    'plumbing': 'אינסטלציה',
+    'hvac': 'מיזוג אוויר',
+    'gas': 'גז',
+    'dampness': 'רטיבות',
+    'windows': 'חלונות',
+    'doors': 'דלתות',
+    'cleaning': 'ניקיון',
+    'painting': 'צביעה',
+    'other': 'אחר'
+  };
+  return categoryMap[category] || category;
+};
+
 export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceRequestsDialogProps) {
   const [activeTab, setActiveTab] = useState("all");
   const queryClient = useQueryClient();
@@ -40,12 +57,6 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
             id,
             email,
             full_name
-          ),
-          service_categories!category_id (
-            id,
-            name,
-            icon,
-            color
           )
         `)
         .eq("project_id", project.id)
@@ -198,14 +209,9 @@ export function ServiceRequestsDialog({ project, isOpen, onClose }: ServiceReque
                           <Badge className={getPriorityColor(request.priority)}>
                             {getPriorityName(request.priority)}
                           </Badge>
-                          {request.service_categories && (
-                            <Badge 
-                              variant="outline"
-                              style={{ borderColor: request.service_categories.color, color: request.service_categories.color }}
-                            >
-                              {request.service_categories.icon} {request.service_categories.name}
-                            </Badge>
-                          )}
+                          <Badge variant="outline">
+                            {getCategoryDisplayName(request.category)}
+                          </Badge>
                         </div>
                         
                         <Select

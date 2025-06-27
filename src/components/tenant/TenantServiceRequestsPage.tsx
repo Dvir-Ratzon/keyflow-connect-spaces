@@ -40,7 +40,7 @@ const TenantServiceRequestsPage = () => {
     enabled: !!profile?.id,
   });
 
-  // Fetch service requests with enhanced category and cost information
+  // Fetch service requests without categories
   const { data: serviceRequests, isLoading, refetch } = useQuery({
     queryKey: ["tenant-service-requests", profile?.id],
     queryFn: async () => {
@@ -53,12 +53,6 @@ const TenantServiceRequestsPage = () => {
           project:project_id (
             name,
             address
-          ),
-          service_categories!category_id (
-            id,
-            name,
-            icon,
-            color
           )
         `)
         .eq("tenant_id", profile.id)
