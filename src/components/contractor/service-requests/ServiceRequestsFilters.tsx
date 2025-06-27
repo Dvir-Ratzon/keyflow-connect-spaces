@@ -139,7 +139,7 @@ const ServiceRequestsFilters = memo(({
       </div>
 
       {/* Active Filters Summary */}
-      {(searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || categoryFilter !== 'all') && (
+      {(searchTerm || statusFilter !== 'all' || priorityFilter !== 'all') && (
         <div className="mt-4 pt-4 border-t border-gray-100">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-gray-600 font-medium">סינון פעיל:</span>
@@ -169,24 +169,6 @@ const ServiceRequestsFilters = memo(({
                 <i className="fas fa-exclamation-circle"></i>
                 {priorityFilter === 'high' ? 'גבוה' : priorityFilter === 'medium' ? 'בינוני' : 'נמוך'}
                 <button onClick={() => setPriorityFilter('all')} className="text-orange-600 hover:text-orange-800 mr-1">
-                  <i className="fas fa-times text-xs"></i>
-                </button>
-              </span>
-            )}
-
-            {categoryFilter !== 'all' && (
-              <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                <i className="fas fa-tags"></i>
-                {categoryFilter === 'electricity' ? 'חשמל' : 
-                 categoryFilter === 'plumbing' ? 'אינסטלציה' :
-                 categoryFilter === 'hvac' ? 'מיזוג אוויר' :
-                 categoryFilter === 'gas' ? 'גז' :
-                 categoryFilter === 'dampness' ? 'רטיבות' :
-                 categoryFilter === 'windows' ? 'חלונות' :
-                 categoryFilter === 'doors' ? 'דלתות' :
-                 categoryFilter === 'cleaning' ? 'ניקיון' :
-                 categoryFilter === 'painting' ? 'צביעה' : 'אחר'}
-                <button onClick={() => setCategoryFilter('all')} className="text-purple-600 hover:text-purple-800 mr-1">
                   <i className="fas fa-times text-xs"></i>
                 </button>
               </span>
