@@ -1,121 +1,78 @@
 
-import { useState } from 'react';
+import React from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
+import { ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
 import { AlertTriangle } from 'lucide-react';
 
-type Project = Database['public']['Tables']['projects']['Row'];
-
 interface DeleteProjectDialogProps {
-  project: Project | null;
-  isOpen: boolean;
-  onClose: () => void;
-  onProjectDeleted: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  project: ProjectWithStats | null;
+  onConfirm: () => void;
+  isDeleting: boolean;
 }
 
-export const DeleteProjectDialog = ({ 
-  project, 
-  isOpen, 
-  onClose, 
-  onProjectDeleted 
-}: DeleteProjectDialogProps) => {
-  const [isDeleting, setIsDeleting] = useState(false);
-  const { toast } = useToast();
-
-  const handleDelete = async () => {
-    if (!project) return;
-
-    setIsDeleting(true);
-    
-    try {
-      console.log('מתחיל מחיקת פרויקט:', project.id);
-      
-      const { error } = await supabase.rpc('delete_project_cascade', {
-        project_id_param: project.id
-      });
-
-      if (error) {
-        console.error('שגיאה במחיקת פרויקט:', error);
-        throw error;
-      }
-
-      console.log('פרויקט נמחק בהצלחה');
-      
-      toast({
-        title: "פרויקט נמחק בהצלחה",
-        description: `הפרויקט "${project.name}" נמחק לצמיתות`,
-      });
-
-      onProjectDeleted();
-      onClose();
-      
-    } catch (error: any) {
-      console.error('שגיאה במחיקת פרויקט:', error);
-      
-      toast({
-        title: "שגיאה במחיקת הפרויקט",
-        description: error.message || "אירעה שגיאה בלתי צפויה",
-        variant: "destructive",
-      });
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
+  open,
+  onOpenChange,
+  project,
+  onConfirm,
+  isDeleting
+}) => {
+  if (!project) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] text-right" dir="rtl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md" dir="rtl">
         <DialogHeader>
-          <div className="flex items-center gap-3 text-right">
-            <AlertTriangle className="h-6 w-6 text-destructive" />
-            <DialogTitle className="text-right">מחיקת פרויקט</DialogTitle>
-          </div>
-          <DialogDescription className="text-right">
-            האם אתה בטוח שברצונך למחוק את הפרויקט <strong>"{project?.name}"</strong>?
-            <br />
-            פעולה זו אינה הפיכה ותמחק את כל הנתונים הקשורים לפרויקט:
-            <br />
-            • כל פניות השירות
-            <br />
-            • כל הדיירים
-            <br />
-            • כל קודי הגישה
-            <br />
-            • כל ההודעות
-          </DialogDescription>
+          <DialogTitle className="text-right flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-red-500" />
+            מחיקת פרויקט
+          </DialogTitle>
         </DialogHeader>
         
-        <DialogFooter className="flex gap-2 justify-start">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isDeleting}
-            className="flex-1"
-          >
-            ביטול
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="flex-1"
-          >
-            {isDeleting ? 'מוחק...' : 'מחק פרויקט'}
-          </Button>
-        </DialogFooter>
+        <div className="space-y-4">
+          <p className="text-right text-gray-700">
+            האם אתה בטוח שברצונך למחוק את הפרויקט <strong>"{project.name}"</strong>?
+          </p>
+          
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+            <p className="text-sm text-red-800 text-right">
+              <strong>אזהרה:</strong> פעולה זו תמחק גם את כל הנתונים הקשורים לפרויקט:
+            </p>
+            <ul className="text-sm text-red-700 mt-2 space-y-1 text-right">
+              <li>• כל הדיירים המשויכים לפרויקט</li>
+              <li>• כל קריאות השירות</li>
+              <li>• כל ההודעות והתגובות</li>
+              <li>• כל קודי הגישה</li>
+            </ul>
+            <p className="text-sm text-red-800 mt-2 text-right font-medium">
+              פעולה זו אינה ניתנת לביטול!
+            </p>
+          </div>
+
+          <div className="flex gap-2 justify-end pt-4">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => onOpenChange(false)}
+              disabled={isDeleting}
+            >
+              ביטול
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={onConfirm}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'מוחק...' : 'מחק פרויקט'}
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
 };
+
+export default DeleteProjectDialog;
