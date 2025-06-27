@@ -18,7 +18,7 @@ const TenantProfilePage = () => {
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
-    address: profile?.address || '',
+    company_address: profile?.company_address || '',
   });
 
   const updateMutation = useMutation({
@@ -50,7 +50,7 @@ const TenantProfilePage = () => {
     setFormData({
       full_name: profile?.full_name || '',
       phone: profile?.phone || '',
-      address: profile?.address || '',
+      company_address: profile?.company_address || '',
     });
     setIsEditing(false);
   };
@@ -157,17 +157,17 @@ const TenantProfilePage = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="address">כתובת</Label>
+              <Label htmlFor="company_address">כתובת</Label>
               {isEditing ? (
                 <Input
-                  id="address"
-                  value={formData.address}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  id="company_address"
+                  value={formData.company_address}
+                  onChange={(e) => setFormData({ ...formData, company_address: e.target.value })}
                 />
               ) : (
                 <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
                   <MapPin className="h-4 w-4 text-gray-500" />
-                  <span>{profile?.address || 'לא הוגדר'}</span>
+                  <span>{profile?.company_address || 'לא הוגדר'}</span>
                 </div>
               )}
             </div>

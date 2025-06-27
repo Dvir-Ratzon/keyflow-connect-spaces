@@ -10,7 +10,7 @@ import { FileText, Upload, Download, Trash2, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime } from '@/lib/serviceRequestUtils';
-import DocumentUploadModal from './DocumentUploadModal';
+import { DocumentUploadModal } from './DocumentUploadModal';
 
 const TenantDocumentsPage = () => {
   const { profile } = useAuth();
@@ -65,7 +65,7 @@ const TenantDocumentsPage = () => {
       const url = URL.createObjectURL(data);
       const a = document.createElement('a');
       a.href = url;
-      a.download = document.file_name;
+      a.download = document.title;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -120,8 +120,8 @@ const TenantDocumentsPage = () => {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="text-right">
-                      <CardTitle className="text-lg truncate">{document.file_name}</CardTitle>
-                      <p className="text-sm text-gray-600 mt-1">{document.document_type}</p>
+                      <CardTitle className="text-lg truncate">{document.title}</CardTitle>
+                      <p className="text-sm text-gray-600 mt-1">{document.file_type}</p>
                     </div>
                     <FileText className="h-8 w-8 text-blue-500 flex-shrink-0" />
                   </div>
