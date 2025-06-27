@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Plus, Eye, Edit, Trash2, BarChart2 } from 'lucide-react';
+import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 
 // Placeholder data type
 interface ProjectRow {
@@ -23,6 +24,7 @@ const ContractorProjectsPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [projects, setProjects] = useState<ProjectRow[]>(mockProjects);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   // Filtering and sorting logic (placeholder)
   const filtered = projects.filter(p => p.name.includes(search));
@@ -50,12 +52,21 @@ const ContractorProjectsPage: React.FC = () => {
             onChange={e => setSearch(e.target.value)}
             className="border rounded px-3 py-2 w-full md:w-64 text-right focus:outline-none focus:ring"
           />
-          <Button className="gap-2 whitespace-nowrap" onClick={() => {/* TODO: open create dialog */}}>
+          <Button className="gap-2 whitespace-nowrap" onClick={() => setCreateDialogOpen(true)}>
             <Plus className="h-4 w-4" />
             הוסף פרויקט חדש
           </Button>
         </div>
       </div>
+
+      <CreateProjectDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        onProjectCreated={() => {
+          setCreateDialogOpen(false);
+          // TODO: Refresh projects list here (fetch from server)
+        }}
+      />
 
       {/* Error state */}
       {error && (
