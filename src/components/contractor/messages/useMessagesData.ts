@@ -1,0 +1,143 @@
+
+import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  project_id: string;
+  contractor_id: string;
+  target_tenant_id: string | null;
+  created_at: string;
+  updated_at: string;
+  projects?: {
+    id: string;
+    name: string;
+  };
+}
+
+export const useMessagesData = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedProject, setSelectedProject] = useState<string>('all');
+
+  // Fetch contractor's projects
+  const { data: projects = [], isLoading: projectsLoading } = useQuery({
+    queryKey: ['contractor-projects', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('contractor_id', user.id)
+        .order('name');
+
+      if (error) {
+        console.error('Error fetching projects:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: !!user?.id,
+  });
+
+  // Fetch announcements
+  const { data: announcements = [], isLoading: announcementsLoading, refetch: refetchAnnouncements } = useQuery({
+    queryKey: ['contractor-announcements', user?.id],
+    queryFn: async (): Promise<Announcement[]> => {
+      if (!user?.id) return [];
+
+      const { data, error } = await supabase
+        .from('announcements')
+        .select(`
+          *,
+          projects!inner (
+            id,
+            name
+          )
+        `)
+        .eq('contractor_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching announcements:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: !!user?.id,
+  });
+
+  // Delete announcement mutation
+  const deleteAnnouncementMutation = useMutation({
+    mutationFn: async (announcementId: string) => {
+      const { error } = await supabase
+        .from('announcements')
+        .delete()
+        .eq('id', announcementId)
+        .eq('contractor_id', user?.id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({
+        title: "הצלחה",
+        description: "ההודעה נמחקה בהצלחה",
+      });
+      queryClient.invalidateQueries({ queryKey: ['contractor-announcements'] });
+    },
+    onError: (error) => {
+      console.error('Error deleting announcement:', error);
+      toast({
+        title: "שגיאה",
+        description: "אירעה שגיאה במחיקת ההודעה",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Filter announcements
+  const filteredAnnouncements = announcements.filter(announcement => {
+    const matchesSearch = announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         announcement.content.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesProject = selectedProject === 'all' || announcement.project_id === selectedProject;
+    
+    return matchesSearch && matchesProject;
+  });
+
+  // Calculate statistics
+  const stats = {
+    total: announcements.length,
+    thisMonth: announcements.filter(a => {
+      const announcementDate = new Date(a.created_at);
+      const now = new Date();
+      return announcementDate.getMonth() === now.getMonth() && 
+             announcementDate.getFullYear() === now.getFullYear();
+    }).length,
+    projects: new Set(announcements.map(a => a.project_id)).size,
+    avgPerProject: announcements.length > 0 ? Math.round(announcements.length / Math.max(1, new Set(announcements.map(a => a.project_id)).size)) : 0
+  };
+
+  return {
+    projects,
+    announcements: filteredAnnouncements,
+    stats,
+    searchTerm,
+    setSearchTerm,
+    selectedProject,
+    setSelectedProject,
+    projectsLoading,
+    announcementsLoading,
+    refetchAnnouncements,
+    deleteAnnouncementMutation
+  };
+};
