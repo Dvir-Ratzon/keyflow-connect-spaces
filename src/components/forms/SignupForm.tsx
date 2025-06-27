@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +28,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [projectCode, setProjectCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [codeError, setCodeError] = useState('');
+  const navigate = useNavigate();
 
   const validateProjectCode = (code: string) => {
     const trimmedCode = code.trim();
@@ -114,6 +115,10 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         setCodeError('');
       }
     }
+  };
+
+  const handleContractorSignup = () => {
+    navigate('/login-contractor');
   };
 
   return (
@@ -219,12 +224,13 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       </Button>
 
       <div className="text-center">
-        <Link
-          to="/signup-contractor"
+        <button
+          type="button"
+          onClick={handleContractorSignup}
           className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
         >
           אתה קבלן? לחץ כאן להרשמה
-        </Link>
+        </button>
       </div>
     </form>
   );
