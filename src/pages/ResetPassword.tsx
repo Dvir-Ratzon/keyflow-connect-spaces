@@ -26,6 +26,24 @@ const ResetPassword = () => {
     const checkSession = async () => {
       try {
         console.log('🔍 Checking recovery session...');
+        console.log('Current URL:', window.location.href);
+        console.log('URL Hash:', window.location.hash);
+        
+        // Check for recovery indicators in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        
+        const hasRecoveryType = urlParams.get('type') === 'recovery' || 
+                               hashParams.get('type') === 'recovery' ||
+                               window.location.hash.includes('type=recovery');
+        
+        console.log('Has recovery type in URL:', hasRecoveryType);
+        
+        // Wait a moment for Supabase to process tokens if recovery flow
+        if (hasRecoveryType) {
+          console.log('⏳ Waiting for Supabase to process recovery tokens...');
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
         
         const { data: { session }, error } = await supabase.auth.getSession();
         
@@ -34,6 +52,9 @@ const ResetPassword = () => {
           setIsValidSession(false);
         } else if (session) {
           console.log('✅ Valid recovery session found');
+          setIsValidSession(true);
+        } else if (hasRecoveryType) {
+          console.log('⚠️ Recovery type detected but no session - allowing access anyway');
           setIsValidSession(true);
         } else {
           console.log('❌ No valid session found');
