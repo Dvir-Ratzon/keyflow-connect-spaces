@@ -46,7 +46,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       setCodeError('קוד פרויקט חייב להכיל 6 תווים בדיוק');
       return false;
     }
-    if (!/^[A-Z0-9]+$/.test(trimmedCode)) {
+    if (!/^[A-Z0-9]+$/i.test(trimmedCode)) {
       setCodeError('קוד פרויקט יכול להכיל רק אותיות באנגלית ומספרים');
       return false;
     }
@@ -159,6 +159,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   };
 
   const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Allow both uppercase and lowercase letters, and numbers
     const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (value.length <= 6) {
       setProjectCode(value);
@@ -266,7 +267,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           {isValidatingCode && (
             <p className="text-xs text-blue-500 text-right mt-1">בודק קוד פרויקט...</p>
           )}
-          <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
+          <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים (אותיות ומספרים) שקיבלת מהקבלן</p>
         </div>
       </div>
 
