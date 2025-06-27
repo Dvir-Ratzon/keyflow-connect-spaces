@@ -14,7 +14,6 @@ const ContractorServiceRequestsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
-  const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'priority' | 'tenant'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
@@ -47,9 +46,6 @@ const ContractorServiceRequestsPage = () => {
       
       // Priority filter
       if (priorityFilter !== 'all' && request.priority !== priorityFilter) return false;
-      
-      // Category filter - now using category field instead of category_id
-      if (categoryFilter !== 'all' && request.category !== categoryFilter) return false;
       
       // Search term
       if (searchTerm) {
@@ -92,7 +88,7 @@ const ContractorServiceRequestsPage = () => {
           return 0;
       }
     });
-  }, [serviceRequests, statusFilter, priorityFilter, categoryFilter, searchTerm, sortOrder, getTenantName, getUnitNumber, projects]);
+  }, [serviceRequests, statusFilter, priorityFilter, searchTerm, sortOrder, getTenantName, getUnitNumber, projects]);
 
   // Pagination
   const totalPages = Math.ceil(filteredAndSortedRequests.length / requestsPerPage);
@@ -166,8 +162,6 @@ const ContractorServiceRequestsPage = () => {
         setStatusFilter={setStatusFilter}
         priorityFilter={priorityFilter}
         setPriorityFilter={setPriorityFilter}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
         sortOrder={sortOrder}
         setSortOrder={setSortOrder}
       />

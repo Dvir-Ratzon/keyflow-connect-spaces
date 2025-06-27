@@ -8,8 +8,6 @@ interface ServiceRequestFiltersProps {
   setStatusFilter: (status: string) => void;
   priorityFilter: string;
   setPriorityFilter: (priority: string) => void;
-  categoryFilter: string;
-  setCategoryFilter: (category: string) => void;
   sortOrder: 'newest' | 'oldest' | 'priority' | 'tenant';
   setSortOrder: (order: 'newest' | 'oldest' | 'priority' | 'tenant') => void;
 }
@@ -21,8 +19,6 @@ const ServiceRequestFilters = memo(({
   setStatusFilter,
   priorityFilter,
   setPriorityFilter,
-  categoryFilter,
-  setCategoryFilter,
   sortOrder,
   setSortOrder
 }: ServiceRequestFiltersProps) => {
@@ -122,34 +118,6 @@ const ServiceRequestFilters = memo(({
             <i className="fas fa-chevron-down text-gray-400 text-sm"></i>
           </div>
         </div>
-
-        {/* Category Filter */}
-        <div className="relative">
-          <select 
-            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-green-400 focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            dir="rtl"
-          >
-            <option value="all">📋 כל הקטגוריות</option>
-            <option value="electricity">⚡ חשמל</option>
-            <option value="plumbing">🚰 אינסטלציה</option>
-            <option value="hvac">❄️ מיזוג אוויר</option>
-            <option value="gas">🔥 גז</option>
-            <option value="dampness">💧 רטיבות</option>
-            <option value="windows">🪟 חלונות</option>
-            <option value="doors">🚪 דלתות</option>
-            <option value="cleaning">🧽 ניקיון</option>
-            <option value="painting">🎨 צביעה</option>
-            <option value="other">📦 אחר</option>
-          </select>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-tags text-gray-400"></i>
-          </div>
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-chevron-down text-gray-400 text-sm"></i>
-          </div>
-        </div>
         
         {/* Sort Button */}
         <button 
@@ -162,7 +130,7 @@ const ServiceRequestFilters = memo(({
       </div>
 
       {/* Active Filters Summary */}
-      {(searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || categoryFilter !== 'all') && (
+      {(searchTerm || statusFilter !== 'all' || priorityFilter !== 'all') && (
         <div className="mt-4 pt-4 border-t border-gray-100">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-gray-600 font-medium">סינון פעיל:</span>
@@ -196,31 +164,12 @@ const ServiceRequestFilters = memo(({
                 </button>
               </span>
             )}
-
-            {categoryFilter !== 'all' && (
-              <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                <i className="fas fa-tags"></i>
-                {categoryFilter === 'electricity' ? 'חשמל' : 
-                 categoryFilter === 'plumbing' ? 'אינסטלציה' :
-                 categoryFilter === 'hvac' ? 'מיזוג אוויר' :
-                 categoryFilter === 'gas' ? 'גז' :
-                 categoryFilter === 'dampness' ? 'רטיבות' :
-                 categoryFilter === 'windows' ? 'חלונות' :
-                 categoryFilter === 'doors' ? 'דלתות' :
-                 categoryFilter === 'cleaning' ? 'ניקיון' :
-                 categoryFilter === 'painting' ? 'צביעה' : 'אחר'}
-                <button onClick={() => setCategoryFilter('all')} className="text-purple-600 hover:text-purple-800 mr-1">
-                  <i className="fas fa-times text-xs"></i>
-                </button>
-              </span>
-            )}
             
             <button 
               onClick={() => {
                 setSearchTerm('');
                 setStatusFilter('all');
                 setPriorityFilter('all');
-                setCategoryFilter('all');
               }}
               className="text-gray-500 hover:text-red-600 text-xs font-medium flex items-center gap-1 px-2 py-1 hover:bg-red-50 rounded-lg transition-all duration-200"
             >
