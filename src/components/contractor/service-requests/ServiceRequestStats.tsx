@@ -1,5 +1,5 @@
 
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Clock, AlertCircle, CheckCircle, FileText } from 'lucide-react';
 
 interface ServiceRequestStatsProps {
@@ -15,33 +15,29 @@ const ServiceRequestStats = ({ total, pending, in_progress, completed }: Service
       title: 'סה״כ בקשות',
       value: total,
       icon: FileText,
-      color: 'bg-blue-500',
-      bgColor: 'bg-blue-50',
-      borderColor: 'border-blue-200'
+      color: 'text-purple-700',
+      bgColor: 'bg-gradient-to-br from-purple-50 to-violet-50'
     },
     {
       title: 'בהמתנה',
       value: pending,
       icon: Clock,
-      color: 'bg-yellow-500',
-      bgColor: 'bg-yellow-50',
-      borderColor: 'border-yellow-200'
+      color: 'text-blue-700',
+      bgColor: 'bg-gradient-to-br from-blue-50 to-cyan-50'
     },
     {
       title: 'בטיפול',
       value: in_progress,
       icon: AlertCircle,
-      color: 'bg-orange-500',
-      bgColor: 'bg-orange-50',
-      borderColor: 'border-orange-200'
+      color: 'text-red-700',
+      bgColor: 'bg-gradient-to-br from-red-50 to-pink-50'
     },
     {
       title: 'הושלמו',
       value: completed,
       icon: CheckCircle,
-      color: 'bg-green-500',
-      bgColor: 'bg-green-50',
-      borderColor: 'border-green-200'
+      color: 'text-green-700',
+      bgColor: 'bg-gradient-to-br from-green-50 to-emerald-50'
     }
   ];
 
@@ -50,16 +46,18 @@ const ServiceRequestStats = ({ total, pending, in_progress, completed }: Service
       {statsData.map((stat, index) => {
         const Icon = stat.icon;
         return (
-          <Card key={index} className={`p-6 ${stat.bgColor} ${stat.borderColor} border shadow-sm hover:shadow-md transition-all duration-200`}>
-            <div className="flex items-center justify-between">
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-600 mb-1">{stat.title}</p>
-                <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
+          <Card key={index} className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200" style={{ background: stat.bgColor }}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-right">
+                  <p className={`text-sm font-medium ${stat.color} mb-1`}>{stat.title}</p>
+                  <p className={`text-2xl font-bold ${stat.color.replace('700', '900')}`}>{stat.value}</p>
+                </div>
+                <div className={stat.color}>
+                  <Icon className="h-8 w-8" />
+                </div>
               </div>
-              <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center shadow-sm`}>
-                <Icon className="h-6 w-6 text-white" />
-              </div>
-            </div>
+            </CardContent>
           </Card>
         );
       })}
