@@ -1,8 +1,9 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Plus, Eye, Edit, Trash2, BarChart2 } from 'lucide-react';
+import { Plus, Eye, Edit, Trash2, Copy, Check } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorProjectsWithStats, useDeleteProject, ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
 import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
@@ -19,6 +20,7 @@ const ContractorProjectsPage: React.FC = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectWithStats | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const { data: projects = [], isLoading, error, refetch } = useContractorProjectsWithStats(profile?.id);
   const deleteProject = useDeleteProject();
@@ -70,6 +72,17 @@ const ContractorProjectsPage: React.FC = () => {
       } catch (error) {
         console.error('Error deleting project:', error);
       }
+    }
+  };
+
+  const copyProjectCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      toast.success('קוד הפרויקט הועתק ללוח');
+      setTimeout(() => setCopiedCode(null), 2000);
+    } catch (error) {
+      toast.error('שגיאה בהעתקת הקוד');
     }
   };
 
@@ -157,10 +170,10 @@ const ContractorProjectsPage: React.FC = () => {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="cursor-pointer text-right font-bold px-4 py-3" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
-                <TableHead className="cursor-pointer text-center px-4 py-3" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
+                <TableHead className="cursor-pointer text-right font-bold px-4 py-3">שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer text-center px-4 py-3">תאריך התחלה</TableHead>
                 <TableHead className="text-center px-4 py-3">כתובת</TableHead>
-                <TableHead className="cursor-pointer text-center px-4 py-3" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
+                <TableHead className="cursor-pointer text-center px-4 py-3">מספר דיירים</TableHead>
                 <TableHead className="text-center px-4 py-3">סטטוס</TableHead>
                 <TableHead className="text-center px-4 py-3">קוד פרויקט</TableHead>
                 <TableHead className="text-center px-4 py-3">פעולות</TableHead>
@@ -210,9 +223,26 @@ const ContractorProjectsPage: React.FC = () => {
                   <TableCell className="text-center px-4 py-3">{project.tenants_count}</TableCell>
                   <TableCell className="text-center px-4 py-3">{getStatusText(project.status)}</TableCell>
                   <TableCell className="text-center px-4 py-3">
-                    <span className="font-mono text-base bg-gray-100 rounded px-3 py-1 inline-block text-center tracking-widest">
-                      {project.active_code || '------'}
-                    </span>
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="font-mono text-base bg-gray-100 rounded px-3 py-1 tracking-widest">
+                        {project.active_code || '------'}
+                      </span>
+                      {project.active_code && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyProjectCode(project.active_code!)}
+                          className="h-8 w-8 p-0"
+                          title="העתק קוד"
+                        >
+                          {copiedCode === project.active_code ? (
+                            <Check className="h-4 w-4 text-green-600" />
+                          ) : (
+                            <Copy className="h-4 w-4" />
+                          )}
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="text-center px-4 py-3">
                     <div className="flex items-center justify-center gap-2">

@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -28,7 +29,7 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
       console.log('Fetching contractor projects with stats for:', contractorId);
 
       try {
-        // Fetch projects with related data
+        // Fetch projects with their active codes
         const { data: projects, error: projectsError } = await supabase
           .from('projects')
           .select(`
@@ -38,9 +39,14 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
             description,
             status,
             start_date,
-            created_at
+            created_at,
+            project_codes!inner(
+              code,
+              is_active
+            )
           `)
           .eq('contractor_id', contractorId)
+          .eq('project_codes.is_active', true)
           .order('created_at', { ascending: false });
 
         if (projectsError) {
@@ -68,11 +74,21 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
               req => req.status === 'completed' || req.status === 'cancelled'
             ).length || 0;
 
+            // Extract the active code
+            const activeCode = project.project_codes?.[0]?.code || null;
+
             return {
-              ...project,
+              id: project.id,
+              name: project.name,
+              address: project.address,
+              description: project.description,
+              status: project.status,
+              start_date: project.start_date,
+              created_at: project.created_at,
               tenants_count: tenantsCount || 0,
               total_requests: totalRequests,
-              handled_requests: handledRequests
+              handled_requests: handledRequests,
+              active_code: activeCode
             };
           })
         );
