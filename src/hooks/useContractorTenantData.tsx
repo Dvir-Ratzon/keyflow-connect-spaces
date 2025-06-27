@@ -90,16 +90,24 @@ export const useContractorTenantData = () => {
         return { totalTenants: 0, totalProjects: 0, totalServiceRequests: 0, totalDocuments: 0 };
       }
 
+      // Get contractor's project IDs first
+      const { data: projectIds, error: projectError } = await supabase
+        .from('projects')
+        .select('id')
+        .eq('contractor_id', profile.id);
+
+      if (projectError) {
+        console.error('Error fetching project IDs:', projectError);
+        throw projectError;
+      }
+
+      const projectIdArray = (projectIds || []).map(p => p.id);
+
       // Get total tenants through projects
       const { count: tenantsCount } = await supabase
         .from('project_tenants')
         .select('id', { count: 'exact' })
-        .in('project_id', 
-          supabase
-            .from('projects')
-            .select('id')
-            .eq('contractor_id', profile.id)
-        );
+        .in('project_id', projectIdArray);
 
       // Get total projects
       const { count: projectsCount } = await supabase
@@ -117,12 +125,7 @@ export const useContractorTenantData = () => {
       const { count: documentsCount } = await supabase
         .from('tenant_documents')
         .select('id', { count: 'exact' })
-        .in('project_id',
-          supabase
-            .from('projects')
-            .select('id')
-            .eq('contractor_id', profile.id)
-        );
+        .in('project_id', projectIdArray);
 
       return {
         totalTenants: tenantsCount || 0,
