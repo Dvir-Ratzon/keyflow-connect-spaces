@@ -12,48 +12,50 @@ interface MessagesStatsCardsProps {
 }
 
 const MessagesStatsCards = ({ stats }: MessagesStatsCardsProps) => {
-  const cards = [
-    {
-      title: 'סה״כ הודעות',
-      value: stats.total,
-      icon: <MessageCircle className="h-8 w-8" />,
-      color: 'text-blue-700',
-      bgColor: 'bg-gradient-to-br from-blue-50 to-cyan-50'
-    },
-    {
-      title: 'החודש',
-      value: stats.thisMonth,
-      icon: <Calendar className="h-8 w-8" />,
-      color: 'text-green-700',
-      bgColor: 'bg-gradient-to-br from-green-50 to-emerald-50'
-    },
-    {
-      title: 'פרויקטים פעילים',
-      value: stats.projects,
-      icon: <Building2 className="h-8 w-8" />,
-      color: 'text-purple-700',
-      bgColor: 'bg-gradient-to-br from-purple-50 to-violet-50'
-    }
-  ];
-
   return (
-    <>
-      {cards.map((card, index) => (
-        <Card key={index} className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200" style={{ background: card.bgColor }}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="text-right">
-                <p className={`text-sm font-medium ${card.color} mb-1`}>{card.title}</p>
-                <p className={`text-2xl font-bold ${card.color.replace('700', '900')}`}>{card.value.toLocaleString()}</p>
-              </div>
-              <div className={card.color}>
-                {card.icon}
-              </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm text-gray-600 mb-1">סה״כ הודעות</p>
+              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
             </div>
-          </CardContent>
-        </Card>
-      ))}
-    </>
+            <div className="p-2 bg-blue-50 rounded-lg">
+              <MessageCircle className="h-5 w-5 text-blue-600" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm text-gray-600 mb-1">החודש</p>
+              <p className="text-2xl font-bold text-gray-900">{stats.thisMonth}</p>
+            </div>
+            <div className="p-2 bg-green-50 rounded-lg">
+              <Calendar className="h-5 w-5 text-green-600" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-200">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm text-gray-600 mb-1">פרויקטים פעילים</p>
+              <p className="text-2xl font-bold text-gray-900">{stats.projects}</p>
+            </div>
+            <div className="p-2 bg-purple-50 rounded-lg">
+              <Building2 className="h-5 w-5 text-purple-600" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 
