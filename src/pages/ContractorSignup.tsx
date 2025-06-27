@@ -8,7 +8,6 @@ import { Wrench } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { ContractorSignupForm } from '@/components/forms/ContractorSignupForm';
 import { ContractorLoginForm } from '@/components/forms/ContractorLoginForm';
-import BrandedHeader from '@/components/ui/BrandedHeader';
 
 const ContractorSignup = () => {
   const { loading } = useAuth();
@@ -44,7 +43,6 @@ const ContractorSignup = () => {
               <Wrench className="h-10 w-10 text-white" />
             </div>
           </div>
-          <BrandedHeader showFullBranding={true} className="justify-center mb-4" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
           <p className="text-gray-600">קבלנים</p>
           <p className="text-sm text-gray-500 mt-1">
