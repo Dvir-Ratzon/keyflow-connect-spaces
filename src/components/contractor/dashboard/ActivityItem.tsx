@@ -80,8 +80,8 @@ export const ActivityItemComponent: React.FC<ActivityItemComponentProps> = ({ ac
             {getActivityIcon(activity.activity_type)}
           </div>
           <div className="flex-1 min-w-0 text-right">
-            <div className="flex flex-row-reverse items-center gap-2 mb-1">
-              <h4 className="text-base font-bold text-gray-900 truncate">
+            <div className="flex flex-row-reverse items-center gap-2 mb-1 w-full">
+              <h4 className="text-base font-bold text-gray-900 truncate flex-1 text-right">
                 {activity.title}
               </h4>
               {!activity.is_viewed && (
