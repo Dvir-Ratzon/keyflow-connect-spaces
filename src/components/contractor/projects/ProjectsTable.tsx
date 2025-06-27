@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Eye, Edit, Trash2, Copy, Check, Filter, SortAsc, SortDesc, Building2, Users } from 'lucide-react';
+import { Edit, Trash2, Copy, Check, Filter, SortAsc, SortDesc, Building2, Users } from 'lucide-react';
 import { ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
 import { toast } from 'sonner';
 
@@ -190,14 +190,6 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                   </TableCell>
                   <TableCell className="text-center px-6 py-4">
                     <div className="flex items-center justify-center gap-1">
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        title="צפייה"
-                        className="h-8 w-8 p-0 hover:bg-blue-100 hover:text-blue-600 transition-colors"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
                       <Button 
                         size="sm" 
                         variant="ghost" 
