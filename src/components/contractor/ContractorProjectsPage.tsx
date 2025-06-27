@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,21 +10,6 @@ import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 import EditProjectDialog from '@/components/dialogs/EditProjectDialog';
 import DeleteProjectDialog from '@/components/dialogs/DeleteProjectDialog';
 import { toast } from 'sonner';
-
-// Placeholder data type
-interface ProjectRow {
-  id: string;
-  name: string;
-  start_date: string;
-  address: string;
-  tenants_count: number;
-  handled_requests: number;
-  total_requests: number;
-  status: string;
-  active_code?: string; // 6-character project code
-}
-
-const mockProjects: ProjectRow[] = [];
 
 const ContractorProjectsPage: React.FC = () => {
   const { profile } = useAuth();
@@ -143,13 +129,6 @@ const ContractorProjectsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Minimal test dialog */}
-      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent>
-          <div style={{ minHeight: 100, textAlign: 'center' }}>דיאלוג בדיקה</div>
-        </DialogContent>
-      </Dialog>
-
       <CreateProjectDialog
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
@@ -179,10 +158,10 @@ const ContractorProjectsPage: React.FC = () => {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="cursor-pointer" onClick={() => { setSortBy('name'); setSortOrder(sortBy === 'name' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>שם הפרויקט</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => { setSortBy('start_date'); setSortOrder(sortBy === 'start_date' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>תאריך התחלה</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
                 <TableHead>כתובת</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => { setSortBy('tenants_count'); setSortOrder(sortBy === 'tenants_count' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>מספר דיירים</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
                 <TableHead>סטטוס</TableHead>
                 <TableHead>קוד פרויקט</TableHead>
                 <TableHead>סטטיסטיקה</TableHead>
@@ -215,10 +194,10 @@ const ContractorProjectsPage: React.FC = () => {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="cursor-pointer" onClick={() => { setSortBy('name'); setSortOrder(sortBy === 'name' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>שם הפרויקט</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => { setSortBy('start_date'); setSortOrder(sortBy === 'start_date' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>תאריך התחלה</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
                 <TableHead>כתובת</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => { setSortBy('tenants_count'); setSortOrder(sortBy === 'tenants_count' && sortOrder === 'asc' ? 'desc' : 'asc'); }}>מספר דיירים</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
                 <TableHead>סטטוס</TableHead>
                 <TableHead>קוד פרויקט</TableHead>
                 <TableHead>סטטיסטיקה</TableHead>
@@ -229,10 +208,10 @@ const ContractorProjectsPage: React.FC = () => {
               {sorted.map((project) => (
                 <TableRow key={project.id}>
                   <TableCell className="font-medium">{project.name}</TableCell>
-                  <TableCell>{project.start_date}</TableCell>
+                  <TableCell>{formatDate(project.start_date)}</TableCell>
                   <TableCell>{project.address}</TableCell>
                   <TableCell>{project.tenants_count}</TableCell>
-                  <TableCell>{project.status}</TableCell>
+                  <TableCell>{getStatusText(project.status)}</TableCell>
                   <TableCell>
                     <span className="font-mono text-base bg-gray-100 rounded px-2 py-1 inline-block text-center tracking-widest">
                       {project.active_code || '------'}
@@ -249,10 +228,10 @@ const ContractorProjectsPage: React.FC = () => {
                       <Button size="icon" variant="ghost" title="צפייה">
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button size="icon" variant="ghost" title="עריכה">
+                      <Button size="icon" variant="ghost" title="עריכה" onClick={() => handleEdit(project)}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button size="icon" variant="ghost" title="מחיקה">
+                      <Button size="icon" variant="ghost" title="מחיקה" onClick={() => handleDelete(project)}>
                         <Trash2 className="h-4 w-4 text-red-500" />
                       </Button>
                     </div>
