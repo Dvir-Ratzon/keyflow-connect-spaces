@@ -7,7 +7,6 @@ import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
-import { Link } from 'react-router-dom';
 
 const Auth = () => {
   const { loading, user, profile } = useAuth();
@@ -49,10 +48,10 @@ const Auth = () => {
         console.log('🔄 Auth page - Switching to login tab');
         setIsLogin(true);
       }
-      return result; // Return the result to match the expected type
+      return result;
     } catch (err) {
       console.error('❌ Auth page - Signup error:', err);
-      throw err; // Re-throw to maintain error handling
+      throw err;
     }
   };
   
@@ -115,15 +114,6 @@ const Auth = () => {
             </Tabs>
           </CardContent>
         </Card>
-
-        <div className="text-center mt-6">
-          <Link
-            to="/login-contractor"
-            className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
-          >
-            קבלן? התחבר כאן
-          </Link>
-        </div>
       </div>
     </div>
   );
