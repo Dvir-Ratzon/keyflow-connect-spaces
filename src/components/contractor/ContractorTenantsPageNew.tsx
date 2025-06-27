@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
@@ -209,40 +210,43 @@ const ContractorTenantsPageNew: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6" dir="rtl">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
-            <p className="text-gray-600 mt-2">רשימת הדיירים בכל הפרויקטים שלך</p>
-          </div>
-          <Card className="text-center py-12">
-            <div className="p-6">
-              <p className="text-red-600">שגיאה בטעינת נתוני הדיירים</p>
-              <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
-            </div>
-          </Card>
+      <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+            <Users className="h-8 w-8 text-blue-600" />
+            הדיירים שלי
+          </h1>
+          <p className="text-gray-600">נהל את כל הדיירים שלך במקום אחד</p>
         </div>
+        <Card className="text-center py-12 shadow-sm border border-gray-100">
+          <div className="p-6">
+            <p className="text-red-600">שגיאה בטעינת נתוני הדיירים</p>
+            <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
+          </div>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] p-4 sm:p-6" dir="rtl">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="p-4 sm:p-6">
-          <div className="mb-6">
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-right flex items-center gap-2 sm:gap-3">
-              <Users className="w-6 h-6 sm:w-7 sm:h-7 text-blue-600" />
-              ניהול דיירים
-            </h2>
+    <div dir="rtl" className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Header Section */}
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+              <Users className="h-8 w-8 text-blue-600" />
+              הדיירים שלי
+            </h1>
+            <p className="text-gray-600">נהל את כל הדיירים שלך במקום אחד</p>
           </div>
-
-          <div className="flex flex-col md:flex-row gap-3 sm:gap-4 mb-6">
+          
+          <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
             <div className="relative flex-1">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
                 placeholder="חפש דייר..."
-                className="w-full h-10 sm:h-11 pr-10 text-right border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl text-sm bg-white"
+                className="pr-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 text-right"
                 value={tenantSearchTerm}
                 onChange={(e) => setTenantSearchTerm(e.target.value)}
                 dir="rtl"
@@ -250,11 +254,10 @@ const ContractorTenantsPageNew: React.FC = () => {
             </div>
 
             {/* Filters and Sort for larger screens */}
-            <div className="hidden md:flex gap-4">
+            <div className="hidden md:flex gap-3">
               <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
-                <SelectTrigger className="w-full md:w-48 h-10 sm:h-11 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm bg-white">
-                  <Building className="w-4 h-4 ml-2 text-blue-600" />
-                  <SelectValue className="font-medium text-right">
+                <SelectTrigger className="w-48 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400">
+                  <SelectValue>
                     {tenantFilterProject === 'all' ? 'כל הפרויקטים' : projects.find(p => p.id === tenantFilterProject)?.name}
                   </SelectValue>
                 </SelectTrigger>
@@ -270,7 +273,7 @@ const ContractorTenantsPageNew: React.FC = () => {
 
               <Button
                 variant="outline"
-                className="w-full md:w-48 h-10 sm:h-11 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2 bg-white"
+                className="gap-2 bg-white border-gray-200 hover:bg-gray-50 shadow-md transition-all duration-200 hover:shadow-lg"
                 onClick={() => setTenantSortOrder(tenantSortOrder === 'name' ? 'newest' : tenantSortOrder === 'newest' ? 'oldest' : 'name')}
               >
                 {tenantSortOrder === 'name' ? <User className="w-4 h-4" /> : tenantSortOrder === 'newest' ? <ArrowDownNarrowWide className="w-4 h-4" /> : <ArrowUpNarrowWide className="w-4 h-4" />}
@@ -283,7 +286,7 @@ const ContractorTenantsPageNew: React.FC = () => {
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
-                  className="md:hidden w-full h-10 sm:h-11 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2 bg-white"
+                  className="md:hidden gap-2 bg-white border-gray-200 hover:bg-gray-50 shadow-md transition-all duration-200 hover:shadow-lg"
                 >
                   <Filter className="w-4 h-4" />
                   סינון ומיון
@@ -300,8 +303,8 @@ const ContractorTenantsPageNew: React.FC = () => {
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="project" className="text-right col-span-1">פרויקט</Label>
                     <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
-                      <SelectTrigger className="col-span-3 h-10 border border-border text-foreground rounded-xl text-sm bg-white">
-                        <SelectValue className="font-medium text-right">
+                      <SelectTrigger className="col-span-3 bg-white border-gray-200">
+                        <SelectValue>
                           {tenantFilterProject === 'all' ? 'כל הפרויקטים' : projects.find(p => p.id === tenantFilterProject)?.name}
                         </SelectValue>
                       </SelectTrigger>
@@ -319,7 +322,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                     <Label htmlFor="sort" className="text-right col-span-1">מיון</Label>
                     <Button
                       variant="outline"
-                      className="col-span-3 h-10 border border-border text-foreground hover:bg-white hover:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-2 bg-white"
+                      className="col-span-3 gap-2 bg-white border-gray-200 hover:bg-gray-50"
                       onClick={() => setTenantSortOrder(tenantSortOrder === 'name' ? 'newest' : tenantSortOrder === 'newest' ? 'oldest' : 'name')}
                     >
                       {tenantSortOrder === 'name' ? <User className="w-4 h-4" /> : tenantSortOrder === 'newest' ? <ArrowDownNarrowWide className="w-4 h-4" /> : <ArrowUpNarrowWide className="w-4 h-4" />}
@@ -328,213 +331,219 @@ const ContractorTenantsPageNew: React.FC = () => {
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button type="button" onClick={() => setIsFilterDialogOpen(false)} className="w-full rounded-xl">סגור</Button>
+                  <Button type="button" onClick={() => setIsFilterDialogOpen(false)} className="w-full">סגור</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
+        </div>
+      </div>
 
-          {/* Table for larger screens */}
-          <div className="hidden md:block bg-white rounded-2xl border border-border shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-border">
-              <div className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 text-right">
-                <div className="text-sm font-bold text-foreground text-center">מס׳</div>
-                <div className="text-sm font-bold text-foreground text-right">שם ודירה</div>
-                <div className="text-sm font-bold text-foreground text-right">מספר טלפון</div>
-                <div className="text-sm font-bold text-foreground text-center">פרויקט</div>
-                <div className="text-sm font-bold text-foreground text-center">תאריך כניסה</div>
-                <div className="text-sm font-bold text-foreground text-center">פעולות</div>
-              </div>
-            </div>
+      {/* Table for larger screens */}
+      <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
+          <div className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 text-right">
+            <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
+            <div className="text-sm font-bold text-gray-900 text-right">שם ודירה</div>
+            <div className="text-sm font-bold text-gray-900 text-right">מספר טלפון</div>
+            <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
+            <div className="text-sm font-bold text-gray-900 text-center">תאריך כניסה</div>
+            <div className="text-sm font-bold text-gray-900 text-center">פעולות</div>
+          </div>
+        </div>
 
-            <div className="divide-y divide-border">
-              {currentTenants.length > 0 ? (
-                currentTenants.map((tenant, index) => (
-                  <div key={tenant.id} className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-300 cursor-pointer">
-                    <div className="flex items-center justify-center">
-                      <span className="text-sm font-medium text-muted-foreground">
-                        {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
-                      </span>
-                    </div>
+        <div className="divide-y divide-gray-100">
+          {currentTenants.length > 0 ? (
+            currentTenants.map((tenant, index) => (
+              <div key={tenant.id} className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 hover:bg-gray-50 transition-colors">
+                <div className="flex items-center justify-center">
+                  <span className="text-sm font-medium text-gray-600">
+                    {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
+                  </span>
+                </div>
 
-                    <div className="flex items-center">
-                      <div className="text-right w-full">
-                        <p className="text-sm font-semibold text-foreground text-right">{tenant.tenant?.full_name || 'שם לא זמין'}</p>
-                        <p className="text-xs text-muted-foreground text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center">
-                      <div className="text-right w-full">
-                        {tenant.tenant?.phone ? (
-                          <p className="text-sm text-foreground line-clamp-1 text-right">{tenant.tenant.phone}</p>
-                        ) : (
-                          <p className="text-sm text-muted-foreground text-right">אין טלפון</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-center">
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-foreground">
-                          {tenant.project?.name || 'לא ידוע'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {tenant.project?.address || ''}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-center">
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-foreground">
-                          {formatDate(tenant.joined_at)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 px-3 text-xs rounded-lg border-border text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
-                      >
-                        <Eye className="w-3 h-3 ml-1" />
-                        צפה
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 px-3 text-xs rounded-lg border-border text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
-                      >
-                        <Trash2 className="w-3 h-3 ml-1" />
-                        מחק
-                      </Button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="p-8 text-center">
-                  <div className="flex flex-col items-center gap-4">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-                      <Users className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <div className="text-center">
-                      <p className="text-lg font-medium text-foreground mb-1">לא נמצאו דיירים</p>
-                      <p className="text-sm text-muted-foreground">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
-                    </div>
+                <div className="flex items-center">
+                  <div className="text-right w-full">
+                    <p className="text-sm font-semibold text-gray-900 text-right">{tenant.tenant?.full_name || 'שם לא זמין'}</p>
+                    <p className="text-xs text-gray-500 text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
                   </div>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Cards for mobile screens */}
-          <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {currentTenants.length > 0 ? (
-              currentTenants.map((tenant) => (
-                <Card key={tenant.id} className="p-4 border border-border shadow-md rounded-xl flex flex-col gap-3 bg-white">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-semibold text-foreground">{tenant.tenant?.full_name || 'שם לא זמין'}</h3>
-                    <Badge className={`${getStatusColorTenant('active')} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
-                      {getStatusIconTenant('active')}
-                      {getStatusTextTenant('active')}
-                    </Badge>
+                <div className="flex items-center">
+                  <div className="text-right w-full">
+                    {tenant.tenant?.phone ? (
+                      <p className="text-sm text-gray-900 text-right">{tenant.tenant.phone}</p>
+                    ) : (
+                      <p className="text-sm text-gray-500 text-right">אין טלפון</p>
+                    )}
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Hash className="w-4 h-4" />
-                    <span>{tenant.unit_number || 'דירה לא צוינה'}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Building className="w-4 h-4" />
-                    <span>{tenant.project?.name || 'לא ידוע'}</span>
-                  </div>
-                  {tenant.tenant?.phone && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Phone className="w-4 h-4" />
-                      <span>{tenant.tenant.phone}</span>
-                    </div>
-                  )}
-                  {tenant.tenant?.email && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Mail className="w-4 h-4" />
-                      <span>{tenant.tenant.email}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <CalendarDays className="w-4 h-4" />
-                    <span>תאריך כניסה: {formatDate(tenant.joined_at)}</span>
-                  </div>
-                  <div className="flex justify-end gap-2 mt-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 px-3 text-xs rounded-lg border-border text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200"
-                    >
-                      <Eye className="w-3 h-3 ml-1" />
-                      צפה
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 px-3 text-xs rounded-lg border-border text-red-600 hover:bg-red-50 hover:border-red-300 transition-all duration-200"
-                    >
-                      <Trash2 className="w-3 h-3 ml-1" />
-                      מחק
-                    </Button>
-                  </div>
-                </Card>
-              ))
-            ) : (
-              <div className="p-8 text-center col-span-full">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-                    <Users className="w-8 h-8 text-gray-400" />
-                  </div>
+                </div>
+
+                <div className="flex items-center justify-center">
                   <div className="text-center">
-                    <p className="text-lg font-medium text-foreground mb-1">לא נמצאו דיירים</p>
-                    <p className="text-sm text-muted-foreground">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      {tenant.project?.name || 'לא ידוע'}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {tenant.project?.address || ''}
+                    </p>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
 
-          {filteredTenants.length > tenantsPerPage && (
-            <div className="flex justify-center items-center gap-2 mt-8">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => paginateTenants(tenantCurrentPage - 1)}
-                disabled={tenantCurrentPage === 1}
-                className="rounded-full w-9 h-9 sm:w-10 sm:h-10 border-border hover:bg-blue-50 hover:border-blue-300 bg-white"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
-              {Array.from({ length: totalTenantPages }, (_, i) => (
-                <Button
-                  key={i + 1}
-                  variant={tenantCurrentPage === i + 1 ? 'default' : 'outline'}
-                  size="icon"
-                  onClick={() => paginateTenants(i + 1)}
-                  className={`rounded-full w-9 h-9 sm:w-10 sm:h-10 text-sm sm:text-lg font-semibold ${tenantCurrentPage === i + 1 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white' : 'border-border text-foreground hover:bg-blue-50 hover:border-blue-300 bg-white'}`}
-                >
-                  {i + 1}
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => paginateTenants(tenantCurrentPage + 1)}
-                disabled={tenantCurrentPage === totalTenantPages}
-                className="rounded-full w-9 h-9 sm:w-10 sm:h-10 border-border hover:bg-blue-50 hover:border-blue-300 bg-white"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
+                <div className="flex items-center justify-center">
+                  <div className="text-center">
+                    <p className="text-sm font-medium text-gray-900">
+                      {formatDate(tenant.joined_at)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
+                  >
+                    <Eye className="w-3 h-3" />
+                    צפה
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    מחק
+                  </Button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-12 text-center">
+              <div className="flex flex-col items-center gap-4">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                  <Users className="w-8 h-8 text-gray-400" />
+                </div>
+                <div className="text-center">
+                  <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו דיירים</p>
+                  <p className="text-sm text-gray-500">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
+                </div>
+              </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* Cards for mobile screens */}
+      <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {currentTenants.length > 0 ? (
+          currentTenants.map((tenant) => (
+            <Card key={tenant.id} className="p-4 shadow-sm border border-gray-100 bg-white">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-base font-semibold text-gray-900">{tenant.tenant?.full_name || 'שם לא זמין'}</h3>
+                <Badge className={`${getStatusColorTenant('active')} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
+                  {getStatusIconTenant('active')}
+                  {getStatusTextTenant('active')}
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <Hash className="w-4 h-4" />
+                  <span>{tenant.unit_number || 'דירה לא צוינה'}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <Building className="w-4 h-4" />
+                  <span>{tenant.project?.name || 'לא ידוע'}</span>
+                </div>
+                {tenant.tenant?.phone && (
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Phone className="w-4 h-4" />
+                    <span>{tenant.tenant.phone}</span>
+                  </div>
+                )}
+                {tenant.tenant?.email && (
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Mail className="w-4 h-4" />
+                    <span>{tenant.tenant.email}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <CalendarDays className="w-4 h-4" />
+                  <span>תאריך כניסה: {formatDate(tenant.joined_at)}</span>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 mt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
+                >
+                  <Eye className="w-3 h-3" />
+                  צפה
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  מחק
+                </Button>
+              </div>
+            </Card>
+          ))
+        ) : (
+          <div className="p-12 text-center col-span-full">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                <Users className="w-8 h-8 text-gray-400" />
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו דיירים</p>
+                <p className="text-sm text-gray-500">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {filteredTenants.length > tenantsPerPage && (
+        <div className="flex justify-center items-center gap-2 mt-8">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => paginateTenants(tenantCurrentPage - 1)}
+            disabled={tenantCurrentPage === 1}
+            className="rounded-full w-10 h-10 bg-white border-gray-200 hover:bg-gray-50 shadow-sm"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </Button>
+          {Array.from({ length: totalTenantPages }, (_, i) => (
+            <Button
+              key={i + 1}
+              variant={tenantCurrentPage === i + 1 ? 'default' : 'outline'}
+              size="icon"
+              onClick={() => paginateTenants(i + 1)}
+              className={`rounded-full w-10 h-10 text-lg font-semibold ${
+                tenantCurrentPage === i + 1 
+                  ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md' 
+                  : 'bg-white border-gray-200 text-gray-900 hover:bg-gray-50 shadow-sm'
+              }`}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => paginateTenants(tenantCurrentPage + 1)}
+            disabled={tenantCurrentPage === totalTenantPages}
+            className="rounded-full w-10 h-10 bg-white border-gray-200 hover:bg-gray-50 shadow-sm"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
