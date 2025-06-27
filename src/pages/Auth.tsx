@@ -113,15 +113,6 @@ const Auth = () => {
                 />
               </TabsContent>
             </Tabs>
-            
-            {/* Debug information in development */}
-            {process.env.NODE_ENV === 'development' && (
-              <div className="mt-4 p-2 bg-gray-100 rounded text-xs text-gray-600">
-                <div>Auth State: {loading ? 'Loading' : 'Ready'}</div>
-                <div>User: {user ? 'Logged in' : 'Not logged in'}</div>
-                <div>Profile: {profile ? `${profile.role} - ${profile.full_name}` : 'Not loaded'}</div>
-              </div>
-            )}
           </CardContent>
         </Card>
 
