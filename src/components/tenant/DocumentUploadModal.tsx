@@ -28,11 +28,13 @@ import { toast } from 'sonner';
 interface DocumentUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onUploadComplete?: () => void;
 }
 
 export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
   isOpen,
   onClose,
+  onUploadComplete,
 }) => {
   const { profile } = useAuth();
   const { uploadDocument } = useTenantDocuments();
@@ -108,6 +110,12 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
       setDescription('');
       setSelectedFile(null);
       setSelectedProjectId('');
+      
+      // Call the completion callback if provided
+      if (onUploadComplete) {
+        onUploadComplete();
+      }
+      
       onClose();
     } catch (error) {
       console.error('Upload error:', error);
