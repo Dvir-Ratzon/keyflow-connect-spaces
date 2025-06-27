@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
+import { useEnhancedTenantRegistration } from '@/hooks/useEnhancedTenantRegistration';
+import { useProjectCodeValidation } from '@/hooks/useProjectCodeValidation';
 
 interface SignupFormProps {
   onSubmit: (data: {
@@ -28,9 +30,13 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [projectCode, setProjectCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [codeError, setCodeError] = useState('');
+  const [isValidatingCode, setIsValidatingCode] = useState(false);
   const navigate = useNavigate();
+  
+  const { registerTenant, isRegistering } = useEnhancedTenantRegistration();
+  const { validateProjectCode } = useProjectCodeValidation();
 
-  const validateProjectCode = (code: string) => {
+  const validateProjectCodeInput = async (code: string) => {
     const trimmedCode = code.trim();
     if (!trimmedCode) {
       setCodeError('קוד פרויקט הוא שדה חובה');
@@ -44,6 +50,27 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       setCodeError('קוד פרויקט יכול להכיל רק אותיות באנגלית ומספרים');
       return false;
     }
+
+    // Real-time validation
+    if (trimmedCode.length === 6) {
+      setIsValidatingCode(true);
+      try {
+        const validation = await validateProjectCode(trimmedCode);
+        if (!validation.isValid) {
+          setCodeError(validation.errorMessage || 'קוד פרויקט לא תקין');
+          return false;
+        } else {
+          setCodeError('');
+          return true;
+        }
+      } catch (error) {
+        setCodeError('שגיאה בבדיקת קוד הפרויקט');
+        return false;
+      } finally {
+        setIsValidatingCode(false);
+      }
+    }
+
     setCodeError('');
     return true;
   };
@@ -75,35 +102,59 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       return;
     }
     
-    if (!validateProjectCode(projectCode)) {
+    const codeValid = await validateProjectCodeInput(projectCode);
+    if (!codeValid) {
       return;
     }
 
     try {
-      const result = await onSubmit({
-        email,
+      // Use enhanced registration system
+      const result = await registerTenant({
+        email: email.trim(),
         password,
-        fullName,
-        role: 'tenant', // Always tenant for this form
+        fullName: fullName.trim(),
         projectCode: projectCode.toUpperCase().trim(),
-        unitNumber: undefined // Removed unit number field
+        unitNumber: undefined
       });
 
-      // If auto-logged in successfully, don't need to do anything else
-      // The navigation will be handled by the signup handler
-      if (result?.autoLoggedIn) {
-        console.log('SignupForm - User auto-logged in, navigation handled by signup handler');
+      if (result.success) {
+        console.log('SignupForm - Enhanced registration completed successfully');
+        
+        // Navigate to tenant dashboard after a short delay
+        setTimeout(() => {
+          navigate('/tenant', { replace: true });
+        }, 1500);
+        
         return;
       }
+    } catch (error: any) {
+      console.error('SignupForm - Enhanced registration failed:', error);
+      
+      // If enhanced registration fails, fallback to original system
+      console.log('SignupForm - Falling back to original registration system');
+      
+      try {
+        const result = await onSubmit({
+          email,
+          password,
+          fullName,
+          role: 'tenant',
+          projectCode: projectCode.toUpperCase().trim(),
+          unitNumber: undefined
+        });
 
-      // If we need to switch to login (fallback case)
-      if (result?.switchToLogin) {
-        console.log('SignupForm - Switching to login view (fallback)');
-        // This would be handled by the parent component if needed
+        if (result?.autoLoggedIn) {
+          console.log('SignupForm - Original system auto-logged in user');
+          return;
+        }
+
+        if (result?.switchToLogin) {
+          console.log('SignupForm - Original system requests login switch');
+        }
+      } catch (fallbackError) {
+        console.error('SignupForm - Both registration systems failed:', fallbackError);
+        // Error handling is done by the parent systems
       }
-    } catch (error) {
-      console.error('SignupForm - Submit error:', error);
-      // Error handling is already done in the signup handler
     }
   };
 
@@ -114,12 +165,19 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       if (codeError) {
         setCodeError('');
       }
+      
+      // Validate as user types
+      if (value.length === 6) {
+        validateProjectCodeInput(value);
+      }
     }
   };
 
   const handleContractorSignup = () => {
     navigate('/login-contractor');
   };
+
+  const isFormLoading = loading || isRegistering || isValidatingCode;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -136,7 +194,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             required
             className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
             placeholder="הקלד את השם שלך כאן..."
-            disabled={loading}
+            disabled={isFormLoading}
             dir="rtl"
           />
         </div>
@@ -153,7 +211,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             required
             className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
             placeholder="הקלד את האימייל שלך כאן..."
-            disabled={loading}
+            disabled={isFormLoading}
             dir="rtl"
           />
         </div>
@@ -171,7 +229,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
               required
               className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
               placeholder="הקלד את הסיסמה שלך כאן..."
-              disabled={loading}
+              disabled={isFormLoading}
               dir="rtl"
             />
             <button
@@ -196,14 +254,17 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             required
             className={`text-center h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 font-mono tracking-widest ${
               codeError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''
-            }`}
+            } ${isValidatingCode ? 'bg-yellow-50' : ''}`}
             placeholder="ABC123"
             maxLength={6}
-            disabled={loading}
+            disabled={isFormLoading}
             dir="ltr"
           />
           {codeError && (
             <p className="text-xs text-red-500 text-right mt-1">{codeError}</p>
+          )}
+          {isValidatingCode && (
+            <p className="text-xs text-blue-500 text-right mt-1">בודק קוד פרויקט...</p>
           )}
           <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים שקיבלת מהקבלן</p>
         </div>
@@ -218,9 +279,9 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       <Button
         type="submit"
         className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
-        disabled={loading || !projectCode.trim() || !!codeError}
+        disabled={isFormLoading || !projectCode.trim() || !!codeError}
       >
-        {loading ? 'נרשם...' : 'התחבר כדייר'}
+        {isFormLoading ? 'נרשם...' : 'התחבר כדייר'}
       </Button>
 
       <div className="text-center">

@@ -1,77 +1,14 @@
 
 import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Users, Mail, Phone, Building2 } from 'lucide-react';
+import { Users, Mail, Phone, Building2, Calendar, Hash } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
-
-interface TenantWithProject {
-  id: string;
-  tenant_id: string;
-  project_id: string;
-  joined_at: string;
-  unit_number?: string;
-  tenant: {
-    id: string;
-    full_name: string;
-    email: string;
-    phone?: string;
-  } | null;
-  project: {
-    id: string;
-    name: string;
-    address: string;
-  } | null;
-}
+import { useContractorTenantData } from '@/hooks/useContractorTenantData';
 
 const ContractorTenantsPage = () => {
   const { profile } = useAuth();
-
-  const { data: tenants = [], isLoading, error } = useQuery({
-    queryKey: ["contractor-tenants", profile?.id],
-    queryFn: async (): Promise<TenantWithProject[]> => {
-      if (!profile?.id) return [];
-      
-      console.log('Fetching tenants for contractor:', profile.id);
-      
-      const { data, error } = await supabase
-        .from('project_tenants')
-        .select(`
-          *,
-          tenant:profiles!project_tenants_tenant_id_fkey(
-            id,
-            full_name,
-            email,
-            phone
-          ),
-          project:projects!project_tenants_project_id_fkey(
-            id,
-            name,
-            address
-          )
-        `)
-        .eq('project.contractor_id', profile.id)
-        .order('joined_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching tenants:', error);
-        throw error;
-      }
-
-      console.log('Fetched tenants data:', data);
-      
-      // Filter out entries where tenant or project data is missing
-      const validTenants = (data || []).filter(
-        (tenantData: any): tenantData is TenantWithProject => 
-          tenantData.tenant !== null && tenantData.project !== null
-      );
-      
-      return validTenants;
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
+  const { tenants, stats, isLoading, error } = useContractorTenantData();
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -109,14 +46,54 @@ const ContractorTenantsPage = () => {
 
   return (
     <div className="space-y-6" dir="rtl">
-      <div className="flex items-center justify-between">
+      {/* Header with enhanced statistics */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
-          <p className="text-gray-600 mt-2">רשימת הדיירים בכל הפרויקטים שלך</p>
+          <p className="text-gray-600 mt-2">ניהול כל הדיירים המקושרים לפרויקטים שלך</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-gray-500" />
-          <span className="text-lg font-semibold">{tenants.length} דיירים</span>
+        
+        {/* Enhanced statistics cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:min-w-96">
+          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-blue-600" />
+              <div>
+                <p className="text-sm text-blue-600 font-medium">דיירים</p>
+                <p className="text-xl font-bold text-blue-800">{stats.totalTenants}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-green-600" />
+              <div>
+                <p className="text-sm text-green-600 font-medium">פרויקטים</p>
+                <p className="text-xl font-bold text-green-800">{stats.totalProjects}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-purple-50 to-violet-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Hash className="h-5 w-5 text-purple-600" />
+              <div>
+                <p className="text-sm text-purple-600 font-medium">פניות</p>
+                <p className="text-xl font-bold text-purple-800">{stats.totalServiceRequests}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-orange-50 to-red-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-orange-600" />
+              <div>
+                <p className="text-sm text-orange-600 font-medium">מסמכים</p>
+                <p className="text-xl font-bold text-orange-800">{stats.totalDocuments}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -125,42 +102,61 @@ const ContractorTenantsPage = () => {
           <CardContent>
             <Users className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">אין דיירים רשומים</h3>
-            <p className="text-gray-500">כאשר דיירים יצטרפו לפרויקטים שלך, הם יופיעו כאן</p>
+            <p className="text-gray-500">כאשר דיירים יצטרפו לפרויקטים שלך עם קודי הגישה, הם יופיעו כאן</p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {tenants.map((tenantData) => (
-            <Card key={tenantData.id} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
+            <Card key={tenantData.id} className="hover:shadow-lg transition-shadow border border-gray-200">
+              <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">{tenantData.tenant?.full_name || 'שם לא זמין'}</CardTitle>
-                  <Badge variant="secondary">דייר</Badge>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">דייר פעיל</Badge>
                 </div>
                 <CardDescription className="text-right">
                   <div className="flex items-center gap-2">
                     <Building2 className="h-4 w-4" />
-                    {tenantData.project?.name || 'פרויקט לא זמין'}
+                    <span className="font-medium">{tenantData.project?.name || 'פרויקט לא זמין'}</span>
                   </div>
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm">
-                    <Mail className="h-4 w-4 text-gray-500" />
-                    <span className="text-gray-600" dir="ltr">{tenantData.tenant?.email || 'אימייל לא זמין'}</span>
+                    <Mail className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                    <span className="text-gray-600 break-all" dir="ltr">{tenantData.tenant?.email || 'אימייל לא זמין'}</span>
                   </div>
                   
                   {tenantData.tenant?.phone && (
                     <div className="flex items-center gap-2 text-sm">
-                      <Phone className="h-4 w-4 text-gray-500" />
+                      <Phone className="h-4 w-4 text-gray-500 flex-shrink-0" />
                       <span className="text-gray-600" dir="ltr">{tenantData.tenant.phone}</span>
                     </div>
                   )}
                   
-                  <div className="pt-2 border-t text-sm text-gray-500">
-                    <div>כתובת: {tenantData.project?.address || 'כתובת לא זמינה'}</div>
-                    <div>הצטרף: {formatDate(tenantData.joined_at)}</div>
+                  {tenantData.unit_number && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Hash className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                      <span className="text-gray-600">יחידה: {tenantData.unit_number}</span>
+                    </div>
+                  )}
+                  
+                  <div className="pt-3 border-t border-gray-100 space-y-1">
+                    <div className="text-sm text-gray-500">
+                      <span className="font-medium">כתובת: </span>
+                      {tenantData.project?.address || 'כתובת לא זמינה'}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      <span className="font-medium">הצטרף: </span>
+                      {formatDate(tenantData.joined_at)}
+                    </div>
+                    {tenantData.tenant?.created_at && (
+                      <div className="text-sm text-gray-500">
+                        <span className="font-medium">נרשם: </span>
+                        {formatDate(tenantData.tenant.created_at)}
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardContent>
