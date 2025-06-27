@@ -28,30 +28,57 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
       console.log('Fetching contractor projects with stats for:', contractorId);
 
       try {
-        const { data, error } = await supabase.rpc('get_project_stats', {
-          contractor_uuid: contractorId
-        });
+        // Fetch projects with related data
+        const { data: projects, error: projectsError } = await supabase
+          .from('projects')
+          .select(`
+            id,
+            name,
+            address,
+            description,
+            status,
+            start_date,
+            created_at
+          `)
+          .eq('contractor_id', contractorId)
+          .order('created_at', { ascending: false });
 
-        if (error) {
-          console.error('Error fetching projects with stats:', error);
-          throw error;
+        if (projectsError) {
+          console.error('Error fetching projects:', projectsError);
+          throw projectsError;
         }
 
-        const projects: ProjectWithStats[] = data?.map((item: any) => ({
-          id: item.project_id,
-          name: item.project_name,
-          address: item.project_address,
-          description: item.project_description,
-          status: item.project_status,
-          start_date: item.start_date,
-          created_at: item.created_at,
-          tenants_count: Number(item.tenants_count),
-          total_requests: Number(item.total_requests),
-          handled_requests: Number(item.handled_requests)
-        })) || [];
+        // For each project, get tenant count and service request stats
+        const projectsWithStats = await Promise.all(
+          (projects || []).map(async (project) => {
+            // Get tenant count
+            const { count: tenantsCount } = await supabase
+              .from('project_tenants')
+              .select('*', { count: 'exact', head: true })
+              .eq('project_id', project.id);
 
-        console.log('Successfully fetched contractor projects with stats:', projects.length);
-        return projects;
+            // Get service request stats
+            const { data: serviceRequests } = await supabase
+              .from('service_requests')
+              .select('status')
+              .eq('project_id', project.id);
+
+            const totalRequests = serviceRequests?.length || 0;
+            const handledRequests = serviceRequests?.filter(
+              req => req.status === 'completed' || req.status === 'cancelled'
+            ).length || 0;
+
+            return {
+              ...project,
+              tenants_count: tenantsCount || 0,
+              total_requests: totalRequests,
+              handled_requests: handledRequests
+            };
+          })
+        );
+
+        console.log('Successfully fetched contractor projects with stats:', projectsWithStats.length);
+        return projectsWithStats as ProjectWithStats[];
       } catch (error) {
         console.error('Contractor projects with stats fetch error:', error);
         throw error;
@@ -101,12 +128,21 @@ export const useUpdateProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: Partial<ProjectWithStats> }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
       console.log('Updating project:', id, updates);
+      
+      // Filter out non-database fields and ensure proper types
+      const dbUpdates = {
+        name: updates.name,
+        address: updates.address,
+        description: updates.description,
+        status: updates.status as 'planning' | 'active' | 'completed' | 'paused',
+        start_date: updates.start_date
+      };
       
       const { error } = await supabase
         .from('projects')
-        .update(updates)
+        .update(dbUpdates)
         .eq('id', id);
 
       if (error) {
