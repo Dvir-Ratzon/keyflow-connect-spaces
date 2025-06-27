@@ -242,6 +242,6 @@ const ServiceRequestsFilters = memo(({
   );
 });
 
-ServiceRequestFilters.displayName = 'ServiceRequestFilters';
+ServiceRequestsFilters.displayName = 'ServiceRequestsFilters';
 
-export default ServiceRequestFilters;
+export default ServiceRequestsFilters;
