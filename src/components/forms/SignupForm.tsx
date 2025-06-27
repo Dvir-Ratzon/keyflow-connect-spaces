@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -271,7 +272,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           {isValidatingCode && (
             <p className="text-xs text-blue-500 text-right mt-1">בודק קוד פרויקט...</p>
           )}
-          <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים (אותיות ומספרים) שקיבלת מהקבלן</p>
+          <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים (אותיות גדולות באנגלית ומספרים) שקיבלת מהקבלן</p>
         </div>
       </div>
 
