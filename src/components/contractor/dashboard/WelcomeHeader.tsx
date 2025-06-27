@@ -20,8 +20,8 @@ const WelcomeHeader = ({ contractorName, isLoading }: WelcomeHeaderProps) => {
   return (
     <div className="text-right space-y-4" dir="rtl">
       <div className="flex items-start gap-2 w-full">
-        <div className="flex-1 flex flex-col items-start text-right">
-          <div className="flex flex-row-reverse items-center gap-1 justify-start w-full">
+        <div className="flex flex-col items-start text-right">
+          <div className="flex flex-row-reverse items-center gap-1 justify-end w-full">
             <Sparkles className="inline-block h-7 w-7 text-yellow-400" />
             <h1 className="text-3xl font-bold bg-gradient-to-l from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent">
               שלום, {contractorName || 'החברה שלך'}!
