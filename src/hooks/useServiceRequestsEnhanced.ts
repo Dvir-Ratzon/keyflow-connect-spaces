@@ -65,7 +65,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
 
     if (advancedFilters.categories.length > 0) {
       requests = requests.filter(req => 
-        advancedFilters.categories.includes(req.category_id)
+        advancedFilters.categories.includes(req.category)
       );
     }
 
@@ -127,6 +127,23 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
       ? filteredRequests.filter(req => selectedIds.includes(req.id))
       : filteredRequests;
     
+    // Helper function to get category display name
+    const getCategoryDisplayName = (category: string) => {
+      const categoryMap: { [key: string]: string } = {
+        'electricity': 'חשמל',
+        'plumbing': 'אינסטלציה',
+        'hvac': 'מיזוג אוויר',
+        'gas': 'גז',
+        'dampness': 'רטיבות',
+        'windows': 'חלונות',
+        'doors': 'דלתות',
+        'cleaning': 'ניקיון',
+        'painting': 'צביעה',
+        'other': 'אחר'
+      };
+      return categoryMap[category] || category;
+    };
+    
     // Create CSV content
     const headers = ['מס׳', 'כותרת', 'דייר', 'סטטוס', 'עדיפות', 'קטגוריה', 'תאריך יצירה'];
     const rows = dataToExport.map((req, index) => [
@@ -135,7 +152,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
       baseData.getTenantName(req.tenant_id),
       req.status,
       req.priority,
-      req.service_categories?.name || 'לא ידוע',
+      getCategoryDisplayName(req.category),
       new Date(req.created_at || '').toLocaleDateString('he-IL')
     ]);
 

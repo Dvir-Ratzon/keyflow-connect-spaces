@@ -1,306 +1,344 @@
-
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import Layout from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, CheckCircle, Clock, Plus, Home, FileText, Bell } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Plus, FileText, MessageSquare, Bell, Building, Calendar, User, MapPin } from 'lucide-react';
+import { toast } from 'sonner';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
-import { getStatusInfo, getPriorityColor, getPriorityName, formatDate } from '@/lib/serviceRequestUtils';
-import { Database } from '@/integrations/supabase/types';
+import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
+import { Spinner } from '@/components/ui/spinner';
+import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
 
-type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
-type Project = Database['public']['Tables']['projects']['Row'];
+// Helper function to get category display name
+const getCategoryDisplayName = (category: string) => {
+  const categoryMap: { [key: string]: string } = {
+    'electricity': 'חשמל',
+    'plumbing': 'אינסטלציה',
+    'hvac': 'מיזוג אוויר',
+    'gas': 'גז',
+    'dampness': 'רטיבות',
+    'windows': 'חלונות',
+    'doors': 'דלתות',
+    'cleaning': 'ניקיון',
+    'painting': 'צביעה',
+    'other': 'אחר'
+  };
+  return categoryMap[category] || category;
+};
 
 const TenantHomePage = () => {
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const [showCreateRequest, setShowCreateRequest] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
-  // Get tenant's projects
-  const { data: projects = [], isLoading: projectsLoading } = useQuery({
-    queryKey: ['tenant-projects', user?.id],
-    queryFn: async (): Promise<Project[]> => {
-      if (!user?.id) return [];
+  // Get tenant's projects  
+  const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
+    queryKey: ['tenant-projects', profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return [];
 
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`
-          *,
-          projects (*)
+          unit_number,
+          joined_at,
+          project:project_id (
+            id,
+            name,
+            address,
+            description,
+            status,
+            profiles:contractor_id (
+              full_name,
+              company_name,
+              company_logo_url
+            )
+          )
         `)
-        .eq('tenant_id', user.id);
+        .eq('tenant_id', profile.id);
 
-      if (error) {
-        console.error('Error fetching tenant projects:', error);
-        throw error;
-      }
-
-      return data?.map(pt => pt.projects).filter(Boolean) || [];
+      if (error) throw error;
+      return data?.map((pt: any) => ({
+        ...pt.project,
+        unit_number: pt.unit_number,
+        joined_at: pt.joined_at,
+        contractor: pt.project?.profiles
+      })).filter(Boolean) || [];
     },
-    enabled: !!user?.id,
+    enabled: !!profile?.id,
   });
 
-  // Get recent service requests with category information
+  // Get recent service requests
   const { data: recentRequests = [], isLoading: requestsLoading } = useQuery({
-    queryKey: ['tenant-recent-requests', user?.id],
+    queryKey: ['tenant-recent-requests', profile?.id],
     queryFn: async () => {
-      if (!user?.id) return [];
+      if (!profile?.id) return [];
 
       const { data, error } = await supabase
         .from('service_requests')
         .select(`
           *,
-          service_categories!category_id (
-            id,
-            name,
-            icon,
-            color
+          project:project_id (
+            name
           )
         `)
-        .eq('tenant_id', user.id)
+        .eq('tenant_id', profile.id)
         .order('created_at', { ascending: false })
         .limit(5);
 
-      if (error) {
-        console.error('Error fetching recent requests:', error);
-        throw error;
-      }
-
+      if (error) throw error;
       return data || [];
     },
-    enabled: !!user?.id,
+    enabled: !!profile?.id,
   });
 
   // Get recent announcements
-  const { data: recentAnnouncements = [] } = useQuery({
-    queryKey: ['tenant-announcements', user?.id],
+  const { data: recentAnnouncements = [], isLoading: announcementsLoading } = useQuery({
+    queryKey: ['tenant-recent-announcements', profile?.id],
     queryFn: async () => {
-      if (!user?.id || projects.length === 0) return [];
+      if (!profile?.id) return [];
 
-      const projectIds = projects.map(p => p.id);
-      
+      const projectIds = tenantProjects.map(p => p.id);
+      if (projectIds.length === 0) return [];
+
       const { data, error } = await supabase
         .from('announcements')
-        .select('*')
+        .select(`
+          *,
+          project:project_id (
+            name
+          )
+        `)
         .in('project_id', projectIds)
+        .or(`target_tenant_id.is.null,target_tenant_id.eq.${profile.id}`)
         .order('created_at', { ascending: false })
-        .limit(3);
+        .limit(5);
 
-      if (error) {
-        console.error('Error fetching announcements:', error);
-        throw error;
-      }
-
+      if (error) throw error;
       return data || [];
     },
-    enabled: !!user?.id && projects.length > 0,
+    enabled: !!profile?.id && tenantProjects.length > 0,
   });
 
-  // Calculate statistics
-  const stats = {
-    total: recentRequests.length,
-    pending: recentRequests.filter(r => r.status === 'pending').length,
-    in_progress: recentRequests.filter(r => r.status === 'in_progress').length,
-    completed: recentRequests.filter(r => r.status === 'completed').length,
+  // Mark notification as read mutation
+  const markAsReadMutation = useMutation({
+    mutationFn: async (notificationId: string) => {
+      const { error } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('id', notificationId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const handleMarkAsRead = (notificationId: string) => {
+    markAsReadMutation.mutate(notificationId);
   };
 
-  const handleRequestCreated = () => {
-    // Refetch data after creating a request
-    // This will be handled by React Query cache invalidation
+  const handleViewRequests = (projectId: string) => {
+    setSelectedProjectId(projectId);
   };
 
-  if (projectsLoading || requestsLoading) {
+  if (projectsLoading || requestsLoading || announcementsLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">טוען נתונים...</p>
+      <Layout title="דף הבית">
+        <div className="flex justify-center items-center h-40">
+          <Spinner />
         </div>
-      </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
-      <div className="container mx-auto p-6 max-w-7xl">
-        
-        {/* Welcome Header */}
-        <div className="mb-8">
-          <div className="bg-gradient-to-l from-blue-600 to-indigo-700 rounded-2xl p-8 text-white shadow-lg">
-            <div className="flex items-center justify-between">
-              <div className="text-right">
-                <h1 className="text-4xl font-bold mb-2">
-                  שלום, {profile?.full_name || 'דייר'}! 👋
-                </h1>
-                <p className="text-blue-100 text-xl">
-                  ברוכים הבאים לפורטל הדיירים שלכם
-                </p>
-              </div>
-              <div className="hidden md:block">
-                <Home className="w-24 h-24 text-blue-200" />
-              </div>
-            </div>
-          </div>
+    <Layout title="דף הבית">
+      <div className="container max-w-6xl mx-auto p-4" dir="rtl">
+        {/* Welcome Section */}
+        <div className="mb-8 text-right">
+          <h1 className="text-3xl font-bold mb-2">שלום, {profile?.full_name || 'דייר'}!</h1>
+          <p className="text-gray-600">ברוך הבא למערכת ניהול הדיירים</p>
         </div>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-md hover:shadow-lg transition-shadow">
+        {/* Quick Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <Card className="hover:shadow-md transition-shadow cursor-pointer">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FileText className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-3xl font-bold text-blue-900 mb-1">{stats.total}</div>
-              <div className="text-blue-700 font-medium">סה״כ פניות</div>
+              <Plus className="h-8 w-8 mx-auto mb-2 text-blue-500" />
+              <h3 className="font-semibold mb-2">פנייה חדשה</h3>
+              <p className="text-sm text-gray-600 mb-4">צור פנייה חדשה לקבלן</p>
+              <Button 
+                onClick={() => setShowCreateRequest(true)}
+                disabled={tenantProjects.length === 0}
+                className="w-full"
+              >
+                צור פנייה
+              </Button>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200 shadow-md hover:shadow-lg transition-shadow">
+          <Card className="hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Clock className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-3xl font-bold text-yellow-900 mb-1">{stats.pending}</div>
-              <div className="text-yellow-700 font-medium">ממתינות</div>
+              <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-500" />
+              <h3 className="font-semibold mb-2">הודעות</h3>
+              <p className="text-sm text-gray-600 mb-4">צפה בהודעות מהקבלן</p>
+              <Button variant="outline" className="w-full">
+                צפה בהודעות
+              </Button>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200 shadow-md hover:shadow-lg transition-shadow">
+          <Card className="hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <AlertCircle className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-3xl font-bold text-indigo-900 mb-1">{stats.in_progress}</div>
-              <div className="text-indigo-700 font-medium">בטיפול</div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 shadow-md hover:shadow-lg transition-shadow">
-            <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-3xl font-bold text-green-900 mb-1">{stats.completed}</div>
-              <div className="text-green-700 font-medium">הושלמו</div>
+              <FileText className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+              <h3 className="font-semibold mb-2">מסמכים</h3>
+              <p className="text-sm text-gray-600 mb-4">נהל את המסמכים שלך</p>
+              <Button variant="outline" className="w-full">
+                צפה במסמכים
+              </Button>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          {/* Quick Actions */}
-          <div className="lg:col-span-1">
-            <Card className="shadow-lg border-gray-200">
-              <CardHeader className="bg-gradient-to-l from-indigo-50 to-blue-50 border-b border-gray-200">
-                <CardTitle className="text-xl font-bold text-gray-900 text-right flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-indigo-600" />
-                  פעולות מהירות
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 space-y-4">
-                <Button
-                  onClick={() => setShowCreateRequest(true)}
-                  className="w-full h-14 bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-lg shadow-md hover:shadow-lg transition-all"
-                >
-                  <Plus className="w-5 h-5 ml-2" />
-                  פנייה חדשה
-                </Button>
-                
-                <div className="space-y-3 pt-4 border-t border-gray-100">
-                  <div className="text-sm text-gray-600 font-medium text-right">פרויקטים שלי:</div>
-                  {projects.length === 0 ? (
-                    <p className="text-gray-500 text-sm text-center py-4">
-                      אין פרויקטים רשומים
-                    </p>
-                  ) : (
-                    projects.map((project) => (
-                      <div key={project.id} className="bg-gray-50 rounded-lg p-3">
-                        <div className="font-medium text-gray-900 text-right">{project.name}</div>
-                        <div className="text-sm text-gray-600 text-right">{project.address}</div>
-                      </div>
-                    ))
-                  )}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* My Projects */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Building className="h-5 w-5" />
+                הפרויקטים שלי
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {tenantProjects.length === 0 ? (
+                <div className="text-center py-8">
+                  <Building className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-500 mb-4">אינך משויך לאף פרויקט עדיין</p>
+                  <Button variant="outline">הצטרף לפרויקט</Button>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Recent Requests */}
-          <div className="lg:col-span-2">
-            <Card className="shadow-lg border-gray-200">
-              <CardHeader className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-gray-200">
-                <CardTitle className="text-xl font-bold text-gray-900 text-right flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                  פניות אחרונות
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                {recentRequests.length === 0 ? (
-                  <div className="text-center py-12">
-                    <div className="bg-gray-50 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                      <FileText className="h-8 w-8 text-gray-300" />
-                    </div>
-                    <p className="text-gray-500 text-lg font-medium mb-2">אין פניות עדיין</p>
-                    <p className="text-gray-400 text-sm">כאשר תיצרו פניות, הן יופיעו כאן</p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-gray-100">
-                    {recentRequests.map((request) => {
-                      const statusInfo = getStatusInfo(request.status);
-                      
-                      return (
-                        <div key={request.id} className="p-6 hover:bg-gray-50 transition-colors">
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <Badge className={getPriorityColor(request.priority || 'medium')}>
-                                {getPriorityName(request.priority || 'medium')}
-                              </Badge>
-                              {request.service_categories && (
-                                <Badge 
-                                  variant="outline"
-                                  style={{ borderColor: request.service_categories.color, color: request.service_categories.color }}
-                                >
-                                  {request.service_categories.icon} {request.service_categories.name}
-                                </Badge>
-                              )}
+              ) : (
+                <div className="space-y-4">
+                  {tenantProjects.map((project) => (
+                    <div key={project.id} className="border rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="text-right">
+                          <h4 className="font-semibold">{project.name}</h4>
+                          <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                            <MapPin className="h-4 w-4" />
+                            <span>{project.address}</span>
+                          </div>
+                          {project.unit_number && (
+                            <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                              <User className="h-4 w-4" />
+                              <span>דירה {project.unit_number}</span>
                             </div>
-                            <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
-                          </div>
-                          <h4 className="font-semibold text-gray-900 text-right text-lg mb-2">{request.title}</h4>
-                          <p className="text-gray-600 text-right mb-3 line-clamp-2">{request.description}</p>
-                          <div className="text-sm text-gray-500 text-right">
-                            {formatDate(request.created_at)}
-                          </div>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                        <Badge variant="outline">{project.status === 'active' ? 'פעיל' : 'בתכנון'}</Badge>
+                      </div>
+                      
+                      {project.contractor && (
+                        <div className="text-sm text-gray-600 mb-3">
+                          קבלן: {project.contractor.company_name || project.contractor.full_name}
+                        </div>
+                      )}
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => handleViewRequests(project.id)}
+                      >
+                        צפה בפניות
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Recent Service Requests */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                פניות אחרונות
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {recentRequests.length === 0 ? (
+                <div className="text-center py-8">
+                  <FileText className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-500">אין פניות עדיין</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {recentRequests.map((request) => {
+                    const statusInfo = getStatusInfo(request.status);
+                    
+                    return (
+                      <div key={request.id} className="border rounded-lg p-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="text-right">
+                            <h4 className="font-medium">{request.title}</h4>
+                            <p className="text-sm text-gray-600">{request.project?.name}</p>
+                          </div>
+                          <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
+                        </div>
+                        
+                        <div className="flex gap-2 mb-2">
+                          <Badge className={getPriorityColor(request.priority)}>
+                            {getPriorityName(request.priority)}
+                          </Badge>
+                          <Badge variant="outline">
+                            {getCategoryDisplayName(request.category)}
+                          </Badge>
+                        </div>
+                        
+                        <div className="flex items-center gap-2 text-xs text-gray-500">
+                          <Calendar className="h-3 w-3" />
+                          <span>{formatDateTime(request.created_at)}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Recent Announcements */}
         {recentAnnouncements.length > 0 && (
-          <Card className="shadow-lg border-gray-200 mt-8">
-            <CardHeader className="bg-gradient-to-l from-yellow-50 to-orange-50 border-b border-gray-200">
-              <CardTitle className="text-xl font-bold text-gray-900 text-right flex items-center gap-2">
-                <Bell className="w-5 h-5 text-yellow-600" />
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="h-5 w-5" />
                 הודעות אחרונות
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y divide-gray-100">
+            <CardContent>
+              <div className="space-y-4">
                 {recentAnnouncements.map((announcement) => (
-                  <div key={announcement.id} className="p-6 hover:bg-gray-50 transition-colors">
-                    <h4 className="font-semibold text-gray-900 text-right text-lg mb-2">{announcement.title}</h4>
-                    <p className="text-gray-600 text-right mb-3 line-clamp-3">{announcement.content}</p>
-                    <div className="text-sm text-gray-500 text-right">
-                      {formatDate(announcement.created_at)}
+                  <div key={announcement.id} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="text-right">
+                        <h4 className="font-medium">{announcement.title}</h4>
+                        <p className="text-sm text-gray-600">{announcement.project?.name}</p>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <Calendar className="h-3 w-3" />
+                        <span>{formatDateTime(announcement.created_at)}</span>
+                      </div>
                     </div>
+                    <p className="text-sm text-gray-700">{announcement.content}</p>
                   </div>
                 ))}
               </div>
@@ -308,16 +346,25 @@ const TenantHomePage = () => {
           </Card>
         )}
 
-        {/* Create Service Request Dialog */}
         <CreateServiceRequestDialog
           open={showCreateRequest}
           onOpenChange={setShowCreateRequest}
-          projects={projects}
-          onRequestCreated={handleRequestCreated}
+          projects={tenantProjects}
+          onRequestCreated={() => {
+            queryClient.invalidateQueries({ queryKey: ['tenant-recent-requests'] });
+            setShowCreateRequest(false);
+          }}
         />
 
+        {selectedProjectId && (
+          <ViewServiceRequestsDialog
+            isOpen={!!selectedProjectId}
+            onClose={() => setSelectedProjectId(null)}
+            projectId={selectedProjectId}
+          />
+        )}
       </div>
-    </div>
+    </Layout>
   );
 };
 

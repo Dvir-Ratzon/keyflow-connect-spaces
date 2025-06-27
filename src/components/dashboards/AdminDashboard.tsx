@@ -15,6 +15,23 @@ import {
 } from 'lucide-react';
 import { getStatusInfo, getPriorityColor, getPriorityName, formatDate } from '@/lib/serviceRequestUtils';
 
+// Helper function to get category display name
+const getCategoryDisplayName = (category: string) => {
+  const categoryMap: { [key: string]: string } = {
+    'electricity': 'חשמל',
+    'plumbing': 'אינסטלציה',
+    'hvac': 'מיזוג אוויר',
+    'gas': 'גז',
+    'dampness': 'רטיבות',
+    'windows': 'חלונות',
+    'doors': 'דלתות',
+    'cleaning': 'ניקיון',
+    'painting': 'צביעה',
+    'other': 'אחר'
+  };
+  return categoryMap[category] || category;
+};
+
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -52,8 +69,7 @@ const AdminDashboard = () => {
         .select(`
           *,
           profiles!tenant_id(full_name, email),
-          projects(name),
-          service_categories!category_id(name, icon, color)
+          projects(name)
         `)
         .order('created_at', { ascending: false })
         .limit(10);
@@ -234,17 +250,9 @@ const AdminDashboard = () => {
                         <Badge className={getPriorityColor(request.priority)}>
                           {getPriorityName(request.priority)}
                         </Badge>
-                        {request.service_categories && (
-                          <Badge 
-                            variant="outline"
-                            style={{ 
-                              borderColor: request.service_categories.color, 
-                              color: request.service_categories.color 
-                            }}
-                          >
-                            {request.service_categories.icon} {request.service_categories.name}
-                          </Badge>
-                        )}
+                        <Badge variant="outline">
+                          {getCategoryDisplayName(request.category)}
+                        </Badge>
                       </div>
                       
                       <p className="text-sm text-gray-700 mb-3">{request.description}</p>

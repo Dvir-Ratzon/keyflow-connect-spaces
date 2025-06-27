@@ -30,8 +30,19 @@ export default function CreateServiceRequestDialog({
     title: "",
     description: "",
     category: "other",
-    priority: "medium",
+    priority: "medium" as "low" | "medium" | "high" | "urgent",
   });
+
+  // Find the contractor ID from the selected project
+  const getContractorId = async (projectId: string) => {
+    const { data: project } = await supabase
+      .from("projects")
+      .select("contractor_id")
+      .eq("id", projectId)
+      .single();
+    
+    return project?.contractor_id;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +50,11 @@ export default function CreateServiceRequestDialog({
 
     setIsSubmitting(true);
     try {
+      const contractorId = await getContractorId(formData.project_id);
+      if (!contractorId) {
+        throw new Error("לא ניתן למצוא את הקבלן עבור הפרויקט הנבחר");
+      }
+
       const { error } = await supabase.from("service_requests").insert({
         tenant_id: profile.id,
         project_id: formData.project_id,
@@ -46,7 +62,7 @@ export default function CreateServiceRequestDialog({
         description: formData.description,
         category: formData.category,
         priority: formData.priority,
-        contractor_id: projects.find(p => p.id === formData.project_id)?.id || "",
+        contractor_id: contractorId,
       });
 
       if (error) throw error;
@@ -135,7 +151,7 @@ export default function CreateServiceRequestDialog({
             <Label htmlFor="priority">עדיפות</Label>
             <Select
               value={formData.priority}
-              onValueChange={(value) => setFormData({ ...formData, priority: value })}
+              onValueChange={(value) => setFormData({ ...formData, priority: value as "low" | "medium" | "high" | "urgent" })}
             >
               <SelectTrigger>
                 <SelectValue />
