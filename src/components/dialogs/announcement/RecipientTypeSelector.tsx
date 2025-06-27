@@ -16,13 +16,13 @@ const RecipientTypeSelector = ({ recipientType, onRecipientTypeChange }: Recipie
         onValueChange={onRecipientTypeChange}
         className="space-y-2"
       >
-        <div className="flex items-center space-x-2 space-x-reverse">
+        <div className="flex items-center justify-start space-x-2 space-x-reverse">
           <RadioGroupItem value="all" id="all" />
-          <Label htmlFor="all">כל הדיירים בפרויקט</Label>
+          <Label htmlFor="all" className="cursor-pointer">כל הדיירים בפרויקט</Label>
         </div>
-        <div className="flex items-center space-x-2 space-x-reverse">
+        <div className="flex items-center justify-start space-x-2 space-x-reverse">
           <RadioGroupItem value="specific" id="specific" />
-          <Label htmlFor="specific">דיירים ספציפיים</Label>
+          <Label htmlFor="specific" className="cursor-pointer">דיירים ספציפיים</Label>
         </div>
       </RadioGroup>
     </div>

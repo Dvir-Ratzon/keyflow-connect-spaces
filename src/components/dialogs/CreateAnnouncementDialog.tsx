@@ -102,7 +102,7 @@ const CreateAnnouncementDialog = ({
             />
           )}
 
-          {formData.recipient_type === 'specific' && tenants.length > 0 && (
+          {formData.project_id && formData.recipient_type === 'specific' && (
             <TenantSelector
               tenants={tenants}
               selectedTenants={formData.selected_tenants}
