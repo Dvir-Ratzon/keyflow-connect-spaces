@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -46,38 +45,36 @@ const ContractorHomePage = () => {
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <div className="max-w-7xl mx-auto p-6 space-y-8">
         
-        {/* Welcome Header - No container styling */}
-        <div className="p-8">
+        {/* Welcome Header Section */}
+        <div className="px-8 py-6">
           <WelcomeHeader 
             contractorName={profile?.full_name} 
-            isLoading={projectsLoading || statsLoading} 
+            isLoading={projectsLoading || statsLoading}
+            leftActions={
+              <div className="flex flex-col sm:flex-row gap-4">
+                <select 
+                  value={selectedProjectId} 
+                  onChange={(e) => setSelectedProjectId(e.target.value)}
+                  className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 min-w-[200px]"
+                  dir="rtl"
+                >
+                  <option value="all">כל הפרויקטים</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                    </option>
+                  ))}
+                </select>
+                
+                <button 
+                  onClick={handleNewMessage}
+                  className="bg-gradient-to-l from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 whitespace-nowrap"
+                >
+                  הודעה חדשה
+                </button>
+              </div>
+            }
           />
-          
-          {/* Dashboard Actions */}
-          <div className="flex flex-col sm:flex-row gap-4 mt-6">
-            <div className="flex items-center gap-4">
-              <select 
-                value={selectedProjectId} 
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                dir="rtl"
-              >
-                <option value="all">כל הפרויקטים</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
-              
-              <button 
-                onClick={handleNewMessage}
-                className="bg-gradient-to-l from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"
-              >
-                הודעה חדשה
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Enhanced Stats Cards - No container styling */}

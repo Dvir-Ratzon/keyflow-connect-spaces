@@ -1,3 +1,4 @@
+
 import { Building2, Sparkles, BarChart3 } from 'lucide-react';
 import { ReactNode } from 'react';
 
@@ -20,10 +21,10 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
   }
 
   return (
-    <div className="flex justify-between items-center w-full min-h-[140px]" dir="rtl">
-      <div className="flex flex-col items-end text-right gap-2">
-        <div className="flex flex-row-reverse items-center gap-1">
-          <Sparkles className="inline-block h-7 w-7 text-yellow-400" />
+    <div className="flex justify-between items-start w-full" dir="rtl">
+      <div className="flex flex-col items-end text-right gap-3">
+        <div className="flex flex-row-reverse items-center gap-2">
+          <Sparkles className="h-7 w-7 text-yellow-400" />
           <h1 className="text-3xl font-bold bg-gradient-to-l from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent">
             שלום, {contractorName || 'החברה שלך'}!
           </h1>
@@ -31,12 +32,17 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
         <p className="text-gray-600 text-lg font-medium">
           הנה מבט מהיר על הפרויקטים והפעילות שלך
         </p>
-        <div className="flex items-center gap-2 text-gray-600 mt-1">
+        <div className="flex items-center gap-2 text-gray-600">
           <BarChart3 className="h-5 w-5 text-blue-500" />
           <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
         </div>
       </div>
-      <div className="flex items-center gap-3">{leftActions}</div>
+      
+      {leftActions && (
+        <div className="flex items-center gap-3">
+          {leftActions}
+        </div>
+      )}
     </div>
   );
 };
