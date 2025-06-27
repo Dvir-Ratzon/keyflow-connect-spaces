@@ -70,12 +70,12 @@ export const ActivityItemComponent: React.FC<ActivityItemComponentProps> = ({ ac
 
   return (
     <Card 
-      className={`cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-md border-r-4 ${getActivityColor(activity.activity_type)} ${!activity.is_viewed ? 'ring-2 ring-blue-100' : ''} rounded-xl shadow-sm mb-2`}
+      className={`cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-md border-r-4 ${getActivityColor(activity.activity_type)} ${!activity.is_viewed ? 'ring-2 ring-blue-100' : ''} rounded-xl shadow-sm mb-2 relative`}
       onClick={() => onClick(activity)}
       dir="rtl"
     >
-      <CardContent className="flex flex-row-reverse items-end justify-between p-5 gap-4">
-        <div className="flex flex-row-reverse items-start gap-3 flex-1 min-w-0">
+      <CardContent className="flex flex-col justify-between p-5 min-h-[90px]" style={{position: 'relative'}}>
+        <div className="flex flex-row-reverse items-start gap-3 min-w-0">
           <div className="flex-shrink-0 mt-1">
             {getActivityIcon(activity.activity_type)}
           </div>
@@ -104,7 +104,7 @@ export const ActivityItemComponent: React.FC<ActivityItemComponentProps> = ({ ac
             )}
           </div>
         </div>
-        <div className="flex flex-row-reverse items-center gap-2 text-xs text-gray-500 min-w-fit self-end">
+        <div className="flex flex-row-reverse items-center gap-2 text-xs text-gray-500 min-w-fit absolute left-5 bottom-4">
           <Calendar className="h-3 w-3" />
           <span>{formatDate(activity.created_at)}</span>
         </div>
