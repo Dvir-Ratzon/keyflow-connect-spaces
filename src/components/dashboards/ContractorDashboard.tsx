@@ -1,11 +1,10 @@
-
 import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
 import ContractorTenantsPageNew from '@/components/contractor/ContractorTenantsPageNew';
 import ContractorServiceRequestsPage from '@/components/contractor/ContractorServiceRequestsPage';
-import ContractorAnnouncementsPage from '@/components/contractor/ContractorAnnouncementsPage';
+import ContractorMessagesPage from '@/components/contractor/ContractorMessagesPage';
 import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPage';
 import ContractorBrandingSettings from '@/components/contractor/ContractorBrandingSettings';
 import ActivityLogPage from '@/components/activity/ActivityLogPage';
@@ -23,7 +22,7 @@ const ContractorDashboard = () => {
             <Route path="projects" element={<ContractorProjectsPage />} />
             <Route path="tenants" element={<ContractorTenantsPageNew />} />
             <Route path="service-requests" element={<ContractorServiceRequestsPage />} />
-            <Route path="announcements" element={<ContractorAnnouncementsPage />} />
+            <Route path="announcements" element={<ContractorMessagesPage />} />
             <Route path="settings" element={<ContractorSettingsPage />} />
             <Route path="branding" element={<ContractorBrandingSettings />} />
             <Route path="activity-log" element={<ActivityLogPage />} />
