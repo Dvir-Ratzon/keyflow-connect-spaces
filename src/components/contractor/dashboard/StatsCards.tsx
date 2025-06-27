@@ -1,4 +1,3 @@
-
 import { Card, CardContent } from '@/components/ui/card';
 import { Users, CheckCircle, Clock, AlertTriangle, TrendingUp } from 'lucide-react';
 
@@ -87,7 +86,6 @@ const StatsCards = ({ stats }: StatsCardsProps) => {
                 <TrendingUp className={`h-3 w-3 ${card.changeType === 'negative' ? 'rotate-180' : ''}`} />
                 <span>{card.change}</span>
               </div>
-              <div className="text-xs text-gray-400">מהחודש הקודם</div>
             </div>
           </CardContent>
         </Card>
