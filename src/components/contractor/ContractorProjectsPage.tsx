@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -158,20 +157,19 @@ const ContractorProjectsPage: React.FC = () => {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
-                <TableHead>כתובת</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
-                <TableHead>סטטוס</TableHead>
-                <TableHead>קוד פרויקט</TableHead>
-                <TableHead>סטטיסטיקה</TableHead>
-                <TableHead>פעולות</TableHead>
+                <TableHead className="cursor-pointer text-right font-bold px-4 py-3" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer text-center px-4 py-3" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
+                <TableHead className="text-center px-4 py-3">כתובת</TableHead>
+                <TableHead className="cursor-pointer text-center px-4 py-3" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
+                <TableHead className="text-center px-4 py-3">סטטוס</TableHead>
+                <TableHead className="text-center px-4 py-3">קוד פרויקט</TableHead>
+                <TableHead className="text-center px-4 py-3">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {Array.from({ length: 4 }).map((_, i) => (
                 <TableRow key={i}>
-                  {Array.from({ length: 8 }).map((_, j) => (
+                  {Array.from({ length: 7 }).map((_, j) => (
                     <TableCell key={j}><Skeleton className="h-6 w-full" /></TableCell>
                   ))}
                 </TableRow>
@@ -194,36 +192,29 @@ const ContractorProjectsPage: React.FC = () => {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
-                <TableHead>כתובת</TableHead>
-                <TableHead className="cursor-pointer" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
-                <TableHead>סטטוס</TableHead>
-                <TableHead>קוד פרויקט</TableHead>
-                <TableHead>סטטיסטיקה</TableHead>
-                <TableHead>פעולות</TableHead>
+                <TableHead className="cursor-pointer text-right font-bold px-4 py-3" onClick={() => handleSort('name')}>שם הפרויקט</TableHead>
+                <TableHead className="cursor-pointer text-center px-4 py-3" onClick={() => handleSort('start_date')}>תאריך התחלה</TableHead>
+                <TableHead className="text-center px-4 py-3">כתובת</TableHead>
+                <TableHead className="cursor-pointer text-center px-4 py-3" onClick={() => handleSort('tenants_count')}>מספר דיירים</TableHead>
+                <TableHead className="text-center px-4 py-3">סטטוס</TableHead>
+                <TableHead className="text-center px-4 py-3">קוד פרויקט</TableHead>
+                <TableHead className="text-center px-4 py-3">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sorted.map((project) => (
-                <TableRow key={project.id}>
-                  <TableCell className="font-medium">{project.name}</TableCell>
-                  <TableCell>{formatDate(project.start_date)}</TableCell>
-                  <TableCell>{project.address}</TableCell>
-                  <TableCell>{project.tenants_count}</TableCell>
-                  <TableCell>{getStatusText(project.status)}</TableCell>
-                  <TableCell>
-                    <span className="font-mono text-base bg-gray-100 rounded px-2 py-1 inline-block text-center tracking-widest">
+                <TableRow key={project.id} className="py-3">
+                  <TableCell className="font-bold text-right px-4 py-3">{project.name}</TableCell>
+                  <TableCell className="text-center px-4 py-3">{formatDate(project.start_date)}</TableCell>
+                  <TableCell className="text-center px-4 py-3">{project.address}</TableCell>
+                  <TableCell className="text-center px-4 py-3">{project.tenants_count}</TableCell>
+                  <TableCell className="text-center px-4 py-3">{getStatusText(project.status)}</TableCell>
+                  <TableCell className="text-center px-4 py-3">
+                    <span className="font-mono text-base bg-gray-100 rounded px-3 py-1 inline-block text-center tracking-widest">
                       {project.active_code || '------'}
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-1 text-sm">
-                      <BarChart2 className="h-4 w-4 text-blue-500" />
-                      {project.handled_requests}/{project.total_requests} קריאות טופלו
-                    </div>
-                  </TableCell>
-                  <TableCell>
+                  <TableCell className="text-center px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
                       <Button size="icon" variant="ghost" title="צפייה">
                         <Eye className="h-4 w-4" />
