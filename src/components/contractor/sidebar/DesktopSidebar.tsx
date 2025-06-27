@@ -1,4 +1,3 @@
-
 import SidebarBrand from './SidebarBrand';
 import NavigationMenu from './NavigationMenu';
 import LogoutButton from './LogoutButton';

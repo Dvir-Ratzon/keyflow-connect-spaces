@@ -1,4 +1,3 @@
-
 import { 
   Home,
   Building2, 
@@ -22,7 +21,7 @@ export const navigationLinks = [
   },
   {
     label: "הודעות",
-    href: "/contractor/announcements",
+    href: "/contractor/messages",
     icon: <Bell className="h-5 w-5" />,
   },
   {
