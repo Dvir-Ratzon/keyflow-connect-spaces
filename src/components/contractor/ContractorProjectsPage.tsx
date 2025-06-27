@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Plus, Eye, Edit, Trash2, BarChart2 } from 'lucide-react';
 import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 // Placeholder data type
 interface ProjectRow {
@@ -58,6 +59,13 @@ const ContractorProjectsPage: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {/* Minimal test dialog */}
+      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <DialogContent>
+          <div style={{ minHeight: 100, textAlign: 'center' }}>דיאלוג בדיקה</div>
+        </DialogContent>
+      </Dialog>
 
       <CreateProjectDialog
         open={createDialogOpen}
