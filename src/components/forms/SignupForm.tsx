@@ -16,7 +16,7 @@ interface SignupFormProps {
     role: 'contractor' | 'tenant';
     projectCode?: string;
     unitNumber?: string;
-  }) => Promise<void>;
+  }) => Promise<{ error: any; switchToLogin?: boolean; autoLoggedIn?: boolean }>;
   loading: boolean;
   error: string;
 }
@@ -78,14 +78,32 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       return;
     }
 
-    await onSubmit({
-      email,
-      password,
-      fullName,
-      role: 'tenant', // Always tenant for this form
-      projectCode: projectCode.toUpperCase().trim(),
-      unitNumber: undefined // Removed unit number field
-    });
+    try {
+      const result = await onSubmit({
+        email,
+        password,
+        fullName,
+        role: 'tenant', // Always tenant for this form
+        projectCode: projectCode.toUpperCase().trim(),
+        unitNumber: undefined // Removed unit number field
+      });
+
+      // If auto-logged in successfully, don't need to do anything else
+      // The navigation will be handled by the signup handler
+      if (result?.autoLoggedIn) {
+        console.log('SignupForm - User auto-logged in, navigation handled by signup handler');
+        return;
+      }
+
+      // If we need to switch to login (fallback case)
+      if (result?.switchToLogin) {
+        console.log('SignupForm - Switching to login view (fallback)');
+        // This would be handled by the parent component if needed
+      }
+    } catch (error) {
+      console.error('SignupForm - Submit error:', error);
+      // Error handling is already done in the signup handler
+    }
   };
 
   const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
