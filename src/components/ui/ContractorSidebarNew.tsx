@@ -1,4 +1,5 @@
 
+
 import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -76,7 +77,7 @@ const ContractorSidebarNew = () => {
                 to={item.href}
                 onClick={() => setIsMobileOpen(false)}
                 className={cn(
-                  'flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
+                  'flex flex-row-reverse items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
                   isActive
                     ? 'bg-blue-50 text-blue-700'
                     : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
@@ -151,3 +152,4 @@ const ContractorSidebarNew = () => {
 };
 
 export default ContractorSidebarNew;
+
