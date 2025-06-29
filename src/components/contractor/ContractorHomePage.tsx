@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -7,7 +8,8 @@ import { useContractorStats } from '@/hooks/useContractorStats';
 import { useContractorActivity } from '@/hooks/useContractorActivity';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, ChevronDown } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import StatsCards from '@/components/contractor/dashboard/StatsCards';
 import RecentActivitySection from '@/components/contractor/dashboard/RecentActivitySection';
 import StatisticsTable from '@/components/contractor/dashboard/StatisticsTable';
@@ -31,6 +33,15 @@ const ContractorHomePage = () => {
     navigate('/contractor/announcements');
   };
 
+  const handleProjectViewOption = (option: 'all' | 'specific') => {
+    if (option === 'all') {
+      setSelectedProjectId('all');
+    } else if (option === 'specific') {
+      // For now, just show an alert - in the future this could open a project selection modal
+      alert('בקרוב: אפשרות לבחירת פרויקט מסוים');
+    }
+  };
+
   if (projectsLoading || statsLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
@@ -52,20 +63,37 @@ const ContractorHomePage = () => {
         leftActions={
           <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
             <div className="relative flex-1">
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <select 
-                value={selectedProjectId} 
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="w-full pr-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 text-right rounded-md border px-3 py-2 text-sm"
-                dir="rtl"
-              >
-                <option value="all">כל הפרויקטים</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
+              <DropdownMenu dir="rtl">
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="h-12 px-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 w-full justify-between">
+                    <div className="flex items-center gap-2">
+                      <i className="fas fa-building text-lg"></i>
+                      כל הפרוייקטים
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-80 bg-white border border-gray-200 shadow-xl rounded-lg p-2" align="end">
+                  <DropdownMenuItem 
+                    onClick={() => handleProjectViewOption('all')}
+                    className="text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
+                  >
+                    <div className="flex items-center justify-end gap-3 w-full">
+                      <span className="font-medium">כל הפרוייקטים</span>
+                      <i className="fas fa-globe text-blue-500"></i>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={() => handleProjectViewOption('specific')}
+                    className="text-right hover:bg-purple-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
+                  >
+                    <div className="flex items-center justify-end gap-3 w-full">
+                      <span className="font-medium">צפייה בקריאות שירות של פרויקט מסוים (לבחירה)</span>
+                      <i className="fas fa-building text-purple-500"></i>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         }
