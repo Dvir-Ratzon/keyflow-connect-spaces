@@ -15,6 +15,7 @@ export const useForgotPassword = () => {
     try {
       console.log('🔄 Sending password reset email to:', email);
       
+      // Use the current origin to ensure correct redirect URL
       const redirectTo = `${window.location.origin}/update-password`;
       console.log('📧 Redirect URL:', redirectTo);
 

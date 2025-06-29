@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 
 export const useUpdatePassword = () => {
@@ -10,14 +10,47 @@ export const useUpdatePassword = () => {
   const [success, setSuccess] = useState(false);
   const [isValidToken, setIsValidToken] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     console.log('🔍 Checking for password recovery session...');
+    console.log('📍 Current URL:', window.location.href);
     
-    // Check if user came from password recovery email
     const checkRecoverySession = async () => {
       try {
-        // Get current session
+        // First check if we have hash parameters (standard Supabase format)
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const type = hashParams.get('type');
+
+        console.log('🔍 Hash params check:', { accessToken: !!accessToken, refreshToken: !!refreshToken, type });
+
+        // If we have the standard format, verify the session
+        if (accessToken && refreshToken && type === 'recovery') {
+          console.log('✅ Found recovery tokens in hash');
+          
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+
+          if (error) {
+            console.error('❌ Error setting session:', error);
+            setError('הקישור פג תוקף או לא תקין. אנא בקש קישור חדש');
+            setIsLoading(false);
+            return;
+          }
+
+          if (data.session) {
+            console.log('✅ Recovery session set successfully');
+            setIsValidToken(true);
+            setIsLoading(false);
+            return;
+          }
+        }
+
+        // Check current session as fallback
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         
         if (sessionError) {
@@ -27,18 +60,18 @@ export const useUpdatePassword = () => {
           return;
         }
 
-        if (!session) {
-          console.log('❌ No session found');
-          setError('לא נמצא קישור תקין לעדכון סיסמה');
+        if (session) {
+          console.log('✅ Found existing valid session');
+          setIsValidToken(true);
           setIsLoading(false);
           return;
         }
 
-        console.log('✅ Valid recovery session found');
-        setIsValidToken(true);
+        console.log('❌ No valid recovery session found');
+        setError('לא נמצא קישור תקין לעדכון סיסמה. אנא בקש קישור חדש');
         setIsLoading(false);
       } catch (err: any) {
-        console.error('❌ Unexpected error:', err);
+        console.error('❌ Unexpected error in checkRecoverySession:', err);
         setError('שגיאה בלתי צפויה');
         setIsLoading(false);
       }
@@ -106,7 +139,7 @@ export const useUpdatePassword = () => {
       console.log('✅ Password updated successfully');
       setSuccess(true);
 
-      // Sign out after successful password update
+      // Sign out after successful password update and redirect
       setTimeout(async () => {
         await supabase.auth.signOut();
         navigate('/auth');
