@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,10 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff, KeyRound, CheckCircle, AlertTriangle } from 'lucide-react';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/hooks/use-toast';
 
 const ResetPassword = () => {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -24,62 +23,62 @@ const ResetPassword = () => {
   const [isCheckingSession, setIsCheckingSession] = useState(true);
 
   useEffect(() => {
-    const checkSession = async () => {
+    const checkSessionAndSetupListeners = async () => {
       console.log('🔍 ResetPassword - Starting session check');
-      console.log('🔍 ResetPassword - Current URL:', window.location.href);
       
+      // Set up auth state listener to detect PASSWORD_RECOVERY events
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        async (event, session) => {
+          console.log('🔄 ResetPassword - Auth state changed:', event, {
+            hasSession: !!session,
+            userId: session?.user?.id
+          });
+
+          if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
+            console.log('✅ ResetPassword - Valid recovery event or signed in user detected');
+            setIsValidSession(true);
+            setIsCheckingSession(false);
+          } else if (event === 'SIGNED_OUT') {
+            console.log('🚪 ResetPassword - User signed out');
+            setIsValidSession(false);
+            setIsCheckingSession(false);
+          }
+        }
+      );
+
+      // Check for existing session
       try {
-        // בדיקת סשן קיים
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         
-        if (session && session.user) {
-          console.log('✅ ResetPassword - Found valid session');
-          setIsValidSession(true);
+        if (sessionError) {
+          console.error('❌ ResetPassword - Session error:', sessionError);
+          setError('שגיאה בבדיקת הסשן');
           setIsCheckingSession(false);
           return;
         }
 
-        // בדיקת טוקן בפרמטרים
-        const token = searchParams.get('token') || searchParams.get('access_token');
-        const type = searchParams.get('type');
-        
-        console.log('🔍 ResetPassword - URL params:', { token: !!token, type });
-
-        if (token && type === 'recovery') {
-          console.log('✅ ResetPassword - Found recovery token, verifying...');
-          
-          const { data, error } = await supabase.auth.verifyOtp({
-            token_hash: token,
-            type: 'recovery'
-          });
-
-          if (error) {
-            console.error('❌ ResetPassword - Token verification failed:', error);
-            setError('קישור איפוס הסיסמה פג תוקף או לא תקין');
-            setIsCheckingSession(false);
-            return;
-          }
-
-          if (data.session) {
-            console.log('✅ ResetPassword - Token verified successfully');
-            setIsValidSession(true);
-          } else {
-            setError('קישור איפוס הסיסמה לא תקין');
-          }
+        if (session && session.user) {
+          console.log('✅ ResetPassword - Found existing session');
+          setIsValidSession(true);
         } else {
-          console.log('⚠️ ResetPassword - No valid token found');
-          setError('קישור איפוס הסיסמה לא נמצא או לא תקין');
+          console.log('⚠️ ResetPassword - No existing session found');
+          setError('קישור איפוס הסיסמה לא תקין או פג תוקף');
         }
       } catch (err) {
-        console.error('❌ ResetPassword - Session check error:', err);
+        console.error('❌ ResetPassword - Error checking session:', err);
         setError('שגיאה בבדיקת הפעלת איפוס הסיסמה');
       } finally {
         setIsCheckingSession(false);
       }
+
+      // Cleanup function
+      return () => {
+        subscription.unsubscribe();
+      };
     };
 
-    checkSession();
-  }, [searchParams]);
+    checkSessionAndSetupListeners();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,15 +97,20 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
+      console.log('🔄 ResetPassword - Attempting to update password');
+      
       const { error } = await supabase.auth.updateUser({
         password: password
       });
 
       if (error) {
+        console.error('❌ ResetPassword - Password update error:', error);
         throw error;
       }
 
+      console.log('✅ ResetPassword - Password updated successfully');
       setSuccess(true);
+      
       toast({
         title: 'הסיסמה שונתה בהצלחה',
         description: 'כעת תוכל להתחבר עם הסיסמה החדשה',
@@ -118,7 +122,7 @@ const ResetPassword = () => {
 
     } catch (err: any) {
       console.error('❌ ResetPassword - Password reset error:', err);
-      setError('שגיאה בשינוי הסיסמה. נסה שוב.');
+      setError(err.message || 'שגיאה בשינוי הסיסמה. נסה שוב.');
     } finally {
       setLoading(false);
     }
@@ -246,7 +250,7 @@ const ResetPassword = () => {
     );
   }
 
-  // הצגת טופס איפוס סיסמה
+  // הצגת טופס איפוס סיסמה (תמיד מוצג כאשר יש סשן תקין)
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
