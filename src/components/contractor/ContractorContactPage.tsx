@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mail, Phone, Clock, MessageCircle, Globe, MapPin } from 'lucide-react';
+import { Mail, Phone, Clock } from 'lucide-react';
 
 const ContractorContactPage = () => {
   const handleEmailClick = () => {
@@ -76,94 +76,22 @@ const ContractorContactPage = () => {
           <CardDescription>זמני הפעילות של צוות התמיכה שלנו</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <h4 className="font-semibold text-gray-900">תמיכה טכנית</h4>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">ימים א׳-ה׳</span>
-                  <span className="font-medium">09:00 - 18:00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">יום ו׳</span>
-                  <span className="font-medium">09:00 - 13:00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">שבת</span>
-                  <span className="text-red-600">סגור</span>
-                </div>
+          <div className="space-y-3">
+            <h4 className="font-semibold text-gray-900">תמיכה טכנית</h4>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-gray-600">ימים א׳-ה׳</span>
+                <span className="font-medium">09:00 - 18:00</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">יום ו׳</span>
+                <span className="font-medium">09:00 - 13:00</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">שבת</span>
+                <span className="text-red-600">סגור</span>
               </div>
             </div>
-            <div className="space-y-3">
-              <h4 className="font-semibold text-gray-900">תמיכה דחופה</h4>
-              <div className="bg-orange-50 p-3 rounded-lg">
-                <p className="text-sm text-orange-800">
-                  <strong>תמיכה דחופה:</strong> זמינה 24/7 לבעיות קריטיות
-                </p>
-                <p className="text-xs text-orange-600 mt-1">
-                  יחויב תשלום נוסף עבור תמיכה מחוץ לשעות הרגילות
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Additional Resources */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" />
-            משאבים נוספים
-          </CardTitle>
-          <CardDescription>מקורות מידע נוספים לעזרה עצמית</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gray-50 p-4 rounded-lg text-center">
-              <MessageCircle className="h-8 w-8 mx-auto mb-2 text-blue-600" />
-              <h4 className="font-medium mb-1">מרכז עזרה</h4>
-              <p className="text-sm text-gray-600 mb-3">מאמרים ומדריכים מפורטים</p>
-              <Button variant="outline" size="sm" className="w-full">
-                עבור למרכז העזרה
-              </Button>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-lg text-center">
-              <Globe className="h-8 w-8 mx-auto mb-2 text-green-600" />
-              <h4 className="font-medium mb-1">אתר KeyFlow</h4>
-              <p className="text-sm text-gray-600 mb-3">מידע כללי על המערכת</p>
-              <Button variant="outline" size="sm" className="w-full">
-                בקר באתר
-              </Button>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-lg text-center">
-              <MapPin className="h-8 w-8 mx-auto mb-2 text-purple-600" />
-              <h4 className="font-medium mb-1">כתובת המשרד</h4>
-              <p className="text-sm text-gray-600 mb-3">רחוב הדקל 5, תל אביב</p>
-              <Button variant="outline" size="sm" className="w-full">
-                הצג מפה
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Contact Form Teaser */}
-      <Card>
-        <CardHeader>
-          <CardTitle>יצירת קשר מהירה</CardTitle>
-          <CardDescription>בקרוב: טופס יצירת קשר מהיר ישירות מהמערכת</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-blue-50 p-6 rounded-lg text-center">
-            <MessageCircle className="h-12 w-12 mx-auto mb-4 text-blue-600" />
-            <h4 className="font-semibold text-blue-900 mb-2">טופס יצירת קשר מהיר</h4>
-            <p className="text-sm text-blue-700 mb-4">
-              בקרוב תוכל לשלוח הודעות ישירות מהמערכת ללא צורך לפתוח תוכנת אימייל
-            </p>
-            <Button disabled className="bg-blue-600">
-              בקרוב זמין
-            </Button>
           </div>
         </CardContent>
       </Card>
