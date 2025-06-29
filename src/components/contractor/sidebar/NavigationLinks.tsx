@@ -1,3 +1,4 @@
+
 import { 
   Home,
   Building2, 
@@ -10,7 +11,7 @@ import {
 
 export const navigationLinks = [
   {
-    label: "דף הבית",,
+    label: "דף הבית",
     href: "/contractor",
     icon: <Home className="h-5 w-5" />,
   },
