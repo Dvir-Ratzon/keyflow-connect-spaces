@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, User, MapPin } from 'lucide-react';
 import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
 import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
+import { Database } from '@/integrations/supabase/types';
 
 interface ServiceRequest {
   id: string;
@@ -47,7 +48,7 @@ const ServiceRequestModal = ({
   const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 
   const handleStatusChange = (newStatus: string) => {
-    const updates: any = { status: newStatus };
+    const updates: any = { status: newStatus as Database['public']['Enums']['service_request_status'] };
     if (newStatus === 'completed') {
       updates.completed_at = new Date().toISOString();
     }
@@ -61,7 +62,7 @@ const ServiceRequestModal = ({
   const handlePriorityChange = (newPriority: string) => {
     updateRequest.mutate({
       id: request.id,
-      updates: { priority: newPriority }
+      updates: { priority: newPriority as Database['public']['Enums']['service_request_priority'] }
     });
   };
 

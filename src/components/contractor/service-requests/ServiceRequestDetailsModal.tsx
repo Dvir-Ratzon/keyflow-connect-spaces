@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   Dialog,
@@ -110,7 +109,7 @@ const ServiceRequestDetailsModal = ({
   };
 
   const handleStatusChange = (newStatus: string) => {
-    const updates: any = { status: newStatus };
+    const updates: any = { status: newStatus as Database['public']['Enums']['service_request_status'] };
     if (newStatus === 'completed') {
       updates.completed_at = new Date().toISOString();
     }
@@ -124,7 +123,7 @@ const ServiceRequestDetailsModal = ({
   const handlePriorityChange = (newPriority: string) => {
     updateRequest.mutate({
       id: request.id,
-      updates: { priority: newPriority }
+      updates: { priority: newPriority as Database['public']['Enums']['service_request_priority'] }
     });
   };
 
@@ -150,7 +149,7 @@ const ServiceRequestDetailsModal = ({
             <div className="text-right">
               <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס</label>
               <Select
-                value={request.status}
+                value={request.status || 'pending'}
                 onValueChange={handleStatusChange}
                 disabled={updateRequest.isPending}
                 dir="rtl"
@@ -169,7 +168,7 @@ const ServiceRequestDetailsModal = ({
             <div className="text-right">
               <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות</label>
               <Select
-                value={request.priority}
+                value={request.priority || 'medium'}
                 onValueChange={handlePriorityChange}
                 disabled={updateRequest.isPending}
                 dir="rtl"
@@ -191,14 +190,14 @@ const ServiceRequestDetailsModal = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="text-right">
               <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס נוכחי</label>
-              <Badge className={`${getStatusColor(request.status)} border font-medium px-3 py-1 text-sm`}>
-                {getStatusText(request.status)}
+              <Badge className={`${getStatusColor(request.status || 'pending')} border font-medium px-3 py-1 text-sm`}>
+                {getStatusText(request.status || 'pending')}
               </Badge>
             </div>
             <div className="text-right">
               <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות נוכחית</label>
-              <Badge className={`${getPriorityColor(request.priority)} border font-medium px-3 py-1 text-sm`}>
-                {getPriorityText(request.priority)}
+              <Badge className={`${getPriorityColor(request.priority || 'medium')} border font-medium px-3 py-1 text-sm`}>
+                {getPriorityText(request.priority || 'medium')}
               </Badge>
             </div>
           </div>
