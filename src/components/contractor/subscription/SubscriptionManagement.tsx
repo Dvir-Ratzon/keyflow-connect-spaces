@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -262,11 +261,6 @@ const SubscriptionManagement = () => {
               <Building2 className="h-8 w-8 mx-auto mb-2 text-green-600" />
               <p className="text-2xl font-bold text-green-800">3</p>
               <p className="text-sm text-green-600">פרוייקטים</p>
-            </div>
-            <div className="text-center p-4 bg-purple-50 rounded-lg">
-              <FileText className="h-8 w-8 mx-auto mb-2 text-purple-600" />
-              <p className="text-2xl font-bold text-purple-800">47</p>
-              <p className="text-sm text-purple-600">בקשות השירות החודש</p>
             </div>
           </div>
         </CardContent>
