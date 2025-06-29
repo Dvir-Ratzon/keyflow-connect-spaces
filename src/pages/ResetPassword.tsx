@@ -91,10 +91,12 @@ const ResetPassword = () => {
             const session = data.session;
             console.log('🔍 ResetPassword - Session data:', session);
             
-            // Check for password recovery indicators
-            const isRecovery = session.user?.app_metadata?.provider === 'recovery' || 
-                             session.user?.recovery_sent_at ||
-                             type === 'recovery';
+            // Check for password recovery indicators - convert to boolean
+            const isRecovery = Boolean(
+              session.user?.app_metadata?.provider === 'recovery' || 
+              session.user?.recovery_sent_at ||
+              type === 'recovery'
+            );
             
             console.log('🔍 ResetPassword - Is password recovery:', isRecovery);
             
