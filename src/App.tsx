@@ -1,8 +1,8 @@
-
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './hooks/useAuth';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
 import ForgotPassword from './pages/ForgotPassword';
@@ -34,12 +34,26 @@ function App() {
               <Route path="/register" element={<Auth />} />
               <Route path="/login-contractor" element={<ContractorLogin />} />
               
-              {/* Public password reset routes */}
+              {/* Public password reset routes with error boundary */}
               <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route 
+                path="/reset-password" 
+                element={
+                  <ErrorBoundary>
+                    <ResetPassword />
+                  </ErrorBoundary>
+                } 
+              />
               
               {/* Handle direct Supabase verification links */}
-              <Route path="/auth/v1/verify" element={<ResetPassword />} />
+              <Route 
+                path="/auth/v1/verify" 
+                element={
+                  <ErrorBoundary>
+                    <ResetPassword />
+                  </ErrorBoundary>
+                } 
+              />
 
               <Route
                 path="/contractor/*"

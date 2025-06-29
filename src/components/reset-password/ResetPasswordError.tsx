@@ -11,6 +11,16 @@ interface ResetPasswordErrorProps {
 }
 
 export const ResetPasswordError = ({ error, onRequestNewLink, onNavigateToAuth }: ResetPasswordErrorProps) => {
+  console.log('🔍 ResetPasswordError - Rendering with error:', error);
+  console.log('🔍 ResetPasswordError - Props:', { 
+    hasError: !!error, 
+    hasOnRequestNewLink: !!onRequestNewLink, 
+    hasOnNavigateToAuth: !!onNavigateToAuth 
+  });
+
+  // Ensure we always have an error message
+  const errorMessage = error || 'קישור איפוס הסיסמה לא תקין';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
@@ -30,7 +40,7 @@ export const ResetPasswordError = ({ error, onRequestNewLink, onNavigateToAuth }
               <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertDescription className="text-right">
-                  {error}
+                  {errorMessage}
                 </AlertDescription>
               </Alert>
 
