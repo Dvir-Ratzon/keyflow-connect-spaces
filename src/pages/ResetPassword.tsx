@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff, KeyRound, AlertTriangle } from 'lucide-react';
+import { ResetPasswordLoading } from '@/components/reset-password/ResetPasswordLoading';
+import { ResetPasswordSuccess } from '@/components/reset-password/ResetPasswordSuccess';
+import { ResetPasswordError } from '@/components/reset-password/ResetPasswordError';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -17,9 +20,7 @@ const ResetPassword = () => {
   
   // Form state
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
   // Component state
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,7 @@ const ResetPassword = () => {
   const [success, setSuccess] = useState(false);
   const [isValidRecoveryToken, setIsValidRecoveryToken] = useState(false);
   const [isCheckingToken, setIsCheckingToken] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
     const verifyRecoveryToken = async () => {
@@ -84,6 +86,19 @@ const ResetPassword = () => {
           
           if (data.session && data.user) {
             console.log('✅ ResetPassword - Recovery token verified successfully');
+            
+            // Check if this is a password recovery session
+            const session = data.session;
+            console.log('🔍 ResetPassword - Session data:', session);
+            
+            // Check for password recovery indicators
+            const isRecovery = session.user?.app_metadata?.provider === 'recovery' || 
+                             session.user?.recovery_sent_at ||
+                             type === 'recovery';
+            
+            console.log('🔍 ResetPassword - Is password recovery:', isRecovery);
+            
+            setIsPasswordRecovery(isRecovery);
             setIsValidRecoveryToken(true);
           } else {
             console.log('⚠️ ResetPassword - No session created from recovery token');
@@ -118,12 +133,7 @@ const ResetPassword = () => {
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError('הסיסמאות אינן תואמות');
-      return;
-    }
-
-    if (!isValidRecoveryToken) {
+    if (!isValidRecoveryToken || !isPasswordRecovery) {
       setError('הקישור אינו תקין או שפג תוקפו');
       return;
     }
@@ -141,7 +151,7 @@ const ResetPassword = () => {
 
       setSuccess(true);
       toast({
-        title: 'הסיסמה שונתה בהצלחה',
+        title: 'הסיסמה אופסה בהצלחה!',
         description: 'כעת תוכל להתחבר עם הסיסמה החדשה',
       });
 
@@ -171,139 +181,26 @@ const ResetPassword = () => {
 
   // Loading state
   if (isCheckingToken) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-6">
-              <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
-                <KeyRound className="h-10 w-10 text-white" />
-              </div>
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">בודק קישור...</h1>
-            <p className="text-gray-600">מאמת את קישור איפוס הסיסמה</p>
-          </div>
-
-          <Card className="shadow-xl border-0 bg-white">
-            <CardContent className="p-8">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
-                <p className="text-gray-600">טוען...</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
+    return <ResetPasswordLoading />;
   }
 
   // Success state
   if (success) {
+    return <ResetPasswordSuccess onNavigateToAuth={handleBackToLogin} />;
+  }
+
+  // Error state - invalid or expired token, or not password recovery
+  if (!isValidRecoveryToken || !isPasswordRecovery || error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-6">
-              <div className="bg-green-500 p-4 rounded-2xl shadow-lg">
-                <KeyRound className="h-10 w-10 text-white" />
-              </div>
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">הסיסמה שונתה</h1>
-            <p className="text-gray-600">הסיסמה עודכנה בהצלחה</p>
-          </div>
-
-          <Card className="shadow-xl border-0 bg-white">
-            <CardContent className="p-8">
-              <div className="text-center space-y-4">
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <p className="text-green-800 font-medium">
-                    הסיסמה שלך שונתה בהצלחה!
-                  </p>
-                  <p className="text-green-700 text-sm mt-1">
-                    כעת תוכל להתחבר עם הסיסמה החדשה
-                  </p>
-                </div>
-                
-                <p className="text-sm text-gray-600">
-                  תועבר אוטומטית לדף ההתחברות בעוד מספר שניות...
-                </p>
-
-                <Button
-                  onClick={handleBackToLogin}
-                  className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium"
-                >
-                  המשך להתחברות
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <ResetPasswordError 
+        error={error || 'הקישור אינו תקין או שפג תוקפו'}
+        onRequestNewLink={handleRequestNewLink}
+        onNavigateToAuth={handleBackToLogin}
+      />
     );
   }
 
-  // Error state - invalid or expired token
-  if (!isValidRecoveryToken || error) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-6">
-              <div className="bg-orange-500 p-4 rounded-2xl shadow-lg">
-                <AlertTriangle className="h-10 w-10 text-white" />
-              </div>
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">בעיה בקישור</h1>
-            <p className="text-gray-600">קישור איפוס הסיסמה לא תקין</p>
-          </div>
-
-          <Card className="shadow-xl border-0 bg-white">
-            <CardContent className="p-8">
-              <div className="text-center space-y-6">
-                <Alert variant="destructive">
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertDescription className="text-right">
-                    הקישור אינו תקין או שפג תוקפו
-                  </AlertDescription>
-                </Alert>
-
-                <div className="space-y-4">
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <h3 className="font-medium text-yellow-800 mb-2">מה יכול לעזור?</h3>
-                    <ul className="text-sm text-yellow-700 space-y-1 text-right">
-                      <li>• לוודא שלחצת על הקישור תוך שעה מקבלת המייל</li>
-                      <li>• לוודא שלא השתמשת בקישור בעבר</li>
-                      <li>• לבקש קישור איפוס חדש</li>
-                      <li>• לבדוק את תיקיית הספאם במייל</li>
-                    </ul>
-                  </div>
-
-                  <div className="space-y-3">
-                    <Button
-                      onClick={handleRequestNewLink}
-                      className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium"
-                    >
-                      בקש קישור איפוס חדש
-                    </Button>
-
-                    <Button
-                      onClick={handleBackToLogin}
-                      variant="outline"
-                      className="w-full h-12"
-                    >
-                      חזור לדף הכניסה
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
-  // Main form state - valid recovery token
+  // Main form state - valid recovery token and password recovery
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
@@ -356,38 +253,12 @@ const ResetPassword = () => {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-right block text-sm font-medium text-gray-700">
-                  אימות סיסמה
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="confirmPassword"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
-                    placeholder="הקלד שוב את הסיסמה החדשה..."
-                    disabled={loading}
-                    dir="rtl"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                  </button>
-                </div>
-              </div>
-
               <Button
                 type="submit"
                 className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
                 disabled={loading}
               >
-                {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
+                {loading ? 'מאפס סיסמה...' : 'איפוס סיסמה'}
               </Button>
 
               <div className="text-center space-y-2">
