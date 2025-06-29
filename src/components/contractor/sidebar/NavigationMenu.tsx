@@ -38,14 +38,19 @@ const NavigationMenu = ({ onItemClick }: NavigationMenuProps) => {
           key={link.href}
           onClick={() => handleNavigation(link.href)}
           className={cn(
-            "group flex items-center w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 text-right flex-row-reverse",
+            "group flex items-center w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 text-right",
             isActive(link.href)
               ? "bg-blue-50 text-blue-700 shadow-sm"
               : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
           )}
         >
-          {link.icon}
-          <span className="mr-3 font-medium">{link.label}</span>
+          <span className={cn(
+            "ml-3 transition-colors",
+            isActive(link.href) ? "text-blue-600" : "text-gray-500 group-hover:text-gray-700"
+          )}>
+            {link.icon}
+          </span>
+          <span className="font-medium">{link.label}</span>
         </button>
       ))}
     </nav>
