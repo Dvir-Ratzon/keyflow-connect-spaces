@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Lock, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { Lock, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
@@ -74,15 +74,6 @@ const TenantChangePasswordPage = () => {
         {/* Header */}
         <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-4 md:p-6 border border-blue-100">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={handleGoBack}
-              className="hover:bg-blue-50 self-start"
-            >
-              <ArrowLeft className="h-4 w-4 ml-2" />
-              חזור להגדרות
-            </Button>
             <div className="flex-1">
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
                 <Lock className="h-6 w-6 md:h-8 md:w-8 text-blue-600" />
