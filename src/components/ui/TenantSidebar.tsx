@@ -47,11 +47,6 @@ const TenantSidebar = () => {
       icon: <MessageSquare className="h-5 w-5" />,
     },
     {
-      label: "פרופיל",
-      href: "/tenant/profile",
-      icon: <User className="h-5 w-5" />,
-    },
-    {
       label: "הגדרות",
       href: "/tenant/settings",
       icon: <Settings className="h-5 w-5" />,

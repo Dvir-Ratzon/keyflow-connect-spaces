@@ -1,37 +1,94 @@
 import React, { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Settings, Bell, Shield, Palette, Globe, Save, Moon, Sun, Languages, Clock, User, Lock } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Settings, Bell, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 
 const TenantSettingsPage = () => {
-  const [settings, setSettings] = useState({
+  const { profile } = useAuth();
+  const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    full_name: profile?.full_name || '',
+    phone: profile?.phone || '',
+    company_address: profile?.company_address || '',
+  });
+
+  const [notificationSettings, setNotificationSettings] = useState({
     emailNotifications: true,
     pushNotifications: true,
     announcementNotifications: true,
-    profileVisibility: true,
-    contactSharing: true,
-    darkMode: false,
-    compactView: false,
-    language: 'he',
-    timezone: 'Asia/Jerusalem'
   });
 
-  const [isSaving, setIsSaving] = useState(false);
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      if (!profile?.id) throw new Error('No profile ID');
 
-  const handleSettingChange = (key: string, value: boolean | string) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+      const { error } = await supabase
+        .from('profiles')
+        .update(data)
+        .eq('id', profile.id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      setIsEditing(false);
+      toast.success('הפרופיל עודכן בהצלחה');
+    },
+    onError: () => {
+      toast.error('שגיאה בעדכון הפרופיל');
+    },
+  });
+
+  const handleProfileSave = () => {
+    updateProfileMutation.mutate(formData);
+  };
+
+  const handleProfileCancel = () => {
+    setFormData({
+      full_name: profile?.full_name || '',
+      phone: profile?.phone || '',
+      company_address: profile?.company_address || '',
+    });
+    setIsEditing(false);
+  };
+
+  const handleNotificationChange = (key: string, value: boolean) => {
+    setNotificationSettings(prev => ({ ...prev, [key]: value }));
   };
 
   const handleSaveSettings = async () => {
     setIsSaving(true);
-    // Simulate API call
+    // Simulate API call for notification settings
     await new Promise(resolve => setTimeout(resolve, 1000));
     setIsSaving(false);
     toast.success('ההגדרות נשמרו בהצלחה');
+  };
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase();
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('he-IL', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
   };
 
   return (
@@ -44,7 +101,7 @@ const TenantSettingsPage = () => {
               <Settings className="h-8 w-8 text-indigo-600" />
               הגדרות מערכת
             </h1>
-            <p className="text-gray-600">נהל את העדפות המערכת שלך</p>
+            <p className="text-gray-600">נהל את הפרופיל והעדפות המערכת שלך</p>
           </div>
           
           <Button 
@@ -58,202 +115,203 @@ const TenantSettingsPage = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Notifications Settings */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Profile Picture Card */}
         <Card className="bg-white shadow-sm border border-gray-100">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-blue-600" />
-              התראות
+              <User className="h-5 w-5" />
+              תמונת פרופיל
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-              <div>
-                <Label htmlFor="email-notifications" className="text-sm font-medium text-gray-700">התראות אימייל</Label>
-                <p className="text-sm text-gray-600">קבל התראות על עדכוני פניות</p>
-              </div>
-              <Switch 
-                id="email-notifications" 
-                checked={settings.emailNotifications}
-                onCheckedChange={(checked) => handleSettingChange('emailNotifications', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-              <div>
-                <Label htmlFor="push-notifications" className="text-sm font-medium text-gray-700">התראות דחיפה</Label>
-                <p className="text-sm text-gray-600">הודעות מיידיות על הדפדפן</p>
-              </div>
-              <Switch 
-                id="push-notifications" 
-                checked={settings.pushNotifications}
-                onCheckedChange={(checked) => handleSettingChange('pushNotifications', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-              <div>
-                <Label htmlFor="announcement-notifications" className="text-sm font-medium text-gray-700">התראות הודעות</Label>
-                <p className="text-sm text-gray-600">הודעות חדשות מהקבלן</p>
-              </div>
-              <Switch 
-                id="announcement-notifications" 
-                checked={settings.announcementNotifications}
-                onCheckedChange={(checked) => handleSettingChange('announcementNotifications', checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Privacy Settings */}
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-green-600" />
-              פרטיות ואבטחה
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
-              <div>
-                <Label htmlFor="profile-visibility" className="text-sm font-medium text-gray-700">נראות פרופיל</Label>
-                <p className="text-sm text-gray-600">הצג פרטים לקבלנים</p>
-              </div>
-              <Switch 
-                id="profile-visibility" 
-                checked={settings.profileVisibility}
-                onCheckedChange={(checked) => handleSettingChange('profileVisibility', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
-              <div>
-                <Label htmlFor="contact-sharing" className="text-sm font-medium text-gray-700">שיתוף פרטי קשר</Label>
-                <p className="text-sm text-gray-600">אפשר לקבלנים ליצור קשר</p>
-              </div>
-              <Switch 
-                id="contact-sharing" 
-                checked={settings.contactSharing}
-                onCheckedChange={(checked) => handleSettingChange('contactSharing', checked)}
-              />
-            </div>
-
-            <Button variant="outline" className="w-full border-green-200 text-green-700 hover:bg-green-50">
-              <Lock className="h-4 w-4 ml-2" />
-              שנה סיסמה
+          <CardContent className="text-center">
+            <Avatar className="h-32 w-32 mx-auto mb-6 border-4 border-purple-100">
+              <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-3xl font-bold">
+                {profile?.full_name ? getInitials(profile.full_name) : 'ד'}
+              </AvatarFallback>
+            </Avatar>
+            <h3 className="text-xl font-semibold mb-2">{profile?.full_name || 'דייר'}</h3>
+            <p className="text-sm text-gray-600 mb-4">דייר פעיל</p>
+            <Button variant="outline" size="sm" className="w-full">
+              <User className="h-4 w-4 ml-2" />
+              שנה תמונה
             </Button>
           </CardContent>
         </Card>
 
-        {/* Appearance Settings */}
-        <Card className="bg-white shadow-sm border border-gray-100">
+        {/* Profile Information Card */}
+        <Card className="lg:col-span-2 bg-white shadow-sm border border-gray-100">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Palette className="h-5 w-5 text-purple-600" />
-              מראה
-            </CardTitle>
+            <div className="flex justify-between items-center">
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                פרטים אישיים
+              </CardTitle>
+              {!isEditing && (
+                <Button 
+                  onClick={() => setIsEditing(true)}
+                  className="bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  <Edit className="h-4 w-4 ml-2" />
+                  ערוך פרטים
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-purple-50 rounded-lg">
-              <div className="flex items-center gap-3">
-                {settings.darkMode ? (
-                  <Moon className="h-5 w-5 text-purple-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="full_name" className="text-sm font-medium text-gray-700">שם מלא</Label>
+                {isEditing ? (
+                  <Input
+                    id="full_name"
+                    value={formData.full_name}
+                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+                  />
                 ) : (
-                  <Sun className="h-5 w-5 text-purple-600" />
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                    <User className="h-5 w-5 text-gray-500" />
+                    <span className="font-medium">{profile?.full_name || 'לא הוגדר'}</span>
+                  </div>
                 )}
-                <div>
-                  <Label htmlFor="dark-mode" className="text-sm font-medium text-gray-700">מצב כהה</Label>
-                  <p className="text-sm text-gray-600">שנה למצב כהה</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-gray-700">אימייל</Label>
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                  <Mail className="h-5 w-5 text-gray-500" />
+                  <span className="font-medium">{profile?.email}</span>
+                </div>
+                <p className="text-xs text-gray-500">לא ניתן לשנות את כתובת האימייל</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-sm font-medium text-gray-700">טלפון</Label>
+                {isEditing ? (
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+                    placeholder="05X-XXXXXXX"
+                  />
+                ) : (
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                    <Phone className="h-5 w-5 text-gray-500" />
+                    <span className="font-medium">{profile?.phone || 'לא הוגדר'}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="company_address" className="text-sm font-medium text-gray-700">כתובת</Label>
+                {isEditing ? (
+                  <Input
+                    id="company_address"
+                    value={formData.company_address}
+                    onChange={(e) => setFormData({ ...formData, company_address: e.target.value })}
+                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+                    placeholder="רחוב, עיר, מיקוד"
+                  />
+                ) : (
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                    <MapPin className="h-5 w-5 text-gray-500" />
+                    <span className="font-medium">{profile?.company_address || 'לא הוגדר'}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t pt-6">
+              <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Shield className="h-5 w-5 text-purple-600" />
+                מידע נוסף
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">תפקיד</Label>
+                  <div className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                    <User className="h-5 w-5 text-purple-600" />
+                    <span className="font-medium text-purple-800">דייר</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">תאריך הצטרפות</Label>
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                    <Calendar className="h-5 w-5 text-gray-500" />
+                    <span className="font-medium">
+                      {profile?.created_at ? formatDate(profile.created_at) : 'לא ידוע'}
+                    </span>
+                  </div>
                 </div>
               </div>
-              <Switch 
-                id="dark-mode" 
-                checked={settings.darkMode}
-                onCheckedChange={(checked) => handleSettingChange('darkMode', checked)}
-              />
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-purple-50 rounded-lg">
-              <div>
-                <Label htmlFor="compact-view" className="text-sm font-medium text-gray-700">תצוגה דחוסה</Label>
-                <p className="text-sm text-gray-600">הצג יותר מידע במסך</p>
+            {isEditing && (
+              <div className="flex gap-2 pt-4 border-t">
+                <Button 
+                  onClick={handleProfileSave} 
+                  disabled={updateProfileMutation.isPending}
+                  className="bg-green-600 hover:bg-green-700 text-white"
+                >
+                  <Save className="h-4 w-4 ml-2" />
+                  שמור שינויים
+                </Button>
+                <Button variant="outline" onClick={handleProfileCancel}>
+                  ביטול
+                </Button>
               </div>
-              <Switch 
-                id="compact-view" 
-                checked={settings.compactView}
-                onCheckedChange={(checked) => handleSettingChange('compactView', checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Language & Region Settings */}
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Globe className="h-5 w-5 text-orange-600" />
-              שפה ואזור
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="language" className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                <Languages className="h-4 w-4" />
-                שפה
-              </Label>
-              <p className="text-sm text-gray-600">בחר את שפת המערכת</p>
-              <Select value={settings.language} onValueChange={(value) => handleSettingChange('language', value)}>
-                <SelectTrigger className="bg-orange-50 border-orange-200">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="he">עברית</SelectItem>
-                  <SelectItem value="en">English</SelectItem>
-                  <SelectItem value="ar">العربية</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="timezone" className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                <Clock className="h-4 w-4" />
-                אזור זמן
-              </Label>
-              <p className="text-sm text-gray-600">בחר את אזור הזמן שלך</p>
-              <Select value={settings.timezone} onValueChange={(value) => handleSettingChange('timezone', value)}>
-                <SelectTrigger className="bg-orange-50 border-orange-200">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Asia/Jerusalem">ירושלים (GMT+2/+3)</SelectItem>
-                  <SelectItem value="Europe/London">לונדון (GMT+0/+1)</SelectItem>
-                  <SelectItem value="America/New_York">ניו יורק (GMT-5/-4)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Account Actions */}
+      {/* Notifications Settings */}
       <Card className="bg-white shadow-sm border border-gray-100">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5 text-red-600" />
-            פעולות חשבון
+            <Bell className="h-5 w-5 text-blue-600" />
+            הגדרות התראות
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Button variant="outline" className="border-red-200 text-red-700 hover:bg-red-50">
-              <Lock className="h-4 w-4 ml-2" />
-              שנה סיסמה
-            </Button>
-            <Button variant="outline" className="border-orange-200 text-orange-700 hover:bg-orange-50">
-              <User className="h-4 w-4 ml-2" />
-              מחק חשבון
-            </Button>
+        <CardContent className="space-y-6">
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+            <div>
+              <Label htmlFor="email-notifications" className="text-sm font-medium text-gray-700">התראות אימייל</Label>
+              <p className="text-sm text-gray-600">קבל התראות על עדכוני פניות</p>
+            </div>
+            <Switch 
+              id="email-notifications" 
+              checked={notificationSettings.emailNotifications}
+              onCheckedChange={(checked) => handleNotificationChange('emailNotifications', checked)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+            <div>
+              <Label htmlFor="push-notifications" className="text-sm font-medium text-gray-700">התראות דחיפה</Label>
+              <p className="text-sm text-gray-600">הודעות מיידיות על הדפדפן</p>
+            </div>
+            <Switch 
+              id="push-notifications" 
+              checked={notificationSettings.pushNotifications}
+              onCheckedChange={(checked) => handleNotificationChange('pushNotifications', checked)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+            <div>
+              <Label htmlFor="announcement-notifications" className="text-sm font-medium text-gray-700">התראות הודעות</Label>
+              <p className="text-sm text-gray-600">הודעות חדשות מהקבלן</p>
+            </div>
+            <Switch 
+              id="announcement-notifications" 
+              checked={notificationSettings.announcementNotifications}
+              onCheckedChange={(checked) => handleNotificationChange('announcementNotifications', checked)}
+            />
           </div>
         </CardContent>
       </Card>
