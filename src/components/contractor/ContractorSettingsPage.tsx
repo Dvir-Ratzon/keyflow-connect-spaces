@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
@@ -89,70 +88,7 @@ const ContractorSettingsPage = () => {
       </div>
 
       {/* Profile Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16">
-              <AvatarFallback className="bg-blue-600 text-white text-lg">
-                {extendedProfile?.full_name ? getInitials(extendedProfile.full_name) : 'U'}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                פרופיל אישי
-              </CardTitle>
-              <CardDescription>עדכן את הפרטים האישיים שלך</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleUpdateProfile} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="full_name">שם מלא</Label>
-                <Input
-                  id="full_name"
-                  value={formData.full_name}
-                  onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                  placeholder="הזן שם מלא"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">אימייל</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  disabled
-                  className="bg-gray-50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">טלפון</Label>
-                <Input
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  placeholder="הזן מספר טלפון"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="company_name">שם החברה</Label>
-                <Input
-                  id="company_name"
-                  value={formData.company_name}
-                  onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
-                  placeholder="הזן שם החברה"
-                />
-              </div>
-            </div>
-            <Button type="submit" disabled={loading} className="w-full md:w-auto">
-              {loading ? 'שומר...' : 'שמור שינויים'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      {/* הסרתי את כל סקשן הפרופיל האישי לפי בקשת המשתמש */}
 
       {/* Company Branding */}
       <Card>
