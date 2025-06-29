@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,6 @@ import { ResetPasswordError } from '@/components/reset-password/ResetPasswordErr
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
-  const location = useLocation();
   const navigate = useNavigate();
   
   // Form state
@@ -34,21 +33,31 @@ const ResetPassword = () => {
     console.log('🔍 ResetPassword - Component mounted');
     console.log('🔍 ResetPassword - Current URL:', window.location.href);
     console.log('🔍 ResetPassword - Search params:', Object.fromEntries(searchParams.entries()));
-    console.log('🔍 ResetPassword - Hash:', window.location.hash);
 
     const initializePasswordReset = async () => {
       try {
         setIsCheckingToken(true);
         
-        // Clear any existing session first
-        await supabase.auth.signOut();
-        console.log('🔍 ResetPassword - Cleared existing session');
+        // Get current session first
+        const { data: { session: currentSession } } = await supabase.auth.getSession();
+        console.log('🔍 ResetPassword - Current session:', {
+          hasSession: !!currentSession,
+          userId: currentSession?.user?.id
+        });
 
-        // Check if we have recovery parameters
+        if (currentSession?.user) {
+          console.log('✅ ResetPassword - Found existing recovery session');
+          setSession(currentSession);
+          setIsPasswordRecovery(true);
+          setIsCheckingToken(false);
+          return;
+        }
+
+        // Check URL parameters for recovery token
         const token = searchParams.get('token');
         const type = searchParams.get('type');
         
-        console.log('🔍 ResetPassword - Token params:', { token: !!token, type });
+        console.log('🔍 ResetPassword - URL params:', { token: !!token, type });
 
         if (token && type === 'recovery') {
           console.log('🔍 ResetPassword - Found recovery token, verifying...');
@@ -75,8 +84,8 @@ const ResetPassword = () => {
           }
         }
 
-        // If no recovery token or verification failed
-        console.log('⚠️ ResetPassword - No valid recovery token found');
+        // If no recovery context found
+        console.log('⚠️ ResetPassword - No valid recovery context found');
         setError('הקישור אינו תקף או שפג תוקפו');
         setIsCheckingToken(false);
 
@@ -94,18 +103,11 @@ const ResetPassword = () => {
         userId: session?.user?.id
       });
       
-      if (event === 'SIGNED_IN' && session?.user) {
-        console.log('✅ ResetPassword - User signed in via recovery');
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session?.user)) {
+        console.log('✅ ResetPassword - Password recovery detected');
         setSession(session);
-        
-        // Check if this is a recovery session by checking URL params
-        const hasRecoveryParams = searchParams.get('type') === 'recovery' || searchParams.get('token');
-        console.log('🔍 ResetPassword - Has recovery params:', hasRecoveryParams);
-        
-        if (hasRecoveryParams) {
-          setIsPasswordRecovery(true);
-          setIsCheckingToken(false);
-        }
+        setIsPasswordRecovery(true);
+        setIsCheckingToken(false);
       } else if (event === 'SIGNED_OUT') {
         console.log('🚪 ResetPassword - User signed out');
         setSession(null);
@@ -200,7 +202,7 @@ const ResetPassword = () => {
   }
 
   // Error state - invalid or expired token, or not password recovery
-  if (error || !session || !isPasswordRecovery) {
+  if (error || !isPasswordRecovery) {
     return (
       <ResetPasswordError 
         error={error || 'הקישור אינו תקף או שפג תוקפו'}
