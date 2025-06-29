@@ -22,7 +22,7 @@ const ForgotPassword = () => {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password',
+        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password?token={TOKEN}&type=recovery',
       });
 
       if (error) {

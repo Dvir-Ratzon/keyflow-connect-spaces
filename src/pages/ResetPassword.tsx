@@ -21,18 +21,37 @@ const ResetPassword = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
 
   useEffect(() => {
     const checkSession = async () => {
       try {
-        console.log('🔍 ResetPassword - Checking session and URL params');
+        console.log('🔍 ResetPassword - Component mounted');
         console.log('🔍 ResetPassword - Current URL:', location.pathname + location.search);
+        console.log('🔍 ResetPassword - Hash:', location.hash);
+        console.log('🔍 ResetPassword - All search params:', Object.fromEntries(searchParams.entries()));
         
         // Check if we have URL parameters (from Supabase auth link)
         const token = searchParams.get('token');
         const type = searchParams.get('type');
         
         console.log('🔍 ResetPassword - URL params:', { token: !!token, type });
+        
+        // If no token in search params, check hash
+        if (!token && location.hash) {
+          console.log('🔍 ResetPassword - Checking hash for token');
+          const hashParams = new URLSearchParams(location.hash.substring(1));
+          const hashToken = hashParams.get('token');
+          const hashType = hashParams.get('type');
+          console.log('🔍 ResetPassword - Hash params:', { token: !!hashToken, type: hashType });
+          
+          if (hashToken && hashType === 'recovery') {
+            console.log('✅ ResetPassword - Found recovery token in hash');
+            // For now, just set as valid to show the form
+            setIsValidSession(true);
+            return;
+          }
+        }
         
         if (token && type === 'recovery') {
           console.log('✅ ResetPassword - Found recovery token in URL');
@@ -69,6 +88,8 @@ const ResetPassword = () => {
       } catch (err) {
         console.error('❌ ResetPassword - Session check error:', err);
         setError('שגיאה בבדיקת הפעלת איפוס הסיסמה.');
+      } finally {
+        setIsCheckingSession(false);
       }
     };
 
@@ -160,6 +181,34 @@ const ResetPassword = () => {
                 >
                   המשך להתחברות
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading while checking session
+  if (isCheckingSession) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center mb-6">
+              <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
+                <KeyRound className="h-10 w-10 text-white" />
+              </div>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">בודק קישור...</h1>
+            <p className="text-gray-600">מאמת את קישור איפוס הסיסמה</p>
+          </div>
+
+          <Card className="shadow-xl border-0 bg-white">
+            <CardContent className="p-8">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <p className="text-gray-600">טוען...</p>
               </div>
             </CardContent>
           </Card>
