@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -83,7 +82,7 @@ const ContractorBrandingSettings = () => {
             פרטי החברה
           </CardTitle>
           <CardDescription>
-            {isEditing ? 'עדכן את פרטי החברה שלך' : 'פרטי החברה שלك שיוצגו לדיירים ובעמודים הציבוריים'}
+            {isEditing ? 'עדכן את פרטי החברה שלך' : 'פרטי החברה שלך שיוצגו לדיירים ובעמודים הציבוריים'}
           </CardDescription>
         </CardHeader>
         <CardContent>
