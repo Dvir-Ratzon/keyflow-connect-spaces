@@ -24,57 +24,71 @@ export const useResetPassword = () => {
       try {
         console.log('🔍 ResetPassword - Component mounted');
         console.log('🔍 ResetPassword - Current URL:', window.location.href);
+        console.log('🔍 ResetPassword - Location hash:', window.location.hash);
         
         // First, check if we already have a valid session
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         
-        if (session && session.user) {
-          console.log('✅ ResetPassword - Found active session');
+        if (session && session.user && session.user.recovery_sent_at) {
+          console.log('✅ ResetPassword - Found active recovery session');
           setIsValidSession(true);
+          setIsCheckingSession(false);
           return;
         }
         
-        // Try to extract token from various sources
-        let token = null;
+        // Try to extract token from hash fragment (this is where Supabase sends it)
+        let accessToken = null;
+        let refreshToken = null;
         let type = null;
         
-        // From URL search params
-        token = searchParams.get('token');
-        type = searchParams.get('type');
-        
-        // From hash parameters
-        if (!token && window.location.hash) {
+        if (window.location.hash) {
           const hashParams = new URLSearchParams(window.location.hash.substring(1));
-          token = hashParams.get('access_token') || hashParams.get('token');
-          type = hashParams.get('type') || 'recovery';
+          accessToken = hashParams.get('access_token');
+          refreshToken = hashParams.get('refresh_token');
+          type = hashParams.get('type');
+          
+          console.log('🔍 ResetPassword - Hash params found:', { 
+            hasAccessToken: !!accessToken, 
+            hasRefreshToken: !!refreshToken,
+            type,
+            tokenLength: accessToken ? accessToken.length : 0 
+          });
         }
         
-        console.log('🔍 ResetPassword - Token extraction result:', { 
-          hasToken: !!token, 
-          type, 
-          tokenLength: token ? token.length : 0 
-        });
+        // Also check URL search params as fallback
+        if (!accessToken) {
+          accessToken = searchParams.get('access_token') || searchParams.get('token');
+          refreshToken = searchParams.get('refresh_token');
+          type = searchParams.get('type') || 'recovery';
+          
+          console.log('🔍 ResetPassword - Search params fallback:', { 
+            hasAccessToken: !!accessToken, 
+            hasRefreshToken: !!refreshToken,
+            type 
+          });
+        }
         
-        if (token && type === 'recovery') {
-          console.log('✅ ResetPassword - Found recovery token, attempting verification');
+        if (accessToken && type === 'recovery') {
+          console.log('✅ ResetPassword - Found recovery tokens, attempting to set session');
           
           // Handle the special {TOKEN} placeholder case
-          if (token === '{TOKEN}') {
+          if (accessToken === '{TOKEN}') {
             console.log('⚠️ ResetPassword - Token is placeholder');
             setTokenError(true);
             setError('קישור איפוס הסיסמה לא תקין. זה נראה כמו שגיאה בתבנית המייל.');
+            setIsCheckingSession(false);
             return;
           }
           
           try {
-            // Try to verify the token with Supabase
-            const { data, error } = await supabase.auth.verifyOtp({
-              token_hash: token,
-              type: 'recovery'
+            // Set the session using the tokens from the URL
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken || ''
             });
             
             if (error) {
-              console.error('❌ ResetPassword - Token verification failed:', error);
+              console.error('❌ ResetPassword - Session setting failed:', error);
               setTokenError(true);
               
               if (error.message.includes('expired') || error.message.includes('invalid')) {
@@ -82,23 +96,27 @@ export const useResetPassword = () => {
               } else {
                 setError('שגיאה בבדיקת קישור איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
               }
+              setIsCheckingSession(false);
               return;
             }
             
             if (data.session) {
-              console.log('✅ ResetPassword - Token verified successfully');
+              console.log('✅ ResetPassword - Session set successfully');
               setIsValidSession(true);
+              setIsCheckingSession(false);
               return;
             } else {
-              console.log('⚠️ ResetPassword - Token verified but no session created');
+              console.log('⚠️ ResetPassword - No session created from tokens');
               setTokenError(true);
               setError('קישור איפוס הסיסמה לא יצר הפעלה תקינה. נסה שוב או בקש קישור חדש.');
+              setIsCheckingSession(false);
               return;
             }
           } catch (verifyError) {
-            console.error('❌ ResetPassword - Token verification exception:', verifyError);
+            console.error('❌ ResetPassword - Session setting exception:', verifyError);
             setTokenError(true);
             setError('שגיאה בבדיקת קישור איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
+            setIsCheckingSession(false);
             return;
           }
         }
@@ -107,12 +125,12 @@ export const useResetPassword = () => {
         console.error('❌ ResetPassword - No valid token or session found');
         setTokenError(true);
         setError('קישור איפוס הסיסמה לא נמצא או לא תקין. אנא בקש קישור חדש.');
+        setIsCheckingSession(false);
         
       } catch (err) {
         console.error('❌ ResetPassword - Session check error:', err);
         setTokenError(true);
         setError('שגיאה בבדיקת הפעלת איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
-      } finally {
         setIsCheckingSession(false);
       }
     };
