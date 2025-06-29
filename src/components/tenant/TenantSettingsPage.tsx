@@ -89,9 +89,9 @@ const TenantSettingsPage = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="max-w-2xl mx-auto space-y-6">
         {/* Profile Information Card */}
-        <Card className="lg:col-span-2 bg-white shadow-sm border border-gray-100">
+        <Card className="bg-white shadow-sm border border-gray-100">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="flex items-center gap-2">
@@ -218,32 +218,32 @@ const TenantSettingsPage = () => {
             )}
           </CardContent>
         </Card>
-      </div>
 
-      {/* Password Change Section */}
-      <Card className="bg-white shadow-sm border border-gray-100">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-blue-600" />
-            שינוי סיסמה
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <div>
-              <h3 className="text-lg font-semibold text-blue-900 mb-1">אימות סיסמה נוכחית</h3>
-              <p className="text-sm text-blue-700">שנה את הסיסמה שלך לחשבון המערכת</p>
+        {/* Password Change Section */}
+        <Card className="bg-white shadow-sm border border-gray-100">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-blue-600" />
+              שינוי סיסמה
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div>
+                <h3 className="text-lg font-semibold text-blue-900 mb-1">אימות סיסמה נוכחית</h3>
+                <p className="text-sm text-blue-700">שנה את הסיסמה שלך לחשבון המערכת</p>
+              </div>
+              <Button 
+                onClick={handleChangePassword}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Lock className="h-4 w-4 ml-2" />
+                שנה סיסמה
+              </Button>
             </div>
-            <Button 
-              onClick={handleChangePassword}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <Lock className="h-4 w-4 ml-2" />
-              שנה סיסמה
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
