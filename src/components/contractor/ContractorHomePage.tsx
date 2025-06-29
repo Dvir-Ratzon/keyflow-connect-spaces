@@ -41,6 +41,14 @@ const ContractorHomePage = () => {
     }
   };
 
+  // Get the button text based on projects count
+  const getButtonText = () => {
+    if (projectsLoading) return 'טוען...';
+    if (projects.length === 0) return 'אין פרוייקטים';
+    if (projects.length === 1) return 'פרוייקט אחד';
+    return `${projects.length} פרוייקטים`;
+  };
+
   if (projectsLoading || statsLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
@@ -66,7 +74,7 @@ const ContractorHomePage = () => {
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" className="h-12 px-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 w-full justify-between">
                     <ChevronDown className="h-4 w-4" />
-                    כל הפרוייקטים
+                    {getButtonText()}
                     <i className="fas fa-building text-lg"></i>
                   </Button>
                 </DropdownMenuTrigger>
@@ -76,7 +84,7 @@ const ContractorHomePage = () => {
                     className="text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
                   >
                     <div className="flex items-center justify-end gap-3 w-full">
-                      <span className="font-medium">צפייה בכלל הקריאות מכל הפרויקטים</span>
+                      <span className="font-medium">כל הפרוייקטים</span>
                       <i className="fas fa-globe text-blue-500"></i>
                     </div>
                   </DropdownMenuItem>
