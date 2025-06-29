@@ -264,17 +264,6 @@ const TenantSettingsPage = () => {
                 </Button>
               </div>
             )}
-            {/* Change Password Inline Link */}
-            <div className="mt-6 text-sm text-right text-gray-600 flex items-center gap-2">
-              <span>רוצה לשנות את הסיסמה שלך?</span>
-              <Button 
-                variant="link" 
-                className="p-0 h-auto text-blue-600 text-sm font-semibold"
-                onClick={() => window.location.href = '/tenant/change-password'}
-              >
-                שינוי סיסמה
-              </Button>
-            </div>
           </CardContent>
         </Card>
       </div>
