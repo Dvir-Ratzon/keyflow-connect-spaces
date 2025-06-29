@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,11 +20,24 @@ const ResetPassword = () => {
   const [success, setSuccess] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user, profile } = useAuth();
 
   const accessToken = searchParams.get('access_token');
   const refreshToken = searchParams.get('refresh_token');
 
   useEffect(() => {
+    // אם המשתמש כבר מחובר, הפנה אותו לדף המתאים
+    if (user && profile && !accessToken) {
+      if (profile.role === 'contractor') {
+        navigate('/contractor');
+      } else if (profile.role === 'tenant') {
+        navigate('/tenant');
+      } else {
+        navigate('/auth');
+      }
+      return;
+    }
+
     // אם אין טוקן גישה, הפנה לדף בקשת איפוס סיסמה
     if (!accessToken) {
       navigate('/forgot-password');
@@ -46,7 +60,7 @@ const ResetPassword = () => {
     };
 
     setSession();
-  }, [accessToken, refreshToken, navigate]);
+  }, [accessToken, refreshToken, navigate, user, profile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
