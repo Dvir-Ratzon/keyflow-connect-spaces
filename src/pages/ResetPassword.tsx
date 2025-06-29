@@ -25,18 +25,18 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [isValidSession, setIsValidSession] = useState(false);
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [isValidRecoveryToken, setIsValidRecoveryToken] = useState(false);
+  const [isCheckingToken, setIsCheckingToken] = useState(true);
 
   useEffect(() => {
-    const checkTokenAndSession = async () => {
+    const checkRecoveryToken = async () => {
       try {
-        console.log('🔍 ResetPassword - Checking token and session');
+        console.log('🔍 ResetPassword - Checking recovery token');
         console.log('🔍 ResetPassword - Current URL:', window.location.href);
         console.log('🔍 ResetPassword - Location search:', location.search);
         console.log('🔍 ResetPassword - Location hash:', location.hash);
         
-        // Extract tokens from multiple sources
+        // Extract tokens from URL parameters and hash
         let accessToken = null;
         let refreshToken = null;
         let type = null;
@@ -60,59 +60,49 @@ const ResetPassword = () => {
           type 
         });
         
-        // If we have tokens, try to set the session
-        if (accessToken && (type === 'recovery' || !type)) {
-          console.log('✅ ResetPassword - Found recovery token, setting session');
-          
-          try {
-            // Set the session with the tokens
-            const { data, error } = await supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken || ''
-            });
-            
-            if (error) {
-              console.error('❌ ResetPassword - Session setting failed:', error);
-              throw error;
-            }
-            
-            if (data.session && data.user) {
-              console.log('✅ ResetPassword - Session set successfully');
-              setIsValidSession(true);
-            } else {
-              console.log('⚠️ ResetPassword - No session created');
-              setError('הקישור אינו תקין או שפג תוקפו');
-            }
-          } catch (sessionError) {
-            console.error('❌ ResetPassword - Session error:', sessionError);
-            setError('הקישור אינו תקין או שפג תוקפו');
-          }
+        // Only proceed if we have a recovery token
+        if (!accessToken || (type && type !== 'recovery')) {
+          console.log('❌ ResetPassword - No valid recovery token found');
+          setError('הקישור אינו תקין או שפג תוקפו');
+          setIsValidRecoveryToken(false);
+          return;
+        }
+        
+        // Clear any existing session first
+        await supabase.auth.signOut();
+        
+        // Try to set the session with the recovery token
+        const { data, error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken || ''
+        });
+        
+        if (error) {
+          console.error('❌ ResetPassword - Session setting failed:', error);
+          setError('הקישור אינו תקין או שפג תוקפו');
+          setIsValidRecoveryToken(false);
+          return;
+        }
+        
+        if (data.session && data.user) {
+          console.log('✅ ResetPassword - Recovery session set successfully');
+          setIsValidRecoveryToken(true);
         } else {
-          // No token found, check if we already have a valid session
-          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-          
-          if (sessionError) {
-            console.error('❌ ResetPassword - Session check error:', sessionError);
-            setError('הקישור אינו תקין או שפג תוקפו');
-          } else if (session && session.user) {
-            // Check if this is a recovery session
-            console.log('✅ ResetPassword - Found existing session');
-            setIsValidSession(true);
-          } else {
-            console.log('❌ ResetPassword - No valid session or token found');
-            setError('הקישור אינו תקין או שפג תוקפו');
-          }
+          console.log('⚠️ ResetPassword - No session created from recovery token');
+          setError('הקישור אינו תקין או שפג תוקפו');
+          setIsValidRecoveryToken(false);
         }
         
       } catch (err) {
         console.error('❌ ResetPassword - General error:', err);
         setError('הקישור אינו תקין או שפג תוקפו');
+        setIsValidRecoveryToken(false);
       } finally {
-        setIsCheckingSession(false);
+        setIsCheckingToken(false);
       }
     };
 
-    checkTokenAndSession();
+    checkRecoveryToken();
   }, [searchParams, location]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -129,7 +119,7 @@ const ResetPassword = () => {
       return;
     }
 
-    if (!isValidSession) {
+    if (!isValidRecoveryToken) {
       setError('הקישור אינו תקין או שפג תוקפו');
       return;
     }
@@ -150,6 +140,9 @@ const ResetPassword = () => {
         title: 'הסיסמה שונתה בהצלחה',
         description: 'כעת תוכל להתחבר עם הסיסמה החדשה',
       });
+
+      // Sign out after successful password reset
+      await supabase.auth.signOut();
 
       // Redirect to login after success
       setTimeout(() => {
@@ -173,7 +166,7 @@ const ResetPassword = () => {
   };
 
   // Loading state
-  if (isCheckingSession) {
+  if (isCheckingToken) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
@@ -246,7 +239,7 @@ const ResetPassword = () => {
   }
 
   // Error state - invalid or expired token
-  if (!isValidSession || error) {
+  if (!isValidRecoveryToken || error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
@@ -306,7 +299,7 @@ const ResetPassword = () => {
     );
   }
 
-  // Main form state - valid session
+  // Main form state - valid recovery token
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
