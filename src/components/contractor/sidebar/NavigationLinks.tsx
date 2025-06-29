@@ -10,9 +10,9 @@ import {
 
 export const navigationLinks = [
   {
-    icon: <Home className="h-5 w-5" />,
+    label: "דף הבית",,
     href: "/contractor",
-    label: "דף הבית",
+    icon: <Home className="h-5 w-5" />,
   },
   {
     label: "פניות שירות",
