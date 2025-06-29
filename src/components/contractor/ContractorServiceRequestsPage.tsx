@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -100,18 +101,6 @@ const ContractorServiceRequestsPage = () => {
     setSelectedRequestId(null);
   };
 
-  // Convert requests to table format
-  const tableRequests = currentRequests.map(request => ({
-    id: request.id,
-    tenant: getTenantName(request.tenant_id),
-    apartment: getUnitNumber(request.tenant_id, request.project_id),
-    subject: request.title,
-    description: request.description,
-    date: request.created_at || new Date().toISOString(),
-    status: request.status,
-    priority: request.priority || 'medium'
-  }));
-
   if (isLoading) {
     return (
       <div className="p-6 max-w-7xl mx-auto" dir="rtl">
@@ -127,12 +116,24 @@ const ContractorServiceRequestsPage = () => {
 
   const contractorName = profile?.full_name || profile?.company_name || profile?.email?.split('@')[0] || 'קבלן';
 
-  // Pagination
+  // Pagination - moved before tableRequests
   const totalPages = Math.ceil(filteredAndSortedRequests.length / requestsPerPage);
   const currentRequests = filteredAndSortedRequests.slice(
     (currentPage - 1) * requestsPerPage,
     currentPage * requestsPerPage
   );
+
+  // Convert requests to table format
+  const tableRequests = currentRequests.map(request => ({
+    id: request.id,
+    tenant: getTenantName(request.tenant_id),
+    apartment: getUnitNumber(request.tenant_id, request.project_id),
+    subject: request.title,
+    description: request.description,
+    date: request.created_at || new Date().toISOString(),
+    status: request.status,
+    priority: request.priority || 'medium'
+  }));
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
