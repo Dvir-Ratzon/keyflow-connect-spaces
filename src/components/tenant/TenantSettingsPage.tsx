@@ -103,15 +103,6 @@ const TenantSettingsPage = () => {
             </h1>
             <p className="text-gray-600">נהל את הפרופיל והעדפות המערכת שלך</p>
           </div>
-          
-          <Button 
-            onClick={handleSaveSettings}
-            disabled={isSaving}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
-          >
-            <Save className="h-4 w-4 ml-2" />
-            {isSaving ? 'שומר...' : 'שמור הגדרות'}
-          </Button>
         </div>
       </div>
 
@@ -272,46 +263,49 @@ const TenantSettingsPage = () => {
       {/* Notifications Settings */}
       <Card className="bg-white shadow-sm border border-gray-100">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-right">
             <Bell className="h-5 w-5 text-blue-600" />
             הגדרות התראות
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-            <div>
-              <Label htmlFor="email-notifications" className="text-sm font-medium text-gray-700">התראות אימייל</Label>
-              <p className="text-sm text-gray-600">קבל התראות על עדכוני פניות</p>
-            </div>
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg flex-row-reverse text-right">
             <Switch 
               id="email-notifications" 
               checked={notificationSettings.emailNotifications}
               onCheckedChange={(checked) => handleNotificationChange('emailNotifications', checked)}
+              className="ml-4"
             />
+            <div className="flex-1 text-right">
+              <Label htmlFor="email-notifications" className="text-sm font-bold text-gray-700">התראות אימייל</Label>
+              <div className="text-xs text-gray-600">קבל התראות על עדכוני פניות</div>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-            <div>
-              <Label htmlFor="push-notifications" className="text-sm font-medium text-gray-700">התראות דחיפה</Label>
-              <p className="text-sm text-gray-600">הודעות מיידיות על הדפדפן</p>
-            </div>
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg flex-row-reverse text-right">
             <Switch 
               id="push-notifications" 
               checked={notificationSettings.pushNotifications}
               onCheckedChange={(checked) => handleNotificationChange('pushNotifications', checked)}
+              className="ml-4"
             />
+            <div className="flex-1 text-right">
+              <Label htmlFor="push-notifications" className="text-sm font-bold text-gray-700">התראות דחיפה</Label>
+              <div className="text-xs text-gray-600">הודעות מיידיות על הדפדפן</div>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-            <div>
-              <Label htmlFor="announcement-notifications" className="text-sm font-medium text-gray-700">התראות הודעות</Label>
-              <p className="text-sm text-gray-600">הודעות חדשות מהקבלן</p>
-            </div>
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg flex-row-reverse text-right">
             <Switch 
               id="announcement-notifications" 
               checked={notificationSettings.announcementNotifications}
               onCheckedChange={(checked) => handleNotificationChange('announcementNotifications', checked)}
+              className="ml-4"
             />
+            <div className="flex-1 text-right">
+              <Label htmlFor="announcement-notifications" className="text-sm font-bold text-gray-700">התראות הודעות</Label>
+              <div className="text-xs text-gray-600">הודעות חדשות מהקבלן</div>
+            </div>
           </div>
         </CardContent>
       </Card>
