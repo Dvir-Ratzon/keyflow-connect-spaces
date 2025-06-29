@@ -89,9 +89,9 @@ const TenantSettingsPage = () => {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Profile Information Card */}
-        <Card className="bg-white shadow-sm border border-gray-100">
+        <Card className="bg-white shadow-sm border border-gray-100 w-full">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="flex items-center gap-2">
@@ -220,7 +220,7 @@ const TenantSettingsPage = () => {
         </Card>
 
         {/* Password Change Section */}
-        <Card className="bg-white shadow-sm border border-gray-100">
+        <Card className="bg-white shadow-sm border border-gray-100 w-full">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="h-5 w-5 text-blue-600" />
