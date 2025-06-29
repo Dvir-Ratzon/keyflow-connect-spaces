@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,22 +10,18 @@ import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock } from 'lucide-react';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 const TenantSettingsPage = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
     company_address: profile?.company_address || '',
   });
-
-  // Password change state
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -74,29 +71,8 @@ const TenantSettingsPage = () => {
     });
   };
 
-  // Password change handler
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      toast.error('יש למלא את כל השדות');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error('הסיסמאות החדשות לא תואמות');
-      return;
-    }
-    setIsChangingPassword(true);
-    // Supabase: change password (simulate, as real change requires re-auth)
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    setIsChangingPassword(false);
-    if (error) {
-      toast.error('שגיאה בשינוי הסיסמה: ' + error.message);
-    } else {
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      toast.success('הסיסמה שונתה בהצלחה!');
-    }
+  const handleChangePassword = () => {
+    navigate('/tenant/change-password');
   };
 
   return (
@@ -268,7 +244,7 @@ const TenantSettingsPage = () => {
         </Card>
       </div>
 
-      {/* Change Password Card */}
+      {/* Password Change Section */}
       <Card className="bg-white shadow-sm border border-gray-100">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -277,44 +253,19 @@ const TenantSettingsPage = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form className="space-y-4 max-w-md mx-auto" onSubmit={handleChangePassword} autoComplete="off">
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
             <div>
-              <Label htmlFor="current-password">סיסמה נוכחית</Label>
-              <Input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={e => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
+              <h3 className="text-lg font-semibold text-blue-900 mb-1">אימות סיסמה נוכחית</h3>
+              <p className="text-sm text-blue-700">שנה את הסיסמה שלך לחשבון המערכת</p>
             </div>
-            <div>
-              <Label htmlFor="new-password">סיסמה חדשה</Label>
-              <Input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={e => setNewPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="confirm-password">אימות סיסמה חדשה</Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" disabled={isChangingPassword}>
-              {isChangingPassword ? 'מעדכן...' : 'שנה סיסמה'}
+            <Button 
+              onClick={handleChangePassword}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Lock className="h-4 w-4 ml-2" />
+              שנה סיסמה
             </Button>
-          </form>
+          </div>
         </CardContent>
       </Card>
     </div>
