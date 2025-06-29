@@ -23,26 +23,51 @@ const ResetPassword = () => {
   const [isValidSession, setIsValidSession] = useState(false);
 
   useEffect(() => {
-    const checkSession = async () => {
+    const handleRecoverySession = async () => {
       try {
-        // Check if we have an active session from the reset link
-        const { data: { session }, error } = await supabase.auth.getSession();
+        console.log('🔍 ResetPassword - Checking for recovery session...');
         
-        if (session && session.user) {
-          setIsValidSession(true);
-          console.log('Valid reset session found');
+        // First check URL parameters
+        const token = searchParams.get('token');
+        const type = searchParams.get('type');
+        
+        console.log('🔑 ResetPassword - URL params:', { token: !!token, type });
+        
+        // If we have recovery parameters in URL, let Supabase handle them
+        if (token && type === 'recovery') {
+          console.log('🔄 ResetPassword - Processing recovery token from URL...');
+          // The token will be automatically processed by Supabase
+          // Just wait a moment for the session to be established
+          setTimeout(async () => {
+            const { data: { session }, error } = await supabase.auth.getSession();
+            if (session && session.user) {
+              console.log('✅ ResetPassword - Recovery session established');
+              setIsValidSession(true);
+            } else {
+              console.error('❌ ResetPassword - Failed to establish recovery session:', error);
+              setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+            }
+          }, 1000);
         } else {
-          console.error('No valid session for password reset');
-          setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+          // Check if we already have a valid session (user came from email link)
+          const { data: { session }, error } = await supabase.auth.getSession();
+          
+          if (session && session.user) {
+            console.log('✅ ResetPassword - Valid session found');
+            setIsValidSession(true);
+          } else {
+            console.error('❌ ResetPassword - No valid session for password reset');
+            setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+          }
         }
       } catch (err) {
-        console.error('Session check error:', err);
+        console.error('❌ ResetPassword - Error checking recovery session:', err);
         setError('שגיאה בבדיקת הפעלת איפוס הסיסמה.');
       }
     };
 
-    checkSession();
-  }, []);
+    handleRecoverySession();
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +91,7 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
+      console.log('🔄 ResetPassword - Updating password...');
       const { error } = await supabase.auth.updateUser({
         password: password
       });
@@ -74,6 +100,7 @@ const ResetPassword = () => {
         throw error;
       }
 
+      console.log('✅ ResetPassword - Password updated successfully');
       setSuccess(true);
       toast({
         title: 'הסיסמה שונתה בהצלחה',
@@ -86,7 +113,7 @@ const ResetPassword = () => {
       }, 3000);
 
     } catch (err: any) {
-      console.error('Password reset error:', err);
+      console.error('❌ ResetPassword - Password update error:', err);
       setError('שגיאה בשינוי הסיסמה. נסה שוב.');
     } finally {
       setLoading(false);

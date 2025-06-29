@@ -21,9 +21,21 @@ const protectedPaths = [
 ];
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
   
   console.log('🔍 Middleware - Processing path:', pathname);
+
+  // Check if this is a recovery/password reset flow
+  const isRecoveryFlow = searchParams.has('token') && searchParams.get('type') === 'recovery';
+  const hasRecoveryToken = searchParams.has('token') || request.nextUrl.hash.includes('recovery');
+  
+  if (isRecoveryFlow || hasRecoveryToken) {
+    console.log('🔑 Middleware - Recovery flow detected, redirecting to reset-password');
+    const resetUrl = new URL('/reset-password', request.url);
+    // Preserve all query parameters and hash for the reset page
+    resetUrl.search = request.nextUrl.search;
+    return NextResponse.redirect(resetUrl);
+  }
 
   // Allow public access to password reset pages and other public routes
   if (publicPaths.some(path => pathname.startsWith(path))) {
@@ -65,8 +77,8 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(redirectUrl);
     }
 
-    // If user is authenticated and trying to access auth pages, redirect to appropriate dashboard
-    if (session && publicPaths.some(path => pathname === path)) {
+    // If user is authenticated and trying to access auth pages (but not during recovery), redirect to appropriate dashboard
+    if (session && publicPaths.some(path => pathname === path) && !isRecoveryFlow && !hasRecoveryToken) {
       console.log('🔄 Middleware - Authenticated user on public path, checking for redirect');
       
       // Get user profile to determine role
