@@ -22,12 +22,12 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
     e.preventDefault();
     await onSubmit({ email, password });
   };
-
+  
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6" dir="rtl">
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700">
+          <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
             כתובת אימייל
           </Label>
           <Input
@@ -44,7 +44,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
+          <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700 mb-1">
             סיסמה
           </Label>
           <div className="relative">
@@ -84,18 +84,12 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
         {loading ? 'מתחבר...' : 'התחבר כקבלן'}
       </Button>
 
-      <div className="text-center space-y-2">
+      <div className="text-center">
         <Link
           to="/forgot-password"
           className="text-sm text-blue-600 hover:text-blue-500 underline font-medium block"
         >
           שכחתי סיסמה
-        </Link>
-        <Link
-          to="/auth"
-          className="text-sm text-green-600 hover:text-green-500 underline font-medium block"
-        >
-          דייר? התחבר כאן
         </Link>
       </div>
     </form>

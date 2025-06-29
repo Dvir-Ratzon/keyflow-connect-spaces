@@ -33,8 +33,13 @@ function App() {
               <Route path="/login" element={<Auth />} />
               <Route path="/register" element={<Auth />} />
               <Route path="/login-contractor" element={<ContractorLogin />} />
+              
+              {/* Public password reset routes */}
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              
+              {/* Handle direct Supabase verification links */}
+              <Route path="/auth/v1/verify" element={<ResetPassword />} />
 
               <Route
                 path="/contractor/*"
