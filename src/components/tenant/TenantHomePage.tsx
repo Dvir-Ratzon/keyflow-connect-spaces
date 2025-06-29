@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, FileText, MessageSquare, Bell, Building, Calendar, User, MapPin, Clock, AlertTriangle, CheckCircle, Wrench } from 'lucide-react';
+import { Plus, FileText, MessageSquare, Bell, Building, Calendar, User, MapPin, Clock, AlertTriangle, CheckCircle, Wrench, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
 import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
@@ -193,6 +193,46 @@ const TenantHomePage = () => {
             </Button>
           </div>
         </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <Card className="hover:shadow-md transition-shadow cursor-pointer">
+          <CardContent className="p-6 text-center">
+            <Plus className="h-8 w-8 mx-auto mb-2 text-blue-500" />
+            <h3 className="font-semibold mb-2">פנייה חדשה</h3>
+            <p className="text-sm text-gray-600 mb-4">צור פנייה חדשה לקבלן</p>
+            <Button 
+              onClick={() => setShowCreateRequest(true)}
+              disabled={tenantProjects.length === 0}
+              className="w-full"
+            >
+              צור פנייה
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-md transition-shadow">
+          <CardContent className="p-6 text-center">
+            <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-500" />
+            <h3 className="font-semibold mb-2">הודעות</h3>
+            <p className="text-sm text-gray-600 mb-4">צפה בהודעות מהקבלן</p>
+            <Button variant="outline" className="w-full" onClick={handleNavigateToAnnouncements}>
+              צפה בהודעות
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-md transition-shadow">
+          <CardContent className="p-6 text-center">
+            <Lock className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+            <h3 className="font-semibold mb-2">שינוי סיסמה</h3>
+            <p className="text-sm text-gray-600 mb-4">עדכן את סיסמת הכניסה שלך</p>
+            <Button variant="outline" className="w-full" onClick={() => navigate('/tenant/settings')}>
+              שנה סיסמה
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Stats Cards */}
