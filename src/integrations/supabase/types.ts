@@ -64,38 +64,258 @@ export type Database = {
           },
         ]
       }
-      profiles: {
+      contractor_activities: {
         Row: {
-          company_logo_url: string | null
-          company_name: string | null
+          activity_type: string
+          contractor_id: string
           created_at: string | null
-          email: string
+          description: string | null
+          id: string
+          is_viewed: boolean | null
+          metadata: Json | null
+          project_id: string | null
+          related_entity_id: string | null
+          related_entity_type: string | null
+          title: string
+        }
+        Insert: {
+          activity_type: string
+          contractor_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_viewed?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          title: string
+        }
+        Update: {
+          activity_type?: string
+          contractor_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_viewed?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contractor_activities_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contractor_activities_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      csv_import_temp: {
+        Row: {
+          contractor_id: string
+          created_at: string | null
+          email: string | null
+          error_message: string | null
           full_name: string | null
           id: string
+          import_status: string | null
           phone: string | null
+          project_id: string
+          unit_number: string | null
+        }
+        Insert: {
+          contractor_id: string
+          created_at?: string | null
+          email?: string | null
+          error_message?: string | null
+          full_name?: string | null
+          id?: string
+          import_status?: string | null
+          phone?: string | null
+          project_id: string
+          unit_number?: string | null
+        }
+        Update: {
+          contractor_id?: string
+          created_at?: string | null
+          email?: string | null
+          error_message?: string | null
+          full_name?: string | null
+          id?: string
+          import_status?: string | null
+          phone?: string | null
+          project_id?: string
+          unit_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "csv_import_temp_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csv_import_temp_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          announcement_notifications: boolean
+          created_at: string
+          email_notifications: boolean
+          id: string
+          project_updates: boolean
+          push_notifications: boolean
+          service_request_updates: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          announcement_notifications?: boolean
+          created_at?: string
+          email_notifications?: boolean
+          id?: string
+          project_updates?: boolean
+          push_notifications?: boolean
+          service_request_updates?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_notifications?: boolean
+          created_at?: string
+          email_notifications?: boolean
+          id?: string
+          project_updates?: boolean
+          push_notifications?: boolean
+          service_request_updates?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          related_id: string | null
+          title: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          related_id?: string | null
+          title: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_id?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          company_address: string | null
+          company_description: string | null
+          company_logo_url: string | null
+          company_name: string | null
+          company_phone: string | null
+          company_website: string | null
+          created_at: string | null
+          email: string
+          full_name: string
+          id: string
+          last_login_at: string | null
+          phone: string | null
+          preferred_language: string | null
           role: Database["public"]["Enums"]["user_role"]
+          timezone: string | null
           updated_at: string | null
         }
         Insert: {
+          company_address?: string | null
+          company_description?: string | null
           company_logo_url?: string | null
           company_name?: string | null
+          company_phone?: string | null
+          company_website?: string | null
           created_at?: string | null
           email: string
-          full_name?: string | null
+          full_name: string
           id: string
+          last_login_at?: string | null
           phone?: string | null
+          preferred_language?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          timezone?: string | null
           updated_at?: string | null
         }
         Update: {
+          company_address?: string | null
+          company_description?: string | null
           company_logo_url?: string | null
           company_name?: string | null
+          company_phone?: string | null
+          company_website?: string | null
           created_at?: string | null
           email?: string
-          full_name?: string | null
+          full_name?: string
           id?: string
+          last_login_at?: string | null
           phone?: string | null
+          preferred_language?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          timezone?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -103,42 +323,41 @@ export type Database = {
       project_codes: {
         Row: {
           code: string
-          contractor_id: string
           created_at: string | null
+          current_tenants: number | null
+          description: string | null
           expires_at: string | null
           id: string
           is_active: boolean | null
+          is_public: boolean | null
+          max_tenants: number | null
           project_id: string
-          updated_at: string | null
         }
         Insert: {
           code: string
-          contractor_id: string
           created_at?: string | null
+          current_tenants?: number | null
+          description?: string | null
           expires_at?: string | null
           id?: string
           is_active?: boolean | null
+          is_public?: boolean | null
+          max_tenants?: number | null
           project_id: string
-          updated_at?: string | null
         }
         Update: {
           code?: string
-          contractor_id?: string
           created_at?: string | null
+          current_tenants?: number | null
+          description?: string | null
           expires_at?: string | null
           id?: string
           is_active?: boolean | null
+          is_public?: boolean | null
+          max_tenants?: number | null
           project_id?: string
-          updated_at?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "project_codes_contractor_id_fkey"
-            columns: ["contractor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "project_codes_project_id_fkey"
             columns: ["project_id"]
@@ -150,7 +369,6 @@ export type Database = {
       }
       project_tenants: {
         Row: {
-          created_at: string | null
           id: string
           joined_at: string | null
           project_id: string
@@ -158,7 +376,6 @@ export type Database = {
           unit_number: string | null
         }
         Insert: {
-          created_at?: string | null
           id?: string
           joined_at?: string | null
           project_id: string
@@ -166,7 +383,6 @@ export type Database = {
           unit_number?: string | null
         }
         Update: {
-          created_at?: string | null
           id?: string
           joined_at?: string | null
           project_id?: string
@@ -192,36 +408,42 @@ export type Database = {
       }
       projects: {
         Row: {
-          address: string | null
+          address: string
           contractor_id: string
           created_at: string | null
           description: string | null
+          end_date: string | null
           id: string
           name: string
-          project_code: string
-          status: string | null
+          project_code: string | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["project_status"] | null
           updated_at: string | null
         }
         Insert: {
-          address?: string | null
+          address: string
           contractor_id: string
           created_at?: string | null
           description?: string | null
+          end_date?: string | null
           id?: string
           name: string
-          project_code: string
-          status?: string | null
+          project_code?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"] | null
           updated_at?: string | null
         }
         Update: {
-          address?: string | null
+          address?: string
           contractor_id?: string
           created_at?: string | null
           description?: string | null
+          end_date?: string | null
           id?: string
           name?: string
-          project_code?: string
-          status?: string | null
+          project_code?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"] | null
           updated_at?: string | null
         }
         Relationships: [
@@ -234,52 +456,127 @@ export type Database = {
           },
         ]
       }
+      service_request_responses: {
+        Row: {
+          created_at: string
+          id: string
+          is_internal: boolean
+          is_tenant_visible: boolean
+          message: string
+          service_request_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_internal?: boolean
+          is_tenant_visible?: boolean
+          message: string
+          service_request_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_internal?: boolean
+          is_tenant_visible?: boolean
+          message?: string
+          service_request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_request_responses_service_request_id_fkey"
+            columns: ["service_request_id"]
+            isOneToOne: false
+            referencedRelation: "service_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_request_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_requests: {
         Row: {
+          actual_completion_date: string | null
+          actual_cost: number | null
           assigned_to: string | null
-          category: Database["public"]["Enums"]["service_request_category"]
+          category: string
           completed_at: string | null
           contractor_id: string
+          cost_estimate: number | null
           created_at: string | null
-          description: string | null
+          description: string
+          estimated_completion_date: string | null
           id: string
           image_url: string | null
-          priority: Database["public"]["Enums"]["service_request_priority"]
+          internal_notes: string | null
+          last_response_at: string | null
+          priority:
+            | Database["public"]["Enums"]["service_request_priority"]
+            | null
           project_id: string
-          status: Database["public"]["Enums"]["service_request_status"]
+          response_count: number | null
+          status: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id: string
+          tenant_notes: string | null
           title: string
           updated_at: string | null
         }
         Insert: {
+          actual_completion_date?: string | null
+          actual_cost?: number | null
           assigned_to?: string | null
-          category?: Database["public"]["Enums"]["service_request_category"]
+          category?: string
           completed_at?: string | null
           contractor_id: string
+          cost_estimate?: number | null
           created_at?: string | null
-          description?: string | null
+          description: string
+          estimated_completion_date?: string | null
           id?: string
           image_url?: string | null
-          priority?: Database["public"]["Enums"]["service_request_priority"]
+          internal_notes?: string | null
+          last_response_at?: string | null
+          priority?:
+            | Database["public"]["Enums"]["service_request_priority"]
+            | null
           project_id: string
-          status?: Database["public"]["Enums"]["service_request_status"]
+          response_count?: number | null
+          status?: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id: string
+          tenant_notes?: string | null
           title: string
           updated_at?: string | null
         }
         Update: {
+          actual_completion_date?: string | null
+          actual_cost?: number | null
           assigned_to?: string | null
-          category?: Database["public"]["Enums"]["service_request_category"]
+          category?: string
           completed_at?: string | null
           contractor_id?: string
+          cost_estimate?: number | null
           created_at?: string | null
-          description?: string | null
+          description?: string
+          estimated_completion_date?: string | null
           id?: string
           image_url?: string | null
-          priority?: Database["public"]["Enums"]["service_request_priority"]
+          internal_notes?: string | null
+          last_response_at?: string | null
+          priority?:
+            | Database["public"]["Enums"]["service_request_priority"]
+            | null
           project_id?: string
-          status?: Database["public"]["Enums"]["service_request_status"]
+          response_count?: number | null
+          status?: Database["public"]["Enums"]["service_request_status"] | null
           tenant_id?: string
+          tenant_notes?: string | null
           title?: string
           updated_at?: string | null
         }
@@ -314,25 +611,169 @@ export type Database = {
           },
         ]
       }
+      tenant_documents: {
+        Row: {
+          created_at: string
+          description: string | null
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          project_id: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          project_id: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          project_id?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_documents_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      cleanup_csv_import_temp: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      delete_project_cascade: {
+        Args: { project_id_param: string }
+        Returns: undefined
+      }
+      generate_access_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_project_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_active_projects_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_active_tenants_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_monthly_announcements_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_monthly_service_requests_count: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      get_service_requests_completion_percentage: {
+        Args: {
+          contractor_uuid: string
+          period_start: string
+          period_end: string
+        }
+        Returns: number
+      }
+      is_admin: {
+        Args: { user_id: string }
+        Returns: boolean
+      }
+      is_contractor_of_project: {
+        Args: { project_id: string }
+        Returns: boolean
+      }
+      is_project_code_valid: {
+        Args: { code: string }
+        Returns: boolean
+      }
+      is_user_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      log_activity: {
+        Args: {
+          p_user_id: string
+          p_action: string
+          p_entity_type?: string
+          p_entity_id?: string
+          p_project_id?: string
+          p_details?: Json
+        }
+        Returns: undefined
+      }
+      process_csv_import: {
+        Args: { import_batch_id: string }
+        Returns: {
+          success_count: number
+          error_count: number
+        }[]
+      }
+      validate_project_code: {
+        Args: { code: string }
+        Returns: {
+          project_id: string
+          contractor_id: string
+        }[]
+      }
     }
     Enums: {
-      service_request_category:
-        | "electricity"
-        | "plumbing"
-        | "hvac"
-        | "gas"
-        | "dampness"
-        | "windows"
-        | "doors"
-        | "cleaning"
-        | "painting"
-        | "other"
+      project_status: "planning" | "active" | "completed" | "paused"
       service_request_priority: "low" | "medium" | "high" | "urgent"
       service_request_status:
         | "pending"
@@ -455,18 +896,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      service_request_category: [
-        "electricity",
-        "plumbing",
-        "hvac",
-        "gas",
-        "dampness",
-        "windows",
-        "doors",
-        "cleaning",
-        "painting",
-        "other",
-      ],
+      project_status: ["planning", "active", "completed", "paused"],
       service_request_priority: ["low", "medium", "high", "urgent"],
       service_request_status: [
         "pending",
