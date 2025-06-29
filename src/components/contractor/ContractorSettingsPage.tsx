@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Settings, Building2, Bell, LogOut, Lock, Palette, CreditCard } from 'lucide-react';
+import { Settings, Building2, Bell, LogOut, Lock, Palette, CreditCard, MessageCircle, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ExtendedProfile {
@@ -90,6 +90,33 @@ const ContractorSettingsPage = () => {
                 <Link to="/contractor/branding">
                   <Palette className="ml-2 h-4 w-4" />
                   נהל מיתוג
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Contact KeyFlow */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageCircle className="h-5 w-5" />
+            יצירת קשר עם KeyFlow
+          </CardTitle>
+          <CardDescription>צור קשר עם צוות התמיכה שלנו לקבלת עזרה ותמיכה</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium">תמיכה ויצירת קשר</h4>
+                <p className="text-sm text-gray-500">צפה בדרכי יצירת קשר עם צוות KeyFlow לקבלת תמיכה</p>
+              </div>
+              <Button variant="outline" asChild>
+                <Link to="/contractor/contact">
+                  <Phone className="ml-2 h-4 w-4" />
+                  פרטי קשר
                 </Link>
               </Button>
             </div>
