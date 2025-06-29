@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -67,34 +66,37 @@ const ContractorHomePage = () => {
                 <DropdownMenuTrigger asChild>
                   <Button 
                     variant="outline" 
-                    className="h-12 px-6 bg-purple-600 hover:bg-purple-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 w-full justify-between"
+                    className="h-12 px-6 bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-md transition-all duration-200 hover:shadow-lg flex items-center gap-2 w-full justify-between"
                   >
                     <div className="flex items-center gap-2">
                       <i className="fas fa-building text-lg"></i>
-                      כל הפרוייקטים
+                      {selectedProjectId === 'all' ? 'כל הפרוייקטים' : (projects.find(p => p.id === selectedProjectId)?.name || 'כל הפרוייקטים')}
                     </div>
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-80 bg-white border border-gray-200 shadow-xl rounded-lg p-2" align="end">
                   <DropdownMenuItem 
-                    onClick={() => handleProjectViewOption('all')}
-                    className="text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
+                    onClick={() => setSelectedProjectId('all')}
+                    className={`text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md ${selectedProjectId === 'all' ? 'bg-blue-100 text-blue-800' : ''}`}
                   >
                     <div className="flex items-center justify-end gap-3 w-full">
                       <span className="font-medium">כל הפרוייקטים</span>
                       <i className="fas fa-globe text-blue-500"></i>
                     </div>
                   </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={() => handleProjectViewOption('specific')}
-                    className="text-right hover:bg-purple-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
-                  >
-                    <div className="flex items-center justify-end gap-3 w-full">
-                      <span className="font-medium">צפייה בקריאות שירות של פרויקט מסוים (לבחירה)</span>
-                      <i className="fas fa-building text-purple-500"></i>
-                    </div>
-                  </DropdownMenuItem>
+                  {projects.map((project) => (
+                    <DropdownMenuItem 
+                      key={project.id}
+                      onClick={() => setSelectedProjectId(project.id)}
+                      className={`text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md ${selectedProjectId === project.id ? 'bg-blue-100 text-blue-800' : ''}`}
+                    >
+                      <div className="flex items-center justify-end gap-3 w-full">
+                        <span className="font-medium">{project.name}</span>
+                        <i className="fas fa-building text-blue-500"></i>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
