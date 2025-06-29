@@ -1,5 +1,8 @@
 
 import React, { memo } from 'react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Search } from 'lucide-react';
 
 interface ServiceRequestFiltersProps {
   searchTerm: string;
@@ -22,163 +25,59 @@ const ServiceRequestFilters = memo(({
   sortOrder,
   setSortOrder
 }: ServiceRequestFiltersProps) => {
-  const getSortLabel = () => {
-    switch (sortOrder) {
-      case 'newest': return 'החדשים ביותר';
-      case 'oldest': return 'הישנים ביותר';
-      case 'priority': return 'לפי עדיפות';
-      case 'tenant': return 'לפי שם דייר';
-      default: return 'החדשים ביותר';
-    }
-  };
-
-  const getSortIcon = () => {
-    switch (sortOrder) {
-      case 'newest': return 'fas fa-arrow-down';
-      case 'oldest': return 'fas fa-arrow-up';
-      case 'priority': return 'fas fa-flag';
-      case 'tenant': return 'fas fa-user';
-      default: return 'fas fa-sort';
-    }
-  };
-
-  const cycleSortOrder = () => {
-    const orders: Array<'newest' | 'oldest' | 'priority' | 'tenant'> = ['newest', 'oldest', 'priority', 'tenant'];
-    const currentIndex = orders.indexOf(sortOrder);
-    const nextIndex = (currentIndex + 1) % orders.length;
-    setSortOrder(orders[nextIndex]);
-  };
-
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 mb-6 transition-all duration-300 hover:shadow-xl">
-      <div className="flex flex-col lg:flex-row gap-4">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors duration-200">
-            <i className="fas fa-search text-lg"></i>
-          </div>
-          <input 
-            type="text" 
-            placeholder="חפש בקשה לפי נושא, דייר, דירה או תיאור..." 
-            className="w-full h-12 pr-12 pl-4 text-right border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 text-gray-900 placeholder-gray-500 bg-gradient-to-l from-gray-50 to-white"
-            dir="rtl"
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <Input
+            placeholder="חיפוש בבקשות..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            className="pr-10"
           />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors duration-200"
-            >
-              <i className="fas fa-times"></i>
-            </button>
-          )}
         </div>
-        
-        {/* Status Filter */}
-        <div className="relative">
-          <select 
-            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-blue-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            dir="rtl"
-          >
-            <option value="all">🏷️ כל הסטטוסים</option>
-            <option value="pending">⏳ ממתין</option>
-            <option value="in_progress">🔧 בטיפול</option>
-            <option value="completed">✅ הושלם</option>
-            <option value="cancelled">❌ בוטל</option>
-          </select>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-flag text-gray-400"></i>
-          </div>
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-chevron-down text-gray-400 text-sm"></i>
-          </div>
-        </div>
-        
-        {/* Priority Filter */}
-        <div className="relative">
-          <select 
-            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-orange-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium"
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            dir="rtl"
-          >
-            <option value="all">🎯 כל העדיפויות</option>
-            <option value="urgent">🚨 דחוף</option>
-            <option value="high">🔴 גבוה</option>
-            <option value="medium">⚖️ בינוני</option>
-            <option value="low">⬇️ נמוך</option>
-          </select>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-exclamation-circle text-gray-400"></i>
-          </div>
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <i className="fas fa-chevron-down text-gray-400 text-sm"></i>
-          </div>
-        </div>
-        
-        {/* Sort Button */}
-        <button 
-          className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-purple-400 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm flex items-center justify-center gap-3 bg-gradient-to-l from-gray-50 to-white font-medium hover:scale-105 active:scale-95"
-          onClick={cycleSortOrder}
-        >
-          <i className={`${getSortIcon()} text-purple-500`}></i>
-          <span>{getSortLabel()}</span>
-        </button>
-      </div>
 
-      {/* Active Filters Summary */}
-      {(searchTerm || statusFilter !== 'all' || priorityFilter !== 'all') && (
-        <div className="mt-4 pt-4 border-t border-gray-100">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-gray-600 font-medium">סינון פעיל:</span>
-            
-            {searchTerm && (
-              <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                <i className="fas fa-search"></i>
-                "{searchTerm}"
-                <button onClick={() => setSearchTerm('')} className="text-blue-600 hover:text-blue-800 mr-1">
-                  <i className="fas fa-times text-xs"></i>
-                </button>
-              </span>
-            )}
-            
-            {statusFilter !== 'all' && (
-              <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                <i className="fas fa-flag"></i>
-                {statusFilter === 'pending' ? 'ממתין' : statusFilter === 'in_progress' ? 'בטיפול' : statusFilter === 'completed' ? 'הושלם' : 'בוטל'}
-                <button onClick={() => setStatusFilter('all')} className="text-green-600 hover:text-green-800 mr-1">
-                  <i className="fas fa-times text-xs"></i>
-                </button>
-              </span>
-            )}
-            
-            {priorityFilter !== 'all' && (
-              <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                <i className="fas fa-exclamation-circle"></i>
-                {priorityFilter === 'urgent' ? 'דחוף' : priorityFilter === 'high' ? 'גבוה' : priorityFilter === 'medium' ? 'בינוני' : 'נמוך'}
-                <button onClick={() => setPriorityFilter('all')} className="text-orange-600 hover:text-orange-800 mr-1">
-                  <i className="fas fa-times text-xs"></i>
-                </button>
-              </span>
-            )}
-            
-            <button 
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setPriorityFilter('all');
-              }}
-              className="text-gray-500 hover:text-red-600 text-xs font-medium flex items-center gap-1 px-2 py-1 hover:bg-red-50 rounded-lg transition-all duration-200"
-            >
-              <i className="fas fa-times"></i>
-              נקה הכל
-            </button>
-          </div>
-        </div>
-      )}
+        {/* Status Filter */}
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger>
+            <SelectValue placeholder="כל הסטטוסים" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">כל הסטטוסים</SelectItem>
+            <SelectItem value="pending">ממתין</SelectItem>
+            <SelectItem value="in_progress">בטיפול</SelectItem>
+            <SelectItem value="completed">הושלם</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {/* Priority Filter - Updated with new order and removed urgent */}
+        <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+          <SelectTrigger>
+            <SelectValue placeholder="כל העדיפויות" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">כל העדיפויות</SelectItem>
+            <SelectItem value="low">נמוך</SelectItem>
+            <SelectItem value="medium">בינוני</SelectItem>
+            <SelectItem value="high">גבוהה</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {/* Sort Order */}
+        <Select value={sortOrder} onValueChange={(value: any) => setSortOrder(value)}>
+          <SelectTrigger>
+            <SelectValue placeholder="מיון" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="newest">החדשים ביותר</SelectItem>
+            <SelectItem value="oldest">הישנים ביותר</SelectItem>
+            <SelectItem value="priority">לפי עדיפות</SelectItem>
+            <SelectItem value="tenant">לפי דייר</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 });

@@ -44,7 +44,7 @@ const ContractorServiceRequestsPage = () => {
       // Status filter
       if (statusFilter !== 'all' && request.status !== statusFilter) return false;
       
-      // Priority filter
+      // Priority filter - updated to exclude urgent priorities
       if (priorityFilter !== 'all' && request.priority !== priorityFilter) return false;
       
       // Search term
@@ -70,7 +70,7 @@ const ContractorServiceRequestsPage = () => {
       return true;
     });
 
-    // Sort requests
+    // Sort requests - updated priority sorting to exclude urgent
     return filtered.sort((a, b) => {
       switch (sortOrder) {
         case 'newest':
@@ -78,7 +78,7 @@ const ContractorServiceRequestsPage = () => {
         case 'oldest':
           return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
         case 'priority': {
-          const priorityOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
+          const priorityOrder = { high: 3, medium: 2, low: 1 };
           return (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) - 
                  (priorityOrder[a.priority as keyof typeof priorityOrder] || 0);
         }
@@ -89,13 +89,6 @@ const ContractorServiceRequestsPage = () => {
       }
     });
   }, [serviceRequests, statusFilter, priorityFilter, searchTerm, sortOrder, getTenantName, getUnitNumber, projects]);
-
-  // Pagination
-  const totalPages = Math.ceil(filteredAndSortedRequests.length / requestsPerPage);
-  const currentRequests = filteredAndSortedRequests.slice(
-    (currentPage - 1) * requestsPerPage,
-    currentPage * requestsPerPage
-  );
 
   const handleViewRequest = (requestId: string) => {
     setSelectedRequestId(requestId);
@@ -133,6 +126,13 @@ const ContractorServiceRequestsPage = () => {
   }
 
   const contractorName = profile?.full_name || profile?.company_name || profile?.email?.split('@')[0] || 'קבלן';
+
+  // Pagination
+  const totalPages = Math.ceil(filteredAndSortedRequests.length / requestsPerPage);
+  const currentRequests = filteredAndSortedRequests.slice(
+    (currentPage - 1) * requestsPerPage,
+    currentPage * requestsPerPage
+  );
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
