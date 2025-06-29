@@ -1,15 +1,13 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, User, Building2, Bell, LogOut, Lock, Palette } from 'lucide-react';
+import { Settings, Building2, Bell, LogOut, Lock, Palette } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import SubscriptionManagement from './subscription/SubscriptionManagement';
 
 interface ExtendedProfile {
   id: string;
@@ -29,39 +27,6 @@ interface ExtendedProfile {
 const ContractorSettingsPage = () => {
   const { profile, signOut } = useAuth();
   const extendedProfile = profile as ExtendedProfile;
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    full_name: extendedProfile?.full_name || '',
-    email: extendedProfile?.email || '',
-    phone: extendedProfile?.phone || '',
-    company_name: extendedProfile?.company_name || '',
-  });
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!extendedProfile?.id) return;
-
-    setLoading(true);
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          full_name: formData.full_name,
-          phone: formData.phone,
-          company_name: formData.company_name,
-        })
-        .eq('id', extendedProfile.id);
-
-      if (error) throw error;
-
-      toast.success('הפרופיל עודכן בהצלחה');
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      toast.error('שגיאה בעדכון הפרופיל');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -72,14 +37,6 @@ const ContractorSettingsPage = () => {
     }
   };
 
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase();
-  };
-
   return (
     <div className="space-y-6" dir="rtl">
       <div>
@@ -87,8 +44,8 @@ const ContractorSettingsPage = () => {
         <p className="text-gray-600 mt-2">נהל את הפרופיל והעדפות החשבון שלך</p>
       </div>
 
-      {/* Profile Section */}
-      {/* הסרתי את כל סקשן הפרופיל האישי לפי בקשת המשתמש */}
+      {/* Subscription Management Section */}
+      <SubscriptionManagement />
 
       {/* Company Branding */}
       <Card>
@@ -116,43 +73,6 @@ const ContractorSettingsPage = () => {
           </div>
         </CardContent>
       </Card>
-
-      {/* Business Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5" />
-            הגדרות עסקיות
-          </CardTitle>
-          <CardDescription>נהל את הגדרות העסק שלך</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium">הגדרות חיוב</h4>
-                <p className="text-sm text-gray-500">נהל מידע חיוב ותשלומים</p>
-              </div>
-              <Button variant="outline" disabled>
-                בקרוב
-              </Button>
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium">ניהול מנויים</h4>
-                <p className="text-sm text-gray-500">שדרג או שנה את תוכנית המנוי שלך</p>
-              </div>
-              <Button variant="outline" disabled>
-                בקרוב
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Notifications */}
-      {/* הסרתי את כל סקשן הגדרות התראות לפי בקשת המשתמש */}
 
       {/* Account Actions */}
       <Card>
