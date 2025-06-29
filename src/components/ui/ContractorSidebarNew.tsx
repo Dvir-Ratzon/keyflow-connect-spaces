@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -75,14 +76,14 @@ const ContractorSidebarNew = () => {
                 to={item.href}
                 onClick={() => setIsMobileOpen(false)}
                 className={cn(
-                  'flex flex-row-reverse items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
+                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
                   isActive
                     ? 'bg-blue-50 text-blue-700'
                     : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                 )}
               >
-                <span className="text-right truncate">{item.name}</span>
                 <item.icon className="h-4 w-4 flex-shrink-0" />
+                <span className="text-right truncate">{item.name}</span>
               </Link>
             );
           })}
@@ -91,7 +92,7 @@ const ContractorSidebarNew = () => {
 
       {/* User Profile */}
       <div className="border-t border-gray-200 p-3">
-        <div className="flex flex-row-reverse items-center justify-between">
+        <div className="flex items-center justify-between">
           <Button
             variant="ghost"
             size="sm"
@@ -100,7 +101,7 @@ const ContractorSidebarNew = () => {
           >
             <LogOut className="h-3.5 w-3.5" />
           </Button>
-          <div className="flex flex-row-reverse items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <div className="flex flex-col text-right min-w-0">
               <span className="text-sm font-medium text-gray-900 truncate">
                 {getDisplayName()}
