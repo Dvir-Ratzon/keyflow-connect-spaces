@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -59,7 +58,7 @@ const ServiceRequestsPageHeader = ({
                   className={`text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md ${selectedProject === 'all' ? 'bg-blue-100 text-blue-800' : ''}`}
                 >
                   <div className="flex items-center justify-end gap-3 w-full">
-                    <span className="font-medium">כל הפרוייקטים</span>
+                    <span className="font-medium text-right w-full">כל הפרוייקטים</span>
                     <i className="fas fa-globe text-blue-500"></i>
                   </div>
                 </DropdownMenuItem>
@@ -71,7 +70,7 @@ const ServiceRequestsPageHeader = ({
                     className={`text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md ${selectedProject === project.id ? 'bg-blue-100 text-blue-800' : ''}`}
                   >
                     <div className="flex items-center justify-end gap-3 w-full">
-                      <span className="font-medium">{project.name}</span>
+                      <span className="font-medium text-right w-full">{project.name}</span>
                       <i className="fas fa-building text-blue-500"></i>
                     </div>
                   </DropdownMenuItem>
