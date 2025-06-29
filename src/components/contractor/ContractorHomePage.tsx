@@ -12,6 +12,7 @@ import StatsCards from '@/components/contractor/dashboard/StatsCards';
 import RecentActivitySection from '@/components/contractor/dashboard/RecentActivitySection';
 import StatisticsTable from '@/components/contractor/dashboard/StatisticsTable';
 import WelcomeHeader from '@/components/contractor/dashboard/WelcomeHeader';
+import ServiceRequestsProjectDropdown from '@/components/contractor/service-requests/ServiceRequestsProjectDropdown';
 
 const ContractorHomePage = () => {
   const { profile, user } = useAuth();
@@ -52,20 +53,11 @@ const ContractorHomePage = () => {
         leftActions={
           <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
             <div className="relative flex-1">
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <select 
-                value={selectedProjectId} 
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="w-full pr-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 text-right rounded-md border px-3 py-2 text-sm"
-                dir="rtl"
-              >
-                <option value="all">כל הפרויקטים</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
+              <ServiceRequestsProjectDropdown
+                selectedProject={selectedProjectId}
+                setSelectedProject={setSelectedProjectId}
+                projects={projects}
+              />
             </div>
           </div>
         }
