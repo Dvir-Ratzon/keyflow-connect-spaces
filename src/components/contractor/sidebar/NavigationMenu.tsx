@@ -44,12 +44,7 @@ const NavigationMenu = ({ onItemClick }: NavigationMenuProps) => {
               : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
           )}
         >
-          <span className={cn(
-            "mr-3 ml-0 transition-colors",
-            isActive(link.href) ? "text-blue-600" : "text-gray-500 group-hover:text-gray-700"
-          )}>
-            {link.icon}
-          </span>
+          <span className="ml-3">{link.icon}</span>
           <span className="font-medium">{link.label}</span>
         </button>
       ))}
