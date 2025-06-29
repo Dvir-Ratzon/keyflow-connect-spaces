@@ -1,4 +1,3 @@
-
 import React, { memo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -35,46 +34,47 @@ const ServiceRequestFilters = memo(({
             placeholder="חיפוש בבקשות..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pr-10"
+            className="pr-10 text-right"
+            dir="rtl"
           />
         </div>
 
         {/* Status Filter */}
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="כל הסטטוסים" />
+        <Select value={statusFilter} onValueChange={setStatusFilter} dir="rtl">
+          <SelectTrigger className="text-right" dir="rtl">
+            <SelectValue placeholder="כל הסטטוסים" className="text-right" dir="rtl" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">כל הסטטוסים</SelectItem>
-            <SelectItem value="pending">ממתין</SelectItem>
-            <SelectItem value="in_progress">בטיפול</SelectItem>
-            <SelectItem value="completed">הושלם</SelectItem>
+          <SelectContent className="text-right" dir="rtl">
+            <SelectItem value="all" className="text-right" dir="rtl">כל הסטטוסים</SelectItem>
+            <SelectItem value="pending" className="text-right" dir="rtl">ממתין</SelectItem>
+            <SelectItem value="in_progress" className="text-right" dir="rtl">בטיפול</SelectItem>
+            <SelectItem value="completed" className="text-right" dir="rtl">הושלם</SelectItem>
           </SelectContent>
         </Select>
 
         {/* Priority Filter - Updated with new order and removed urgent */}
-        <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="כל העדיפויות" />
+        <Select value={priorityFilter} onValueChange={setPriorityFilter} dir="rtl">
+          <SelectTrigger className="text-right" dir="rtl">
+            <SelectValue placeholder="כל העדיפויות" className="text-right" dir="rtl" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">כל העדיפויות</SelectItem>
-            <SelectItem value="low">נמוך</SelectItem>
-            <SelectItem value="medium">בינוני</SelectItem>
-            <SelectItem value="high">גבוהה</SelectItem>
+          <SelectContent className="text-right" dir="rtl">
+            <SelectItem value="all" className="text-right" dir="rtl">כל העדיפויות</SelectItem>
+            <SelectItem value="low" className="text-right" dir="rtl">נמוך</SelectItem>
+            <SelectItem value="medium" className="text-right" dir="rtl">בינוני</SelectItem>
+            <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
           </SelectContent>
         </Select>
 
         {/* Sort Order */}
-        <Select value={sortOrder} onValueChange={(value: any) => setSortOrder(value)}>
-          <SelectTrigger>
-            <SelectValue placeholder="מיון" />
+        <Select value={sortOrder} onValueChange={(value: any) => setSortOrder(value)} dir="rtl">
+          <SelectTrigger className="text-right" dir="rtl">
+            <SelectValue placeholder="מיון" className="text-right" dir="rtl" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest">החדשים ביותר</SelectItem>
-            <SelectItem value="oldest">הישנים ביותר</SelectItem>
-            <SelectItem value="priority">לפי עדיפות</SelectItem>
-            <SelectItem value="tenant">לפי דייר</SelectItem>
+          <SelectContent className="text-right" dir="rtl">
+            <SelectItem value="newest" className="text-right" dir="rtl">החדשים ביותר</SelectItem>
+            <SelectItem value="oldest" className="text-right" dir="rtl">הישנים ביותר</SelectItem>
+            <SelectItem value="priority" className="text-right" dir="rtl">לפי עדיפות</SelectItem>
+            <SelectItem value="tenant" className="text-right" dir="rtl">לפי דייר</SelectItem>
           </SelectContent>
         </Select>
       </div>

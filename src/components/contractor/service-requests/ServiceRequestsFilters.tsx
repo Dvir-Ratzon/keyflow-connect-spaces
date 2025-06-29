@@ -1,4 +1,3 @@
-
 import React, { memo } from 'react';
 
 interface ServiceRequestsFiltersProps {
@@ -82,7 +81,7 @@ const ServiceRequestsFilters = memo(({
         {/* Status Filter */}
         <div className="relative">
           <select 
-            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-blue-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium"
+            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-blue-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium text-right"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             dir="rtl"
@@ -104,7 +103,7 @@ const ServiceRequestsFilters = memo(({
         {/* Priority Filter */}
         <div className="relative">
           <select 
-            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-orange-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium"
+            className="w-full lg:w-52 h-12 border-2 border-gray-200 text-gray-900 hover:border-orange-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all duration-300 shadow-sm hover:shadow-md rounded-xl text-sm pr-12 pl-4 appearance-none bg-gradient-to-l from-gray-50 to-white font-medium text-right"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
             dir="rtl"

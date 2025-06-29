@@ -1,4 +1,3 @@
-
 import React, { memo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -91,7 +90,8 @@ const AdvancedFilters = memo(({
               type="date"
               value={formatDateForInput(dateFrom)}
               onChange={(e) => onDateFromChange(parseInputDate(e.target.value))}
-              className="pr-10"
+              className="pr-10 text-right"
+              dir="rtl"
             />
           </div>
         </div>
@@ -103,7 +103,8 @@ const AdvancedFilters = memo(({
               type="date"
               value={formatDateForInput(dateTo)}
               onChange={(e) => onDateToChange(parseInputDate(e.target.value))}
-              className="pr-10"
+              className="pr-10 text-right"
+              dir="rtl"
             />
           </div>
         </div>
