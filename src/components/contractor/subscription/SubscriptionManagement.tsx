@@ -251,16 +251,16 @@ const SubscriptionManagement = () => {
           <CardDescription>נתוני השימוש שלך החודש</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center p-4 bg-blue-50 rounded-lg">
-              <Users className="h-8 w-8 mx-auto mb-2 text-blue-600" />
-              <p className="text-2xl font-bold text-blue-800">24</p>
-              <p className="text-sm text-blue-600">דיירים פעילים</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 justify-center min-h-[180px]">
             <div className="text-center p-4 bg-green-50 rounded-lg">
               <Building2 className="h-8 w-8 mx-auto mb-2 text-green-600" />
               <p className="text-2xl font-bold text-green-800">3</p>
               <p className="text-sm text-green-600">פרוייקטים</p>
+            </div>
+            <div className="text-center p-4 bg-blue-50 rounded-lg">
+              <Users className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+              <p className="text-2xl font-bold text-blue-800">24</p>
+              <p className="text-sm text-blue-600">דיירים פעילים</p>
             </div>
           </div>
         </CardContent>
