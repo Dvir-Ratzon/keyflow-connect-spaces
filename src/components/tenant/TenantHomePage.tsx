@@ -217,7 +217,7 @@ const TenantHomePage = () => {
             <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-500" />
             <h3 className="font-semibold mb-2">הודעות</h3>
             <p className="text-sm text-gray-600 mb-4">צפה בהודעות מהקבלן</p>
-            <Button variant="outline" className="w-full" onClick={handleNavigateToAnnouncements}>
+            <Button variant="outline" className="w-full">
               צפה בהודעות
             </Button>
           </CardContent>
@@ -225,11 +225,11 @@ const TenantHomePage = () => {
 
         <Card className="hover:shadow-md transition-shadow">
           <CardContent className="p-6 text-center">
-            <Lock className="h-8 w-8 mx-auto mb-2 text-purple-500" />
-            <h3 className="font-semibold mb-2">שינוי סיסמה</h3>
-            <p className="text-sm text-gray-600 mb-4">עדכן את סיסמת הכניסה שלך</p>
-            <Button variant="outline" className="w-full" onClick={() => navigate('/tenant/settings')}>
-              שנה סיסמה
+            <FileText className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+            <h3 className="font-semibold mb-2">מסמכים</h3>
+            <p className="text-sm text-gray-600 mb-4">נהל את המסמכים שלך</p>
+            <Button variant="outline" className="w-full">
+              צפה במסמכים
             </Button>
           </CardContent>
         </Card>

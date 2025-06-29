@@ -5,6 +5,7 @@ import TenantAnnouncementsPage from '@/components/tenant/TenantAnnouncementsPage
 import TenantSettingsPage from '@/components/tenant/TenantSettingsPage';
 import TenantDocumentsPage from '@/components/tenant/TenantDocumentsPage';
 import TenantSidebar from '@/components/ui/TenantSidebar';
+import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPage';
 
 const TenantDashboard = () => {
   return (
@@ -20,6 +21,7 @@ const TenantDashboard = () => {
             <Route path="announcements" element={<TenantAnnouncementsPage />} />
             <Route path="documents" element={<TenantDocumentsPage />} />
             <Route path="settings" element={<TenantSettingsPage />} />
+            <Route path="change-password" element={<TenantChangePasswordPage />} />
             {/* Catch-all route for 404 within tenant dashboard */}
             <Route path="*" element={
               <div className="text-center py-12 p-8" dir="rtl">
