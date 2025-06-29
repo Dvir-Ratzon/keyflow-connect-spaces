@@ -36,10 +36,24 @@ const ResetPassword = () => {
         
         if (token && type === 'recovery') {
           console.log('✅ ResetPassword - Found recovery token in URL');
-          // This is a Supabase auth verification link
-          // The token will be automatically handled by Supabase
-          setIsValidSession(true);
-          return;
+          
+          // Verify the token with Supabase
+          const { data, error } = await supabase.auth.verifyOtp({
+            token_hash: token,
+            type: 'recovery'
+          });
+          
+          if (error) {
+            console.error('❌ ResetPassword - Token verification failed:', error);
+            setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+            return;
+          }
+          
+          if (data.session) {
+            console.log('✅ ResetPassword - Token verified successfully');
+            setIsValidSession(true);
+            return;
+          }
         }
         
         // Check if we have an active session from the reset link

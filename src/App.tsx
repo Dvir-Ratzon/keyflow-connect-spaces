@@ -39,6 +39,9 @@ function App() {
               
               {/* Handle Supabase auth verification links */}
               <Route path="/auth/v1/verify" element={<ResetPassword />} />
+              
+              {/* Catch-all for any auth verification links */}
+              <Route path="/auth/*" element={<ResetPassword />} />
 
               <Route
                 path="/contractor/*"
