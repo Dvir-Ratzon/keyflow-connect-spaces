@@ -1,6 +1,8 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useContractorBranding } from '@/hooks/useContractorBranding';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -23,6 +25,7 @@ import {
 const ContractorSidebarNew = () => {
   const location = useLocation();
   const { profile, signOut } = useAuth();
+  const { branding } = useContractorBranding();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const navigation = [
@@ -45,6 +48,14 @@ const ContractorSidebarNew = () => {
       .map(n => n[0])
       .join('')
       .toUpperCase();
+  };
+
+  // Get display name - prefer company name over full name
+  const getDisplayName = () => {
+    if (branding?.company_name) {
+      return branding.company_name;
+    }
+    return profile?.full_name || 'קבלן';
   };
 
   const SidebarContent = () => (
@@ -93,13 +104,15 @@ const ContractorSidebarNew = () => {
           <div className="flex flex-row-reverse items-center gap-2 min-w-0">
             <div className="flex flex-col text-right min-w-0">
               <span className="text-sm font-medium text-gray-900 truncate">
-                {profile?.full_name || 'משתמש'}
+                {getDisplayName()}
               </span>
-              <span className="text-xs text-gray-500">קבלן</span>
+              <span className="text-xs text-gray-500">
+                {branding?.company_name ? 'חברה' : 'קבלן'}
+              </span>
             </div>
             <Avatar className="h-7 w-7 flex-shrink-0">
               <AvatarFallback className="bg-blue-600 text-white text-xs">
-                {profile?.full_name ? getInitials(profile.full_name) : 'U'}
+                {getInitials(getDisplayName())}
               </AvatarFallback>
             </Avatar>
           </div>
