@@ -173,25 +173,6 @@ const TenantHomePage = () => {
               <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
             </div>
           </div>
-          
-          <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
-            <Button 
-              onClick={() => setShowCreateRequest(true)}
-              disabled={tenantProjects.length === 0}
-              className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
-            >
-              <Plus className="h-4 w-4 ml-2" />
-              פנייה חדשה
-            </Button>
-            <Button 
-              variant="outline"
-              onClick={handleNavigateToAnnouncements}
-              className="border-blue-200 text-blue-700 hover:bg-blue-50"
-            >
-              <MessageSquare className="h-4 w-4 ml-2" />
-              הודעות
-            </Button>
-          </div>
         </div>
       </div>
 
