@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Eye, EyeOff, KeyRound, AlertTriangle, RefreshCcw } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, AlertTriangle } from 'lucide-react';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -20,43 +20,43 @@ const ResetPassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
-  const [hasValidSession, setHasValidSession] = useState(false);
+  const [isValidSession, setIsValidSession] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
 
-  // Check for valid recovery session
+  console.log('🔥 ResetPassword - Component rendered');
+  console.log('🔥 ResetPassword - URL params:', Object.fromEntries(searchParams));
+
+  // בדיקת סשן תקין לאיפוס סיסמה
   useEffect(() => {
-    const checkSession = async () => {
+    const checkRecoverySession = async () => {
+      console.log('🔥 ResetPassword - Checking recovery session...');
+      
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        console.log('Session check:', { session, error });
+        // בדיקת סשן נוכחי
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        console.log('🔥 ResetPassword - Current session:', { session, error: sessionError });
         
         if (session && session.user) {
-          setHasValidSession(true);
-          console.log('Valid recovery session found');
+          console.log('✅ ResetPassword - Valid recovery session found');
+          setIsValidSession(true);
         } else {
-          // Check URL params for recovery tokens
-          const type = searchParams.get('type');
-          const token = searchParams.get('token');
-          
-          if (type === 'recovery' && token) {
-            console.log('Recovery tokens found in URL');
-            setHasValidSession(true);
-          } else {
-            console.log('No valid recovery session or tokens');
-            setError('קישור איפוס הסיסמה לא תקין או שפג תוקפו');
-          }
+          console.log('❌ ResetPassword - No valid session found');
+          setError('קישור איפוס הסיסמה לא תקין או שפג תוקפו');
         }
       } catch (err) {
-        console.error('Session check error:', err);
+        console.error('❌ ResetPassword - Session check error:', err);
         setError('שגיאה בבדיקת הסשן');
+      } finally {
+        setCheckingSession(false);
       }
     };
 
-    checkSession();
-  }, [searchParams]);
+    checkRecoverySession();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('🔥 ResetPassword - Form submitted');
     
     if (password !== confirmPassword) {
       setError('הסיסמאות לא תואמות');
@@ -72,14 +72,14 @@ const ResetPassword = () => {
     setError('');
 
     try {
+      console.log('🔥 ResetPassword - Updating password...');
       const { error } = await supabase.auth.updateUser({ password });
 
       if (error) {
-        console.error('Password update error:', error);
+        console.error('❌ ResetPassword - Password update error:', error);
         setError('שגיאה בשינוי הסיסמה: ' + error.message);
       } else {
-        console.log('Password updated successfully');
-        setSuccess(true);
+        console.log('✅ ResetPassword - Password updated successfully');
         
         toast({
           title: 'הסיסמה שונתה בהצלחה!',
@@ -91,50 +91,34 @@ const ResetPassword = () => {
         }, 2000);
       }
     } catch (err) {
-      console.error('Submit error:', err);
+      console.error('❌ ResetPassword - Submit error:', err);
       setError('שגיאה בשינוי הסיסמה. נסה שוב.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRequestNewLink = () => {
-    navigate('/forgot-password');
-  };
-
-  // Success state
-  if (success) {
+  // מצב טעינה
+  if (checkingSession) {
+    console.log('🔍 ResetPassword - Showing loading state');
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="flex items-center justify-center mb-6">
-              <div className="bg-green-500 p-4 rounded-2xl shadow-lg">
+              <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
                 <KeyRound className="h-10 w-10 text-white" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">הסיסמה שונתה</h1>
-            <p className="text-gray-600">הסיסמה עודכנה בהצלחה</p>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">בודק קישור...</h1>
+            <p className="text-gray-600">מאמת את קישור איפוס הסיסמה</p>
           </div>
 
           <Card className="shadow-xl border-0 bg-white">
             <CardContent className="p-8">
-              <div className="text-center space-y-4">
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <p className="text-green-800 font-medium">
-                    הסיסמה שלך שונתה בהצלחה!
-                  </p>
-                  <p className="text-green-700 text-sm mt-1">
-                    כעת תוכל להתחבר עם הסיסמה החדשה
-                  </p>
-                </div>
-
-                <Button
-                  onClick={() => navigate('/auth')}
-                  className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium"
-                >
-                  המשך להתחברות
-                </Button>
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <p className="text-gray-600">טוען...</p>
               </div>
             </CardContent>
           </Card>
@@ -143,8 +127,9 @@ const ResetPassword = () => {
     );
   }
 
-  // Error state (invalid link)
-  if (!hasValidSession && error) {
+  // מצב שגיאה - קישור לא תקין
+  if (!isValidSession) {
+    console.log('🔍 ResetPassword - Showing error state');
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-md">
@@ -154,8 +139,8 @@ const ResetPassword = () => {
                 <AlertTriangle className="h-10 w-10 text-white" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">בעיה בקישור</h1>
-            <p className="text-gray-600">קישור איפוס הסיסמה לא תקין</p>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">קישור לא תקין</h1>
+            <p className="text-gray-600">קישור איפוס הסיסמה פג או לא תקין</p>
           </div>
 
           <Card className="shadow-xl border-0 bg-white">
@@ -169,33 +154,20 @@ const ResetPassword = () => {
                 </Alert>
 
                 <div className="space-y-4">
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <h3 className="font-medium text-yellow-800 mb-2">מה יכול לעזור?</h3>
-                    <ul className="text-sm text-yellow-700 space-y-1 text-right">
-                      <li>• לוודא שלחצת על הקישור תוך שעה מקבלת המייל</li>
-                      <li>• לוודא שלא השתמשת בקישור בעבר</li>
-                      <li>• לבקש קישור איפוס חדש</li>
-                      <li>• לבדוק את תיקיית הספאם במייל</li>
-                    </ul>
-                  </div>
+                  <Button
+                    onClick={() => navigate('/forgot-password')}
+                    className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium"
+                  >
+                    בקש קישור איפוס חדש
+                  </Button>
 
-                  <div className="space-y-3">
-                    <Button
-                      onClick={handleRequestNewLink}
-                      className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium"
-                    >
-                      <RefreshCcw className="h-4 w-4 ml-2" />
-                      בקש קישור איפוס חדש
-                    </Button>
-
-                    <Button
-                      onClick={() => navigate('/auth')}
-                      variant="outline"
-                      className="w-full h-12"
-                    >
-                      חזור לדף הכניסה
-                    </Button>
-                  </div>
+                  <Button
+                    onClick={() => navigate('/auth')}
+                    variant="outline"
+                    className="w-full h-12"
+                  >
+                    חזור לדף הכניסה
+                  </Button>
                 </div>
               </div>
             </CardContent>
@@ -205,7 +177,8 @@ const ResetPassword = () => {
     );
   }
 
-  // Main form
+  // טופס איפוס סיסמה
+  console.log('🔍 ResetPassword - Showing main form');
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
@@ -217,14 +190,11 @@ const ResetPassword = () => {
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">איפוס סיסמה</h1>
           <p className="text-gray-600">הזן סיסמה חדשה</p>
-          <p className="text-sm text-gray-500 mt-1">
-            בחר סיסמה חזקה ובטוחה
-          </p>
         </div>
 
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8">
-            {error && hasValidSession && (
+            {error && (
               <Alert variant="destructive" className="mb-6 text-right">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
@@ -245,7 +215,7 @@ const ResetPassword = () => {
                     minLength={6}
                     className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
                     placeholder="הקלד סיסמה חדשה (לפחות 6 תווים)..."
-                    disabled={loading || !hasValidSession}
+                    disabled={loading}
                     dir="rtl"
                   />
                   <button
@@ -271,7 +241,7 @@ const ResetPassword = () => {
                     required
                     className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
                     placeholder="הקלד שוב את הסיסמה החדשה..."
-                    disabled={loading || !hasValidSession}
+                    disabled={loading}
                     dir="rtl"
                   />
                   <button
@@ -287,7 +257,7 @@ const ResetPassword = () => {
               <Button
                 type="submit"
                 className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
-                disabled={loading || !hasValidSession}
+                disabled={loading}
               >
                 {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
               </Button>
@@ -304,7 +274,7 @@ const ResetPassword = () => {
                 <div className="text-xs text-gray-500">
                   יש בעיה? <button
                     type="button"
-                    onClick={handleRequestNewLink}
+                    onClick={() => navigate('/forgot-password')}
                     className="text-blue-600 hover:text-blue-500 underline"
                   >
                     בקש קישור חדש
