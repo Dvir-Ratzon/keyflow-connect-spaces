@@ -37,7 +37,7 @@ const ServiceRequestsProjectDropdown = ({
           onClick={() => handleProjectViewOption('all')}
           className="text-right hover:bg-blue-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
         >
-          <div className="flex items-center justify-end gap-3 w-full">
+          <div className="flex items-center justify-end gap-3 w-full justify-end text-right">
             <span className="font-medium text-right w-full">צפייה בכלל הקריאות מכל הפרויקטים</span>
             <i className="fas fa-globe text-blue-500"></i>
           </div>
@@ -46,7 +46,7 @@ const ServiceRequestsProjectDropdown = ({
           onClick={() => handleProjectViewOption('specific')}
           className="text-right hover:bg-purple-50 transition-colors duration-200 py-3 px-4 cursor-pointer rounded-md"
         >
-          <div className="flex items-center justify-end gap-3 w-full">
+          <div className="flex items-center justify-end gap-3 w-full justify-end text-right">
             <span className="font-medium text-right w-full">צפייה בקריאות שירות של פרויקט מסוים (לבחירה)</span>
             <i className="fas fa-building text-purple-500"></i>
           </div>
