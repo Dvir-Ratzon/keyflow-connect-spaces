@@ -1,17 +1,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Mail, Phone, Clock } from 'lucide-react';
 
 const ContractorContactPage = () => {
-  const handleEmailClick = () => {
-    window.location.href = 'mailto:support@keyflow.co.il';
-  };
-
-  const handlePhoneClick = () => {
-    window.location.href = 'tel:+972-3-1234567';
-  };
-
   return (
     <div className="space-y-6" dir="rtl">
       <div>
@@ -30,15 +21,9 @@ const ContractorContactPage = () => {
             <CardDescription>שלח לנו הודעה ונחזור אליך בהקדם</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <p className="font-medium text-blue-900">support@keyflow.co.il</p>
-                <p className="text-sm text-blue-700 mt-1">תמיכה טכנית ושאלות כלליות</p>
-              </div>
-              <Button onClick={handleEmailClick} className="w-full">
-                <Mail className="ml-2 h-4 w-4" />
-                שלח אימייל
-              </Button>
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <p className="font-medium text-blue-900">support@keyflow.co.il</p>
+              <p className="text-sm text-blue-700 mt-1">תמיכה טכנית ושאלות כלליות</p>
             </div>
           </CardContent>
         </Card>
@@ -52,15 +37,9 @@ const ContractorContactPage = () => {
             <CardDescription>התקשר אלינו לקבלת תמיכה מיידית</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="bg-green-50 p-4 rounded-lg">
-                <p className="font-medium text-green-900">03-1234567</p>
-                <p className="text-sm text-green-700 mt-1">קו התמיכה הטכנית</p>
-              </div>
-              <Button onClick={handlePhoneClick} className="w-full bg-green-600 hover:bg-green-700">
-                <Phone className="ml-2 h-4 w-4" />
-                התקשר עכשיו
-              </Button>
+            <div className="bg-green-50 p-4 rounded-lg">
+              <p className="font-medium text-green-900">03-1234567</p>
+              <p className="text-sm text-green-700 mt-1">קו התמיכה הטכנית</p>
             </div>
           </CardContent>
         </Card>
