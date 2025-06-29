@@ -1,4 +1,3 @@
-
 import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
@@ -11,6 +10,7 @@ const publicPaths = [
   '/login-contractor',
   '/forgot-password',    // MUST be public for password reset
   '/reset-password',     // MUST be public for password reset
+  '/auth/v1/verify',     // MUST be public for Supabase auth verification
 ];
 
 // Protected paths that require authentication

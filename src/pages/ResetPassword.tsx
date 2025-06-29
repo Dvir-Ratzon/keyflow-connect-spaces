@@ -1,6 +1,5 @@
-
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import { toast } from '@/components/ui/use-toast';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -25,24 +25,41 @@ const ResetPassword = () => {
   useEffect(() => {
     const checkSession = async () => {
       try {
+        console.log('🔍 ResetPassword - Checking session and URL params');
+        console.log('🔍 ResetPassword - Current URL:', location.pathname + location.search);
+        
+        // Check if we have URL parameters (from Supabase auth link)
+        const token = searchParams.get('token');
+        const type = searchParams.get('type');
+        
+        console.log('🔍 ResetPassword - URL params:', { token: !!token, type });
+        
+        if (token && type === 'recovery') {
+          console.log('✅ ResetPassword - Found recovery token in URL');
+          // This is a Supabase auth verification link
+          // The token will be automatically handled by Supabase
+          setIsValidSession(true);
+          return;
+        }
+        
         // Check if we have an active session from the reset link
         const { data: { session }, error } = await supabase.auth.getSession();
         
         if (session && session.user) {
           setIsValidSession(true);
-          console.log('Valid reset session found');
+          console.log('✅ ResetPassword - Valid reset session found');
         } else {
-          console.error('No valid session for password reset');
+          console.error('❌ ResetPassword - No valid session for password reset');
           setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
         }
       } catch (err) {
-        console.error('Session check error:', err);
+        console.error('❌ ResetPassword - Session check error:', err);
         setError('שגיאה בבדיקת הפעלת איפוס הסיסמה.');
       }
     };
 
     checkSession();
-  }, []);
+  }, [searchParams, location]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,7 +103,7 @@ const ResetPassword = () => {
       }, 3000);
 
     } catch (err: any) {
-      console.error('Password reset error:', err);
+      console.error('❌ ResetPassword - Password reset error:', err);
       setError('שגיאה בשינוי הסיסמה. נסה שוב.');
     } finally {
       setLoading(false);
@@ -155,6 +172,12 @@ const ResetPassword = () => {
 
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8">
+            {error && (
+              <Alert variant="destructive" className="mb-6 text-right">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700">
@@ -209,27 +232,21 @@ const ResetPassword = () => {
                 </div>
               </div>
 
-              {error && (
-                <Alert variant="destructive" className="text-right">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
               <Button
                 type="submit"
                 className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
                 disabled={loading || !isValidSession}
               >
-                {loading ? 'משנה סיסמה...' : 'שנה סיסמה'}
+                {loading ? 'מעדכן סיסמה...' : 'עדכן סיסמה'}
               </Button>
 
               <div className="text-center">
                 <button
                   type="button"
-                  onClick={() => navigate('/forgot-password')}
-                  className="text-gray-600 hover:text-gray-500 underline font-medium text-sm"
+                  onClick={() => navigate('/auth')}
+                  className="text-sm text-blue-600 hover:text-blue-500 underline"
                 >
-                  צריך קישור חדש?
+                  חזור לדף הכניסה
                 </button>
               </div>
             </form>

@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -37,6 +36,9 @@ function App() {
               {/* Public password reset routes */}
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              
+              {/* Handle Supabase auth verification links */}
+              <Route path="/auth/v1/verify" element={<ResetPassword />} />
 
               <Route
                 path="/contractor/*"
