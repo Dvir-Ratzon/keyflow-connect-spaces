@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,25 +30,35 @@ const ResetPassword = () => {
         console.log('🔍 ResetPassword - Component mounted');
         console.log('🔍 ResetPassword - Current URL:', location.pathname + location.search);
         console.log('🔍 ResetPassword - Hash:', location.hash);
-        console.log('🔍 ResetPassword - All search params:', Object.fromEntries(searchParams.entries()));
+        console.log('🔍 ResetPassword - Search params:', Object.fromEntries(searchParams.entries()));
         
-        // Try to get token and type from search params
-        let token = searchParams.get('token');
-        let type = searchParams.get('type');
+        // Get token and type from URL parameters
+        const token = searchParams.get('token');
+        const type = searchParams.get('type');
         
-        // If not found, try from hash
-        if (!token) {
-          const hashParams = new URLSearchParams(window.location.hash.substring(1));
-          token = hashParams.get('access_token') || hashParams.get('token');
-          type = hashParams.get('type');
-          console.log('🔍 ResetPassword - Hash params:', { token: !!token, type });
-        }
-        
-        console.log('🔍 ResetPassword - Final token/type:', { token: !!token, type });
+        console.log('🔍 ResetPassword - URL params:', { token: !!token, type });
         
         if (token && type === 'recovery') {
-          console.log('✅ ResetPassword - Found recovery token');
-          // Verify the token with Supabase
+          console.log('✅ ResetPassword - Found recovery token in URL');
+          
+          // If we have {TOKEN} placeholder, it means Supabase hasn't replaced it yet
+          if (token === '{TOKEN}') {
+            console.log('❌ ResetPassword - Token is placeholder, checking session');
+            // Check if we have an active recovery session
+            const { data: { session }, error } = await supabase.auth.getSession();
+            
+            if (session && session.user) {
+              console.log('✅ ResetPassword - Found active recovery session');
+              setIsValidSession(true);
+              return;
+            } else {
+              console.error('❌ ResetPassword - No active session found');
+              setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+              return;
+            }
+          }
+          
+          // Try to verify the token with Supabase
           const { data, error } = await supabase.auth.verifyOtp({
             token_hash: token,
             type: 'recovery'
@@ -55,8 +66,16 @@ const ResetPassword = () => {
           
           if (error) {
             console.error('❌ ResetPassword - Token verification failed:', error);
-            setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
-            return;
+            // If token verification fails, check if we have an active session anyway
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session && session.user) {
+              console.log('✅ ResetPassword - Token verification failed but session exists');
+              setIsValidSession(true);
+              return;
+            } else {
+              setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+              return;
+            }
           }
           
           if (data.session) {
