@@ -1,6 +1,5 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -83,15 +82,6 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
       >
         {loading ? 'מתחבר...' : 'התחבר כקבלן'}
       </Button>
-
-      <div className="text-center">
-        <Link
-          to="/forgot-password"
-          className="text-sm text-blue-600 hover:text-blue-500 underline font-medium block"
-        >
-          שכחתי סיסמה
-        </Link>
-      </div>
     </form>
   );
 };

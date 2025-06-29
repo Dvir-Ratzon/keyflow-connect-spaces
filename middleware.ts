@@ -1,3 +1,4 @@
+
 // Simple middleware for Vite/React Router
 // This file is used to document which paths should be public
 
@@ -7,8 +8,6 @@ const publicPaths = [
   '/login',
   '/register',
   '/login-contractor',
-  '/forgot-password',    // MUST be public for password reset
-  '/reset-password',     // MUST be public for password reset
   '/auth/v1/verify',     // MUST be public for Supabase auth verification
   '/auth/',              // MUST be public for any auth-related paths
 ];
