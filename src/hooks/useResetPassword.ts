@@ -73,33 +73,8 @@ export const useResetPassword = () => {
           });
         }
         
-        // If still no token, try to parse the hash as a different format
-        if (!accessToken && window.location.hash) {
-          console.log('🔍 ResetPassword - Trying alternative hash parsing');
-          const hashContent = window.location.hash.substring(1);
-          
-          // Sometimes the hash contains key=value pairs separated by &
-          const hashPairs = hashContent.split('&');
-          for (const pair of hashPairs) {
-            const [key, value] = pair.split('=');
-            if (key === 'access_token' || key === 'token') {
-              accessToken = decodeURIComponent(value);
-            } else if (key === 'refresh_token') {
-              refreshToken = decodeURIComponent(value);
-            } else if (key === 'type') {
-              type = decodeURIComponent(value);
-            }
-          }
-          
-          console.log('🔍 ResetPassword - Alternative parsing result:', { 
-            hasAccessToken: !!accessToken, 
-            hasRefreshToken: !!refreshToken,
-            type 
-          });
-        }
-        
         if (accessToken && (type === 'recovery' || !type)) {
-          console.log('✅ ResetPassword - Found recovery token, attempting to set session');
+          console.log('✅ ResetPassword - Found recovery token, attempting to verify');
           
           // Handle the special {TOKEN} placeholder case
           if (accessToken === '{TOKEN}') {
@@ -111,29 +86,8 @@ export const useResetPassword = () => {
           }
           
           try {
-            // Try to set the session directly with the tokens
-            if (refreshToken) {
-              console.log('🔄 ResetPassword - Setting session with access and refresh tokens');
-              const { data, error } = await supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: refreshToken
-              });
-              
-              if (error) {
-                console.error('❌ ResetPassword - Session setting failed:', error);
-                throw error;
-              }
-              
-              if (data.session && data.user) {
-                console.log('✅ ResetPassword - Session set successfully');
-                setIsValidSession(true);
-                setIsCheckingSession(false);
-                return;
-              }
-            }
-            
-            // Fallback: try verifyOtp with token_hash
-            console.log('🔄 ResetPassword - Trying verifyOtp as fallback');
+            // For direct verification links from email, use verifyOtp with token_hash
+            console.log('🔄 ResetPassword - Using verifyOtp for token verification');
             const { data, error } = await supabase.auth.verifyOtp({
               token_hash: accessToken,
               type: 'recovery'
@@ -153,7 +107,7 @@ export const useResetPassword = () => {
             }
             
             if (data.session && data.user) {
-              console.log('✅ ResetPassword - Token verified successfully via verifyOtp');
+              console.log('✅ ResetPassword - Token verified successfully');
               setIsValidSession(true);
               setIsCheckingSession(false);
               return;
