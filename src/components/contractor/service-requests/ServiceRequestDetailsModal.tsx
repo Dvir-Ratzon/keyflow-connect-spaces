@@ -10,21 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useUpdateServiceRequest } from '@/hooks/useServiceRequests';
+import { Database } from '@/integrations/supabase/types';
 
-interface ServiceRequest {
-  id: string;
-  tenant_id: string;
-  project_id: string;
-  title: string;
-  description: string;
-  status: "pending" | "in_progress" | "completed" | "cancelled";
-  priority: "low" | "medium" | "high" | "urgent";
-  created_at: string;
-  category: string;
-  image_url?: string;
-  response_count?: number;
-  last_response_at?: string | null;
-}
+type ServiceRequest = Database['public']['Tables']['service_requests']['Row'];
 
 interface ServiceRequestDetailsModalProps {
   isOpen: boolean;
@@ -122,19 +110,21 @@ const ServiceRequestDetailsModal = ({
   };
 
   const handleStatusChange = (newStatus: string) => {
+    const updates: any = { status: newStatus };
+    if (newStatus === 'completed') {
+      updates.completed_at = new Date().toISOString();
+    }
+    
     updateRequest.mutate({
       id: request.id,
-      updates: { 
-        status: newStatus as any,
-        completed_at: newStatus === 'completed' ? new Date().toISOString() : null
-      }
+      updates
     });
   };
 
   const handlePriorityChange = (newPriority: string) => {
     updateRequest.mutate({
       id: request.id,
-      updates: { priority: newPriority as any }
+      updates: { priority: newPriority }
     });
   };
 
@@ -251,7 +241,7 @@ const ServiceRequestDetailsModal = ({
             <div className="text-right">
               <label className="text-sm font-medium text-gray-600 block mb-2">תיאור מפורט</label>
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <p className="text-gray-900 leading-relaxed">{request.description}</p>
+                <p className="text-gray-900 leading-relaxed">{request.description || 'לא צוין תיאור'}</p>
               </div>
             </div>
           </div>
@@ -277,13 +267,13 @@ const ServiceRequestDetailsModal = ({
               <i className="fas fa-calendar text-blue-600"></i>
             </h3>
             <p className="text-gray-800 font-medium">
-              {new Date(request.created_at).toLocaleDateString('he-IL', {
+              {request.created_at ? new Date(request.created_at).toLocaleDateString('he-IL', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit'
-              })}
+              }) : 'לא ידוע'}
             </p>
           </div>
 

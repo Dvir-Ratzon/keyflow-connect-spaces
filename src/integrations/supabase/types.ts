@@ -100,10 +100,59 @@ export type Database = {
         }
         Relationships: []
       }
+      project_codes: {
+        Row: {
+          code: string
+          contractor_id: string
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          project_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          code: string
+          contractor_id: string
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          project_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          code?: string
+          contractor_id?: string
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          project_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_codes_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_codes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_tenants: {
         Row: {
           created_at: string | null
           id: string
+          joined_at: string | null
           project_id: string
           tenant_id: string
           unit_number: string | null
@@ -111,6 +160,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string
+          joined_at?: string | null
           project_id: string
           tenant_id: string
           unit_number?: string | null
@@ -118,6 +168,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
+          joined_at?: string | null
           project_id?: string
           tenant_id?: string
           unit_number?: string | null
@@ -148,6 +199,7 @@ export type Database = {
           id: string
           name: string
           project_code: string
+          status: string | null
           updated_at: string | null
         }
         Insert: {
@@ -158,6 +210,7 @@ export type Database = {
           id?: string
           name: string
           project_code: string
+          status?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -168,6 +221,7 @@ export type Database = {
           id?: string
           name?: string
           project_code?: string
+          status?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -182,7 +236,9 @@ export type Database = {
       }
       service_requests: {
         Row: {
+          assigned_to: string | null
           category: Database["public"]["Enums"]["service_request_category"]
+          completed_at: string | null
           contractor_id: string
           created_at: string | null
           description: string | null
@@ -196,7 +252,9 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          assigned_to?: string | null
           category?: Database["public"]["Enums"]["service_request_category"]
+          completed_at?: string | null
           contractor_id: string
           created_at?: string | null
           description?: string | null
@@ -210,7 +268,9 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          assigned_to?: string | null
           category?: Database["public"]["Enums"]["service_request_category"]
+          completed_at?: string | null
           contractor_id?: string
           created_at?: string | null
           description?: string | null
@@ -224,6 +284,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "service_requests_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "service_requests_contractor_id_fkey"
             columns: ["contractor_id"]

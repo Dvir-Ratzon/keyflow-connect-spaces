@@ -17,5 +17,5 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
   }
 });
 
-// Force refresh the connection to update types
-console.log('🔄 Supabase client initialized with project:', SUPABASE_URL.split('.')[0].split('//')[1]);
+// Force refresh the connection to update types after schema changes
+console.log('🔄 Supabase client refreshed with updated schema:', SUPABASE_URL.split('.')[0].split('//')[1]);

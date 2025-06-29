@@ -123,13 +123,13 @@ const ContractorServiceRequestsPage = () => {
     currentPage * requestsPerPage
   );
 
-  // Convert requests to table format
+  // Convert requests to table format with proper type handling
   const tableRequests = currentRequests.map(request => ({
     id: request.id,
     tenant: getTenantName(request.tenant_id),
     apartment: getUnitNumber(request.tenant_id, request.project_id),
     subject: request.title,
-    description: request.description,
+    description: request.description || '',
     date: request.created_at || new Date().toISOString(),
     status: request.status,
     priority: request.priority || 'medium'

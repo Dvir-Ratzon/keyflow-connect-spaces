@@ -47,19 +47,21 @@ const ServiceRequestModal = ({
   const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 
   const handleStatusChange = (newStatus: string) => {
+    const updates: any = { status: newStatus };
+    if (newStatus === 'completed') {
+      updates.completed_at = new Date().toISOString();
+    }
+    
     updateRequest.mutate({
       id: request.id,
-      updates: { 
-        status: newStatus as any,
-        completed_at: newStatus === 'completed' ? new Date().toISOString() : null
-      }
+      updates
     });
   };
 
   const handlePriorityChange = (newPriority: string) => {
     updateRequest.mutate({
       id: request.id,
-      updates: { priority: newPriority as any }
+      updates: { priority: newPriority }
     });
   };
 
