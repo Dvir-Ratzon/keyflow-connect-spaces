@@ -5,9 +5,8 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Settings, Building2, Bell, LogOut, Lock, Palette } from 'lucide-react';
+import { Settings, Building2, Bell, LogOut, Lock, Palette, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
-import SubscriptionManagement from './subscription/SubscriptionManagement';
 
 interface ExtendedProfile {
   id: string;
@@ -44,8 +43,32 @@ const ContractorSettingsPage = () => {
         <p className="text-gray-600 mt-2">נהל את הפרופיל והעדפות החשבון שלך</p>
       </div>
 
-      {/* Subscription Management Section */}
-      <SubscriptionManagement />
+      {/* Subscription Management */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5" />
+            ניהול מנוי
+          </CardTitle>
+          <CardDescription>נהל את המנוי, התשלומים והחיובים שלך</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium">מנוי ותשלומים</h4>
+                <p className="text-sm text-gray-500">צפה בפרטי המנוי, היסטוריית חיובים וסטטיסטיקות שימוש</p>
+              </div>
+              <Button variant="outline" asChild>
+                <Link to="/contractor/subscription">
+                  <CreditCard className="ml-2 h-4 w-4" />
+                  נהל מנוי
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Company Branding */}
       <Card>
