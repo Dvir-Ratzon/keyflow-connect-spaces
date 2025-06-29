@@ -66,13 +66,13 @@ const ContractorHomePage = () => {
                 <DropdownMenuTrigger asChild>
                   <Button 
                     variant="outline" 
-                    className="h-12 px-6 bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-md transition-all duration-200 hover:shadow-lg flex items-center justify-center gap-2 w-full"
+                    className="h-12 px-6 bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-md transition-all duration-200 hover:shadow-lg flex items-center gap-2 w-full justify-between"
                   >
-                    <ChevronDown className="h-4 w-4" />
-                    <span className="font-medium flex items-center gap-2">
-                      כל הפרוייקטים
+                    <div className="flex items-center gap-2">
                       <i className="fas fa-building text-lg"></i>
-                    </span>
+                      {selectedProjectId === 'all' ? 'כל הפרוייקטים' : (projects.find(p => p.id === selectedProjectId)?.name || 'כל הפרוייקטים')}
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-80 bg-white border border-gray-200 shadow-xl rounded-lg p-2" align="end">
