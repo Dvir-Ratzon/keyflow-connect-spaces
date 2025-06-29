@@ -167,7 +167,10 @@ const TenantHomePage = () => {
               <Building className="h-8 w-8 text-blue-600" />
               שלום, {profile?.full_name || 'דייר'}!
             </h1>
-            <p className="text-gray-600 mb-2">ברוך הבא למערכת ניהול הדיירים שלך</p>
+            <p className="text-gray-600 mb-2">
+              ברוך הבא למערכת שירות שהלקוחות של {tenantProjects[0]?.contractor?.company_name ? tenantProjects[0].contractor.company_name : 'החברה שלך'}
+              , כל מה שתצטרך במקום אחד מסודר
+            </p>
             <div className="flex items-center gap-2 text-gray-600">
               <Clock className="h-5 w-5 text-blue-500" />
               <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
