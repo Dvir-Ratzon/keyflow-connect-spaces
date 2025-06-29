@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,28 +21,21 @@ const ForgotPassword = () => {
     setError('');
 
     try {
-      // Properly construct the redirect URL with the current origin
-      const redirectTo = `${window.location.origin}/reset-password`;
-      
-      console.log('🔄 ForgotPassword - Sending reset email with redirect:', redirectTo);
-      
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: redirectTo,
+        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password',
       });
 
       if (error) {
-        console.error('❌ ForgotPassword - Reset email error:', error);
         throw error;
       }
 
-      console.log('✅ ForgotPassword - Reset email sent successfully');
       setEmailSent(true);
       toast({
         title: 'אימייל נשלח בהצלחה',
         description: 'בדוק את תיבת הדואר שלך לקישור איפוס הסיסמה',
       });
     } catch (err: any) {
-      console.error('❌ ForgotPassword - Password reset error:', err);
+      console.error('Password reset error:', err);
       setError('שגיאה בשליחת אימייל איפוס הסיסמה. נסה שוב.');
     } finally {
       setLoading(false);

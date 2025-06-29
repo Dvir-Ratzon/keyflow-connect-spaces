@@ -38,7 +38,7 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               
-              {/* Handle direct Supabase verification links - redirect to reset-password */}
+              {/* Handle direct Supabase verification links */}
               <Route path="/auth/v1/verify" element={<ResetPassword />} />
 
               <Route
