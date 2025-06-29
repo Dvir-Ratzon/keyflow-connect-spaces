@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, FileText, MessageSquare, Bell, Building, Calendar, User, MapPin } from 'lucide-react';
+import { Plus, FileText, MessageSquare, Bell, Building, Calendar, User, MapPin, Clock, AlertTriangle, CheckCircle, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
 import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
@@ -32,6 +33,7 @@ const getCategoryDisplayName = (category: string) => {
 const TenantHomePage = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [showCreateRequest, setShowCreateRequest] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
@@ -124,92 +126,142 @@ const TenantHomePage = () => {
     enabled: !!profile?.id && tenantProjects.length > 0,
   });
 
-  // Mark notification as read mutation
-  const markAsReadMutation = useMutation({
-    mutationFn: async (notificationId: string) => {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ is_read: true })
-        .eq('id', notificationId);
-      
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    },
-  });
-
-  const handleMarkAsRead = (notificationId: string) => {
-    markAsReadMutation.mutate(notificationId);
+  // Calculate tenant statistics
+  const tenantStats = {
+    totalRequests: recentRequests.length,
+    pendingRequests: recentRequests.filter(r => r.status === 'pending').length,
+    completedRequests: recentRequests.filter(r => r.status === 'completed').length,
+    urgentRequests: recentRequests.filter(r => r.priority === 'high').length,
+    unreadAnnouncements: recentAnnouncements.length
   };
 
   const handleViewRequests = (projectId: string) => {
     setSelectedProjectId(projectId);
   };
 
+  const handleNavigateToAnnouncements = () => {
+    navigate('/tenant/announcements');
+  };
+
+  const handleNavigateToServiceRequests = () => {
+    navigate('/tenant/service-requests');
+  };
+
   if (projectsLoading || requestsLoading || announcementsLoading) {
     return (
-      <div className="flex justify-center items-center h-40">
-        <Spinner />
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
+        <div className="flex justify-center items-center h-40">
+          <Spinner />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container max-w-6xl mx-auto p-4" dir="rtl">
-      {/* Welcome Section */}
-      <div className="mb-8 text-right">
-        <h1 className="text-3xl font-bold mb-2">שלום, {profile?.full_name || 'דייר'}!</h1>
-        <p className="text-gray-600">ברוך הבא למערכת ניהול הדיירים</p>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <Card className="hover:shadow-md transition-shadow cursor-pointer">
-          <CardContent className="p-6 text-center">
-            <Plus className="h-8 w-8 mx-auto mb-2 text-blue-500" />
-            <h3 className="font-semibold mb-2">פנייה חדשה</h3>
-            <p className="text-sm text-gray-600 mb-4">צור פנייה חדשה לקבלן</p>
+    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+      {/* Welcome Header */}
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+              <Building className="h-8 w-8 text-blue-600" />
+              שלום, {profile?.full_name || 'דייר'}!
+            </h1>
+            <p className="text-gray-600 mb-2">ברוך הבא למערכת ניהול הדיירים שלך</p>
+            <div className="flex items-center gap-2 text-gray-600">
+              <Clock className="h-5 w-5 text-blue-500" />
+              <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
+            </div>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
             <Button 
               onClick={() => setShowCreateRequest(true)}
               disabled={tenantProjects.length === 0}
-              className="w-full"
+              className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
             >
-              צור פנייה
+              <Plus className="h-4 w-4 ml-2" />
+              פנייה חדשה
             </Button>
+            <Button 
+              variant="outline"
+              onClick={handleNavigateToAnnouncements}
+              className="border-blue-200 text-blue-700 hover:bg-blue-50"
+            >
+              <MessageSquare className="h-4 w-4 ml-2" />
+              הודעות
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">סה"כ פניות</p>
+                <p className="text-2xl font-bold text-gray-900">{tenantStats.totalRequests}</p>
+              </div>
+              <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Wrench className="h-6 w-6 text-blue-600" />
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-6 text-center">
-            <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-500" />
-            <h3 className="font-semibold mb-2">הודעות</h3>
-            <p className="text-sm text-gray-600 mb-4">צפה בהודעות מהקבלן</p>
-            <Button variant="outline" className="w-full">
-              צפה בהודעות
-            </Button>
+        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">פניות ממתינות</p>
+                <p className="text-2xl font-bold text-orange-600">{tenantStats.pendingRequests}</p>
+              </div>
+              <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <Clock className="h-6 w-6 text-orange-600" />
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-6 text-center">
-            <FileText className="h-8 w-8 mx-auto mb-2 text-purple-500" />
-            <h3 className="font-semibold mb-2">מסמכים</h3>
-            <p className="text-sm text-gray-600 mb-4">נהל את המסמכים שלך</p>
-            <Button variant="outline" className="w-full">
-              צפה במסמכים
-            </Button>
+        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">פניות הושלמו</p>
+                <p className="text-2xl font-bold text-green-600">{tenantStats.completedRequests}</p>
+              </div>
+              <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <CheckCircle className="h-6 w-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">הודעות חדשות</p>
+                <p className="text-2xl font-bold text-purple-600">{tenantStats.unreadAnnouncements}</p>
+              </div>
+              <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <Bell className="h-6 w-6 text-purple-600" />
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
 
+      {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* My Projects */}
-        <Card>
+        {/* My Project */}
+        <Card className="bg-white shadow-sm border border-gray-100">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Building className="h-5 w-5" />
-              הפרויקטים שלי
+              הפרויקט שלי
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -222,10 +274,10 @@ const TenantHomePage = () => {
             ) : (
               <div className="space-y-4">
                 {tenantProjects.map((project) => (
-                  <div key={project.id} className="border rounded-lg p-4">
+                  <div key={project.id} className="border rounded-lg p-4 bg-gray-50">
                     <div className="flex justify-between items-start mb-3">
                       <div className="text-right">
-                        <h4 className="font-semibold">{project.name}</h4>
+                        <h4 className="font-semibold text-lg">{project.name}</h4>
                         <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
                           <MapPin className="h-4 w-4" />
                           <span>{project.address}</span>
@@ -237,12 +289,14 @@ const TenantHomePage = () => {
                           </div>
                         )}
                       </div>
-                      <Badge variant="outline">{project.status === 'active' ? 'פעיל' : 'בתכנון'}</Badge>
+                      <Badge variant="outline" className={project.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                        {project.status === 'active' ? 'פעיל' : 'בתכנון'}
+                      </Badge>
                     </div>
                     
                     {project.contractor && (
-                      <div className="text-sm text-gray-600 mb-3">
-                        קבלן: {project.contractor.company_name || project.contractor.full_name}
+                      <div className="text-sm text-gray-600 mb-3 p-3 bg-white rounded border">
+                        <strong>קבלן:</strong> {project.contractor.company_name || project.contractor.full_name}
                       </div>
                     )}
                     
@@ -250,6 +304,7 @@ const TenantHomePage = () => {
                       variant="outline" 
                       size="sm"
                       onClick={() => handleViewRequests(project.id)}
+                      className="w-full"
                     >
                       צפה בפניות
                     </Button>
@@ -261,18 +316,25 @@ const TenantHomePage = () => {
         </Card>
 
         {/* Recent Service Requests */}
-        <Card>
+        <Card className="bg-white shadow-sm border border-gray-100">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
+              <Wrench className="h-5 w-5" />
               פניות אחרונות
             </CardTitle>
           </CardHeader>
           <CardContent>
             {recentRequests.length === 0 ? (
               <div className="text-center py-8">
-                <FileText className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-500">אין פניות עדיין</p>
+                <Wrench className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                <p className="text-gray-500 mb-4">אין פניות עדיין</p>
+                <Button 
+                  onClick={() => setShowCreateRequest(true)}
+                  disabled={tenantProjects.length === 0}
+                  variant="outline"
+                >
+                  צור פנייה ראשונה
+                </Button>
               </div>
             ) : (
               <div className="space-y-4">
@@ -280,7 +342,7 @@ const TenantHomePage = () => {
                   const statusInfo = getStatusInfo(request.status);
                   
                   return (
-                    <div key={request.id} className="border rounded-lg p-4">
+                    <div key={request.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
                       <div className="flex justify-between items-start mb-2">
                         <div className="text-right">
                           <h4 className="font-medium">{request.title}</h4>
@@ -305,6 +367,19 @@ const TenantHomePage = () => {
                     </div>
                   );
                 })}
+                
+                {recentRequests.length > 0 && (
+                  <div className="pt-4 border-t">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleNavigateToServiceRequests}
+                      className="w-full"
+                    >
+                      צפה בכל הפניות
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
@@ -313,7 +388,7 @@ const TenantHomePage = () => {
 
       {/* Recent Announcements */}
       {recentAnnouncements.length > 0 && (
-        <Card className="mt-6">
+        <Card className="bg-white shadow-sm border border-gray-100">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5" />
@@ -323,7 +398,7 @@ const TenantHomePage = () => {
           <CardContent>
             <div className="space-y-4">
               {recentAnnouncements.map((announcement) => (
-                <div key={announcement.id} className="border rounded-lg p-4">
+                <div key={announcement.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
                   <div className="flex justify-between items-start mb-2">
                     <div className="text-right">
                       <h4 className="font-medium">{announcement.title}</h4>
@@ -337,6 +412,17 @@ const TenantHomePage = () => {
                   <p className="text-sm text-gray-700">{announcement.content}</p>
                 </div>
               ))}
+              
+              <div className="pt-4 border-t">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleNavigateToAnnouncements}
+                  className="w-full"
+                >
+                  צפה בכל ההודעות
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

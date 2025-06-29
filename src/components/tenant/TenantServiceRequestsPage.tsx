@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,7 +5,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, FileText, Calendar, MapPin, User } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, FileText, Calendar, MapPin, User, Search, Filter, Wrench, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
 import { Spinner } from '@/components/ui/spinner';
@@ -33,6 +34,9 @@ const TenantServiceRequestsPage = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
   const [showCreateRequest, setShowCreateRequest] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
 
   // Get tenant's projects
   const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
@@ -94,9 +98,28 @@ const TenantServiceRequestsPage = () => {
     enabled: !!profile?.id,
   });
 
+  // Filter service requests
+  const filteredRequests = serviceRequests.filter(request => {
+    const matchesSearch = request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         request.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
+    const matchesPriority = priorityFilter === 'all' || request.priority === priorityFilter;
+    
+    return matchesSearch && matchesStatus && matchesPriority;
+  });
+
+  // Calculate statistics
+  const stats = {
+    total: serviceRequests.length,
+    pending: serviceRequests.filter(r => r.status === 'pending').length,
+    inProgress: serviceRequests.filter(r => r.status === 'in_progress').length,
+    completed: serviceRequests.filter(r => r.status === 'completed').length,
+    highPriority: serviceRequests.filter(r => r.priority === 'high').length
+  };
+
   if (projectsLoading || requestsLoading) {
     return (
-      <div className="p-8">
+      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
         <div className="flex justify-center items-center h-40">
           <Spinner />
         </div>
@@ -105,39 +128,182 @@ const TenantServiceRequestsPage = () => {
   }
 
   return (
-    <div className="p-8" dir="rtl">
+    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-3xl font-bold">פניות שירות</h1>
-          <Button onClick={() => setShowCreateRequest(true)} disabled={tenantProjects.length === 0}>
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+              <Wrench className="h-8 w-8 text-blue-600" />
+              פניות שירות
+            </h1>
+            <p className="text-gray-600">נהל את כל פניות השירות שלך</p>
+          </div>
+          
+          <Button 
+            onClick={() => setShowCreateRequest(true)} 
+            disabled={tenantProjects.length === 0}
+            className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
+          >
             <Plus className="h-4 w-4 ml-2" />
             פנייה חדשה
           </Button>
         </div>
-        <p className="text-gray-600">נהל את כל פניות השירות שלך</p>
       </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <Card className="bg-white shadow-sm border border-gray-100">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">סה"כ</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              </div>
+              <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Wrench className="h-5 w-5 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-sm border border-gray-100">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">ממתינות</p>
+                <p className="text-2xl font-bold text-orange-600">{stats.pending}</p>
+              </div>
+              <div className="h-10 w-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                <Clock className="h-5 w-5 text-orange-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-sm border border-gray-100">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">בטיפול</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
+              </div>
+              <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <AlertTriangle className="h-5 w-5 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-sm border border-gray-100">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">הושלמו</p>
+                <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+              </div>
+              <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
+                <CheckCircle className="h-5 w-5 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-sm border border-gray-100">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">דחופות</p>
+                <p className="text-2xl font-bold text-red-600">{stats.highPriority}</p>
+              </div>
+              <div className="h-10 w-10 bg-red-100 rounded-lg flex items-center justify-center">
+                <AlertTriangle className="h-5 w-5 text-red-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card className="bg-white shadow-sm border border-gray-100">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Filter className="h-5 w-5" />
+            סינון וחיפוש
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="relative">
+              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="חיפוש בפניות..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pr-10"
+              />
+            </div>
+            
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="סטטוס" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">כל הסטטוסים</SelectItem>
+                <SelectItem value="pending">ממתין</SelectItem>
+                <SelectItem value="in_progress">בטיפול</SelectItem>
+                <SelectItem value="completed">הושלם</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="עדיפות" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">כל העדיפויות</SelectItem>
+                <SelectItem value="low">נמוכה</SelectItem>
+                <SelectItem value="medium">בינונית</SelectItem>
+                <SelectItem value="high">גבוהה</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Service Requests List */}
       <div className="space-y-4">
-        {serviceRequests.length === 0 ? (
-          <Card>
+        {filteredRequests.length === 0 ? (
+          <Card className="bg-white shadow-sm border border-gray-100">
             <CardContent className="p-12 text-center">
               <FileText className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">אין פניות שירות עדיין</h3>
-              <p className="text-gray-600 mb-6">צור את הפנייה הראשונה שלך</p>
-              <Button onClick={() => setShowCreateRequest(true)} disabled={tenantProjects.length === 0}>
-                <Plus className="h-4 w-4 ml-2" />
-                צור פנייה חדשה
-              </Button>
+              <h3 className="text-xl font-semibold mb-2">
+                {serviceRequests.length === 0 ? 'אין פניות שירות עדיין' : 'לא נמצאו פניות מתאימות'}
+              </h3>
+              <p className="text-gray-600 mb-6">
+                {serviceRequests.length === 0 
+                  ? 'צור את הפנייה הראשונה שלך' 
+                  : 'נסה לשנות את פרמטרי החיפוש'
+                }
+              </p>
+              {serviceRequests.length === 0 && (
+                <Button 
+                  onClick={() => setShowCreateRequest(true)} 
+                  disabled={tenantProjects.length === 0}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Plus className="h-4 w-4 ml-2" />
+                  צור פנייה חדשה
+                </Button>
+              )}
             </CardContent>
           </Card>
         ) : (
-          serviceRequests.map((request) => {
+          filteredRequests.map((request) => {
             const statusInfo = getStatusInfo(request.status);
             
             return (
-              <Card key={request.id} className="hover:shadow-md transition-shadow">
+              <Card key={request.id} className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
                 <CardContent className="p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div className="text-right">
@@ -156,11 +322,19 @@ const TenantServiceRequestsPage = () => {
                     </Badge>
                   </div>
 
-                  <p className="text-gray-700 mb-4">{request.description}</p>
+                  <p className="text-gray-700 mb-4 line-clamp-2">{request.description}</p>
 
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Calendar className="h-4 w-4" />
-                    <span>נוצר ב: {formatDateTime(request.created_at)}</span>
+                  <div className="flex items-center gap-4 text-sm text-gray-500">
+                    <div className="flex items-center gap-1">
+                      <Calendar className="h-4 w-4" />
+                      <span>נוצר: {formatDateTime(request.created_at)}</span>
+                    </div>
+                    {request.updated_at !== request.created_at && (
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        <span>עודכן: {formatDateTime(request.updated_at)}</span>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>

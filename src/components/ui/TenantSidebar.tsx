@@ -11,9 +11,6 @@ import {
   MessageSquare, 
   User,
   LogOut,
-  FileText,
-  Building,
-  History,
   Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -32,7 +29,7 @@ const TenantSidebar = () => {
     }
   };
 
-  // Updated links to include all tenant pages
+  // Updated links to include only essential tenant pages
   const links = [
     {
       label: "דף הבית",
@@ -48,21 +45,6 @@ const TenantSidebar = () => {
       label: "הודעות",
       href: "/tenant/announcements",
       icon: <MessageSquare className="h-5 w-5" />,
-    },
-    {
-      label: "פרויקטים",
-      href: "/tenant/projects",
-      icon: <Building className="h-5 w-5" />,
-    },
-    {
-      label: "היסטוריה",
-      href: "/tenant/history",
-      icon: <History className="h-5 w-5" />,
-    },
-    {
-      label: "מסמכים",
-      href: "/tenant/documents",
-      icon: <FileText className="h-5 w-5" />,
     },
     {
       label: "פרופיל",
