@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,7 +10,11 @@ import {
   Wrench, 
   MessageSquare, 
   User,
-  LogOut 
+  LogOut,
+  FileText,
+  Building,
+  History,
+  Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -29,7 +32,7 @@ const TenantSidebar = () => {
     }
   };
 
-  // Updated links to use proper /tenant/* structure
+  // Updated links to include all tenant pages
   const links = [
     {
       label: "דף הבית",
@@ -47,9 +50,29 @@ const TenantSidebar = () => {
       icon: <MessageSquare className="h-5 w-5" />,
     },
     {
+      label: "פרויקטים",
+      href: "/tenant/projects",
+      icon: <Building className="h-5 w-5" />,
+    },
+    {
+      label: "היסטוריה",
+      href: "/tenant/history",
+      icon: <History className="h-5 w-5" />,
+    },
+    {
+      label: "מסמכים",
+      href: "/tenant/documents",
+      icon: <FileText className="h-5 w-5" />,
+    },
+    {
       label: "פרופיל",
       href: "/tenant/profile",
       icon: <User className="h-5 w-5" />,
+    },
+    {
+      label: "הגדרות",
+      href: "/tenant/settings",
+      icon: <Settings className="h-5 w-5" />,
     },
   ];
 
