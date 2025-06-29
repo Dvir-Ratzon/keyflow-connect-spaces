@@ -21,14 +21,9 @@ const ForgotPassword = () => {
     setError('');
 
     try {
-      // Use the exact app URL for redirect
-      const redirectUrl = `${window.location.origin}/reset-password`;
+      console.log('🔄 ForgotPassword - Sending reset email');
       
-      console.log('🔄 ForgotPassword - Sending reset email with redirect:', redirectUrl);
-      
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: redirectUrl,
-      });
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
 
       if (error) {
         throw error;
