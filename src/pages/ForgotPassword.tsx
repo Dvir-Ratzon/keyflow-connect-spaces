@@ -21,7 +21,9 @@ const ForgotPassword = () => {
     setError('');
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
       
       if (error) {
         setError('שגיאה בשליחת המייל. אנא בדוק את כתובת האימייל ונסה שוב.');
@@ -52,10 +54,10 @@ const ForgotPassword = () => {
           <CardContent className="text-center space-y-6">
             <div className="space-y-2">
               <p className="text-gray-600">
-                נשלח לך מייל עם הוראות לאיפוס הסיסמה
+                נשלח לך מייל עם קישור לאיפוס הסיסמה
               </p>
               <p className="text-sm text-gray-500">
-                אנא בדוק את תיבת הדואר שלך (כולל תיקיית הספאם)
+                אנא בדוק את תיבת הדואר שלך (כולל תיקיית הספאם) ולחץ על הקישור
               </p>
             </div>
             
@@ -86,7 +88,7 @@ const ForgotPassword = () => {
             איפוס סיסמה
           </CardTitle>
           <p className="text-gray-600 mt-2">
-            הכנס את כתובת האימייל שלך ונשלח לך הוראות לאיפוס הסיסמה
+            הכנס את כתובת האימייל שלך ונשלח לך קישור לאיפוס הסיסמה
           </p>
         </CardHeader>
         
@@ -120,7 +122,7 @@ const ForgotPassword = () => {
               className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium"
               disabled={loading || !email}
             >
-              {loading ? 'שולח...' : 'שלח הוראות איפוס'}
+              {loading ? 'שולח...' : 'שלח קישור איפוס'}
             </Button>
 
             <div className="text-center">

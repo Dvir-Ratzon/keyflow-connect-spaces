@@ -8,7 +8,8 @@ const publicPaths = [
   '/login',
   '/register',
   '/login-contractor',
-  '/forgot-password',    // Public path for password reset
+  '/forgot-password',
+  '/reset-password',    // MUST be public for password reset
   '/auth/v1/verify',     // MUST be public for Supabase auth verification
   '/auth/',              // MUST be public for any auth-related paths
 ];
