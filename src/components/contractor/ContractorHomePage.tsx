@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -68,13 +67,6 @@ const ContractorHomePage = () => {
                 ))}
               </select>
             </div>
-            <Button 
-              className="gap-2 bg-blue-600 hover:bg-blue-700 shadow-md transition-all duration-200 hover:shadow-lg" 
-              onClick={handleNewMessage}
-            >
-              <Plus className="h-4 w-4" />
-              הודעה חדשה
-            </Button>
           </div>
         }
       />

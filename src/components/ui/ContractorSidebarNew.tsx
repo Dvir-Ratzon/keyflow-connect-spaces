@@ -27,7 +27,7 @@ const ContractorSidebarNew = () => {
 
   const navigation = [
     { name: 'דף הבית', href: '/contractor', icon: Home },
-    { name: 'פניות שירות', href: '/contractor/service-requests', icon: MessageSquare },
+    { name: 'בקשות שירות', href: '/contractor/service-requests', icon: MessageSquare },
     { name: 'הודעות', href: '/contractor/announcements', icon: Megaphone },
     { name: 'פרויקטים', href: '/contractor/projects', icon: Building2 },
     { name: 'דיירים', href: '/contractor/tenants', icon: Users },
