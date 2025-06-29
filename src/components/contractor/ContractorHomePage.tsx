@@ -65,7 +65,10 @@ const ContractorHomePage = () => {
             <div className="relative flex-1">
               <DropdownMenu dir="rtl">
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="h-12 px-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 w-full justify-between">
+                  <Button 
+                    variant="outline" 
+                    className="h-12 px-6 bg-purple-600 hover:bg-purple-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 w-full justify-between"
+                  >
                     <div className="flex items-center gap-2">
                       <i className="fas fa-building text-lg"></i>
                       כל הפרוייקטים
