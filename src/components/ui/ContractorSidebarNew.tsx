@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorBranding } from '@/hooks/useContractorBranding';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -111,6 +110,7 @@ const ContractorSidebarNew = () => {
               </span>
             </div>
             <Avatar className="h-7 w-7 flex-shrink-0">
+              <AvatarImage src={branding?.company_logo_url} alt={`לוגו ${getDisplayName()}`} />
               <AvatarFallback className="bg-blue-600 text-white text-xs">
                 {getInitials(getDisplayName())}
               </AvatarFallback>

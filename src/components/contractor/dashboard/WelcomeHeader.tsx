@@ -1,6 +1,7 @@
 
 import { Building2, Sparkles, BarChart3 } from 'lucide-react';
 import { ReactNode } from 'react';
+import { useContractorBranding } from '@/hooks/useContractorBranding';
 
 interface WelcomeHeaderProps {
   contractorName?: string;
@@ -9,6 +10,16 @@ interface WelcomeHeaderProps {
 }
 
 const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeaderProps) => {
+  const { branding } = useContractorBranding();
+  
+  // Get display name - prefer company name over contractor name
+  const getDisplayName = () => {
+    if (branding?.company_name) {
+      return branding.company_name;
+    }
+    return contractorName || 'דביר רצון';
+  };
+
   if (isLoading) {
     return (
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
@@ -28,7 +39,7 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
             <Building2 className="h-8 w-8 text-blue-600" />
-            שלום, {contractorName || 'דביר רצון'}!
+            שלום, {getDisplayName()}!
           </h1>
           <p className="text-gray-600 mb-2">הנה מבט מהיר על הפרויקטים והפעילות שלך</p>
           <div className="flex items-center gap-2 text-gray-600">
