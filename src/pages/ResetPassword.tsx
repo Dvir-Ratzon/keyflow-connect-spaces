@@ -31,31 +31,22 @@ const ResetPassword = () => {
         console.log('🔍 ResetPassword - Hash:', location.hash);
         console.log('🔍 ResetPassword - All search params:', Object.fromEntries(searchParams.entries()));
         
-        // Check if we have URL parameters (from Supabase auth link)
-        const token = searchParams.get('token');
-        const type = searchParams.get('type');
+        // Try to get token and type from search params
+        let token = searchParams.get('token');
+        let type = searchParams.get('type');
         
-        console.log('🔍 ResetPassword - URL params:', { token: !!token, type });
-        
-        // If no token in search params, check hash
-        if (!token && location.hash) {
-          console.log('🔍 ResetPassword - Checking hash for token');
-          const hashParams = new URLSearchParams(location.hash.substring(1));
-          const hashToken = hashParams.get('token');
-          const hashType = hashParams.get('type');
-          console.log('🔍 ResetPassword - Hash params:', { token: !!hashToken, type: hashType });
-          
-          if (hashToken && hashType === 'recovery') {
-            console.log('✅ ResetPassword - Found recovery token in hash');
-            // For now, just set as valid to show the form
-            setIsValidSession(true);
-            return;
-          }
+        // If not found, try from hash
+        if (!token) {
+          const hashParams = new URLSearchParams(window.location.hash.substring(1));
+          token = hashParams.get('access_token') || hashParams.get('token');
+          type = hashParams.get('type');
+          console.log('🔍 ResetPassword - Hash params:', { token: !!token, type });
         }
         
+        console.log('🔍 ResetPassword - Final token/type:', { token: !!token, type });
+        
         if (token && type === 'recovery') {
-          console.log('✅ ResetPassword - Found recovery token in URL');
-          
+          console.log('✅ ResetPassword - Found recovery token');
           // Verify the token with Supabase
           const { data, error } = await supabase.auth.verifyOtp({
             token_hash: token,
