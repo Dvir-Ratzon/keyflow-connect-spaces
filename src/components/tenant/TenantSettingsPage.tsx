@@ -4,40 +4,35 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Bell, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 
 const TenantSettingsPage = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
     company_address: profile?.company_address || '',
   });
 
-  const [notificationSettings, setNotificationSettings] = useState({
-    emailNotifications: true,
-    pushNotifications: true,
-    announcementNotifications: true,
-  });
+  // Password change state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       if (!profile?.id) throw new Error('No profile ID');
-
       const { error } = await supabase
         .from('profiles')
         .update(data)
         .eq('id', profile.id);
-
       if (error) throw error;
     },
     onSuccess: () => {
@@ -63,18 +58,6 @@ const TenantSettingsPage = () => {
     setIsEditing(false);
   };
 
-  const handleNotificationChange = (key: string, value: boolean) => {
-    setNotificationSettings(prev => ({ ...prev, [key]: value }));
-  };
-
-  const handleSaveSettings = async () => {
-    setIsSaving(true);
-    // Simulate API call for notification settings
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsSaving(false);
-    toast.success('ההגדרות נשמרו בהצלחה');
-  };
-
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -91,6 +74,31 @@ const TenantSettingsPage = () => {
     });
   };
 
+  // Password change handler
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast.error('יש למלא את כל השדות');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error('הסיסמאות החדשות לא תואמות');
+      return;
+    }
+    setIsChangingPassword(true);
+    // Supabase: change password (simulate, as real change requires re-auth)
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setIsChangingPassword(false);
+    if (error) {
+      toast.error('שגיאה בשינוי הסיסמה: ' + error.message);
+    } else {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      toast.success('הסיסמה שונתה בהצלחה!');
+    }
+  };
+
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
       {/* Header */}
@@ -101,7 +109,7 @@ const TenantSettingsPage = () => {
               <Settings className="h-8 w-8 text-indigo-600" />
               הגדרות מערכת
             </h1>
-            <p className="text-gray-600">נהל את הפרופיל והעדפות המערכת שלך</p>
+            <p className="text-gray-600">נהל את הפרופיל שלך</p>
           </div>
         </div>
       </div>
@@ -260,53 +268,53 @@ const TenantSettingsPage = () => {
         </Card>
       </div>
 
-      {/* Notifications Settings */}
+      {/* Change Password Card */}
       <Card className="bg-white shadow-sm border border-gray-100">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-right">
-            <Bell className="h-5 w-5 text-blue-600" />
-            הגדרות התראות
+          <CardTitle className="flex items-center gap-2">
+            <Lock className="h-5 w-5 text-blue-600" />
+            שינוי סיסמה
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg flex-row-reverse text-right">
-            <Switch 
-              id="email-notifications" 
-              checked={notificationSettings.emailNotifications}
-              onCheckedChange={(checked) => handleNotificationChange('emailNotifications', checked)}
-              className="ml-4"
-            />
-            <div className="flex-1 text-right">
-              <Label htmlFor="email-notifications" className="text-sm font-bold text-gray-700">התראות אימייל</Label>
-              <div className="text-xs text-gray-600">קבל התראות על עדכוני פניות</div>
+        <CardContent>
+          <form className="space-y-4 max-w-md mx-auto" onSubmit={handleChangePassword} autoComplete="off">
+            <div>
+              <Label htmlFor="current-password">סיסמה נוכחית</Label>
+              <Input
+                id="current-password"
+                type="password"
+                value={currentPassword}
+                onChange={e => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
             </div>
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg flex-row-reverse text-right">
-            <Switch 
-              id="push-notifications" 
-              checked={notificationSettings.pushNotifications}
-              onCheckedChange={(checked) => handleNotificationChange('pushNotifications', checked)}
-              className="ml-4"
-            />
-            <div className="flex-1 text-right">
-              <Label htmlFor="push-notifications" className="text-sm font-bold text-gray-700">התראות דחיפה</Label>
-              <div className="text-xs text-gray-600">הודעות מיידיות על הדפדפן</div>
+            <div>
+              <Label htmlFor="new-password">סיסמה חדשה</Label>
+              <Input
+                id="new-password"
+                type="password"
+                value={newPassword}
+                onChange={e => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+                required
+              />
             </div>
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg flex-row-reverse text-right">
-            <Switch 
-              id="announcement-notifications" 
-              checked={notificationSettings.announcementNotifications}
-              onCheckedChange={(checked) => handleNotificationChange('announcementNotifications', checked)}
-              className="ml-4"
-            />
-            <div className="flex-1 text-right">
-              <Label htmlFor="announcement-notifications" className="text-sm font-bold text-gray-700">התראות הודעות</Label>
-              <div className="text-xs text-gray-600">הודעות חדשות מהקבלן</div>
+            <div>
+              <Label htmlFor="confirm-password">אימות סיסמה חדשה</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+                required
+              />
             </div>
-          </div>
+            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" disabled={isChangingPassword}>
+              {isChangingPassword ? 'מעדכן...' : 'שנה סיסמה'}
+            </Button>
+          </form>
         </CardContent>
       </Card>
     </div>
