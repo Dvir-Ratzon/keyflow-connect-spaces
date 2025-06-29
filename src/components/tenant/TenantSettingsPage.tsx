@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -91,29 +90,6 @@ const TenantSettingsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Profile Picture Card */}
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              תמונת פרופיל
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-center">
-            <Avatar className="h-32 w-32 mx-auto mb-6 border-4 border-purple-100">
-              <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-3xl font-bold">
-                {profile?.full_name ? getInitials(profile.full_name) : 'ד'}
-              </AvatarFallback>
-            </Avatar>
-            <h3 className="text-xl font-semibold mb-2">{profile?.full_name || 'דייר'}</h3>
-            <p className="text-sm text-gray-600 mb-4">דייר פעיל</p>
-            <Button variant="outline" size="sm" className="w-full">
-              <User className="h-4 w-4 ml-2" />
-              שנה תמונה
-            </Button>
-          </CardContent>
-        </Card>
-
         {/* Profile Information Card */}
         <Card className="lg:col-span-2 bg-white shadow-sm border border-gray-100">
           <CardHeader>
