@@ -46,12 +46,12 @@ export const useResetPassword = () => {
         let type = null;
         
         // Try to extract from search params first (standard format)
-        accessToken = searchParams.get('access_token') || searchParams.get('token');
+        accessToken = searchParams.get('token') || searchParams.get('access_token');
         refreshToken = searchParams.get('refresh_token');
         type = searchParams.get('type');
         
         console.log('🔍 ResetPassword - Search params:', { 
-          hasAccessToken: !!accessToken, 
+          hasToken: !!accessToken, 
           hasRefreshToken: !!refreshToken,
           type,
           tokenLength: accessToken ? accessToken.length : 0 
@@ -73,30 +73,101 @@ export const useResetPassword = () => {
           });
         }
         
-        if (accessToken && refreshToken && (type === 'recovery' || !type)) {
-          console.log('✅ ResetPassword - Found recovery tokens, attempting to set session');
+        // If still no token, try to parse the hash as a different format
+        if (!accessToken && window.location.hash) {
+          console.log('🔍 ResetPassword - Trying alternative hash parsing');
+          const hashContent = window.location.hash.substring(1);
+          
+          // Sometimes the hash contains key=value pairs separated by &
+          const hashPairs = hashContent.split('&');
+          for (const pair of hashPairs) {
+            const [key, value] = pair.split('=');
+            if (key === 'access_token' || key === 'token') {
+              accessToken = decodeURIComponent(value);
+            } else if (key === 'refresh_token') {
+              refreshToken = decodeURIComponent(value);
+            } else if (key === 'type') {
+              type = decodeURIComponent(value);
+            }
+          }
+          
+          console.log('🔍 ResetPassword - Alternative parsing result:', { 
+            hasAccessToken: !!accessToken, 
+            hasRefreshToken: !!refreshToken,
+            type 
+          });
+        }
+        
+        if (accessToken && (type === 'recovery' || !type)) {
+          console.log('✅ ResetPassword - Found recovery token, attempting to set session');
+          
+          // Handle the special {TOKEN} placeholder case
+          if (accessToken === '{TOKEN}') {
+            console.log('⚠️ ResetPassword - Token is placeholder');
+            setTokenError(true);
+            setError('קישור איפוס הסיסמה לא תקין. זה נראה כמו שגיאה בתבנית המייל.');
+            setIsCheckingSession(false);
+            return;
+          }
           
           try {
-            const { data, error } = await supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken
+            // Try to set the session directly with the tokens
+            if (refreshToken) {
+              console.log('🔄 ResetPassword - Setting session with access and refresh tokens');
+              const { data, error } = await supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: refreshToken
+              });
+              
+              if (error) {
+                console.error('❌ ResetPassword - Session setting failed:', error);
+                throw error;
+              }
+              
+              if (data.session && data.user) {
+                console.log('✅ ResetPassword - Session set successfully');
+                setIsValidSession(true);
+                setIsCheckingSession(false);
+                return;
+              }
+            }
+            
+            // Fallback: try verifyOtp with token_hash
+            console.log('🔄 ResetPassword - Trying verifyOtp as fallback');
+            const { data, error } = await supabase.auth.verifyOtp({
+              token_hash: accessToken,
+              type: 'recovery'
             });
             
             if (error) {
-              console.error('❌ ResetPassword - Session setting failed:', error);
-              throw error;
-            }
-            
-            if (data.session && data.user) {
-              console.log('✅ ResetPassword - Session set successfully');
-              setIsValidSession(true);
+              console.error('❌ ResetPassword - Token verification failed:', error);
+              setTokenError(true);
+              
+              if (error.message.includes('expired') || error.message.includes('invalid')) {
+                setError('קישור איפוס הסיסמה פג תוקף או לא תקין. אנא בקש קישור חדש.');
+              } else {
+                setError('שגיאה בבדיקת קישור איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
+              }
               setIsCheckingSession(false);
               return;
             }
-          } catch (sessionError) {
-            console.error('❌ ResetPassword - Session setting exception:', sessionError);
+            
+            if (data.session && data.user) {
+              console.log('✅ ResetPassword - Token verified successfully via verifyOtp');
+              setIsValidSession(true);
+              setIsCheckingSession(false);
+              return;
+            } else {
+              console.log('⚠️ ResetPassword - Token verified but no session created');
+              setTokenError(true);
+              setError('קישור איפוס הסיסמה לא יצר הפעלה תקינה. נסה שוב או בקש קישור חדש.');
+              setIsCheckingSession(false);
+              return;
+            }
+          } catch (verifyError) {
+            console.error('❌ ResetPassword - Token verification exception:', verifyError);
             setTokenError(true);
-            setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+            setError('שגיאה בבדיקת קישור איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
             setIsCheckingSession(false);
             return;
           }
