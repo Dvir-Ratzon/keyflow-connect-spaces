@@ -21,8 +21,13 @@ const ForgotPassword = () => {
     setError('');
 
     try {
+      // Use the exact app URL for redirect
+      const redirectUrl = `${window.location.origin}/reset-password`;
+      
+      console.log('🔄 ForgotPassword - Sending reset email with redirect:', redirectUrl);
+      
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://keyflow-connect-spaces.lovable.app/reset-password',
+        redirectTo: redirectUrl,
       });
 
       if (error) {
@@ -35,7 +40,7 @@ const ForgotPassword = () => {
         description: 'בדוק את תיבת הדואר שלך לקישור איפוס הסיסמה',
       });
     } catch (err: any) {
-      console.error('Password reset error:', err);
+      console.error('❌ ForgotPassword - Password reset error:', err);
       setError('שגיאה בשליחת אימייל איפוס הסיסמה. נסה שוב.');
     } finally {
       setLoading(false);

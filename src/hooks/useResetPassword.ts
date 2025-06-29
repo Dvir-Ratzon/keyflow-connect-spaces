@@ -1,12 +1,11 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 
 export const useResetPassword = () => {
   const [searchParams] = useSearchParams();
-  const location = useLocation();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -24,159 +23,64 @@ export const useResetPassword = () => {
       try {
         console.log('🔍 ResetPassword - Component mounted');
         console.log('🔍 ResetPassword - Current URL:', window.location.href);
-        console.log('🔍 ResetPassword - Location search:', location.search);
-        console.log('🔍 ResetPassword - Location hash:', location.hash);
+        console.log('🔍 ResetPassword - Search params:', window.location.search);
+        console.log('🔍 ResetPassword - Hash:', window.location.hash);
         
-        // First, check if we already have a valid session
+        // Check if we have a session already
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        console.log('🔍 ResetPassword - Current session:', session ? 'exists' : 'none');
         
         if (session && session.user) {
-          console.log('✅ ResetPassword - Found existing session:', session.user.recovery_sent_at ? 'recovery' : 'regular');
-          // Check if this is a recovery session
-          if (session.user.recovery_sent_at || session.user.user_metadata?.password_recovery) {
-            setIsValidSession(true);
-            setIsCheckingSession(false);
-            return;
-          }
+          console.log('✅ ResetPassword - Found existing session');
+          setIsValidSession(true);
+          setIsCheckingSession(false);
+          return;
         }
         
-        // Extract tokens from multiple sources
-        let accessToken = null;
-        let refreshToken = null;
-        let type = null;
+        // Try to get token from URL (both search params and hash)
+        let token = searchParams.get('token') || searchParams.get('access_token');
+        let refresh_token = searchParams.get('refresh_token');
         
-        // Try to extract from search params first (standard format)
-        accessToken = searchParams.get('token') || searchParams.get('access_token');
-        refreshToken = searchParams.get('refresh_token');
-        type = searchParams.get('type');
+        // If not in search params, try hash
+        if (!token && window.location.hash) {
+          const hashParams = new URLSearchParams(window.location.hash.substring(1));
+          token = hashParams.get('access_token') || hashParams.get('token');
+          refresh_token = hashParams.get('refresh_token');
+        }
         
-        console.log('🔍 ResetPassword - Search params:', { 
-          hasToken: !!accessToken, 
-          hasRefreshToken: !!refreshToken,
-          type,
-          tokenLength: accessToken ? accessToken.length : 0 
+        console.log('🔍 ResetPassword - Extracted tokens:', { 
+          hasToken: !!token, 
+          hasRefreshToken: !!refresh_token,
+          tokenLength: token ? token.length : 0 
         });
         
-        // If not found in search params, try hash fragment (Supabase often uses this)
-        if (!accessToken && window.location.hash) {
-          console.log('🔍 ResetPassword - Checking hash fragment');
-          const hashParams = new URLSearchParams(window.location.hash.substring(1));
-          accessToken = hashParams.get('access_token') || hashParams.get('token');
-          refreshToken = hashParams.get('refresh_token');
-          type = hashParams.get('type') || 'recovery';
+        if (token) {
+          console.log('🔄 ResetPassword - Attempting to set session with token');
           
-          console.log('🔍 ResetPassword - Hash params:', { 
-            hasAccessToken: !!accessToken, 
-            hasRefreshToken: !!refreshToken,
-            type,
-            hashContent: window.location.hash.substring(1)
+          // Try to set session with the tokens
+          const { data, error } = await supabase.auth.setSession({
+            access_token: token,
+            refresh_token: refresh_token || ''
           });
-        }
-        
-        // If still no token, try to parse the hash as a different format
-        if (!accessToken && window.location.hash) {
-          console.log('🔍 ResetPassword - Trying alternative hash parsing');
-          const hashContent = window.location.hash.substring(1);
           
-          // Sometimes the hash contains key=value pairs separated by &
-          const hashPairs = hashContent.split('&');
-          for (const pair of hashPairs) {
-            const [key, value] = pair.split('=');
-            if (key === 'access_token' || key === 'token') {
-              accessToken = decodeURIComponent(value);
-            } else if (key === 'refresh_token') {
-              refreshToken = decodeURIComponent(value);
-            } else if (key === 'type') {
-              type = decodeURIComponent(value);
-            }
-          }
-          
-          console.log('🔍 ResetPassword - Alternative parsing result:', { 
-            hasAccessToken: !!accessToken, 
-            hasRefreshToken: !!refreshToken,
-            type 
-          });
-        }
-        
-        if (accessToken && (type === 'recovery' || !type)) {
-          console.log('✅ ResetPassword - Found recovery token, attempting to set session');
-          
-          // Handle the special {TOKEN} placeholder case
-          if (accessToken === '{TOKEN}') {
-            console.log('⚠️ ResetPassword - Token is placeholder');
+          if (error) {
+            console.error('❌ ResetPassword - Session setting failed:', error);
             setTokenError(true);
-            setError('קישור איפוס הסיסמה לא תקין. זה נראה כמו שגיאה בתבנית המייל.');
-            setIsCheckingSession(false);
-            return;
-          }
-          
-          try {
-            // Try to set the session directly with the tokens
-            if (refreshToken) {
-              console.log('🔄 ResetPassword - Setting session with access and refresh tokens');
-              const { data, error } = await supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: refreshToken
-              });
-              
-              if (error) {
-                console.error('❌ ResetPassword - Session setting failed:', error);
-                throw error;
-              }
-              
-              if (data.session && data.user) {
-                console.log('✅ ResetPassword - Session set successfully');
-                setIsValidSession(true);
-                setIsCheckingSession(false);
-                return;
-              }
-            }
-            
-            // Fallback: try verifyOtp with token_hash
-            console.log('🔄 ResetPassword - Trying verifyOtp as fallback');
-            const { data, error } = await supabase.auth.verifyOtp({
-              token_hash: accessToken,
-              type: 'recovery'
-            });
-            
-            if (error) {
-              console.error('❌ ResetPassword - Token verification failed:', error);
-              setTokenError(true);
-              
-              if (error.message.includes('expired') || error.message.includes('invalid')) {
-                setError('קישור איפוס הסיסמה פג תוקף או לא תקין. אנא בקש קישור חדש.');
-              } else {
-                setError('שגיאה בבדיקת קישור איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
-              }
-              setIsCheckingSession(false);
-              return;
-            }
-            
-            if (data.session && data.user) {
-              console.log('✅ ResetPassword - Token verified successfully via verifyOtp');
-              setIsValidSession(true);
-              setIsCheckingSession(false);
-              return;
-            } else {
-              console.log('⚠️ ResetPassword - Token verified but no session created');
-              setTokenError(true);
-              setError('קישור איפוס הסיסמה לא יצר הפעלה תקינה. נסה שוב או בקש קישור חדש.');
-              setIsCheckingSession(false);
-              return;
-            }
-          } catch (verifyError) {
-            console.error('❌ ResetPassword - Token verification exception:', verifyError);
+            setError('קישור איפוס הסיסמה לא תקין או פג תוקף. אנא בקש קישור חדש.');
+          } else if (data.session && data.user) {
+            console.log('✅ ResetPassword - Session set successfully');
+            setIsValidSession(true);
+          } else {
+            console.log('⚠️ ResetPassword - No session created from token');
             setTokenError(true);
-            setError('שגיאה בבדיקת קישור איפוס הסיסמה. נסה שוב או בקש קישור חדש.');
-            setIsCheckingSession(false);
-            return;
+            setError('קישור איפוס הסיסמה לא יצר הפעלה תקינה. נסה שוב או בקש קישור חדש.');
           }
+        } else {
+          console.error('❌ ResetPassword - No token found in URL');
+          setTokenError(true);
+          setError('קישור איפוס הסיסמה לא נמצא או לא תקין. אנא בקש קישור חדש.');
         }
         
-        // If we get here, no valid token or session was found
-        console.error('❌ ResetPassword - No valid token or session found');
-        setTokenError(true);
-        setError('קישור איפוס הסיסמה לא נמצא או לא תקין. אנא בקש קישור חדש.');
         setIsCheckingSession(false);
         
       } catch (err) {
@@ -188,7 +92,7 @@ export const useResetPassword = () => {
     };
 
     checkSession();
-  }, [searchParams, location]);
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
