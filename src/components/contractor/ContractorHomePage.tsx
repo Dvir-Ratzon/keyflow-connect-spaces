@@ -115,21 +115,14 @@ const ContractorHomePage = () => {
         }} />
       </div>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Task Manager - Takes up 2 columns */}
-        <div className="lg:col-span-2">
-          <TaskManager contractorId={user?.id} />
-        </div>
-
-        {/* Recent Activity Section - Takes up 1 column */}
-        <div className="lg:col-span-1">
-          <RecentActivitySection 
-            activities={recentActivity} 
-            isLoading={activityLoading}
-            onMarkAsRead={markActivityAsRead}
-          />
-        </div>
+      {/* Main Content: Task Manager first, then Recent Activity below */}
+      <div className="flex flex-col gap-6">
+        <TaskManager contractorId={user?.id} />
+        <RecentActivitySection 
+          activities={recentActivity} 
+          isLoading={activityLoading}
+          onMarkAsRead={markActivityAsRead}
+        />
       </div>
     </div>
   );
