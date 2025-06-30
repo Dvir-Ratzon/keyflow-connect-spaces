@@ -1,12 +1,11 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Building2, Palette, Edit, Save, X, Globe, Phone, MapPin, FileText } from 'lucide-react';
+import { Palette, Edit, Save, X, Globe, Phone, MapPin, Mail } from 'lucide-react';
 import { useContractorBranding } from '@/hooks/useContractorBranding';
 import CompanyLogoUpload from './CompanyLogoUpload';
 
@@ -64,10 +63,6 @@ const ContractorBrandingSettings = () => {
     }
   };
 
-  const hasCompleteInfo = () => {
-    return formData.company_name && formData.company_website && formData.company_phone && formData.company_address && formData.company_email;
-  };
-
   if (isLoading) {
     return (
       <div className="space-y-6" dir="rtl">
@@ -110,7 +105,7 @@ const ContractorBrandingSettings = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5" />
+            <Palette className="h-5 w-5" />
             פרטי החברה
           </CardTitle>
           <CardDescription>
@@ -124,7 +119,7 @@ const ContractorBrandingSettings = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <Building2 className="h-4 w-4" />
+                    <Palette className="h-4 w-4" />
                     שם החברה
                   </Label>
                   <div className="p-4 bg-gray-50 rounded-lg border">
@@ -153,7 +148,7 @@ const ContractorBrandingSettings = () => {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <Globe className="h-4 w-4" />
+                    <Mail className="h-4 w-4" />
                     אימייל החברה
                   </Label>
                   <div className="p-4 bg-gray-50 rounded-lg border">
@@ -201,7 +196,7 @@ const ContractorBrandingSettings = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="company_name" className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4" />
+                    <Palette className="h-4 w-4" />
                     שם החברה
                   </Label>
                   <Input
@@ -228,7 +223,7 @@ const ContractorBrandingSettings = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="company_email" className="flex items-center gap-2">
-                    <Globe className="h-4 w-4" />
+                    <Mail className="h-4 w-4" />
                     אימייל החברה
                   </Label>
                   <Input

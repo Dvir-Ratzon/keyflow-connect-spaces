@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -108,10 +109,13 @@ export const useContractorBranding = () => {
     mutationFn: async () => {
       if (!profile?.id) throw new Error('User not authenticated');
 
-      // Delete from storage
-      await supabase.storage
-        .from('company-logos')
-        .remove([`${profile.id}/logo.jpg`, `${profile.id}/logo.png`, `${profile.id}/logo.gif`, `${profile.id}/logo.webp`]);
+      // Delete from storage - try common extensions
+      const extensions = ['jpg', 'png', 'gif', 'webp', 'jpeg'];
+      for (const ext of extensions) {
+        await supabase.storage
+          .from('company-logos')
+          .remove([`${profile.id}/logo.${ext}`]);
+      }
 
       // Update profile to remove logo URL
       const { data, error } = await supabase

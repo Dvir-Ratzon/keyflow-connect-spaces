@@ -308,6 +308,7 @@ export type Database = {
         Row: {
           company_address: string | null
           company_description: string | null
+          company_email: string | null
           company_logo_url: string | null
           company_name: string | null
           company_phone: string | null
@@ -326,6 +327,7 @@ export type Database = {
         Insert: {
           company_address?: string | null
           company_description?: string | null
+          company_email?: string | null
           company_logo_url?: string | null
           company_name?: string | null
           company_phone?: string | null
@@ -344,6 +346,7 @@ export type Database = {
         Update: {
           company_address?: string | null
           company_description?: string | null
+          company_email?: string | null
           company_logo_url?: string | null
           company_name?: string | null
           company_phone?: string | null
