@@ -144,7 +144,7 @@ const TenantServiceRequestsPage = () => {
             className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
           >
             <Plus className="h-4 w-4 ml-2" />
-            פנייה חדשה
+            הודעה חדשה לקבלן
           </Button>
         </div>
       </div>
@@ -215,7 +215,7 @@ const TenantServiceRequestsPage = () => {
             </div>
             
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger>
+              <SelectTrigger className="text-right" dir="rtl">
                 <SelectValue placeholder="סטטוס" />
               </SelectTrigger>
               <SelectContent>
@@ -251,7 +251,7 @@ const TenantServiceRequestsPage = () => {
                   className="bg-blue-600 hover:bg-blue-700 text-white"
                 >
                   <Plus className="h-4 w-4 ml-2" />
-                  צור פנייה חדשה
+                  הודעה חדשה לקבלן
                 </Button>
               )}
             </CardContent>
