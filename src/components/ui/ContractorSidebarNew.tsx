@@ -142,13 +142,16 @@ const ContractorSidebarNew = () => {
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="w-64 p-0" dir="rtl">
+        <SheetContent side="right" className="w-64 p-0" dir="rtl" hideDefaultCloseButton={true}>
           <button
             onClick={() => setIsMobileOpen(false)}
             className="absolute left-4 top-4 z-50 p-2 bg-gray-100 hover:bg-gray-200 rounded-full border border-gray-300"
             aria-label="סגור סרגל צד"
           >
-            <X className="h-6 w-6 text-gray-600" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-gray-600">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <line x1="9" y1="4" x2="9" y2="20" />
+            </svg>
           </button>
           <SidebarContent />
         </SheetContent>
