@@ -26,7 +26,7 @@ export const useProjectCodeValidation = () => {
     try {
       console.log('Validating project code:', code.toUpperCase());
 
-      // First, check if the code exists and is active - make sure we only get active codes
+      // בדיקה פשוטה יותר - רק נבדוק אם הקוד קיים ופעיל
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
@@ -37,7 +37,7 @@ export const useProjectCodeValidation = () => {
           expires_at,
           max_tenants,
           current_tenants,
-          project:projects!project_codes_project_id_fkey(
+          projects!inner(
             id,
             name,
             contractor_id,
@@ -45,9 +45,7 @@ export const useProjectCodeValidation = () => {
           )
         `)
         .eq('code', code.toUpperCase().trim())
-        .eq('is_active', true)  // Only get active codes
-        .order('created_at', { ascending: false })  // Get the most recent active code
-        .limit(1)  // Only get one result
+        .eq('is_active', true)
         .maybeSingle();
 
       console.log('Project code validation query result:', { codeData, codeError });
@@ -60,30 +58,15 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      if (!codeData || !codeData.project) {
-        console.log('Project code not found, inactive, or project missing');
-        
-        // Check if code exists but is inactive
-        const { data: inactiveCode } = await supabase
-          .from('project_codes')
-          .select('is_active')
-          .eq('code', code.toUpperCase().trim())
-          .maybeSingle();
-        
-        if (inactiveCode && !inactiveCode.is_active) {
-          return {
-            isValid: false,
-            errorMessage: 'קוד פרויקט זה אינו פעיל'
-          };
-        }
-        
+      if (!codeData || !codeData.projects) {
+        console.log('Project code not found or project missing');
         return {
           isValid: false,
           errorMessage: 'קוד פרויקט לא תקין'
         };
       }
 
-      // Check if code is expired
+      // בדיקה אם הקוד פג תוקף
       if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
         console.log('Project code expired');
         return {
@@ -92,7 +75,7 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      // Check if project has reached maximum tenants
+      // בדיקה אם הפרויקט הגיע למספר הדיירים המקסימלי
       if (codeData.max_tenants && codeData.current_tenants >= codeData.max_tenants) {
         console.log('Project has reached maximum tenants');
         return {
@@ -101,28 +84,12 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      // Validate that the contractor still exists and is active
-      const { data: contractorData, error: contractorError } = await supabase
-        .from('profiles')
-        .select('id, role, full_name')
-        .eq('id', codeData.project.contractor_id)
-        .eq('role', 'contractor')
-        .maybeSingle();
-
-      if (contractorError || !contractorData) {
-        console.log('Contractor not found or inactive');
-        return {
-          isValid: false,
-          errorMessage: 'הקבלן המשויך לפרויקט לא נמצא או לא פעיל'
-        };
-      }
-
       console.log('Project code validation successful for code:', code);
       return {
         isValid: true,
-        projectId: codeData.project.id,
-        contractorId: codeData.project.contractor_id,
-        projectName: codeData.project.name
+        projectId: codeData.projects.id,
+        contractorId: codeData.projects.contractor_id,
+        projectName: codeData.projects.name
       };
 
     } catch (error) {

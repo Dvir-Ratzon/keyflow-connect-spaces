@@ -29,14 +29,20 @@ export const useSignupHandler = () => {
         throw new Error('נדרש קוד פרויקט עבור דיירים');
       }
 
-      // Validate project code before attempting signup
+      // בדיקת קוד פרויקט עבור דיירים
       if (data.role === 'tenant' && data.projectCode) {
         const codeToValidate = data.projectCode.toUpperCase().trim();
         console.log('useSignupHandler - Validating project code:', codeToValidate);
         
+        // בדיקה פשוטה יותר
         const { data: validationData, error: validationError } = await supabase
           .from('project_codes')
-          .select('id, is_active, expires_at')
+          .select(`
+            id, 
+            is_active, 
+            expires_at,
+            projects!inner(id, name, contractor_id)
+          `)
           .eq('code', codeToValidate)
           .eq('is_active', true)
           .maybeSingle();
@@ -46,12 +52,12 @@ export const useSignupHandler = () => {
           throw new Error('שגיאה בבדיקת קוד הפרויקט');
         }
 
-        if (!validationData) {
-          console.log('useSignupHandler - Project code not found or inactive');
+        if (!validationData || !validationData.projects) {
+          console.log('useSignupHandler - Project code not found or project missing');
           throw new Error('קוד הפרויקט שגוי או לא פעיל');
         }
 
-        // Check if code is expired
+        // בדיקה אם הקוד פג תוקף
         if (validationData.expires_at && new Date(validationData.expires_at) < new Date()) {
           console.log('useSignupHandler - Project code expired');
           throw new Error('קוד הפרויקט פג תוקף');
@@ -75,10 +81,10 @@ export const useSignupHandler = () => {
         }
       }
 
-      // For contractors, add company branding information
+      // עבור קבלנים, הוספת מידע מיתוג חברה
       if (data.role === 'contractor') {
-        additionalData.company_name = data.fullName; // Company name from fullName field
-        additionalData.company_email = data.email; // Explicitly set company email
+        additionalData.company_name = data.fullName; // שם החברה מהשדה fullName
+        additionalData.company_email = data.email; // הגדרה מפורשת של אימייל החברה
         
         if (data.phone) {
           additionalData.company_phone = data.phone;
@@ -91,7 +97,7 @@ export const useSignupHandler = () => {
         });
       }
 
-      // Always add phone if provided
+      // הוספת טלפון תמיד אם סופק
       if (data.phone) {
         additionalData.phone = data.phone;
       }
@@ -122,7 +128,7 @@ export const useSignupHandler = () => {
 
       console.log('useSignupHandler - Signup successful, attempting automatic login');
       
-      // Automatically log in the user after successful signup
+      // התחברות אוטומטית לאחר הרשמה מוצלחת
       try {
         const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
           email: data.email,
@@ -139,7 +145,7 @@ export const useSignupHandler = () => {
           console.log('useSignupHandler - Auto-login successful, navigating to dashboard');
           toast.success('נרשמת בהצלחה! מועבר לדשבורד...');
           
-          // Navigate to appropriate dashboard after a short delay to allow auth state to update
+          // מעבר לדשבורד המתאים לאחר השהיה קצרה
           setTimeout(() => {
             if (data.role === 'contractor') {
               navigate('/contractor', { replace: true });
