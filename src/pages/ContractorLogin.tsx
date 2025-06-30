@@ -50,7 +50,7 @@ const ContractorLogin = () => {
         </div>
         
         <Card className="shadow-xl border-0 bg-white">
-          <CardContent className="p-8 min-h-[440px]">
+          <CardContent className="p-8 min-h-[500px]">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
                 <TabsTrigger 
@@ -74,7 +74,7 @@ const ContractorLogin = () => {
                   error={error}
                 />
                 
-                <div className="mt-4 text-center space-y-3">
+                <div className="mt-8 text-center space-y-3">
                   <Link
                     to="/auth"
                     className="text-sm text-green-600 hover:text-green-500 underline font-medium"

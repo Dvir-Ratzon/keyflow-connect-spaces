@@ -6,8 +6,6 @@ import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
-import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
 
 const Auth = () => {
   const { loading, user, profile } = useAuth();
@@ -80,7 +78,7 @@ const Auth = () => {
         </div>
 
         <Card className="shadow-xl border-0 bg-white">
-          <CardContent className="p-8 min-h-[440px]">
+          <CardContent className="p-8 min-h-[500px]">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
                 <TabsTrigger 
@@ -113,15 +111,6 @@ const Auth = () => {
                 />
               </TabsContent>
             </Tabs>
-
-            <div className="text-center space-y-2 mt-4">
-              <Link
-                to="/login-contractor"
-                className="text-sm text-blue-600 hover:text-blue-500 underline font-medium block"
-              >
-                קבלן? התחבר כאן
-              </Link>
-            </div>
           </CardContent>
         </Card>
       </div>
