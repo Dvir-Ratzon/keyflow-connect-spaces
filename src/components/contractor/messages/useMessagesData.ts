@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -80,13 +79,21 @@ export const useMessagesData = () => {
   // Delete announcement mutation
   const deleteAnnouncementMutation = useMutation({
     mutationFn: async (announcementId: string) => {
-      const { error } = await supabase
+      // Delete the announcement
+      const { error: announcementError } = await supabase
         .from('announcements')
         .delete()
         .eq('id', announcementId)
         .eq('contractor_id', user?.id);
+      if (announcementError) throw announcementError;
 
-      if (error) throw error;
+      // Delete related contractor_activities
+      const { error: activityError } = await supabase
+        .from('contractor_activities')
+        .delete()
+        .eq('related_entity_id', announcementId)
+        .eq('activity_type', 'announcement');
+      if (activityError) throw activityError;
     },
     onSuccess: () => {
       toast({
