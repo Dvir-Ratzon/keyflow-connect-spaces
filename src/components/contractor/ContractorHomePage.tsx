@@ -55,7 +55,7 @@ const ContractorHomePage = () => {
   }
 
   return (
-    <div dir="rtl" className="p-6 max-w-7xl mx-auto space-y-6">
+    <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
       {/* Header Section */}
       <WelcomeHeader 
         contractorName={profile?.full_name} 

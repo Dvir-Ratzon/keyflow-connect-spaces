@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -103,7 +102,7 @@ const ContractorServiceRequestsPage = () => {
 
   if (isLoading) {
     return (
-      <div className="p-6 max-w-7xl mx-auto" dir="rtl">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6" dir="rtl">
         <div className="flex justify-center items-center h-64">
           <div className="text-center">
             <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -136,7 +135,7 @@ const ContractorServiceRequestsPage = () => {
   }));
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6" dir="rtl">
       
       {/* Page Header */}
       <ServiceRequestsPageHeader
