@@ -105,7 +105,7 @@ const TenantAnnouncementsPage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card className="bg-white shadow-sm border border-gray-100">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -144,7 +144,7 @@ const TenantAnnouncementsPage = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="relative">
               <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
@@ -170,7 +170,7 @@ const TenantAnnouncementsPage = () => {
       </Card>
 
       {/* Announcements List */}
-      <div className="space-y-4">
+      <div className="space-y-4 overflow-x-auto">
         {filteredAnnouncements.length === 0 ? (
           <Card className="bg-white shadow-sm border border-gray-100">
             <CardContent className="p-12 text-center">

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -100,7 +99,7 @@ const TenantDocumentsPage = () => {
       </div>
 
       {/* Documents List */}
-      <div className="space-y-4">
+      <div className="space-y-4 overflow-x-auto">
         {documents.length === 0 ? (
           <Card>
             <CardContent className="p-12 text-center">
@@ -114,7 +113,7 @@ const TenantDocumentsPage = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {documents.map((document) => (
               <Card key={document.id} className="hover:shadow-md transition-shadow">
                 <CardHeader>

@@ -89,7 +89,7 @@ const TenantSettingsPage = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Profile Information Card */}
         <Card className="bg-white shadow-sm border border-gray-100 w-full">
           <CardHeader>
@@ -110,7 +110,7 @@ const TenantSettingsPage = () => {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="full_name" className="text-sm font-medium text-gray-700">שם מלא</Label>
                 {isEditing ? (
@@ -180,7 +180,7 @@ const TenantSettingsPage = () => {
                 <Shield className="h-5 w-5 text-purple-600" />
                 מידע נוסף
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-gray-700">תפקיד</Label>
                   <div className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg border border-purple-200">

@@ -180,7 +180,7 @@ const TenantHomePage = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-8">
         <Card className="hover:shadow-md transition-shadow cursor-pointer">
           <CardContent className="p-6 text-center">
             <Plus className="h-8 w-8 mx-auto mb-2 text-blue-500" />
@@ -220,7 +220,7 @@ const TenantHomePage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
@@ -279,7 +279,7 @@ const TenantHomePage = () => {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* My Project */}
         <Card className="bg-white shadow-sm border border-gray-100">
           <CardHeader>
@@ -296,7 +296,7 @@ const TenantHomePage = () => {
                 <Button variant="outline">הצטרף לפרויקט</Button>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-x-auto">
                 {tenantProjects.map((project) => (
                   <div key={project.id} className="border rounded-lg p-4 bg-gray-50">
                     <div className="flex justify-between items-start mb-3">
@@ -361,7 +361,7 @@ const TenantHomePage = () => {
                 </Button>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-x-auto">
                 {recentRequests.map((request) => {
                   const statusInfo = getStatusInfo(request.status);
                   
@@ -420,7 +420,7 @@ const TenantHomePage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="space-y-4 overflow-x-auto">
               {recentAnnouncements.map((announcement) => (
                 <div key={announcement.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
                   <div className="flex justify-between items-start mb-2">
