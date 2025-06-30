@@ -76,14 +76,14 @@ const ContractorSidebarNew = () => {
                 to={item.href}
                 onClick={() => setIsMobileOpen(false)}
                 className={cn(
-                  'flex flex-row-reverse items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
+                  'flex flex-row items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors text-right',
                   isActive
                     ? 'bg-blue-50 text-blue-700'
                     : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                 )}
               >
+                <item.icon className="h-4 w-4 flex-shrink-0 ml-3" />
                 <span className="text-right truncate">{item.name}</span>
-                <item.icon className="h-4 w-4 flex-shrink-0" />
               </Link>
             );
           })}
