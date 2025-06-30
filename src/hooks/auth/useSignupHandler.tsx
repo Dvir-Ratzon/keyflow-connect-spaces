@@ -29,12 +29,12 @@ export const useSignupHandler = () => {
         throw new Error('נדרש קוד פרויקט עבור דיירים');
       }
 
-      // בדיקת קוד פרויקט עבור דיירים
+      // בדיקת קוד פרויקט עבור דיירים - בדיקה מפורטת יותר
       if (data.role === 'tenant' && data.projectCode) {
         const codeToValidate = data.projectCode.toUpperCase().trim();
         console.log('useSignupHandler - Validating project code:', codeToValidate);
         
-        // בדיקה פשוטה יותר
+        // בדיקה מפורטת עם לוגים נוספים
         const { data: validationData, error: validationError } = await supabase
           .from('project_codes')
           .select(`
@@ -47,13 +47,33 @@ export const useSignupHandler = () => {
           .eq('is_active', true)
           .maybeSingle();
 
+        console.log('useSignupHandler - Validation result:', { validationData, validationError });
+
         if (validationError) {
           console.error('useSignupHandler - Validation error:', validationError);
+          
+          // בדיקה נוספת אם בכלל יש קודים במערכת
+          const { data: allCodes, error: allCodesError } = await supabase
+            .from('project_codes')
+            .select('code, is_active')
+            .limit(10);
+            
+          console.log('useSignupHandler - All codes check:', { allCodes, allCodesError });
+          
           throw new Error('שגיאה בבדיקת קוד הפרויקט');
         }
 
         if (!validationData || !validationData.projects) {
-          console.log('useSignupHandler - Project code not found or project missing');
+          console.log('useSignupHandler - Project code not found. Checking what codes exist...');
+          
+          // בדיקה מה יש במערכת
+          const { data: existingCodes, error: existingCodesError } = await supabase
+            .from('project_codes')
+            .select('code, is_active, project_id')
+            .eq('is_active', true);
+            
+          console.log('useSignupHandler - Existing active codes:', { existingCodes, existingCodesError });
+          
           throw new Error('קוד הפרויקט שגוי או לא פעיל');
         }
 
@@ -83,8 +103,8 @@ export const useSignupHandler = () => {
 
       // עבור קבלנים, הוספת מידע מיתוג חברה
       if (data.role === 'contractor') {
-        additionalData.company_name = data.fullName; // שם החברה מהשדה fullName
-        additionalData.company_email = data.email; // הגדרה מפורשת של אימייל החברה
+        additionalData.company_name = data.fullName;
+        additionalData.company_email = data.email;
         
         if (data.phone) {
           additionalData.company_phone = data.phone;

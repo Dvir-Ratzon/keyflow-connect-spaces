@@ -26,7 +26,7 @@ export const useProjectCodeValidation = () => {
     try {
       console.log('Validating project code:', code.toUpperCase());
 
-      // בדיקה פשוטה יותר - רק נבדוק אם הקוד קיים ופעיל
+      // בדיקה מפורטת יותר - נבדוק גם את project_codes וגם את projects
       const { data: codeData, error: codeError } = await supabase
         .from('project_codes')
         .select(`
@@ -59,10 +59,27 @@ export const useProjectCodeValidation = () => {
       }
 
       if (!codeData || !codeData.projects) {
-        console.log('Project code not found or project missing');
+        console.log('Project code not found, checking if project exists without code...');
+        
+        // בדיקה נוספת - אולי הפרויקט קיים אבל אין לו קוד
+        const { data: projectData, error: projectError } = await supabase
+          .from('projects')
+          .select('id, name, contractor_id')
+          .limit(5);
+          
+        console.log('Existing projects check:', { projectData, projectError });
+        
+        // בדיקה אם יש קודים בכלל
+        const { data: allCodes, error: allCodesError } = await supabase
+          .from('project_codes')
+          .select('*')
+          .limit(5);
+          
+        console.log('All project codes check:', { allCodes, allCodesError });
+        
         return {
           isValid: false,
-          errorMessage: 'קוד פרויקט לא תקין'
+          errorMessage: 'קוד פרויקט לא תקין או לא נמצא במערכת'
         };
       }
 
