@@ -114,47 +114,44 @@ export const useSignupHandler = () => {
         }
       }
 
-      console.log('useSignupHandler - Signup successful');
+      console.log('useSignupHandler - Signup successful, attempting automatic login');
       
-      if (data.role === 'tenant') {
-        // For tenants, automatically log them in after successful signup
-        console.log('useSignupHandler - Attempting automatic login for tenant');
-        
-        try {
-          const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
-            email: data.email,
-            password: data.password,
-          });
+      // Automatically log in the user after successful signup
+      try {
+        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+          email: data.email,
+          password: data.password,
+        });
 
-          if (loginError) {
-            console.error('useSignupHandler - Auto-login error:', loginError);
-            toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
-            return { error: null, switchToLogin: true };
-          }
-
-          if (loginData?.user && loginData?.session) {
-            console.log('useSignupHandler - Auto-login successful, navigating to tenant dashboard');
-            toast.success('נרשמת בהצלחה! מועבר לדשבורד...');
-            
-            // Navigate to tenant dashboard after a short delay to allow auth state to update
-            setTimeout(() => {
-              navigate('/tenant', { replace: true });
-            }, 1000);
-            
-            return { error: null, autoLoggedIn: true };
-          } else {
-            console.warn('useSignupHandler - Auto-login returned no user/session');
-            toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
-            return { error: null, switchToLogin: true };
-          }
-        } catch (loginErr) {
-          console.error('useSignupHandler - Auto-login exception:', loginErr);
+        if (loginError) {
+          console.error('useSignupHandler - Auto-login error:', loginError);
           toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
           return { error: null, switchToLogin: true };
         }
-      } else {
-        toast.success('נרשמת בהצלחה!');
-        return { error: null };
+
+        if (loginData?.user && loginData?.session) {
+          console.log('useSignupHandler - Auto-login successful, navigating to dashboard');
+          toast.success('נרשמת בהצלחה! מועבר לדשבורד...');
+          
+          // Navigate to appropriate dashboard after a short delay to allow auth state to update
+          setTimeout(() => {
+            if (data.role === 'contractor') {
+              navigate('/contractor', { replace: true });
+            } else {
+              navigate('/tenant', { replace: true });
+            }
+          }, 1000);
+          
+          return { error: null, autoLoggedIn: true };
+        } else {
+          console.warn('useSignupHandler - Auto-login returned no user/session');
+          toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
+          return { error: null, switchToLogin: true };
+        }
+      } catch (loginErr) {
+        console.error('useSignupHandler - Auto-login exception:', loginErr);
+        toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
+        return { error: null, switchToLogin: true };
       }
     } catch (err) {
       console.error('useSignupHandler - Signup exception:', err);

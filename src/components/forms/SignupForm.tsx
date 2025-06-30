@@ -117,7 +117,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       });
 
       if (result.success) {
-        console.log('SignupForm - Enhanced registration completed successfully');
+        console.log('SignupForm - Enhanced registration completed successfully, auto-navigating to tenant dashboard');
         
         // Navigate to tenant dashboard after a short delay
         setTimeout(() => {

@@ -1,9 +1,10 @@
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 
 interface ContractorLoginFormProps {
@@ -19,15 +20,30 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit({ email, password });
+    
+    // Validation
+    if (!email.trim()) {
+      toast.error('נא למלא את כתובת האימייל');
+      return;
+    }
+    
+    if (!password.trim()) {
+      toast.error('נא למלא את הסיסמה');
+      return;
+    }
+
+    await onSubmit({
+      email: email.trim(),
+      password
+    });
   };
-  
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6" dir="rtl">
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            כתובת אימייל
+            כתובת אימייל *
           </Label>
           <Input
             id="email"
@@ -44,7 +60,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
 
         <div className="space-y-2">
           <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            סיסמה
+            סיסמה *
           </Label>
           <div className="relative">
             <Input
@@ -66,14 +82,6 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
-          <div className="mt-1 text-right">
-            <Link
-              to="/forgot-password"
-              className="text-sm text-black hover:text-gray-700 underline font-medium"
-            >
-              שכחתי סיסמה
-            </Link>
-          </div>
         </div>
       </div>
 
@@ -83,12 +91,12 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
         </Alert>
       )}
 
-      <Button
-        type="submit"
-        className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg"
+      <Button 
+        type="submit" 
+        className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg" 
         disabled={loading}
       >
-        {loading ? 'מתחבר...' : 'התחבר כקבלן'}
+        {loading ? 'מתחבר...' : 'התחבר'}
       </Button>
     </form>
   );

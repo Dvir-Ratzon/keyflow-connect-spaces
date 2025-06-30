@@ -1,87 +1,74 @@
 
 import { useState } from 'react';
-import { useLoginHandler } from './auth/useLoginHandler';
-import { useSignupHandler } from './auth/useSignupHandler';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useSignupHandler } from '@/hooks/auth/useSignupHandler';
+import { useLoginHandler } from '@/hooks/auth/useLoginHandler';
+import { toast } from 'sonner';
 
 export const useAuthForm = () => {
   const [error, setError] = useState('');
-  const { handleLogin: loginHandler, isSubmitting: isLoginSubmitting } = useLoginHandler();
-  const { handleSignup: signupHandler, isSubmitting: isSignupSubmitting } = useSignupHandler();
+  const { loading } = useAuth();
+  const navigate = useNavigate();
+  const { handleSignup, isSubmitting: isSignupSubmitting } = useSignupHandler();
+  const { handleLogin, isSubmitting: isLoginSubmitting } = useLoginHandler();
 
-  const clearError = () => {
-    console.log('🧹 Clearing form error');
-    setError('');
-  };
+  const isSubmitting = isSignupSubmitting || isLoginSubmitting;
 
-  const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
-    console.log('🎯 useAuthForm - Starting login process with role:', expectedRole);
+  const handleAuthLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setError('');
     
     try {
-      console.log('📧 Login attempt for email:', data.email);
-      const result = await loginHandler(data, expectedRole);
-      console.log('✅ useAuthForm - Login completed successfully');
-      return result;
-    } catch (err: any) {
-      console.error('❌ useAuthForm - Login failed:', err);
+      const result = await handleLogin(data, expectedRole);
       
-      let errorMessage = 'שגיאה בהתחברות. אנא נסה שוב.';
-      
-      if (err.message) {
-        errorMessage = err.message;
-      } else if (err.error?.message) {
-        errorMessage = err.error.message;
+      if (result?.error) {
+        setError(result.error.message || 'שגיאה בהתחברות');
+      } else if (result?.success) {
+        // Navigation will be handled by the login handler
+        console.log('Login successful, navigation handled by login handler');
       }
-      
-      console.log('📝 Setting error message:', errorMessage);
-      setError(errorMessage);
-      return { error: err };
+    } catch (err: any) {
+      console.error('Auth form login error:', err);
+      setError(err?.message || 'שגיאה בהתחברות');
     }
   };
 
-  const handleSignup = async (data: {
+  const handleAuthSignup = async (data: {
     email: string;
     password: string;
     fullName: string;
     role: 'contractor' | 'tenant';
     projectCode?: string;
     unitNumber?: string;
+    phone?: string;
   }) => {
-    console.log('🎯 useAuthForm - Starting signup process');
     setError('');
     
     try {
-      console.log('📧 Signup attempt for email:', data.email, 'role:', data.role);
-      const result = await signupHandler(data);
-      console.log('✅ useAuthForm - Signup completed successfully');
-      return result;
+      const result = await handleSignup(data);
+      
+      if (result?.error) {
+        setError(result.error.message || 'שגיאה בהרשמה');
+      } else if (result?.autoLoggedIn) {
+        // User was automatically logged in and navigation is handled
+        console.log('Signup and auto-login successful');
+      } else if (result?.switchToLogin) {
+        // For cases where auto-login failed but signup succeeded
+        toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
+      }
     } catch (err: any) {
-      console.error('❌ useAuthForm - Signup failed:', err);
-      
-      let errorMessage = 'שגיאה בהרשמה. אנא נסה שוב.';
-      
-      if (err.message) {
-        errorMessage = err.message;
-      } else if (err.error?.message) {
-        errorMessage = err.error.message;
-      }
-      
-      console.log('📝 Setting signup error message:', errorMessage);
-      setError(errorMessage);
-      
-      if (err.message?.includes('המשתמש כבר רשום במערכת')) {
-        return { error: err, switchToLogin: true };
-      }
-      
-      return { error: err };
+      console.error('Auth form signup error:', err);
+      setError(err?.message || 'שגיאה בהרשמה');
     }
   };
 
+  const clearError = () => setError('');
+
   return {
     error,
-    isSubmitting: isLoginSubmitting || isSignupSubmitting,
-    handleLogin,
-    handleSignup,
+    isSubmitting,
+    handleLogin: handleAuthLogin,
+    handleSignup: handleAuthSignup,
     clearError,
   };
 };
