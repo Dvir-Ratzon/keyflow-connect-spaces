@@ -42,7 +42,7 @@ const TenantSidebar = () => {
       icon: <Wrench className="h-5 w-5" />,
     },
     {
-      label: "הודעות",
+      label: "הודעות מהקבלן",
       href: "/tenant/announcements",
       icon: <MessageSquare className="h-5 w-5" />,
     },
