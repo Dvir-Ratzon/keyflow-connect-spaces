@@ -107,51 +107,51 @@ const TenantSidebar = () => {
           </SheetTrigger>
           <div className="fixed inset-0 bg-black/40 z-40" style={{ display: open ? 'block' : 'none' }} onClick={() => setOpen(false)} />
           <SheetContent side="right" className="w-11/12 max-w-xs p-0 bg-white rounded-l-2xl shadow-2xl" dir="rtl" hideDefaultCloseButton={true}>
-            <button
-              onClick={() => setOpen(false)}
-              className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-0"
-              aria-label="סגור סרגל צד"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-gray-600">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <line x1="9" y1="4" x2="9" y2="20" />
-              </svg>
-            </button>
-            <div className="flex flex-col h-full">
-              <div className="flex items-center mb-10 px-6 pt-6">
+            <div className="flex items-center justify-between mb-10 px-6 pt-6">
+              <div className="flex items-center">
                 <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-lg">ד</span>
                 </div>
                 <span className="mr-2 text-xl font-semibold text-gray-900">דייר</span>
               </div>
-              <nav className="flex-1 space-y-3 px-4">
-                {links.map((link) => (
-                  <Link
-                    key={link.href}
-                    to={link.href}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "group flex items-center px-4 py-4 text-lg font-medium rounded-xl transition-colors",
-                      isActive(link.href)
-                        ? "bg-blue-100 text-blue-900"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                    )}
-                  >
-                    <span className="ml-4">{link.icon}</span>
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="pt-6 border-t border-gray-200 px-4 mb-6">
-                <Button
-                  onClick={handleLogout}
-                  variant="ghost"
-                  className="group flex items-center w-full px-4 py-4 text-lg font-medium text-red-600 rounded-xl hover:bg-red-50"
+              <button
+                onClick={() => setOpen(false)}
+                className="p-0"
+                aria-label="סגור סרגל צד"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-gray-600">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                  <line x1="9" y1="4" x2="9" y2="20" />
+                </svg>
+              </button>
+            </div>
+            <nav className="flex-1 space-y-3 px-4">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "group flex items-center px-4 py-4 text-lg font-medium rounded-xl transition-colors",
+                    isActive(link.href)
+                      ? "bg-blue-100 text-blue-900"
+                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                  )}
                 >
-                  <LogOut className="h-6 w-6 ml-4" />
-                  התנתק
-                </Button>
-              </div>
+                  <span className="ml-4">{link.icon}</span>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="pt-6 border-t border-gray-200 px-4 mb-6">
+              <Button
+                onClick={handleLogout}
+                variant="ghost"
+                className="group flex items-center w-full px-4 py-4 text-lg font-medium text-red-600 rounded-xl hover:bg-red-50"
+              >
+                <LogOut className="h-6 w-6 ml-4" />
+                התנתק
+              </Button>
             </div>
           </SheetContent>
         </Sheet>
