@@ -152,7 +152,7 @@ const TenantServiceRequestsPage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card className="bg-white shadow-sm border border-gray-100">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -162,20 +162,6 @@ const TenantServiceRequestsPage = () => {
               </div>
               <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
                 <Wrench className="h-5 w-5 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">ממתינות</p>
-                <p className="text-2xl font-bold text-orange-600">{stats.pending}</p>
-              </div>
-              <div className="h-10 w-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Clock className="h-5 w-5 text-orange-600" />
               </div>
             </div>
           </CardContent>
@@ -204,20 +190,6 @@ const TenantServiceRequestsPage = () => {
               </div>
               <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
                 <CheckCircle className="h-5 w-5 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">דחופות</p>
-                <p className="text-2xl font-bold text-red-600">{stats.highPriority}</p>
-              </div>
-              <div className="h-10 w-10 bg-red-100 rounded-lg flex items-center justify-center">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
               </div>
             </div>
           </CardContent>
