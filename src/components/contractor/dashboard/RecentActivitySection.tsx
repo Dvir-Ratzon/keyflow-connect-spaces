@@ -114,16 +114,16 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
 
   return (
     <>
-      <Card className="h-full shadow-sm border-0 hover:shadow-lg transition-all duration-300 bg-white group" dir="rtl">
-        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between">
-          <CardTitle className="text-xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3 w-full">
+      <Card className="h-full shadow-sm border-0 hover:shadow-lg transition-all duration-300 bg-white group rounded-xl">
+        <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between bg-white rounded-t-xl">
+          <CardTitle className="text-2xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3 w-full">
             <span className="flex-1 text-right">פעילות אחרונה</span>
-            <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-2 rounded-xl group-hover:from-blue-200 group-hover:to-blue-300 transition-all duration-200">
-              <Activity className="h-5 w-5 text-blue-600" />
+            <div className="bg-blue-100 p-2 rounded-xl">
+              <Activity className="h-6 w-6 text-blue-600" />
             </div>
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="p-4 sm:p-6 bg-gray-50 rounded-b-xl">
           {recentActivities.length === 0 ? (
             <div className="text-center py-16" dir="rtl">
               <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl w-20 h-20 mx-auto mb-6 flex items-center justify-center">
@@ -133,13 +133,22 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
               <p className="text-gray-400 text-sm">כאשר יהיו פעילויות חדשות, הן יופיעו כאן</p>
             </div>
           ) : (
-            <div className="p-6 space-y-4">
+            <div className="space-y-4">
               {recentActivities.map((activity, index) => (
-                <div key={activity.id} className={`${index < recentActivities.length - 1 ? 'border-b border-gray-100 pb-4' : ''}`}>
-                  <ActivityItemComponent
-                    activity={activity}
-                    onClick={handleActivityClick}
-                  />
+                <div key={activity.id} className={`bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${index < recentActivities.length - 1 ? 'mb-2' : ''}`}> 
+                  <div className="flex items-center gap-3 mb-2 sm:mb-0">
+                    <MessageSquare className="h-6 w-6 text-orange-500 flex-shrink-0" />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-lg text-gray-900">{activity.title || 'הודעה חדשה נשלחה'}</span>
+                      </div>
+                      {activity.description && <div className="text-sm text-gray-700 mt-1">{activity.description}</div>}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <Clock className="h-4 w-4" />
+                    <span>{formatDate(activity.created_at)}</span>
+                  </div>
                 </div>
               ))}
             </div>
