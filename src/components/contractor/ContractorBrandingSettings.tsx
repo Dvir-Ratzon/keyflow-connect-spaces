@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -135,14 +134,7 @@ const ContractorBrandingSettings = () => {
                   </Label>
                   <div className="p-4 bg-gray-50 rounded-lg border">
                     <p className="text-gray-900">
-                      {formData.company_website ? (
-                        <a href={formData.company_website} target="_blank" rel="noopener noreferrer" 
-                           className="text-blue-600 hover:text-blue-800 underline">
-                          {formData.company_website}
-                        </a>
-                      ) : (
-                        'לא הוזן'
-                      )}
+                      {formData.company_website || 'לא הוזן'}
                     </p>
                   </div>
                 </div>
@@ -164,13 +156,7 @@ const ContractorBrandingSettings = () => {
                   </Label>
                   <div className="p-4 bg-gray-50 rounded-lg border">
                     <p className="text-gray-900">
-                      {formData.company_phone ? (
-                        <a href={`tel:${formData.company_phone}`} className="text-blue-600 hover:text-blue-800">
-                          {formData.company_phone}
-                        </a>
-                      ) : (
-                        'לא הוזן'
-                      )}
+                      {formData.company_phone || 'לא הוזן'}
                     </p>
                   </div>
                 </div>
