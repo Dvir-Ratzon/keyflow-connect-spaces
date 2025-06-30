@@ -13,6 +13,7 @@ export interface ContractorBranding {
   company_phone?: string;
   company_address?: string;
   company_email?: string;
+  email?: string; // Add email field as fallback
 }
 
 export const useContractorBranding = () => {
@@ -26,13 +27,18 @@ export const useContractorBranding = () => {
 
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, company_name, company_logo_url, company_website, company_description, company_phone, company_address, company_email')
+        .select('id, email, company_name, company_logo_url, company_website, company_description, company_phone, company_address, company_email')
         .eq('id', profile.id)
         .single();
 
       if (error) {
         console.error('Error fetching contractor branding:', error);
         throw error;
+      }
+
+      // If company_email is not set, use the user's email as fallback
+      if (data && !data.company_email && data.email) {
+        data.company_email = data.email;
       }
 
       return data;

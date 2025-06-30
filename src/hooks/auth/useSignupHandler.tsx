@@ -61,7 +61,8 @@ export const useSignupHandler = () => {
       }
 
       const additionalData: any = {
-        role: data.role
+        role: data.role,
+        full_name: data.fullName
       };
       
       if (data.role === 'tenant' && data.projectCode) {
@@ -77,17 +78,22 @@ export const useSignupHandler = () => {
       // For contractors, add company branding information
       if (data.role === 'contractor') {
         additionalData.company_name = data.fullName; // Company name from fullName field
+        additionalData.company_email = data.email; // Explicitly set company email
+        
         if (data.phone) {
           additionalData.company_phone = data.phone;
         }
-        // Company email will be the same as user email
-        additionalData.company_email = data.email;
         
         console.log('useSignupHandler - Adding contractor branding metadata:', {
           company_name: additionalData.company_name,
           company_phone: additionalData.company_phone,
           company_email: additionalData.company_email
         });
+      }
+
+      // Always add phone if provided
+      if (data.phone) {
+        additionalData.phone = data.phone;
       }
 
       console.log('useSignupHandler - Signup metadata:', additionalData);
