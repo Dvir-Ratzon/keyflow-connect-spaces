@@ -19,6 +19,8 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
   const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
+  const [page, setPage] = useState(0);
+  const pageSize = 3;
 
   const handleActivityClick = (activity: ActivityItem) => {
     setSelectedActivity(activity);
@@ -107,11 +109,11 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
     );
   }
 
-  // Show only the last 3 activities, sorted by most recent
+  // Internal pagination for activities
   const sortedActivities = activities
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  const recentActivities = sortedActivities.slice(0, 3);
-  const hasMore = sortedActivities.length > 3;
+  const totalPages = Math.ceil(sortedActivities.length / pageSize);
+  const pagedActivities = sortedActivities.slice(page * pageSize, (page + 1) * pageSize);
 
   return (
     <>
@@ -125,7 +127,7 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
           </CardTitle>
         </CardHeader>
         <CardContent className="p-4 sm:p-6 bg-gray-50 rounded-b-xl">
-          {recentActivities.length === 0 ? (
+          {pagedActivities.length === 0 ? (
             <div className="text-center py-16" dir="rtl">
               <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl w-20 h-20 mx-auto mb-6 flex items-center justify-center">
                 <Clock className="h-10 w-10 text-gray-400" />
@@ -136,8 +138,8 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
           ) : (
             <>
               <div className="space-y-4">
-                {recentActivities.map((activity, index) => (
-                  <div key={activity.id} className={`bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${index < recentActivities.length - 1 ? 'mb-2' : ''}`}> 
+                {pagedActivities.map((activity, index) => (
+                  <div key={activity.id} className={`bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${index < pagedActivities.length - 1 ? 'mb-2' : ''}`}> 
                     <div className="flex items-center gap-3 mb-2 sm:mb-0">
                       <MessageSquare className="h-6 w-6 text-orange-500 flex-shrink-0" />
                       <div>
@@ -154,13 +156,23 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
                   </div>
                 ))}
               </div>
-              {hasMore && (
-                <div className="flex justify-center mt-4">
+              {totalPages > 1 && (
+                <div className="flex justify-center mt-4 gap-2">
                   <button
-                    className="text-blue-700 font-semibold hover:underline rounded px-4 py-2 transition"
-                    onClick={() => window.location.href = '/contractor/activity'}
+                    className="rounded-full p-2 bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50"
+                    onClick={() => setPage(page - 1)}
+                    disabled={page === 0}
+                    aria-label="הקודם"
                   >
-                    הצג את כל הפעילויות
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                  </button>
+                  <button
+                    className="rounded-full p-2 bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50"
+                    onClick={() => setPage(page + 1)}
+                    disabled={page >= totalPages - 1}
+                    aria-label="הבא"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                   </button>
                 </div>
               )}
