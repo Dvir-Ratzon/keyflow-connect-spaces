@@ -105,21 +105,7 @@ const TenantAnnouncementsPage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">סה"כ הודעות</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-              </div>
-              <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <MessageSquare className="h-5 w-5 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-white shadow-sm border border-gray-100">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -143,20 +129,6 @@ const TenantAnnouncementsPage = () => {
               </div>
               <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
                 <Building className="h-5 w-5 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">היום</p>
-                <p className="text-2xl font-bold text-orange-600">{stats.today}</p>
-              </div>
-              <div className="h-10 w-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Bell className="h-5 w-5 text-orange-600" />
               </div>
             </div>
           </CardContent>
