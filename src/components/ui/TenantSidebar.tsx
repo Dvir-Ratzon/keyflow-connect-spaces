@@ -107,13 +107,7 @@ const TenantSidebar = () => {
           </SheetTrigger>
           <div className="fixed inset-0 bg-black/40 z-40" style={{ display: open ? 'block' : 'none' }} onClick={() => setOpen(false)} />
           <SheetContent side="right" className="w-11/12 max-w-xs p-0 bg-white rounded-l-2xl shadow-2xl" dir="rtl" hideDefaultCloseButton={true}>
-            <div className="flex items-center justify-between mb-10 px-6 pt-6">
-              <div className="flex items-center">
-                <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">ד</span>
-                </div>
-                <span className="mr-2 text-xl font-semibold text-gray-900">דייר</span>
-              </div>
+            <div className="flex flex-row-reverse items-center justify-between mb-10 px-6 pt-6">
               <button
                 onClick={() => setOpen(false)}
                 className="p-0"
@@ -124,6 +118,12 @@ const TenantSidebar = () => {
                   <line x1="9" y1="4" x2="9" y2="20" />
                 </svg>
               </button>
+              <div className="flex items-center">
+                <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">ד</span>
+                </div>
+                <span className="mr-2 text-xl font-semibold text-gray-900">דייר</span>
+              </div>
             </div>
             <nav className="flex-1 space-y-3 px-4">
               {links.map((link) => (
