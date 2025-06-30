@@ -247,7 +247,7 @@ const TenantServiceRequestsPage = () => {
               <SelectTrigger className="text-right" dir="rtl">
                 <SelectValue placeholder="סטטוס" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent dir="rtl" className="text-right">
                 <SelectItem value="all">כל הסטטוסים</SelectItem>
                 <SelectItem value="pending">ממתין</SelectItem>
                 <SelectItem value="in_progress">בטיפול</SelectItem>
