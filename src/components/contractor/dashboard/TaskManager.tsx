@@ -95,7 +95,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
         <CardHeader className="pb-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <CardTitle className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <ListTodo className="h-5 w-5 text-purple-600" />
+              <ListTodo className="h-5 w-5 text-blue-600" />
               ניהול משימות
             </CardTitle>
             <div className="flex items-center gap-2">
