@@ -36,7 +36,6 @@ const TenantServiceRequestsPage = () => {
   const [showCreateRequest, setShowCreateRequest] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all');
 
   // Get tenant's projects
   const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
@@ -103,9 +102,8 @@ const TenantServiceRequestsPage = () => {
     const matchesSearch = request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          request.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
-    const matchesPriority = priorityFilter === 'all' || request.priority === priorityFilter;
     
-    return matchesSearch && matchesStatus && matchesPriority;
+    return matchesSearch && matchesStatus;
   });
 
   // Calculate statistics
@@ -205,7 +203,7 @@ const TenantServiceRequestsPage = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="relative">
               <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
@@ -225,18 +223,6 @@ const TenantServiceRequestsPage = () => {
                 <SelectItem value="pending">ממתין</SelectItem>
                 <SelectItem value="in_progress">בטיפול</SelectItem>
                 <SelectItem value="completed">הושלם</SelectItem>
-              </SelectContent>
-            </Select>
-            
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="עדיפות" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">כל העדיפויות</SelectItem>
-                <SelectItem value="low">נמוכה</SelectItem>
-                <SelectItem value="medium">בינונית</SelectItem>
-                <SelectItem value="high">גבוהה</SelectItem>
               </SelectContent>
             </Select>
           </div>
