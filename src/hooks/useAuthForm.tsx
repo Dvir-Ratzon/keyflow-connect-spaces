@@ -23,7 +23,7 @@ export const useAuthForm = () => {
       
       if (result?.error) {
         setError(result.error.message || 'שגיאה בהתחברות');
-      } else if (result?.success) {
+      } else {
         // Navigation will be handled by the login handler
         console.log('Login successful, navigation handled by login handler');
       }
@@ -49,16 +49,22 @@ export const useAuthForm = () => {
       
       if (result?.error) {
         setError(result.error.message || 'שגיאה בהרשמה');
+        return { error: result.error };
       } else if (result?.autoLoggedIn) {
         // User was automatically logged in and navigation is handled
         console.log('Signup and auto-login successful');
+        return { error: null, autoLoggedIn: true };
       } else if (result?.switchToLogin) {
         // For cases where auto-login failed but signup succeeded
         toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
+        return { error: null, switchToLogin: true };
       }
+      
+      return { error: null, autoLoggedIn: true };
     } catch (err: any) {
       console.error('Auth form signup error:', err);
       setError(err?.message || 'שגיאה בהרשמה');
+      return { error: err };
     }
   };
 

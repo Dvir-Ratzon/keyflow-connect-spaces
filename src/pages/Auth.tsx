@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
@@ -50,7 +51,7 @@ const Auth = () => {
       return result;
     } catch (err) {
       console.error('❌ Auth page - Signup error:', err);
-      throw err;
+      return { error: err };
     }
   };
   
