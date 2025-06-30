@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -294,7 +293,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         <button
           type="button"
           onClick={handleContractorSignup}
-          className="text-sm text-green-600 hover:text-green-500 underline mr-1 font-medium"
+          className="text-sm text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
         >
           אתה קבלן? לחץ כאן להרשמה
         </button>
