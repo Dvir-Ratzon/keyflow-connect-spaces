@@ -69,7 +69,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
           <div className="mt-1 text-right">
             <Link
               to="/forgot-password"
-              className="text-sm text-blue-600 hover:text-blue-500 underline font-medium"
+              className="text-sm text-black hover:text-gray-700 underline font-medium"
             >
               שכחתי סיסמה
             </Link>
