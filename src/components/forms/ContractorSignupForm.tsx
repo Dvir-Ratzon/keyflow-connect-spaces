@@ -81,7 +81,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
 
         <div className="space-y-2">
           <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            כתובת אימייל *
+            כתובת אימייל החברה *
           </Label>
           <Input
             id="email"
@@ -90,7 +90,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             onChange={(e) => setEmail(e.target.value)}
             required
             className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
-            placeholder="הקלד את האימייל שלך כאן..."
+            placeholder="הקלד את אימייל החברה כאן..."
             disabled={loading}
             dir="rtl"
           />

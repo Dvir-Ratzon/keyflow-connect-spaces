@@ -17,6 +17,7 @@ export const useSignupHandler = () => {
     role: 'contractor' | 'tenant';
     projectCode?: string;
     unitNumber?: string;
+    phone?: string;
   }) => {
     setIsSubmitting(true);
     
@@ -71,6 +72,22 @@ export const useSignupHandler = () => {
           additionalData.unit_number = data.unitNumber.trim();
           console.log('useSignupHandler - Adding unit number to metadata:', additionalData.unit_number);
         }
+      }
+
+      // For contractors, add company branding information
+      if (data.role === 'contractor') {
+        additionalData.company_name = data.fullName; // Company name from fullName field
+        if (data.phone) {
+          additionalData.company_phone = data.phone;
+        }
+        // Company email will be the same as user email
+        additionalData.company_email = data.email;
+        
+        console.log('useSignupHandler - Adding contractor branding metadata:', {
+          company_name: additionalData.company_name,
+          company_phone: additionalData.company_phone,
+          company_email: additionalData.company_email
+        });
       }
 
       console.log('useSignupHandler - Signup metadata:', additionalData);
