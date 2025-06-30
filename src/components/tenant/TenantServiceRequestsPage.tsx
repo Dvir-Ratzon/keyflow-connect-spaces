@@ -151,26 +151,6 @@ const TenantServiceRequestsPage = () => {
                 הודעה חדשה לקבלן
               </Button>
             </DialogTrigger>
-            <DialogContent dir="rtl">
-              <DialogHeader>
-                <DialogTitle>שליחת הודעה לקבלן</DialogTitle>
-              </DialogHeader>
-              <Textarea
-                placeholder="כתוב כאן את ההודעה שלך..."
-                value={message}
-                onChange={e => setMessage(e.target.value)}
-                className="mb-4"
-                rows={4}
-              />
-              <DialogFooter>
-                <Button onClick={() => setShowMessageDialog(false)} disabled={!message.trim()}>
-                  שלח הודעה
-                </Button>
-                <DialogClose asChild>
-                  <Button variant="outline">ביטול</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
           </Dialog>
         </div>
       </div>
@@ -271,37 +251,13 @@ const TenantServiceRequestsPage = () => {
                 }
               </p>
               {serviceRequests.length === 0 && (
-                <Dialog open={showMessageDialog} onOpenChange={setShowMessageDialog}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      onClick={() => setShowMessageDialog(true)} 
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                      <Plus className="h-4 w-4 ml-2" />
-                      הודעה חדשה לקבלן
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent dir="rtl">
-                    <DialogHeader>
-                      <DialogTitle>שליחת הודעה לקבלן</DialogTitle>
-                    </DialogHeader>
-                    <Textarea
-                      placeholder="כתוב כאן את ההודעה שלך..."
-                      value={message}
-                      onChange={e => setMessage(e.target.value)}
-                      className="mb-4"
-                      rows={4}
-                    />
-                    <DialogFooter>
-                      <Button onClick={() => setShowMessageDialog(false)} disabled={!message.trim()}>
-                        שלח הודעה
-                      </Button>
-                      <DialogClose asChild>
-                        <Button variant="outline">ביטול</Button>
-                      </DialogClose>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                <Button 
+                  onClick={() => setShowMessageDialog(true)} 
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Plus className="h-4 w-4 ml-2" />
+                  הודעה חדשה לקבלן
+                </Button>
               )}
             </CardContent>
           </Card>
@@ -360,6 +316,30 @@ const TenantServiceRequestsPage = () => {
           toast.success('הפנייה נוצרה בהצלחה');
         }}
       />
+
+      {/* Dialog לשליחת הודעה לקבלן */}
+      <Dialog open={showMessageDialog} onOpenChange={setShowMessageDialog}>
+        <DialogContent dir="rtl">
+          <DialogHeader>
+            <DialogTitle>שליחת הודעה לקבלן</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            placeholder="כתוב כאן את ההודעה שלך..."
+            value={message}
+            onChange={e => setMessage(e.target.value)}
+            className="mb-4"
+            rows={4}
+          />
+          <DialogFooter>
+            <Button onClick={() => setShowMessageDialog(false)} disabled={!message.trim()}>
+              שלח הודעה
+            </Button>
+            <DialogClose asChild>
+              <Button variant="outline">ביטול</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
