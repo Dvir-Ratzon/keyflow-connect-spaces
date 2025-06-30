@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [projectCode, setProjectCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [codeError, setCodeError] = useState('');
+  const [codeValidated, setCodeValidated] = useState(false);
   const [isValidatingCode, setIsValidatingCode] = useState(false);
   const navigate = useNavigate();
   
@@ -39,31 +41,38 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
     const trimmedCode = code.trim();
     if (!trimmedCode) {
       setCodeError('קוד פרויקט הוא שדה חובה');
+      setCodeValidated(false);
       return false;
     }
     if (trimmedCode.length !== 6) {
       setCodeError('קוד פרויקט חייב להכיל 6 תווים בדיוק');
+      setCodeValidated(false);
       return false;
     }
     if (!/^[A-Z0-9]+$/i.test(trimmedCode)) {
       setCodeError('קוד פרויקט יכול להכיל רק אותיות באנגלית ומספרים');
+      setCodeValidated(false);
       return false;
     }
 
-    // Real-time validation
+    // Real-time validation when code is complete
     if (trimmedCode.length === 6) {
       setIsValidatingCode(true);
       try {
         const validation = await validateProjectCode(trimmedCode);
         if (!validation.isValid) {
           setCodeError(validation.errorMessage || 'קוד פרויקט לא תקין');
+          setCodeValidated(false);
           return false;
         } else {
           setCodeError('');
+          setCodeValidated(true);
+          toast.success(`קוד פרויקט תקין - "${validation.projectName}"`);
           return true;
         }
       } catch (error) {
         setCodeError('שגיאה בבדיקת קוד הפרויקט');
+        setCodeValidated(false);
         return false;
       } finally {
         setIsValidatingCode(false);
@@ -71,6 +80,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
     }
 
     setCodeError('');
+    setCodeValidated(false);
     return true;
   };
 
@@ -102,7 +112,8 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
     }
     
     const codeValid = await validateProjectCodeInput(projectCode);
-    if (!codeValid) {
+    if (!codeValid || !codeValidated) {
+      toast.error('נא לוודא שקוד הפרויקט תקין');
       return;
     }
 
@@ -167,11 +178,12 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
     
     if (uppercaseValue.length <= 6) {
       setProjectCode(uppercaseValue);
+      setCodeValidated(false); // Reset validation when code changes
       if (codeError) {
         setCodeError('');
       }
       
-      // Validate as user types
+      // Validate as user types when code is complete
       if (uppercaseValue.length === 6) {
         validateProjectCodeInput(uppercaseValue);
       }
@@ -183,6 +195,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   };
 
   const isFormLoading = loading || isRegistering || isValidatingCode;
+  const isSubmitDisabled = isFormLoading || !projectCode.trim() || !!codeError || !codeValidated;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -258,7 +271,8 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             onChange={handleProjectCodeChange}
             required
             className={`text-center h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 font-mono tracking-widest ${
-              codeError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''
+              codeError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 
+              codeValidated ? 'border-green-500 bg-green-50' : ''
             } ${isValidatingCode ? 'bg-yellow-50' : ''}`}
             placeholder="ABC123"
             maxLength={6}
@@ -270,6 +284,9 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           )}
           {isValidatingCode && (
             <p className="text-xs text-blue-500 text-right mt-1">בודק קוד פרויקט...</p>
+          )}
+          {codeValidated && !codeError && (
+            <p className="text-xs text-green-600 text-right mt-1">✓ קוד פרויקט תקין</p>
           )}
           <p className="text-xs text-gray-500 text-right">הכנס את קוד הגישה בן 6 התווים (אותיות גדולות באנגלית ומספרים) שקיבלת מהקבלן</p>
         </div>
@@ -283,8 +300,8 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
       <Button
         type="submit"
-        className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg"
-        disabled={isFormLoading || !projectCode.trim() || !!codeError}
+        className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg disabled:opacity-50"
+        disabled={isSubmitDisabled}
       >
         {isFormLoading ? 'נרשם...' : 'התחבר כדייר'}
       </Button>

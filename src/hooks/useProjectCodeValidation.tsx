@@ -24,7 +24,8 @@ export const useProjectCodeValidation = () => {
     setIsValidating(true);
     
     try {
-      console.log('Validating project code:', code.toUpperCase());
+      const cleanCode = code.toUpperCase().trim();
+      console.log('Validating project code:', cleanCode);
 
       // בדיקה מפורטת - בדיקת קוד פרויקט עם הפרויקט המקושר
       const { data: codeData, error: codeError } = await supabase
@@ -44,7 +45,7 @@ export const useProjectCodeValidation = () => {
             status
           )
         `)
-        .eq('code', code.toUpperCase().trim())
+        .eq('code', cleanCode)
         .eq('is_active', true)
         .maybeSingle();
 
@@ -59,10 +60,10 @@ export const useProjectCodeValidation = () => {
       }
 
       if (!codeData || !codeData.projects) {
-        console.log('Project code not found');
+        console.log('Project code not found or inactive');
         return {
           isValid: false,
-          errorMessage: 'קוד פרויקט לא תקין או לא נמצא במערכת'
+          errorMessage: 'קוד פרויקט לא תקין או לא פעיל במערכת'
         };
       }
 
@@ -84,7 +85,7 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      console.log('Project code validation successful for code:', code);
+      console.log('Project code validation successful for code:', cleanCode);
       return {
         isValid: true,
         projectId: codeData.projects.id,
