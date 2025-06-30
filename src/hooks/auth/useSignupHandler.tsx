@@ -29,12 +29,12 @@ export const useSignupHandler = () => {
         throw new Error('נדרש קוד פרויקט עבור דיירים');
       }
 
-      // בדיקת קוד פרויקט עבור דיירים - בדיקה מפורטת יותר
+      // בדיקת קוד פרויקט עבור דיירים
       if (data.role === 'tenant' && data.projectCode) {
         const codeToValidate = data.projectCode.toUpperCase().trim();
         console.log('useSignupHandler - Validating project code:', codeToValidate);
         
-        // בדיקה מפורטת עם לוגים נוספים
+        // בדיקה מפורטת עם הפרויקט המקושר
         const { data: validationData, error: validationError } = await supabase
           .from('project_codes')
           .select(`
@@ -51,29 +51,11 @@ export const useSignupHandler = () => {
 
         if (validationError) {
           console.error('useSignupHandler - Validation error:', validationError);
-          
-          // בדיקה נוספת אם בכלל יש קודים במערכת
-          const { data: allCodes, error: allCodesError } = await supabase
-            .from('project_codes')
-            .select('code, is_active')
-            .limit(10);
-            
-          console.log('useSignupHandler - All codes check:', { allCodes, allCodesError });
-          
           throw new Error('שגיאה בבדיקת קוד הפרויקט');
         }
 
         if (!validationData || !validationData.projects) {
-          console.log('useSignupHandler - Project code not found. Checking what codes exist...');
-          
-          // בדיקה מה יש במערכת
-          const { data: existingCodes, error: existingCodesError } = await supabase
-            .from('project_codes')
-            .select('code, is_active, project_id')
-            .eq('is_active', true);
-            
-          console.log('useSignupHandler - Existing active codes:', { existingCodes, existingCodesError });
-          
+          console.log('useSignupHandler - Project code not found');
           throw new Error('קוד הפרויקט שגוי או לא פעיל');
         }
 
