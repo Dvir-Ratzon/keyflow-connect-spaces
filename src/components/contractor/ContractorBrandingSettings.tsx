@@ -16,7 +16,7 @@ const ContractorBrandingSettings = () => {
   const [formData, setFormData] = useState({
     company_name: '',
     company_website: '',
-    company_description: '',
+    company_email: '',
     company_phone: '',
     company_address: '',
   });
@@ -26,7 +26,7 @@ const ContractorBrandingSettings = () => {
       setFormData({
         company_name: branding.company_name || '',
         company_website: branding.company_website || '',
-        company_description: branding.company_description || '',
+        company_email: branding.company_email || '',
         company_phone: branding.company_phone || '',
         company_address: branding.company_address || '',
       });
@@ -57,7 +57,7 @@ const ContractorBrandingSettings = () => {
       setFormData({
         company_name: branding.company_name || '',
         company_website: branding.company_website || '',
-        company_description: branding.company_description || '',
+        company_email: branding.company_email || '',
         company_phone: branding.company_phone || '',
         company_address: branding.company_address || '',
       });
@@ -65,7 +65,7 @@ const ContractorBrandingSettings = () => {
   };
 
   const hasCompleteInfo = () => {
-    return formData.company_name && formData.company_website && formData.company_phone && formData.company_address && formData.company_description;
+    return formData.company_name && formData.company_website && formData.company_phone && formData.company_address && formData.company_email;
   };
 
   if (isLoading) {
@@ -100,72 +100,10 @@ const ContractorBrandingSettings = () => {
             <p className="text-gray-600 mt-1">נהל את המיתוג והמראה של החברה שלך</p>
           </div>
         </div>
-        
-        {!hasCompleteInfo() && (
-          <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="bg-amber-100 text-amber-800">
-                <FileText className="h-3 w-3 ml-1" />
-                מידע חסר
-              </Badge>
-              <span className="text-sm text-amber-700">
-                השלם את פרטי החברה כדי לשפר את הנראות שלך בפני דיירים
-              </span>
-            </div>
-          </div>
-        )}
       </div>
 
       <div className="flex flex-col gap-6">
         <CompanyLogoUpload />
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
-              תצוגה מקדימה
-            </CardTitle>
-            <CardDescription>
-              איך החברה שלך תיראה לדיירים
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <Building2 className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">
-                    {formData.company_name || 'שם החברה'}
-                  </h3>
-                  <p className="text-sm text-gray-600">
-                    {formData.company_description || 'תיאור החברה יופיע כאן'}
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-2 text-sm">
-                {formData.company_website && (
-                  <div className="flex items-center gap-2 text-blue-600">
-                    <Globe className="h-4 w-4" />
-                    <span>{formData.company_website}</span>
-                  </div>
-                )}
-                {formData.company_phone && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Phone className="h-4 w-4" />
-                    <span>{formData.company_phone}</span>
-                  </div>
-                )}
-                {formData.company_address && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <MapPin className="h-4 w-4" />
-                    <span>{formData.company_address}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Company Details Form */}
@@ -215,6 +153,17 @@ const ContractorBrandingSettings = () => {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                    <Globe className="h-4 w-4" />
+                    אימייל החברה
+                  </Label>
+                  <div className="p-4 bg-gray-50 rounded-lg border">
+                    <p className="text-gray-900">
+                      {formData.company_email || 'לא הוזן'}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                     <Phone className="h-4 w-4" />
                     טלפון החברה
                   </Label>
@@ -238,17 +187,6 @@ const ContractorBrandingSettings = () => {
                   <div className="p-4 bg-gray-50 rounded-lg border">
                     <p className="text-gray-900">{formData.company_address || 'לא הוזנה'}</p>
                   </div>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
-                  תיאור החברה
-                </Label>
-                <div className="p-4 bg-gray-50 rounded-lg border min-h-[120px]">
-                  <p className="text-gray-900 whitespace-pre-wrap">
-                    {formData.company_description || 'לא הוזן תיאור'}
-                  </p>
                 </div>
               </div>
               <Separator />
@@ -289,6 +227,20 @@ const ContractorBrandingSettings = () => {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="company_email" className="flex items-center gap-2">
+                    <Globe className="h-4 w-4" />
+                    אימייל החברה
+                  </Label>
+                  <Input
+                    id="company_email"
+                    type="email"
+                    value={formData.company_email}
+                    onChange={(e) => handleInputChange('company_email', e.target.value)}
+                    placeholder="example@email.com"
+                    className="h-12"
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="company_phone" className="flex items-center gap-2">
                     <Phone className="h-4 w-4" />
                     טלפון החברה
@@ -314,23 +266,6 @@ const ContractorBrandingSettings = () => {
                     className="h-12"
                   />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="company_description" className="flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
-                  תיאור החברה
-                </Label>
-                <Textarea
-                  id="company_description"
-                  value={formData.company_description}
-                  onChange={(e) => handleInputChange('company_description', e.target.value)}
-                  placeholder="תיאור קצר על החברה שלך, השירותים שאתה מספק, והניסיון שלך בתחום..."
-                  rows={5}
-                  className="resize-none"
-                />
-                <p className="text-sm text-gray-500">
-                  {formData.company_description.length}/500 תווים
-                </p>
               </div>
               <Separator />
               <div className="flex gap-3">

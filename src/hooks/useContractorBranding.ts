@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,6 +11,7 @@ export interface ContractorBranding {
   company_description?: string;
   company_phone?: string;
   company_address?: string;
+  company_email?: string;
 }
 
 export const useContractorBranding = () => {
@@ -25,7 +25,7 @@ export const useContractorBranding = () => {
 
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, company_name, company_logo_url, company_website, company_description, company_phone, company_address')
+        .select('id, company_name, company_logo_url, company_website, company_description, company_phone, company_address, company_email')
         .eq('id', profile.id)
         .single();
 
