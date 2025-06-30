@@ -93,16 +93,16 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
     <div dir="rtl">
       <Card className="shadow-sm border-gray-200">
         <CardHeader className="pb-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <CardTitle className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               <ListTodo className="h-5 w-5 text-blue-600" />
               ניהול משימות
             </CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="text-sm border border-gray-300 rounded-md px-2 py-1"
+                className="text-sm border border-gray-300 rounded-md px-2 py-1 w-full sm:w-auto"
                 dir="rtl"
               >
                 <option value="created_at">מיין לפי תאריך יצירה</option>
@@ -111,6 +111,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
               </select>
               <Button
                 onClick={() => setShowCreateDialog(true)}
+                className="w-full sm:w-auto"
               >
                 <Plus className="h-4 w-4 ml-2" />
                 הוסף משימה
@@ -119,7 +120,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
           </div>
         </CardHeader>
         
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           {tasks.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <ListTodo className="h-16 w-16 mx-auto text-gray-400 mb-4" />
@@ -137,15 +138,15 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
               {sortedTasks.map((task) => (
                 <div
                   key={task.id}
-                  className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
+                  className="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md transition-shadow"
                 >
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
                     <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 mb-1">{task.title}</h4>
+                      <h4 className="font-semibold text-gray-900 mb-1 break-words">{task.title}</h4>
                       {task.description && (
-                        <p className="text-sm text-gray-600 mb-2">{task.description}</p>
+                        <p className="text-sm text-gray-600 mb-2 break-words">{task.description}</p>
                       )}
-                      <div className="flex items-center gap-3 text-sm text-gray-500">
+                      <div className="flex items-center gap-3 text-sm text-gray-500 flex-wrap">
                         {task.due_date && (
                           <div className="flex items-center gap-1">
                             <Calendar className="h-4 w-4" />
@@ -163,8 +164,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
                       </Badge>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {task.status !== 'Done' && (
                         <Button
@@ -187,7 +187,6 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
                         </Button>
                       )}
                     </div>
-                    
                     <div className="flex items-center gap-1">
                       <Button
                         size="sm"
