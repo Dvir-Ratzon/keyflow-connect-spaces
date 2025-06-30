@@ -111,7 +111,6 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
               </select>
               <Button
                 onClick={() => setShowCreateDialog(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <Plus className="h-4 w-4 ml-2" />
                 הוסף משימה
@@ -128,7 +127,6 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
               <p className="mb-6">צור את המשימה הראשונה שלך כדי להתחיל</p>
               <Button 
                 onClick={() => setShowCreateDialog(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <Plus className="h-4 w-4 ml-2" />
                 הוסף משימה
