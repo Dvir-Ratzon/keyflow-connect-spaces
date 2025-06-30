@@ -809,7 +809,7 @@ export type Database = {
         }[]
       }
       validate_project_code: {
-        Args: { code: string }
+        Args: { input_code: string }
         Returns: {
           project_id: string
           contractor_id: string

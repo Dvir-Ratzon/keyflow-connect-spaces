@@ -29,7 +29,7 @@ export const useProjectCodeValidation = () => {
 
       // שימוש בפונקציית validate_project_code המעודכנת
       const { data: validationData, error: validationError } = await supabase
-        .rpc('validate_project_code', { code: cleanCode });
+        .rpc('validate_project_code', { input_code: cleanCode });
 
       console.log('Project code validation result:', { validationData, validationError });
 

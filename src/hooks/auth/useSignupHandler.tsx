@@ -36,7 +36,7 @@ export const useSignupHandler = () => {
         
         try {
           const { data: validationData, error: validationError } = await supabase
-            .rpc('validate_project_code', { code: codeToValidate });
+            .rpc('validate_project_code', { input_code: codeToValidate });
 
           console.log('useSignupHandler - Validation result:', { validationData, validationError });
 
