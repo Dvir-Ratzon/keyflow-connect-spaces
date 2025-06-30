@@ -145,7 +145,6 @@ const TenantServiceRequestsPage = () => {
             <DialogTrigger asChild>
               <Button 
                 onClick={() => setShowMessageDialog(true)} 
-                disabled={tenantProjects.length === 0}
                 className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
               >
                 <Plus className="h-4 w-4 ml-2" />
@@ -276,7 +275,6 @@ const TenantServiceRequestsPage = () => {
                   <DialogTrigger asChild>
                     <Button 
                       onClick={() => setShowMessageDialog(true)} 
-                      disabled={tenantProjects.length === 0}
                       className="bg-blue-600 hover:bg-blue-700 text-white"
                     >
                       <Plus className="h-4 w-4 ml-2" />
