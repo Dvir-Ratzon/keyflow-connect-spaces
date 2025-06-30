@@ -15,7 +15,6 @@ import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { useToast } from '@/components/ui/use-toast';
 
 // Helper function to get category display name
 const getCategoryDisplayName = (category: string) => {
@@ -45,7 +44,6 @@ const TenantServiceRequestsPage = () => {
   const [subject, setSubject] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [isSending, setIsSending] = useState(false);
-  const { toast } = useToast();
 
   // Get tenant's projects
   const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
@@ -138,7 +136,7 @@ const TenantServiceRequestsPage = () => {
       setMessage('');
       setSubject('');
       setFile(null);
-      toast({ title: 'ההודעה נשלחה לקבלן!', description: 'הקבלן יקבל את הודעתך בקרוב.' });
+      toast.success('ההודעה נשלחה לקבלן!', { description: 'הקבלן יקבל את הודעתך בקרוב.' });
     }, 1200);
   };
 
