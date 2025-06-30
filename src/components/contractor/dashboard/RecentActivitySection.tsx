@@ -107,10 +107,11 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
     );
   }
 
-  // Show only the last 4 activities, sorted by most recent
-  const recentActivities = activities
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(0, 4);
+  // Show only the last 3 activities, sorted by most recent
+  const sortedActivities = activities
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const recentActivities = sortedActivities.slice(0, 3);
+  const hasMore = sortedActivities.length > 3;
 
   return (
     <>
@@ -133,25 +134,37 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
               <p className="text-gray-400 text-sm">כאשר יהיו פעילויות חדשות, הן יופיעו כאן</p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {recentActivities.map((activity, index) => (
-                <div key={activity.id} className={`bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${index < recentActivities.length - 1 ? 'mb-2' : ''}`}> 
-                  <div className="flex items-center gap-3 mb-2 sm:mb-0">
-                    <MessageSquare className="h-6 w-6 text-orange-500 flex-shrink-0" />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-lg text-gray-900">{activity.title || 'הודעה חדשה נשלחה'}</span>
+            <>
+              <div className="space-y-4">
+                {recentActivities.map((activity, index) => (
+                  <div key={activity.id} className={`bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${index < recentActivities.length - 1 ? 'mb-2' : ''}`}> 
+                    <div className="flex items-center gap-3 mb-2 sm:mb-0">
+                      <MessageSquare className="h-6 w-6 text-orange-500 flex-shrink-0" />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-lg text-gray-900">{activity.title || 'הודעה חדשה נשלחה'}</span>
+                        </div>
+                        {activity.description && <div className="text-sm text-gray-700 mt-1">{activity.description}</div>}
                       </div>
-                      {activity.description && <div className="text-sm text-gray-700 mt-1">{activity.description}</div>}
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <Clock className="h-4 w-4" />
+                      <span>{formatDate(activity.created_at)}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Clock className="h-4 w-4" />
-                    <span>{formatDate(activity.created_at)}</span>
-                  </div>
+                ))}
+              </div>
+              {hasMore && (
+                <div className="flex justify-center mt-4">
+                  <button
+                    className="text-blue-700 font-semibold hover:underline rounded px-4 py-2 transition"
+                    onClick={() => window.location.href = '/contractor/activity'}
+                  >
+                    הצג את כל הפעילויות
+                  </button>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
