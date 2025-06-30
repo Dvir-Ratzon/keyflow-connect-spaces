@@ -12,6 +12,8 @@ import { toast } from 'sonner';
 import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
 import { Spinner } from '@/components/ui/spinner';
 import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 
 // Helper function to get category display name
 const getCategoryDisplayName = (category: string) => {
@@ -36,6 +38,8 @@ const TenantServiceRequestsPage = () => {
   const [showCreateRequest, setShowCreateRequest] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [showMessageDialog, setShowMessageDialog] = useState(false);
+  const [message, setMessage] = useState('');
 
   // Get tenant's projects
   const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
@@ -137,15 +141,38 @@ const TenantServiceRequestsPage = () => {
             </h1>
             <p className="text-gray-600">שלח הודעות לקבלן ונהל את פניות השירות שלך</p>
           </div>
-          
-          <Button 
-            onClick={() => setShowCreateRequest(true)} 
-            disabled={tenantProjects.length === 0}
-            className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
-          >
-            <Plus className="h-4 w-4 ml-2" />
-            הודעה חדשה לקבלן
-          </Button>
+          <Dialog open={showMessageDialog} onOpenChange={setShowMessageDialog}>
+            <DialogTrigger asChild>
+              <Button 
+                onClick={() => setShowMessageDialog(true)} 
+                disabled={tenantProjects.length === 0}
+                className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
+              >
+                <Plus className="h-4 w-4 ml-2" />
+                הודעה חדשה לקבלן
+              </Button>
+            </DialogTrigger>
+            <DialogContent dir="rtl">
+              <DialogHeader>
+                <DialogTitle>שליחת הודעה לקבלן</DialogTitle>
+              </DialogHeader>
+              <Textarea
+                placeholder="כתוב כאן את ההודעה שלך..."
+                value={message}
+                onChange={e => setMessage(e.target.value)}
+                className="mb-4"
+                rows={4}
+              />
+              <DialogFooter>
+                <Button onClick={() => setShowMessageDialog(false)} disabled={!message.trim()}>
+                  שלח הודעה
+                </Button>
+                <DialogClose asChild>
+                  <Button variant="outline">ביטול</Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
@@ -245,14 +272,38 @@ const TenantServiceRequestsPage = () => {
                 }
               </p>
               {serviceRequests.length === 0 && (
-                <Button 
-                  onClick={() => setShowCreateRequest(true)} 
-                  disabled={tenantProjects.length === 0}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  <Plus className="h-4 w-4 ml-2" />
-                  הודעה חדשה לקבלן
-                </Button>
+                <Dialog open={showMessageDialog} onOpenChange={setShowMessageDialog}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      onClick={() => setShowMessageDialog(true)} 
+                      disabled={tenantProjects.length === 0}
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      <Plus className="h-4 w-4 ml-2" />
+                      הודעה חדשה לקבלן
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent dir="rtl">
+                    <DialogHeader>
+                      <DialogTitle>שליחת הודעה לקבלן</DialogTitle>
+                    </DialogHeader>
+                    <Textarea
+                      placeholder="כתוב כאן את ההודעה שלך..."
+                      value={message}
+                      onChange={e => setMessage(e.target.value)}
+                      className="mb-4"
+                      rows={4}
+                    />
+                    <DialogFooter>
+                      <Button onClick={() => setShowMessageDialog(false)} disabled={!message.trim()}>
+                        שלח הודעה
+                      </Button>
+                      <DialogClose asChild>
+                        <Button variant="outline">ביטול</Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               )}
             </CardContent>
           </Card>
