@@ -145,7 +145,7 @@ const ContractorSidebarNew = () => {
         <SheetContent side="right" className="w-64 p-0" dir="rtl" hideDefaultCloseButton={true}>
           <button
             onClick={() => setIsMobileOpen(false)}
-            className="absolute left-4 top-4 z-50 p-2 bg-gray-100 hover:bg-gray-200 rounded-full border border-gray-300"
+            className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-0"
             aria-label="סגור סרגל צד"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-gray-600">
