@@ -813,6 +813,7 @@ export type Database = {
         Returns: {
           project_id: string
           contractor_id: string
+          project_name: string
         }[]
       }
     }

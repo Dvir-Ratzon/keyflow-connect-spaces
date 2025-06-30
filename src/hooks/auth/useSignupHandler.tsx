@@ -29,43 +29,37 @@ export const useSignupHandler = () => {
         throw new Error('נדרש קוד פרויקט עבור דיירים');
       }
 
-      // בדיקת קוד פרויקט עבור דיירים
+      // בדיקת קוד פרויקט עבור דיירים באמצעות הפונקציה המעודכנת
       if (data.role === 'tenant' && data.projectCode) {
         const codeToValidate = data.projectCode.toUpperCase().trim();
         console.log('useSignupHandler - Validating project code:', codeToValidate);
         
-        // בדיקה מפורטת עם הפרויקט המקושר
-        const { data: validationData, error: validationError } = await supabase
-          .from('project_codes')
-          .select(`
-            id, 
-            is_active, 
-            expires_at,
-            projects!inner(id, name, contractor_id)
-          `)
-          .eq('code', codeToValidate)
-          .eq('is_active', true)
-          .maybeSingle();
+        try {
+          const { data: validationData, error: validationError } = await supabase
+            .rpc('validate_project_code', { code: codeToValidate });
 
-        console.log('useSignupHandler - Validation result:', { validationData, validationError });
+          console.log('useSignupHandler - Validation result:', { validationData, validationError });
 
-        if (validationError) {
-          console.error('useSignupHandler - Validation error:', validationError);
-          throw new Error('שגיאה בבדיקת קוד הפרויקט');
+          if (validationError) {
+            console.error('useSignupHandler - Validation error:', validationError);
+            
+            if (validationError.message.includes('Invalid, inactive, or expired project code')) {
+              throw new Error('קוד פרויקט לא תקין, לא פעיל או שפג תוקפו');
+            }
+            
+            throw new Error('שגיאה בבדיקת קוד הפרויקט');
+          }
+
+          if (!validationData || validationData.length === 0) {
+            console.log('useSignupHandler - Project code not found');
+            throw new Error('קוד הפרויקט שגוי או לא פעיל');
+          }
+
+          console.log('useSignupHandler - Project code validation successful:', validationData[0]);
+        } catch (validationErr: any) {
+          console.error('useSignupHandler - Project code validation failed:', validationErr);
+          throw new Error(validationErr.message || 'קוד הפרויקט שגוי או לא פעיל');
         }
-
-        if (!validationData || !validationData.projects) {
-          console.log('useSignupHandler - Project code not found');
-          throw new Error('קוד הפרויקט שגוי או לא פעיל');
-        }
-
-        // בדיקה אם הקוד פג תוקף
-        if (validationData.expires_at && new Date(validationData.expires_at) < new Date()) {
-          console.log('useSignupHandler - Project code expired');
-          throw new Error('קוד הפרויקט פג תוקף');
-        }
-
-        console.log('useSignupHandler - Project code validation successful');
       }
 
       const additionalData: any = {
@@ -167,7 +161,7 @@ export const useSignupHandler = () => {
         toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
         return { error: null, switchToLogin: true };
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('useSignupHandler - Signup exception:', err);
       throw err;
     } finally {

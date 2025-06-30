@@ -27,39 +27,30 @@ export const useProjectCodeValidation = () => {
       const cleanCode = code.toUpperCase().trim();
       console.log('Validating project code:', cleanCode);
 
-      // בדיקה מפורטת - בדיקת קוד פרויקט עם הפרויקט המקושר
-      const { data: codeData, error: codeError } = await supabase
-        .from('project_codes')
-        .select(`
-          id,
-          project_id,
-          code,
-          is_active,
-          expires_at,
-          max_tenants,
-          current_tenants,
-          projects!inner(
-            id,
-            name,
-            contractor_id,
-            status
-          )
-        `)
-        .eq('code', cleanCode)
-        .eq('is_active', true)
-        .maybeSingle();
+      // שימוש בפונקציית validate_project_code המעודכנת
+      const { data: validationData, error: validationError } = await supabase
+        .rpc('validate_project_code', { code: cleanCode });
 
-      console.log('Project code validation query result:', { codeData, codeError });
+      console.log('Project code validation result:', { validationData, validationError });
 
-      if (codeError) {
-        console.error('Error validating project code:', codeError);
+      if (validationError) {
+        console.error('Error validating project code:', validationError);
+        
+        // טיפול בשגיאות ספציפיות מהפונקציה
+        if (validationError.message.includes('Invalid, inactive, or expired project code')) {
+          return {
+            isValid: false,
+            errorMessage: 'קוד פרויקט לא תקין, לא פעיל או שפג תוקפו'
+          };
+        }
+        
         return {
           isValid: false,
           errorMessage: 'שגיאה בבדיקת קוד הפרויקט'
         };
       }
 
-      if (!codeData || !codeData.projects) {
+      if (!validationData || validationData.length === 0) {
         console.log('Project code not found or inactive');
         return {
           isValid: false,
@@ -67,34 +58,27 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      // בדיקה אם הקוד פג תוקף
-      if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
-        console.log('Project code expired');
-        return {
-          isValid: false,
-          errorMessage: 'קוד פרויקט פג תוקף'
-        };
-      }
-
-      // בדיקה אם הפרויקט הגיע למספר הדיירים המקסימלי
-      if (codeData.max_tenants && codeData.current_tenants >= codeData.max_tenants) {
-        console.log('Project has reached maximum tenants');
-        return {
-          isValid: false,
-          errorMessage: 'הפרויקט הגיע למספר הדיירים המקסימלי'
-        };
-      }
-
-      console.log('Project code validation successful for code:', cleanCode);
+      const projectData = validationData[0];
+      console.log('Project code validation successful:', projectData);
+      
       return {
         isValid: true,
-        projectId: codeData.projects.id,
-        contractorId: codeData.projects.contractor_id,
-        projectName: codeData.projects.name
+        projectId: projectData.project_id,
+        contractorId: projectData.contractor_id,
+        projectName: projectData.project_name
       };
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Unexpected error during validation:', error);
+      
+      // טיפול בשגיאות ספציפיות
+      if (error?.message?.includes('Invalid, inactive, or expired project code')) {
+        return {
+          isValid: false,
+          errorMessage: 'קוד פרויקט לא תקין, לא פעיל או שפג תוקפו'
+        };
+      }
+      
       return {
         isValid: false,
         errorMessage: 'שגיאה לא צפויה בבדיקת קוד הפרויקט'
