@@ -121,6 +121,47 @@ export type Database = {
           },
         ]
       }
+      contractor_tasks: {
+        Row: {
+          contractor_id: string
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          contractor_id: string
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          contractor_id?: string
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contractor_tasks_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       csv_import_temp: {
         Row: {
           contractor_id: string
@@ -780,6 +821,7 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "cancelled"
+      task_status: "To Do" | "In Progress" | "Done"
       user_role: "admin" | "contractor" | "tenant"
     }
     CompositeTypes: {
@@ -904,6 +946,7 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
+      task_status: ["To Do", "In Progress", "Done"],
       user_role: ["admin", "contractor", "tenant"],
     },
   },

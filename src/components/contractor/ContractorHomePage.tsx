@@ -13,6 +13,7 @@ import StatsCards from '@/components/contractor/dashboard/StatsCards';
 import RecentActivitySection from '@/components/contractor/dashboard/RecentActivitySection';
 import StatisticsTable from '@/components/contractor/dashboard/StatisticsTable';
 import WelcomeHeader from '@/components/contractor/dashboard/WelcomeHeader';
+import TaskManager from '@/components/contractor/dashboard/TaskManager';
 
 const ContractorHomePage = () => {
   const { profile, user } = useAuth();
@@ -116,9 +117,9 @@ const ContractorHomePage = () => {
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Statistics Table - Takes up 2 columns */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <StatisticsTable contractorId={user?.id} />
+        {/* Task Manager - Takes up 2 columns */}
+        <div className="lg:col-span-2">
+          <TaskManager contractorId={user?.id} />
         </div>
 
         {/* Recent Activity Section - Takes up 1 column */}
