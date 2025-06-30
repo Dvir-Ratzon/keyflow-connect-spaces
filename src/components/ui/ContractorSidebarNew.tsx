@@ -18,7 +18,8 @@ import {
   Megaphone,
   LogOut,
   Menu,
-  Palette
+  Palette,
+  X
 } from 'lucide-react';
 
 const ContractorSidebarNew = () => {
@@ -142,6 +143,13 @@ const ContractorSidebarNew = () => {
           </Button>
         </SheetTrigger>
         <SheetContent side="right" className="w-64 p-0" dir="rtl">
+          <button
+            onClick={() => setIsMobileOpen(false)}
+            className="absolute left-4 top-4 z-50 p-2 bg-gray-100 hover:bg-gray-200 rounded-full border border-gray-300"
+            aria-label="סגור סרגל צד"
+          >
+            <X className="h-6 w-6 text-gray-600" />
+          </button>
           <SidebarContent />
         </SheetContent>
       </Sheet>
