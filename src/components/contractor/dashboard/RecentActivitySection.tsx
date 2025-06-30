@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Clock, MessageSquare, User, FileText, Activity } from 'lucide-react';
+import { AlertTriangle, Clock, MessageSquare, User, FileText, Activity, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { ActivityItem } from '@/hooks/useContractorActivity';
 import { ActivityItemComponent } from './ActivityItem';
@@ -109,7 +109,7 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
     );
   }
 
-  // Internal pagination for activities
+  // Paginate activities, 3 per page
   const sortedActivities = activities
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   const totalPages = Math.ceil(sortedActivities.length / pageSize);
@@ -157,22 +157,23 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
                 ))}
               </div>
               {totalPages > 1 && (
-                <div className="flex justify-center mt-4 gap-2">
+                <div className="flex justify-center items-center gap-2 mt-4">
                   <button
-                    className="rounded-full p-2 bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50"
-                    onClick={() => setPage(page - 1)}
+                    className="p-2 rounded-full hover:bg-gray-100 disabled:opacity-50"
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
                     disabled={page === 0}
                     aria-label="הקודם"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                    <ChevronRight className="h-5 w-5" />
                   </button>
+                  <span className="text-xs text-gray-500">{page + 1} / {totalPages}</span>
                   <button
-                    className="rounded-full p-2 bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50"
-                    onClick={() => setPage(page + 1)}
-                    disabled={page >= totalPages - 1}
+                    className="p-2 rounded-full hover:bg-gray-100 disabled:opacity-50"
+                    onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                    disabled={page === totalPages - 1}
                     aria-label="הבא"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                    <ChevronLeft className="h-5 w-5" />
                   </button>
                 </div>
               )}

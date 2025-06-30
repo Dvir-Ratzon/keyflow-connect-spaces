@@ -138,15 +138,13 @@ const ContractorServiceRequestsPage = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6" dir="rtl">
       
       {/* Page Header */}
-      <div className="mb-6">
-        <ServiceRequestsPageHeader
-          contractorName={contractorName}
-          totalRequests={filteredAndSortedRequests.length}
-          selectedProject={selectedProject}
-          setSelectedProject={setSelectedProject}
-          projects={projects}
-        />
-      </div>
+      <ServiceRequestsPageHeader
+        contractorName={contractorName}
+        totalRequests={filteredAndSortedRequests.length}
+        selectedProject={selectedProject}
+        setSelectedProject={setSelectedProject}
+        projects={projects}
+      />
 
       {/* Statistics Cards */}
       <ServiceRequestStats
