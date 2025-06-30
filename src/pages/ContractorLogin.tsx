@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -76,15 +75,12 @@ const ContractorLogin = () => {
                 />
                 
                 <div className="mt-8 text-center space-y-3">
-                  <p className="text-sm text-gray-600">
-                    דייר? 
-                    <Link 
-                      to="/auth" 
-                      className="text-green-600 hover:text-green-500 underline mr-1 font-medium"
-                    >
-                      לחץ כאן להתחברות
-                    </Link>
-                  </p>
+                  <Link
+                    to="/auth"
+                    className="text-sm text-green-600 hover:text-green-500 underline font-medium"
+                  >
+                    דייר? לחץ כאן להתחברות
+                  </Link>
                 </div>
               </TabsContent>
 
@@ -96,15 +92,12 @@ const ContractorLogin = () => {
                 />
                 
                 <div className="mt-8 text-center space-y-3">
-                  <p className="text-sm text-gray-600">
-                    דייר? 
-                    <Link 
-                      to="/auth" 
-                      className="text-green-600 hover:text-green-500 underline mr-1 font-medium"
-                    >
-                      לחץ כאן להרשמה
-                    </Link>
-                  </p>
+                  <Link
+                    to="/auth"
+                    className="text-sm text-green-600 hover:text-green-500 underline font-medium"
+                  >
+                    דייר? לחץ כאן להרשמה
+                  </Link>
                 </div>
               </TabsContent>
             </Tabs>

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -67,6 +66,14 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
+          <div className="mt-1 text-right">
+            <Link
+              to="/forgot-password"
+              className="text-sm text-black hover:text-gray-700 underline font-medium"
+            >
+              שכחתי סיסמה
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -83,15 +90,6 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
       >
         {loading ? 'מתחבר...' : 'התחבר כקבלן'}
       </Button>
-
-      <div className="text-center space-y-2">
-        <Link
-          to="/forgot-password"
-          className="text-sm text-blue-600 hover:text-blue-500 underline font-medium block"
-        >
-          שכחתי סיסמה
-        </Link>
-      </div>
     </form>
   );
 };
