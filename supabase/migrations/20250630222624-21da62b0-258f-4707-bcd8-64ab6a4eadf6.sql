@@ -36,7 +36,7 @@ BEGIN
     user_role::public.user_role,
     NEW.raw_user_meta_data ->> 'phone',
     CASE WHEN user_role = 'contractor' THEN NEW.raw_user_meta_data ->> 'company_name' ELSE NULL END,
-    CASE WHEN user_role = 'contractor' THEN NEW.raw_user_meta_data ->> 'company_email' ELSE NULL END,
+    CASE WHEN user_role = 'contractor' THEN NEW.email ELSE NULL END,
     CASE WHEN user_role = 'contractor' THEN NEW.raw_user_meta_data ->> 'company_phone' ELSE NULL END,
     CASE WHEN user_role = 'contractor' THEN NEW.raw_user_meta_data ->> 'company_website' ELSE NULL END,
     CASE WHEN user_role = 'contractor' THEN NEW.raw_user_meta_data ->> 'company_description' ELSE NULL END,
