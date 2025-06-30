@@ -342,7 +342,7 @@ const TenantServiceRequestsPage = () => {
 
       {/* Dialog לשליחת הודעה לקבלן */}
       <Dialog open={showMessageDialog} onOpenChange={setShowMessageDialog}>
-        <DialogContent dir="rtl" className="max-w-lg rounded-xl bg-white">
+        <DialogContent dir="rtl" className="max-w-lg rounded-xl bg-white" hideDefaultCloseButton={true}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-blue-700">
               <Send className="w-5 h-5 text-blue-600" />
