@@ -137,7 +137,7 @@ const TenantServiceRequestsPage = () => {
               <Wrench className="h-8 w-8 text-blue-600" />
               פניות שירות
             </h1>
-            <p className="text-gray-600">נהל את כל פניות השירות שלך</p>
+            <p className="text-gray-600">שלח הודעות לקבלן ונהל את פניות השירות שלך</p>
           </div>
           
           <Button 
