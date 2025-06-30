@@ -116,13 +116,8 @@ const ContractorBrandingSettings = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Logo Upload Section */}
-        <div>
-          <CompanyLogoUpload />
-        </div>
-
-        {/* Company Information Preview */}
+      <div className="flex flex-col gap-6">
+        <CompanyLogoUpload />
         <Card className="h-fit">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -148,7 +143,6 @@ const ContractorBrandingSettings = () => {
                   </p>
                 </div>
               </div>
-              
               <div className="space-y-2 text-sm">
                 {formData.company_website && (
                   <div className="flex items-center gap-2 text-blue-600">
