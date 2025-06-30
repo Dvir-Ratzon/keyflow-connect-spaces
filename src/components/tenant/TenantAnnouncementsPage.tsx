@@ -110,11 +110,11 @@ const TenantAnnouncementsPage = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">הודעות פרטיות</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.personal}</p>
+                <p className="text-sm font-medium text-gray-600">הודעות כלליות</p>
+                <p className="text-2xl font-bold text-green-600">{stats.general}</p>
               </div>
-              <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <User className="h-5 w-5 text-purple-600" />
+              <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
+                <Building className="h-5 w-5 text-green-600" />
               </div>
             </div>
           </CardContent>
@@ -124,11 +124,11 @@ const TenantAnnouncementsPage = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">הודעות כלליות</p>
-                <p className="text-2xl font-bold text-green-600">{stats.general}</p>
+                <p className="text-sm font-medium text-gray-600">הודעות פרטיות</p>
+                <p className="text-2xl font-bold text-purple-600">{stats.personal}</p>
               </div>
-              <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <Building className="h-5 w-5 text-green-600" />
+              <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <User className="h-5 w-5 text-purple-600" />
               </div>
             </div>
           </CardContent>
@@ -156,10 +156,10 @@ const TenantAnnouncementsPage = () => {
             </div>
             
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger>
+              <SelectTrigger className="text-right" dir="rtl">
                 <SelectValue placeholder="סוג הודעה" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent dir="rtl" className="text-right">
                 <SelectItem value="all">כל ההודעות</SelectItem>
                 <SelectItem value="personal">הודעות פרטיות</SelectItem>
                 <SelectItem value="general">הודעות כלליות</SelectItem>
