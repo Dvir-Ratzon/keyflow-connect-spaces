@@ -91,7 +91,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
 
   return (
     <div dir="rtl">
-      <Card className="shadow-sm border-gray-200">
+      <Card className="bg-white border border-gray-200 shadow-md rounded-xl p-6 transition hover:shadow-lg">
         <CardHeader className="pb-4 border-b border-gray-100 bg-white rounded-t-xl">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3">

@@ -114,7 +114,7 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
 
   return (
     <>
-      <Card className="h-full shadow-sm border-0 hover:shadow-lg transition-all duration-300 bg-white group rounded-xl">
+      <Card className="h-full bg-white border border-gray-200 shadow-md rounded-xl p-6 transition hover:shadow-lg group">
         <CardHeader className="pb-4 border-b border-gray-100 flex flex-row-reverse items-center justify-between bg-white rounded-t-xl">
           <CardTitle className="text-2xl font-bold text-right text-gray-900 flex flex-row-reverse items-center gap-3 w-full">
             <span className="flex-1 text-right">פעילות אחרונה</span>
