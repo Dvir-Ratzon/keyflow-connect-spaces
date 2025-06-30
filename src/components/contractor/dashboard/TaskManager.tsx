@@ -92,12 +92,12 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
   return (
     <div dir="rtl">
       <Card className="shadow-sm border-gray-200">
-        <CardHeader className="pb-4 border-b border-gray-100">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <CardTitle className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <ListTodo className="h-5 w-5 text-blue-600" />
-              ניהול משימות
-            </CardTitle>
+        <CardHeader className="pb-4 border-b border-gray-100 bg-white rounded-t-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <ListTodo className="h-7 w-7 text-blue-600" />
+              <span className="text-2xl font-bold text-gray-900">ניהול משימות</span>
+            </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <select
                 value={sortBy}
@@ -111,7 +111,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
               </select>
               <Button
                 onClick={() => setShowCreateDialog(true)}
-                className="w-full sm:w-auto"
+                className="bg-blue-700 hover:bg-blue-800 text-white rounded-full px-4 py-2 flex items-center gap-2 w-full sm:w-auto shadow"
               >
                 <Plus className="h-4 w-4 ml-2" />
                 הוסף משימה
@@ -120,7 +120,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
           </div>
         </CardHeader>
         
-        <CardContent className="p-4 sm:p-6">
+        <CardContent className="p-4 sm:p-6 bg-gray-50 rounded-b-xl">
           {tasks.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <ListTodo className="h-16 w-16 mx-auto text-gray-400 mb-4" />
@@ -128,34 +128,22 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
               <p className="mb-6">צור את המשימה הראשונה שלך כדי להתחיל</p>
               <Button 
                 onClick={() => setShowCreateDialog(true)}
+                className="bg-blue-700 hover:bg-blue-800 text-white rounded-full px-4 py-2 flex items-center gap-2 mx-auto shadow"
               >
                 <Plus className="h-4 w-4 ml-2" />
                 הוסף משימה
               </Button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {sortedTasks.map((task) => (
                 <div
                   key={task.id}
-                  className="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md transition-shadow"
+                  className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 mb-1 break-words">{task.title}</h4>
-                      {task.description && (
-                        <p className="text-sm text-gray-600 mb-2 break-words">{task.description}</p>
-                      )}
-                      <div className="flex items-center gap-3 text-sm text-gray-500 flex-wrap">
-                        {task.due_date && (
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            <span>יעד: {format(new Date(task.due_date), 'dd/MM/yyyy', { locale: he })}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="font-semibold text-lg text-gray-900 break-words">{task.title}</span>
                       <Badge className={getStatusColor(task.status)}>
                         <div className="flex items-center gap-1">
                           {getStatusIcon(task.status)}
@@ -163,36 +151,47 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
                         </div>
                       </Badge>
                     </div>
-                  </div>
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {task.status !== 'Done' && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleStatusChange(task.id, task.status === 'To Do' ? 'In Progress' : 'Done')}
-                          className="text-xs"
-                        >
-                          {task.status === 'To Do' ? 'התחל' : 'סמן כהושלם'}
-                        </Button>
-                      )}
-                      {task.status === 'Done' && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleStatusChange(task.id, 'In Progress')}
-                          className="text-xs"
-                        >
-                          בטל השלמה
-                        </Button>
+                    {task.description && (
+                      <p className="text-sm text-gray-500 mb-1 break-words">{task.description}</p>
+                    )}
+                    <div className="flex items-center gap-1 text-xs text-gray-400 mt-1">
+                      {task.due_date && (
+                        <>
+                          <Calendar className="h-4 w-4" />
+                          <span>יעד: {format(new Date(task.due_date), 'dd/MM/yyyy', { locale: he })}</span>
+                        </>
                       )}
                     </div>
-                    <div className="flex items-center gap-1">
+                  </div>
+                  <div className="flex flex-row sm:flex-col gap-2 sm:items-end">
+                    {task.status !== 'Done' ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleStatusChange(task.id, task.status === 'To Do' ? 'In Progress' : 'Done')}
+                        className="text-xs"
+                        title={task.status === 'To Do' ? 'התחל' : 'סמן כהושלם'}
+                      >
+                        {task.status === 'To Do' ? 'התחל' : 'סמן כהושלם'}
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleStatusChange(task.id, 'In Progress')}
+                        className="text-xs"
+                        title="בטל השלמה"
+                      >
+                        בטל השלמה
+                      </Button>
+                    )}
+                    <div className="flex gap-1">
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => setEditingTask(task)}
                         className="text-blue-600 hover:text-blue-800"
+                        title="ערוך"
                       >
                         <Edit className="h-4 w-4" />
                       </Button>
@@ -201,6 +200,7 @@ const TaskManager: React.FC<TaskManagerProps> = ({ contractorId }) => {
                         variant="ghost"
                         onClick={() => handleDeleteTask(task.id)}
                         className="text-red-600 hover:text-red-800"
+                        title="מחק"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
