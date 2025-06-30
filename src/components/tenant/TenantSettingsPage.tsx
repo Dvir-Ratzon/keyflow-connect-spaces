@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock, Building } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,7 +19,6 @@ const TenantSettingsPage = () => {
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
-    company_address: profile?.company_address || '',
   });
 
   const updateProfileMutation = useMutation({
@@ -49,7 +48,6 @@ const TenantSettingsPage = () => {
     setFormData({
       full_name: profile?.full_name || '',
       phone: profile?.phone || '',
-      company_address: profile?.company_address || '',
     });
     setIsEditing(false);
   };
@@ -73,6 +71,22 @@ const TenantSettingsPage = () => {
   const handleChangePassword = () => {
     navigate('/tenant/change-password');
   };
+
+  // Fetch tenant's project
+  const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
+    queryKey: ['tenant-projects', profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return [];
+      const { data, error } = await supabase
+        .from('project_tenants')
+        .select(`project:project_id (id, name)`)
+        .eq('tenant_id', profile.id);
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!profile?.id,
+  });
+  const projectName = tenantProjects[0]?.project?.name || 'לא משויך';
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
@@ -157,21 +171,11 @@ const TenantSettingsPage = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="company_address" className="text-sm font-medium text-gray-700">כתובת</Label>
-                {isEditing ? (
-                  <Input
-                    id="company_address"
-                    value={formData.company_address}
-                    onChange={(e) => setFormData({ ...formData, company_address: e.target.value })}
-                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                    placeholder="רחוב, עיר, מיקוד"
-                  />
-                ) : (
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                    <MapPin className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">{profile?.company_address || 'לא הוגדר'}</span>
-                  </div>
-                )}
+                <Label htmlFor="project_name" className="text-sm font-medium text-gray-700">פרויקט</Label>
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                  <Building className="h-5 w-5 text-gray-500" />
+                  <span className="font-medium">{projectName}</span>
+                </div>
               </div>
             </div>
 
