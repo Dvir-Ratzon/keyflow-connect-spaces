@@ -1,4 +1,3 @@
-
 import { FormField } from './FormField';
 
 interface PhoneFieldProps {
@@ -23,7 +22,6 @@ export const PhoneField = ({ value, onChange, disabled }: PhoneFieldProps) => {
       required
       placeholder="050-1234567"
       disabled={disabled}
-      helpText="נדרש מספר טלפון ישראלי תקין - לדוגמה: 050-1234567"
     />
   );
 };
