@@ -12,6 +12,13 @@ export const useUserCreation = () => {
     contractorId: string;
     unitNumber?: string;
   }) => {
+    console.log('Creating user account with data:', {
+      email: data.email,
+      fullName: data.fullName,
+      phone: data.phone,
+      projectCode: data.projectCode
+    });
+
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: data.email.toLowerCase().trim(),
       password: data.password,
@@ -30,6 +37,7 @@ export const useUserCreation = () => {
     });
 
     if (authError) {
+      console.error('Auth signup error:', authError);
       if (authError.message.includes('User already registered')) {
         throw new Error('המשתמש כבר רשום במערכת');
       } else if (authError.message.includes('Password should be at least')) {
@@ -43,23 +51,48 @@ export const useUserCreation = () => {
       throw new Error('לא ניתן ליצור את החשבון');
     }
 
-    // עדכון נוסף של הפרופיל עם הטלפון במיוחד אם זה לא עודכן בטריגר
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000)); // המתנה קצרה לוודא שהטריגר רץ
-      
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({ 
-          phone: data.phone.trim(),
-          full_name: data.fullName.trim() 
-        })
-        .eq('id', authData.user.id);
+    console.log('User created successfully, ID:', authData.user.id);
 
-      if (updateError) {
-        console.warn('Warning: Could not update phone in profile:', updateError);
+    // Wait a moment for the trigger to complete
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Verify profile was created and update if needed
+    try {
+      const { data: profile, error: profileFetchError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (profileFetchError) {
+        console.error('Profile fetch error:', profileFetchError);
+        throw new Error('שגיאה בקריאת הפרופיל');
+      }
+
+      console.log('Profile found:', profile);
+
+      // Update profile with phone if it's missing
+      if (!profile.phone || profile.phone !== data.phone) {
+        console.log('Updating profile phone from', profile.phone, 'to', data.phone);
+        
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({ 
+            phone: data.phone.trim(),
+            full_name: data.fullName.trim() 
+          })
+          .eq('id', authData.user.id);
+
+        if (updateError) {
+          console.error('Profile update error:', updateError);
+          throw new Error('שגיאה בעדכון הפרופיל');
+        }
+
+        console.log('Profile updated successfully');
       }
     } catch (error) {
-      console.warn('Warning: Error updating profile after signup:', error);
+      console.error('Error in profile verification/update:', error);
+      throw error;
     }
 
     return authData.user;

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock, Building } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock, Building, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
@@ -28,19 +28,24 @@ const TenantSettingsPage = () => {
     queryKey: ['fresh-profile', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return null;
+      console.log('Fetching fresh profile for user:', profile.id);
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', profile.id)
         .single();
-      if (error) throw error;
+      if (error) {
+        console.error('Fresh profile fetch error:', error);
+        throw error;
+      }
+      console.log('Fresh profile data:', data);
       return data;
     },
     enabled: !!profile?.id,
     staleTime: 0, // Always fetch fresh data
     gcTime: 0, // Don't cache
-    refetchOnWindowFocus: true, // רענון כשחוזרים לעמוד
-    refetchOnMount: true, // רענון במעבר לעמוד
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
   });
 
   // Use fresh profile data if available, fallback to auth profile
@@ -49,11 +54,15 @@ const TenantSettingsPage = () => {
   const updateProfileMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       if (!profile?.id) throw new Error('No profile ID');
+      console.log('Updating profile with data:', data);
       const { error } = await supabase
         .from('profiles')
         .update(data)
         .eq('id', profile.id);
-      if (error) throw error;
+      if (error) {
+        console.error('Profile update error:', error);
+        throw error;
+      }
     },
     onSuccess: () => {
       // Invalidate all relevant queries to refresh data
@@ -69,12 +78,14 @@ const TenantSettingsPage = () => {
       setIsEditing(false);
       toast.success('הפרופיל עודכן בהצלחה');
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Profile update mutation error:', error);
       toast.error('שגיאה בעדכון הפרופיל');
     },
   });
 
   const handleProfileSave = () => {
+    console.log('Saving profile with form data:', formData);
     updateProfileMutation.mutate(formData);
   };
 
@@ -111,17 +122,22 @@ const TenantSettingsPage = () => {
     queryKey: ['tenant-projects', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
+      console.log('Fetching tenant projects for user:', profile.id);
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`project:project_id (id, name)`)
         .eq('tenant_id', profile.id);
-      if (error) throw error;
+      if (error) {
+        console.error('Projects fetch error:', error);
+        throw error;
+      }
+      console.log('Tenant projects data:', data);
       return data || [];
     },
     enabled: !!profile?.id,
-    staleTime: 0, // Always fetch fresh data
-    refetchOnWindowFocus: true, // רענון כשחוזרים לעמוד
-    refetchOnMount: true, // רענון במעבר לעמוד
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
   });
   
   const projectName = tenantProjects[0]?.project?.name || 'לא משויך';
@@ -129,6 +145,7 @@ const TenantSettingsPage = () => {
   // Update form data when displayProfile changes
   useEffect(() => {
     if (displayProfile && !isEditing) {
+      console.log('Updating form data with display profile:', displayProfile);
       setFormData({
         full_name: displayProfile.full_name || '',
         phone: displayProfile.phone || '',
@@ -136,18 +153,21 @@ const TenantSettingsPage = () => {
     }
   }, [displayProfile, isEditing]);
 
-  // רענון אוטומטי של נתונים כל 30 שניות אם אין נתונים
-  useEffect(() => {
-    if (!displayProfile?.phone || !projectName || projectName === 'לא משויך') {
-      const interval = setInterval(() => {
-        console.log('Auto-refreshing profile data...');
-        refetchProfile();
-        refetchProjects();
-      }, 30000); // כל 30 שניות
-
-      return () => clearInterval(interval);
+  // Manual refresh function
+  const handleManualRefresh = async () => {
+    console.log('Manual refresh triggered');
+    toast.info('מרענן נתונים...');
+    try {
+      await Promise.all([
+        refetchProfile(),
+        refetchProjects()
+      ]);
+      toast.success('הנתונים עודכנו בהצלחה');
+    } catch (error) {
+      console.error('Manual refresh error:', error);
+      toast.error('שגיאה ברענון הנתונים');
     }
-  }, [displayProfile?.phone, projectName, refetchProfile, refetchProjects]);
+  };
 
   // Show loading while fetching fresh data
   if (profileLoading && !displayProfile) {
@@ -162,6 +182,9 @@ const TenantSettingsPage = () => {
     );
   }
 
+  console.log('Rendering with display profile:', displayProfile);
+  console.log('Phone value:', displayProfile?.phone);
+
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
       {/* Header */}
@@ -175,15 +198,11 @@ const TenantSettingsPage = () => {
             <p className="text-gray-600">נהל את הפרופיל שלך</p>
           </div>
           <Button 
-            onClick={() => {
-              refetchProfile();
-              refetchProjects();
-              toast.success('הנתונים עודכנו');
-            }}
+            onClick={handleManualRefresh}
             variant="outline"
             className="gap-2"
           >
-            <Settings className="h-4 w-4" />
+            <RefreshCw className="h-4 w-4" />
             רענן נתונים
           </Button>
         </div>
@@ -247,15 +266,23 @@ const TenantSettingsPage = () => {
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
                     placeholder="05X-XXXXXXX"
+                    dir="ltr"
                   />
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                     <Phone className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">{displayProfile?.phone || 'לא הוגדר'}</span>
+                    <span className="font-medium" dir="ltr">
+                      {displayProfile?.phone || 'לא הוגדר'}
+                    </span>
                     {!displayProfile?.phone && (
-                      <span className="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">
-                        מתעדכן...
-                      </span>
+                      <Button
+                        onClick={handleManualRefresh}
+                        variant="ghost"
+                        size="sm"
+                        className="text-xs text-orange-600 hover:text-orange-700"
+                      >
+                        רענן
+                      </Button>
                     )}
                   </div>
                 )}
@@ -267,9 +294,14 @@ const TenantSettingsPage = () => {
                   <Building className="h-5 w-5 text-gray-500" />
                   <span className="font-medium">{projectsLoading ? 'טוען...' : projectName}</span>
                   {projectName === 'לא משויך' && (
-                    <span className="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">
-                      מתעדכן...
-                    </span>
+                    <Button
+                      onClick={handleManualRefresh}
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs text-orange-600 hover:text-orange-700"
+                    >
+                      רענן
+                    </Button>
                   )}
                 </div>
               </div>
