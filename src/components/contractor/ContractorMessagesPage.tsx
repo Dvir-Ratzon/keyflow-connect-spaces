@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
+import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 import ViewAnnouncementDialog from '@/components/dialogs/ViewAnnouncementDialog';
 import DeleteAnnouncementDialog from '@/components/dialogs/DeleteAnnouncementDialog';
 import MessagesPageHeader from './messages/MessagesPageHeader';
@@ -38,8 +39,17 @@ const ContractorMessagesPage: React.FC = () => {
     deleteAnnouncementMutation
   } = useMessagesData();
 
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [viewAnnouncement, setViewAnnouncement] = useState<Announcement | null>(null);
   const [deleteAnnouncement, setDeleteAnnouncement] = useState<Announcement | null>(null);
+
+  const handleNewMessage = () => {
+    setShowCreateDialog(true);
+  };
+
+  const handleAnnouncementCreated = () => {
+    refetchAnnouncements();
+  };
 
   const handleViewAnnouncement = (announcement: Announcement) => {
     setViewAnnouncement(announcement);
@@ -71,7 +81,7 @@ const ContractorMessagesPage: React.FC = () => {
   return (
     <>
       <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-        <MessagesPageHeader />
+        <MessagesPageHeader onNewMessage={handleNewMessage} />
         <MessagesStatsCards stats={stats} />
         <MessagesFilters
           searchTerm={searchTerm}
@@ -88,6 +98,13 @@ const ContractorMessagesPage: React.FC = () => {
           onDeleteAnnouncement={handleDeleteAnnouncement}
         />
       </div>
+
+      <CreateAnnouncementDialog
+        open={showCreateDialog}
+        onOpenChange={setShowCreateDialog}
+        projects={projects}
+        onAnnouncementCreated={handleAnnouncementCreated}
+      />
 
       <ViewAnnouncementDialog
         open={!!viewAnnouncement}

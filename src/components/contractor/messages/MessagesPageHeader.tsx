@@ -1,8 +1,9 @@
+
 import { MessageCircle, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface MessagesPageHeaderProps {
-  onNewMessage?: () => void;
+  onNewMessage: () => void;
 }
 
 const MessagesPageHeader = ({ onNewMessage }: MessagesPageHeaderProps) => {
@@ -21,17 +22,15 @@ const MessagesPageHeader = ({ onNewMessage }: MessagesPageHeaderProps) => {
           </div>
         </div>
         
-        {onNewMessage && (
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button 
-              className="gap-2 bg-blue-600 hover:bg-blue-700 shadow-md transition-all duration-200 hover:shadow-lg"
-              onClick={onNewMessage}
-            >
-              <Plus className="h-4 w-4" />
-              הודעה חדשה
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button 
+            className="gap-2 bg-blue-600 hover:bg-blue-700 shadow-md transition-all duration-200 hover:shadow-lg"
+            onClick={onNewMessage}
+          >
+            <Plus className="h-4 w-4" />
+            הודעה חדשה
+          </Button>
+        </div>
       </div>
     </div>
   );
