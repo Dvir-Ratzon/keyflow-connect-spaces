@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/useAuth';
@@ -27,12 +26,19 @@ const BrandedHeader = ({
   return (
     <div className={`flex items-center gap-4 ${className}`} dir="rtl">
       <div className="flex items-center gap-3">
-        <Avatar className="h-10 w-10">
-          <AvatarImage src={companyLogo} alt={`לוגו ${companyName}`} />
-          <AvatarFallback className="bg-blue-600 text-white">
-            {companyName ? companyName.charAt(0) : <Building2 className="h-5 w-5" />}
-          </AvatarFallback>
-        </Avatar>
+        <div className="h-10 w-10 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
+          {companyLogo ? (
+            <img
+              src={companyLogo}
+              alt={`לוגו ${companyName}`}
+              className="object-contain h-8 w-8"
+            />
+          ) : (
+            <div className="bg-blue-600 text-white text-base h-full w-full flex items-center justify-center rounded-xl">
+              {companyName ? companyName.charAt(0) : <Building2 className="h-5 w-5" />}
+            </div>
+          )}
+        </div>
         <div className="text-right">
           <h2 className="font-bold text-gray-900">{companyName}</h2>
           {showFullBranding && companyDescription && (
