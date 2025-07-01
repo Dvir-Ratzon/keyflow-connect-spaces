@@ -9,11 +9,11 @@ import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPa
 
 const TenantDashboard = () => {
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex flex-row-reverse" dir="rtl">
       <TenantSidebar />
       
       {/* Main content with proper RTL padding for desktop sidebar */}
-      <div className="md:pr-64">
+      <div className="flex-1 md:pl-64">
         <main className="min-h-screen">
           <Routes>
             <Route index element={<TenantHomePage />} />
