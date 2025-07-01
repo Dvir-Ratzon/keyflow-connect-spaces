@@ -1,7 +1,6 @@
-
 -- Create a function to allow contractors to fetch their tenants' profiles
 CREATE OR REPLACE FUNCTION get_tenant_profiles_for_contractor(
-  contractor_id UUID,
+  contractor_id_param UUID,
   tenant_ids UUID[]
 )
 RETURNS TABLE (
@@ -21,7 +20,7 @@ BEGIN
     SELECT 1 
     FROM project_tenants pt
     JOIN projects p ON pt.project_id = p.id
-    WHERE p.contractor_id = contractor_id
+    WHERE p.contractor_id = contractor_id_param
     AND pt.tenant_id = ANY(tenant_ids)
   ) THEN
     RAISE EXCEPTION 'Unauthorized access to tenant profiles';
@@ -42,7 +41,7 @@ BEGIN
     SELECT 1 
     FROM project_tenants pt
     JOIN projects p ON pt.project_id = p.id
-    WHERE p.contractor_id = contractor_id
+    WHERE p.contractor_id = contractor_id_param
     AND pt.tenant_id = pr.id
   );
 END;
