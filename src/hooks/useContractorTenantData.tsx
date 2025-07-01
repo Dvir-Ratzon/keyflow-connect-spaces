@@ -1,4 +1,3 @@
-
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -35,7 +34,7 @@ export const useContractorTenantData = () => {
   const { profile } = useAuth();
 
   // Get all tenants associated with contractor's projects
-  const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError } = useQuery({
+  const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError, refetch } = useQuery({
     queryKey: ["contractor-all-tenants", profile?.id],
     queryFn: async (): Promise<TenantWithProjectData[]> => {
       if (!profile?.id || profile.role !== 'contractor') return [];
@@ -215,6 +214,7 @@ export const useContractorTenantData = () => {
     tenants,
     stats: stats || { totalTenants: 0, totalProjects: 0, totalServiceRequests: 0, totalDocuments: 0 },
     isLoading: tenantsLoading || statsLoading,
-    error: tenantsError
+    error: tenantsError,
+    refetch
   };
 };

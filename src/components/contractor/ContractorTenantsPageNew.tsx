@@ -47,7 +47,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 const ContractorTenantsPageNew: React.FC = () => {
   const { profile } = useAuth();
-  const { tenants, stats, isLoading, error } = useContractorTenantData();
+  const { tenants, stats, isLoading, error, refetch } = useContractorTenantData();
   
   const [tenantSearchTerm, setTenantSearchTerm] = useState('');
   const [tenantFilterProject, setTenantFilterProject] = useState<string>('all');
@@ -196,6 +196,19 @@ const ContractorTenantsPageNew: React.FC = () => {
                 dir="rtl"
               />
             </div>
+
+            {/* Manual Refresh Button */}
+            <Button
+              variant="outline"
+              className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50"
+              onClick={() => refetch()}
+              title="Refresh tenants list"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5A9 9 0 1021 12m0 0v5.25m0-5.25h-5.25" />
+              </svg>
+              רענן
+            </Button>
 
             {/* Filters and Sort for larger screens */}
             <div className="hidden md:flex gap-3">
