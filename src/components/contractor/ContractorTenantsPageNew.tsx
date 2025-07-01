@@ -106,20 +106,19 @@ const ContractorTenantsPageNew: React.FC = () => {
     }
   };
 
-  // Only show tenants with a completed profile
+  // Show all tenants linked to the contractor's projects, including those with incomplete profiles
   const filteredTenants = tenants
-    .filter(tenant => tenant.tenant)
     .filter(tenant => {
-      const matchesSearch = (tenant.tenant.full_name || '').toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
+      const matchesSearch = (tenant.tenant?.full_name || 'Registration not completed').toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
         (tenant.unit_number && tenant.unit_number.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
-        (tenant.tenant.email && tenant.tenant.email.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
-        (tenant.tenant.phone && tenant.tenant.phone.includes(tenantSearchTerm));
+        (tenant.tenant?.email && tenant.tenant.email.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
+        (tenant.tenant?.phone && tenant.tenant.phone.includes(tenantSearchTerm));
       const matchesProject = tenantFilterProject === 'all' || tenant.project_id === tenantFilterProject;
       return matchesSearch && matchesProject;
     })
     .sort((a, b) => {
       if (tenantSortOrder === 'name') {
-        return (a.tenant.full_name || '').localeCompare(b.tenant.full_name || '', 'he');
+        return (a.tenant?.full_name || 'Registration not completed').localeCompare(b.tenant?.full_name || 'Registration not completed', 'he');
       }
       const dateA = new Date(a.joined_at).getTime();
       const dateB = new Date(b.joined_at).getTime();
@@ -324,7 +323,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                 <div className="flex items-center">
                   <div className="text-right w-full">
                     <p className="text-sm font-semibold text-gray-900 text-right">
-                      {tenant.tenant?.full_name || 'לא הושלמה הרשמה'}
+                      {tenant.tenant?.full_name || 'Registration not completed'}
                     </p>
                     <p className="text-xs text-gray-500 text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
                     {!tenant.tenant && (
@@ -338,7 +337,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                     {tenant.tenant?.phone ? (
                       <p className="text-sm text-gray-900 text-right">{tenant.tenant.phone}</p>
                     ) : (
-                      <p className="text-sm text-gray-500 text-right">אין טלפון</p>
+                      <p className="text-sm text-gray-500 text-right">No phone</p>
                     )}
                   </div>
                 </div>
