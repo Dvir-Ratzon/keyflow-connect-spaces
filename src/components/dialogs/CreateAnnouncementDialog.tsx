@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -99,50 +98,56 @@ const CreateAnnouncementDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto" dir="rtl">
-        <DialogHeader>
-          <DialogTitle>שלח הודעה לדיירים</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <ProjectSelector
-            projects={projects}
-            selectedProjectId={formData.project_id}
-            onProjectChange={handleProjectChange}
-          />
-
-          {formData.project_id && (
-            <RecipientTypeSelector
-              recipientType={formData.recipient_type}
-              onRecipientTypeChange={handleRecipientTypeChange}
+      <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto bg-gray-50 shadow-2xl rounded-2xl p-0" dir="rtl">
+        <div className="p-8 pb-0">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-blue-700 mb-1">שלח הודעה לדיירים</DialogTitle>
+            <p className="text-gray-500 text-sm mb-4">ההודעה תישלח לכל הדיירים או לדיירים שתבחר בפרויקט הנבחר.</p>
+          </DialogHeader>
+        </div>
+        <hr className="border-gray-200 mb-0" />
+        <form onSubmit={handleSubmit} className="space-y-6 p-8 pt-6">
+          <div className="space-y-4">
+            <ProjectSelector
+              projects={projects}
+              selectedProjectId={formData.project_id}
+              onProjectChange={handleProjectChange}
             />
-          )}
 
-          {formData.project_id && formData.recipient_type === 'specific' && (
-            <>
-              {tenantsLoading ? (
-                <div className="text-center py-4">
-                  <div className="text-sm text-gray-500">טוען דיירים...</div>
-                </div>
-              ) : (
-                <TenantSelector
-                  tenants={tenants}
-                  selectedTenants={formData.selected_tenants}
-                  onTenantToggle={handleTenantToggle}
-                />
-              )}
-            </>
-          )}
+            {formData.project_id && (
+              <RecipientTypeSelector
+                recipientType={formData.recipient_type}
+                onRecipientTypeChange={handleRecipientTypeChange}
+              />
+            )}
 
-          <CreateAnnouncementForm
-            formData={{ title: formData.title, content: formData.content }}
-            onUpdate={handleFormUpdate}
-          />
+            {formData.project_id && formData.recipient_type === 'specific' && (
+              <div>
+                {tenantsLoading ? (
+                  <div className="text-center py-4">
+                    <div className="text-sm text-gray-500">טוען דיירים...</div>
+                  </div>
+                ) : (
+                  <TenantSelector
+                    tenants={tenants}
+                    selectedTenants={formData.selected_tenants}
+                    onTenantToggle={handleTenantToggle}
+                  />
+                )}
+              </div>
+            )}
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <CreateAnnouncementForm
+              formData={{ title: formData.title, content: formData.content }}
+              onUpdate={handleFormUpdate}
+            />
+          </div>
+
+          <div className="flex justify-end gap-4 mt-8">
+            <Button type="button" variant="outline" size="lg" className="px-8 py-3 rounded-lg text-base" onClick={() => onOpenChange(false)}>
               ביטול
             </Button>
-            <Button type="submit" disabled={isSubmitDisabled}>
+            <Button type="submit" size="lg" className="px-8 py-3 rounded-lg text-base bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all duration-200" disabled={isSubmitDisabled}>
               {loading ? 'שולח...' : 'שלח הודעה'}
             </Button>
           </div>
