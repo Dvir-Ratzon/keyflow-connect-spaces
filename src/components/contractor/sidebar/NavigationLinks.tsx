@@ -30,6 +30,11 @@ export const navigationLinks = [
     icon: <Building2 className="h-5 w-5" />,
   },
   {
+    label: "דיירים",
+    href: "/contractor/tenants",
+    icon: <Users className="h-5 w-5" />,
+  },
+  {
     label: "מיתוג החברה",
     href: "/contractor/branding",
     icon: <Palette className="h-5 w-5" />,

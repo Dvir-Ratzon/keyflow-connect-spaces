@@ -8,6 +8,7 @@ import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPa
 import ContractorBrandingSettings from '@/components/contractor/ContractorBrandingSettings';
 import ContractorSubscriptionPage from '@/components/contractor/ContractorSubscriptionPage';
 import ContractorContactPage from '@/components/contractor/ContractorContactPage';
+import ContractorTenantsPageNew from '@/components/contractor/ContractorTenantsPageNew';
 
 const ContractorDashboard = () => {
   return (
@@ -26,6 +27,7 @@ const ContractorDashboard = () => {
             <Route path="branding" element={<ContractorBrandingSettings />} />
             <Route path="subscription" element={<ContractorSubscriptionPage />} />
             <Route path="contact" element={<ContractorContactPage />} />
+            <Route path="tenants" element={<ContractorTenantsPageNew />} />
             {/* Catch-all route for 404 within contractor dashboard */}
             <Route path="*" element={
               <div className="text-center py-12" dir="rtl">
