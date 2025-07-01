@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -6,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { useContractorProjects } from '@/hooks/useContractorProjects';
 import { useContractorStats } from '@/hooks/useContractorStats';
 import { useContractorActivity } from '@/hooks/useContractorActivity';
-import { useContractorTenants } from '@/hooks/contractor/useContractorTenants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, Search, ChevronDown } from 'lucide-react';
@@ -27,9 +25,6 @@ const ContractorHomePage = () => {
 
   // Fetch dashboard statistics
   const { data: stats, isLoading: statsLoading } = useContractorStats(user?.id, selectedProjectId, projects);
-
-  // Fetch tenant data for updated count
-  const { data: tenants = [] } = useContractorTenants(user?.id);
 
   // Fetch recent activity with mark-as-read support
   const { data: recentActivity = [], isLoading: activityLoading, markActivityAsRead } = useContractorActivity(user?.id);
@@ -58,12 +53,6 @@ const ContractorHomePage = () => {
       </div>
     );
   }
-
-  // Update stats with actual tenant count
-  const updatedStats = {
-    ...stats,
-    activeTenantsCount: tenants.length || stats?.activeTenantsCount || 0
-  };
 
   return (
     <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
@@ -118,7 +107,7 @@ const ContractorHomePage = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCards stats={updatedStats || {
+        <StatsCards stats={stats || {
           activeTenantsCount: 0,
           completedRequestsCount: 0,
           pendingRequestsCount: 0,

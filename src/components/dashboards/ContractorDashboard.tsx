@@ -3,7 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
-import ContractorTenantsPage from '@/components/contractor/ContractorTenantsPage';
+import ContractorTenantsPageNew from '@/components/contractor/ContractorTenantsPageNew';
 import ContractorServiceRequestsPage from '@/components/contractor/ContractorServiceRequestsPage';
 import ContractorMessagesPage from '@/components/contractor/ContractorMessagesPage';
 import ContractorSettingsPage from '@/components/contractor/ContractorSettingsPage';
@@ -22,7 +22,7 @@ const ContractorDashboard = () => {
           <Routes>
             <Route index element={<ContractorHomePage />} />
             <Route path="projects" element={<ContractorProjectsPage />} />
-            <Route path="tenants" element={<ContractorTenantsPage />} />
+            <Route path="tenants" element={<ContractorTenantsPageNew />} />
             <Route path="service-requests" element={<ContractorServiceRequestsPage />} />
             <Route path="announcements" element={<ContractorMessagesPage />} />
             <Route path="settings" element={<ContractorSettingsPage />} />

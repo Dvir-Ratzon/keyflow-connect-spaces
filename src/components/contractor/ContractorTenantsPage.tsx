@@ -2,29 +2,13 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Users, Mail, Phone, Building2, Calendar, Hash } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
-import { useContractorTenants } from '@/hooks/contractor/useContractorTenants';
-import { 
-  Users, 
-  Mail, 
-  Phone, 
-  Building2, 
-  Calendar, 
-  Hash, 
-  Search,
-  Eye,
-  CheckCircle,
-  AlertTriangle,
-  User
-} from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useContractorTenantData } from '@/hooks/useContractorTenantData';
 
 const ContractorTenantsPage = () => {
-  const { user } = useAuth();
-  const { data: tenants = [], isLoading, error, refetch } = useContractorTenants(user?.id);
-  const [searchTerm, setSearchTerm] = useState('');
+  const { profile } = useAuth();
+  const { tenants, stats, isLoading, error } = useContractorTenantData();
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -34,43 +18,6 @@ const ContractorTenantsPage = () => {
       day: "2-digit",
     }).format(date);
   };
-
-  // סינון דיירים לפי חיפוש
-  const filteredTenants = useMemo(() => {
-    if (!searchTerm) return tenants;
-    
-    return tenants.filter(tenant => {
-      const name = tenant.tenant_profile?.full_name || '';
-      const email = tenant.tenant_profile?.email || '';
-      const phone = tenant.tenant_profile?.phone || '';
-      const unit = tenant.unit_number || '';
-      const projectName = tenant.project?.name || '';
-      
-      return (
-        name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        phone.includes(searchTerm) ||
-        unit.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        tenant.tenant_id.includes(searchTerm)
-      );
-    });
-  }, [tenants, searchTerm]);
-
-  // סטטיסטיקות
-  const stats = useMemo(() => {
-    const totalTenants = tenants.length;
-    const completedRegistrations = tenants.filter(t => t.tenant_profile?.full_name).length;
-    const incompleteRegistrations = totalTenants - completedRegistrations;
-    const uniqueProjects = new Set(tenants.map(t => t.project_id)).size;
-
-    return {
-      totalTenants,
-      completedRegistrations,
-      incompleteRegistrations,
-      uniqueProjects
-    };
-  }, [tenants]);
 
   if (isLoading) {
     return (
@@ -83,23 +30,14 @@ const ContractorTenantsPage = () => {
   if (error) {
     return (
       <div className="space-y-6" dir="rtl">
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <Users className="h-8 w-8 text-blue-600" />
-            הדיירים שלי
-          </h1>
-          <p className="text-gray-600">נהל את כל הדיירים שלך במקום אחד</p>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
+          <p className="text-gray-600 mt-2">רשימת הדיירים בכל הפרויקטים שלך</p>
         </div>
-        <Card className="text-center py-12 shadow-sm border border-gray-100">
+        <Card className="text-center py-12">
           <CardContent>
-            <div className="text-red-600 mb-4">
-              <AlertTriangle className="h-12 w-12 mx-auto mb-2" />
-              <p className="font-semibold">שגיאה בטעינת נתוני הדיירים</p>
-            </div>
-            <p className="text-gray-500 mb-4">אנא נסה שוב מאוחר יותר</p>
-            <Button onClick={() => refetch()} variant="outline">
-              נסה שוב
-            </Button>
+            <p className="text-red-600">שגיאה בטעינת נתוני הדיירים</p>
+            <p className="text-gray-500 mt-2">אנא נסה שוב מאוחר יותר</p>
           </CardContent>
         </Card>
       </div>
@@ -108,185 +46,122 @@ const ContractorTenantsPage = () => {
 
   return (
     <div className="space-y-6" dir="rtl">
-      {/* כותרת וסטטיסטיקות */}
-      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-              <Users className="h-8 w-8 text-blue-600" />
-              הדיירים שלי
-            </h1>
-            <p className="text-gray-600 mb-4">נהל את כל הדיירים שלך במקום אחד</p>
-            
-            {/* סטטיסטיקות מהירות */}
-            <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center gap-2 bg-white px-3 py-1 rounded-lg shadow-sm">
-                <Users className="h-4 w-4 text-blue-600" />
-                <span>סה"כ דיירים: <strong>{stats.totalTenants}</strong></span>
-              </div>
-              <div className="flex items-center gap-2 bg-white px-3 py-1 rounded-lg shadow-sm">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <span>רישום מושלם: <strong>{stats.completedRegistrations}</strong></span>
-              </div>
-              <div className="flex items-center gap-2 bg-white px-3 py-1 rounded-lg shadow-sm">
-                <AlertTriangle className="h-4 w-4 text-orange-600" />
-                <span>רישום לא מושלם: <strong>{stats.incompleteRegistrations}</strong></span>
-              </div>
-              <div className="flex items-center gap-2 bg-white px-3 py-1 rounded-lg shadow-sm">
-                <Building2 className="h-4 w-4 text-purple-600" />
-                <span>פרויקטים: <strong>{stats.uniqueProjects}</strong></span>
+      {/* Header with enhanced statistics */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">הדיירים שלי</h1>
+          <p className="text-gray-600 mt-2">ניהול כל הדיירים המקושרים לפרויקטים שלך</p>
+        </div>
+        
+        {/* Enhanced statistics cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:min-w-96">
+          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-blue-600" />
+              <div>
+                <p className="text-sm text-blue-600 font-medium">דיירים</p>
+                <p className="text-xl font-bold text-blue-800">{stats.activeTenantsCount}</p>
               </div>
             </div>
           </div>
           
-          {/* חיפוש */}
-          <div className="lg:min-w-80">
-            <div className="relative">
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                placeholder="חפש דייר, אימייל, טלפון או פרויקט..."
-                className="pr-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 text-right"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                dir="rtl"
-              />
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-green-600" />
+              <div>
+                <p className="text-sm text-green-600 font-medium">פניות הושלמו</p>
+                <p className="text-xl font-bold text-green-800">{stats.completedRequestsCount}</p>
+              </div>
             </div>
-            <Button
-              variant="outline"
-              className="mt-2 w-full bg-white hover:bg-gray-50"
-              onClick={() => refetch()}
-            >
-              רענן נתונים
-            </Button>
+          </div>
+          
+          <div className="bg-gradient-to-br from-purple-50 to-violet-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Hash className="h-5 w-5 text-purple-600" />
+              <div>
+                <p className="text-sm text-purple-600 font-medium">פניות ממתינות</p>
+                <p className="text-xl font-bold text-purple-800">{stats.pendingRequestsCount}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-orange-50 to-red-50 p-4 rounded-lg border">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-orange-600" />
+              <div>
+                <p className="text-sm text-orange-600 font-medium">עדיפות גבוהה</p>
+                <p className="text-xl font-bold text-orange-800">{stats.highPriorityRequestsCount}</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* רשימת דיירים */}
-      {filteredTenants.length === 0 ? (
-        <Card className="text-center py-12 shadow-sm border border-gray-100">
+      {tenants.length === 0 ? (
+        <Card className="text-center py-12">
           <CardContent>
-            <div className="text-gray-400 mb-4">
-              <Users className="h-16 w-16 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {tenants.length === 0 ? 'אין דיירים רשומים' : 'לא נמצאו תוצאות'}
-              </h3>
-              <p className="text-gray-500">
-                {tenants.length === 0 
-                  ? 'כשדיירים יצטרפו לפרויקטים שלך, הם יופיעו כאן'
-                  : 'נסה לשנות את מונחי החיפוש'}
-              </p>
-            </div>
+            <Users className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">אין דיירים רשומים</h3>
+            <p className="text-gray-500">כאשר דיירים יצטרפו לפרויקטים שלך עם קודי הגישה, הם יופיעו כאן</p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTenants.map((tenant) => {
-            const hasProfile = !!tenant.tenant_profile?.full_name;
-            const displayName = hasProfile 
-              ? tenant.tenant_profile.full_name 
-              : 'דייר לא השלים רישום';
-
-            return (
-              <Card key={tenant.id} className="hover:shadow-lg transition-shadow border border-gray-200">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <User className="h-5 w-5 text-gray-500" />
-                      {displayName}
-                    </CardTitle>
-                    <Badge 
-                      variant={hasProfile ? "default" : "secondary"}
-                      className={hasProfile 
-                        ? "bg-green-100 text-green-800 hover:bg-green-200" 
-                        : "bg-orange-100 text-orange-800 hover:bg-orange-200"
-                      }
-                    >
-                      {hasProfile ? (
-                        <><CheckCircle className="h-3 w-3 mr-1" />רישום מושלם</>
-                      ) : (
-                        <><AlertTriangle className="h-3 w-3 mr-1" />רישום לא מושלם</>
-                      )}
-                    </Badge>
+          {tenants.map((tenantData) => (
+            <Card key={tenantData.id} className="hover:shadow-lg transition-shadow border border-gray-200">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">{tenantData.tenant?.full_name || 'שם לא זמין'}</CardTitle>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">דייר פעיל</Badge>
+                </div>
+                <CardDescription className="text-right">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4" />
+                    <span className="font-medium">{tenantData.project?.name || 'פרויקט לא זמין'}</span>
                   </div>
-                  <CardDescription className="text-right">
-                    <div className="flex items-center gap-2">
-                      <Building2 className="h-4 w-4" />
-                      <span className="font-medium">
-                        {tenant.project?.name || 'פרויקט לא זמין'}
-                      </span>
-                    </div>
-                  </CardDescription>
-                </CardHeader>
-                
-                <CardContent className="pt-0">
-                  <div className="space-y-3">
-                    {/* פרטי קשר */}
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Mail className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                        <span className="text-gray-600 break-all" dir="ltr">
-                          {tenant.tenant_profile?.email || 'אימייל לא זמין'}
-                        </span>
-                      </div>
-                      
-                      {tenant.tenant_profile?.phone && (
-                        <div className="flex items-center gap-2 text-sm">
-                          <Phone className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                          <span className="text-gray-600" dir="ltr">
-                            {tenant.tenant_profile.phone}
-                          </span>
-                        </div>
-                      )}
-                      
-                      {tenant.unit_number && (
-                        <div className="flex items-center gap-2 text-sm">
-                          <Hash className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                          <span className="text-gray-600">יחידה: {tenant.unit_number}</span>
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* פרטים נוספים */}
-                    <div className="pt-3 border-t border-gray-100 space-y-1">
-                      <div className="text-sm text-gray-500">
-                        <span className="font-medium">כתובת: </span>
-                        {tenant.project?.address || 'כתובת לא זמינה'}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        <span className="font-medium">תאריך הצטרפות: </span>
-                        {formatDate(tenant.joined_at)}
-                      </div>
-                      {tenant.tenant_profile?.created_at && (
-                        <div className="text-sm text-gray-500">
-                          <span className="font-medium">תאריך רישום: </span>
-                          {formatDate(tenant.tenant_profile.created_at)}
-                        </div>
-                      )}
-                      {!hasProfile && (
-                        <div className="text-sm text-orange-600">
-                          <span className="font-medium">מזהה דייר: </span>
-                          {tenant.tenant_id.slice(0, 8)}...
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* כפתורי פעולה */}
-                    <div className="pt-3 border-t border-gray-100">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full gap-2 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
-                      >
-                        <Eye className="h-4 w-4" />
-                        צפה בפרטים
-                      </Button>
-                    </div>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Mail className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                    <span className="text-gray-600 break-all" dir="ltr">{tenantData.tenant?.email || 'אימייל לא זמין'}</span>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                  
+                  {tenantData.tenant?.phone && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Phone className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                      <span className="text-gray-600" dir="ltr">{tenantData.tenant.phone}</span>
+                    </div>
+                  )}
+                  
+                  {tenantData.unit_number && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Hash className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                      <span className="text-gray-600">יחידה: {tenantData.unit_number}</span>
+                    </div>
+                  )}
+                  
+                  <div className="pt-3 border-t border-gray-100 space-y-1">
+                    <div className="text-sm text-gray-500">
+                      <span className="font-medium">כתובת: </span>
+                      {tenantData.project?.address || 'כתובת לא זמינה'}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      <span className="font-medium">הצטרף: </span>
+                      {formatDate(tenantData.joined_at)}
+                    </div>
+                    {tenantData.tenant?.created_at && (
+                      <div className="text-sm text-gray-500">
+                        <span className="font-medium">נרשם: </span>
+                        {formatDate(tenantData.tenant.created_at)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
     </div>
