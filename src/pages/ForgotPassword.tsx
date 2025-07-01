@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -126,13 +125,6 @@ const ForgotPassword = () => {
                   className="text-sm text-gray-600 hover:text-gray-800 underline font-medium block"
                 >
                   חזרה לדף התחברות
-                </Link>
-                
-                <Link
-                  to="/login-contractor"
-                  className="text-sm text-blue-600 hover:text-blue-500 underline font-medium block"
-                >
-                  התחברות כקבלן
                 </Link>
               </div>
             </form>
