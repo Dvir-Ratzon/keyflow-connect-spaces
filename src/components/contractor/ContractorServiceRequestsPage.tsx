@@ -147,12 +147,14 @@ const ContractorServiceRequestsPage = () => {
       />
 
       {/* Statistics Cards */}
-      <ServiceRequestStats
-        total={stats.total}
-        pending={stats.pending}
-        in_progress={stats.in_progress}
-        completed={stats.completed}
-      />
+      <div className="mt-6">
+        <ServiceRequestStats
+          total={stats.total}
+          pending={stats.pending}
+          in_progress={stats.in_progress}
+          completed={stats.completed}
+        />
+      </div>
 
       {/* Filters */}
       <ServiceRequestFilters
