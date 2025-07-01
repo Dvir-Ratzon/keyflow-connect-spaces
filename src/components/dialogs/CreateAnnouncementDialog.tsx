@@ -74,6 +74,7 @@ const CreateAnnouncementDialog = ({
     setFormData(prev => ({
       ...prev,
       project_id: projectId,
+      recipient_type: 'all',
       selected_tenants: [],
     }));
   };
