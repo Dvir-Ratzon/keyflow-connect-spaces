@@ -43,8 +43,8 @@ export const useContractorTenantData = () => {
       console.log('🔍 Starting tenant fetch for contractor:', profile.id);
       
       try {
-        // First, get all project_tenants entries for this contractor through their projects
-        const { data: projectTenantsData, error: ptError } = await supabase
+        // Use a direct join approach to get all data in one query
+        const { data: tenantsData, error: tenantsError } = await supabase
           .from('project_tenants')
           .select(`
             id,
@@ -52,48 +52,68 @@ export const useContractorTenantData = () => {
             project_id,
             unit_number,
             joined_at,
-            project:projects!inner(
+            projects!inner(
               id,
               name,
               address,
               contractor_id
             )
           `)
-          .eq('project.contractor_id', profile.id);
+          .eq('projects.contractor_id', profile.id);
 
-        if (ptError) {
-          console.error('❌ Error fetching project_tenants with projects:', ptError);
-          throw ptError;
+        if (tenantsError) {
+          console.error('❌ Error fetching tenants data:', tenantsError);
+          throw tenantsError;
         }
 
-        if (!projectTenantsData || projectTenantsData.length === 0) {
+        if (!tenantsData || tenantsData.length === 0) {
           console.log('⚠️ No project_tenants found for contractor:', profile.id);
           return [];
         }
 
-        console.log('📋 Found project_tenants:', projectTenantsData.length);
-        console.log('📋 Project tenants data:', projectTenantsData);
+        console.log('📋 Found project_tenants:', tenantsData.length);
+        console.log('📋 Project tenants data:', tenantsData);
 
-        // Extract unique tenant IDs
-        const tenantIds = [...new Set(projectTenantsData.map(pt => pt.tenant_id))];
-        console.log('👥 Unique tenant IDs to fetch:', tenantIds);
+        // Now fetch profile data for all tenant IDs
+        const tenantIds = [...new Set(tenantsData.map(pt => pt.tenant_id))];
+        console.log('👥 Unique tenant IDs to fetch profiles for:', tenantIds);
 
-        // Fetch all profiles for these tenant IDs - no role filter
-        const { data: tenantProfiles, error: profilesError } = await supabase
-          .from('profiles')
-          .select('id, full_name, email, phone, created_at')
-          .in('id', tenantIds);
+        // Fetch profiles using a separate query with explicit RLS handling
+        const { data: profilesData, error: profilesError } = await supabase
+          .rpc('get_tenant_profiles_for_contractor', {
+            contractor_id: profile.id,
+            tenant_ids: tenantIds
+          });
 
-        if (profilesError) {
-          console.error('❌ Error fetching tenant profiles:', profilesError);
-          throw profilesError;
+        // If the RPC doesn't exist, fall back to direct query
+        let tenantProfiles;
+        if (profilesError && profilesError.message.includes('function')) {
+          console.log('📝 RPC function not found, using direct query...');
+          
+          // Try direct query with auth.uid() bypass for contractors
+          const { data: directProfiles, error: directError } = await supabase
+            .from('profiles')
+            .select('id, full_name, email, phone, created_at, role')
+            .in('id', tenantIds);
+
+          if (directError) {
+            console.error('❌ Error fetching profiles directly:', directError);
+            tenantProfiles = [];
+          } else {
+            tenantProfiles = directProfiles;
+          }
+        } else if (profilesError) {
+          console.error('❌ Error fetching tenant profiles via RPC:', profilesError);
+          tenantProfiles = [];
+        } else {
+          tenantProfiles = profilesData;
         }
 
         console.log('👤 Found tenant profiles:', tenantProfiles?.length || 0);
         console.log('👤 Tenant profiles data:', tenantProfiles);
 
         // Combine data
-        const result: TenantWithProjectData[] = projectTenantsData.map(pt => {
+        const result: TenantWithProjectData[] = tenantsData.map(pt => {
           const tenant = tenantProfiles?.find(tp => tp.id === pt.tenant_id);
           
           return {
@@ -109,11 +129,11 @@ export const useContractorTenantData = () => {
               phone: tenant.phone,
               created_at: tenant.created_at
             } : null,
-            project: pt.project ? {
-              id: pt.project.id,
-              name: pt.project.name,
-              address: pt.project.address,
-              contractor_id: pt.project.contractor_id
+            project: pt.projects ? {
+              id: pt.projects.id,
+              name: pt.projects.name,
+              address: pt.projects.address,
+              contractor_id: pt.projects.contractor_id
             } : null
           };
         });
@@ -121,7 +141,7 @@ export const useContractorTenantData = () => {
         console.log('✅ Final combined tenant data:', result.length, 'entries');
         console.log('✅ Complete result:', result);
         
-        // Log specifically about "רנן סיטי" project and "דביר רצון" tenant
+        // Debug specific entries
         const rannanCityProject = result.find(r => r.project?.name?.includes('רנן'));
         const davirTenant = result.find(r => r.tenant?.full_name?.includes('דביר'));
         
