@@ -1,4 +1,3 @@
-
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -78,19 +77,18 @@ export const useContractorTenantData = () => {
         const tenantIds = [...new Set(tenantsData.map(pt => pt.tenant_id))];
         console.log('👥 Unique tenant IDs to fetch profiles for:', tenantIds);
 
-        // Fetch profiles using a separate query with explicit RLS handling
+        // Use our new RPC function to fetch tenant profiles
         const { data: profilesData, error: profilesError } = await supabase
           .rpc('get_tenant_profiles_for_contractor', {
             contractor_id: profile.id,
             tenant_ids: tenantIds
-          });
+          }) as { data: any[] | null, error: any };
 
-        // If the RPC doesn't exist, fall back to direct query
-        let tenantProfiles;
-        if (profilesError && profilesError.message.includes('function')) {
-          console.log('📝 RPC function not found, using direct query...');
-          
-          // Try direct query with auth.uid() bypass for contractors
+        let tenantProfiles = profilesData || [];
+
+        if (profilesError) {
+          console.error('❌ Error fetching tenant profiles via RPC:', profilesError);
+          // Fallback to direct query if RPC fails
           const { data: directProfiles, error: directError } = await supabase
             .from('profiles')
             .select('id, full_name, email, phone, created_at, role')
@@ -100,13 +98,8 @@ export const useContractorTenantData = () => {
             console.error('❌ Error fetching profiles directly:', directError);
             tenantProfiles = [];
           } else {
-            tenantProfiles = directProfiles;
+            tenantProfiles = directProfiles || [];
           }
-        } else if (profilesError) {
-          console.error('❌ Error fetching tenant profiles via RPC:', profilesError);
-          tenantProfiles = [];
-        } else {
-          tenantProfiles = profilesData;
         }
 
         console.log('👤 Found tenant profiles:', tenantProfiles?.length || 0);

@@ -774,6 +774,17 @@ export type Database = {
         }
         Returns: number
       }
+      get_tenant_profiles_for_contractor: {
+        Args: { contractor_id: string; tenant_ids: string[] }
+        Returns: {
+          id: string
+          full_name: string
+          email: string
+          phone: string
+          created_at: string
+          role: Database["public"]["Enums"]["user_role"]
+        }[]
+      }
       is_admin: {
         Args: { user_id: string }
         Returns: boolean
