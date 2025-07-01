@@ -22,7 +22,6 @@ export const useContractorPerformanceMetrics = (
       }
 
       try {
-        // Since the function doesn't exist in the database yet, let's use basic queries
         // Get active projects count
         const { data: projectsData } = await supabase
           .from('projects')
@@ -36,7 +35,7 @@ export const useContractorPerformanceMetrics = (
         const { data: documentsData } = await supabase
           .from('tenant_documents')
           .select('id')
-          .in('project_id', projectsData?.map(p => p.id) || []);
+          .in('project_id', (projectsData || []).map(p => p.id));
 
         const totalDocuments = documentsData?.length || 0;
 
@@ -47,7 +46,7 @@ export const useContractorPerformanceMetrics = (
           .eq('contractor_id', contractorId)
           .not('rating', 'is', null);
 
-        const avgRating = feedbackData?.length 
+        const avgRating = (feedbackData && feedbackData.length > 0)
           ? feedbackData.reduce((sum, f) => sum + (f.rating || 0), 0) / feedbackData.length
           : 0;
 
@@ -57,7 +56,7 @@ export const useContractorPerformanceMetrics = (
           .select('status')
           .eq('contractor_id', contractorId);
 
-        const completionRate = requestsData?.length
+        const completionRate = (requestsData && requestsData.length > 0)
           ? (requestsData.filter(r => r.status === 'completed').length / requestsData.length) * 100
           : 0;
 

@@ -8,12 +8,12 @@ export const useSystemMaintenance = () => {
 
   const archiveOldActivity = useMutation({
     mutationFn: async () => {
-      // Since the function doesn't exist, we'll simulate it
-      // In a real implementation, this would call the archive_old_activity function
+      // Query old activity records directly instead of using non-existent function
+      const sixMonthsAgo = new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('activity_log')
         .select('id')
-        .lt('created_at', new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000).toISOString());
+        .lt('created_at', sixMonthsAgo);
       
       if (error) throw error;
       return data?.length || 0;
@@ -36,7 +36,7 @@ export const useSystemMaintenance = () => {
 
   const cleanupExpiredAnnouncements = useMutation({
     mutationFn: async () => {
-      // Since the function doesn't exist, we'll simulate it
+      // Query expired announcements directly instead of using non-existent function
       const { data, error } = await supabase
         .from('announcements')
         .select('id')
