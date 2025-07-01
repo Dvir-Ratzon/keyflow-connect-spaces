@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
+import { useContractorProjects } from '@/hooks/useContractorProjects';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +50,7 @@ import { Spinner } from '@/components/ui/spinner';
 const ContractorTenantsPageNew: React.FC = () => {
   const { profile } = useAuth();
   const { tenants, stats, isLoading, error, refetch } = useContractorTenantData();
+  const { data: allProjects = [] } = useContractorProjects(profile?.id);
   
   const [tenantSearchTerm, setTenantSearchTerm] = useState('');
   const [tenantFilterProject, setTenantFilterProject] = useState<string>('all');
@@ -56,17 +58,6 @@ const ContractorTenantsPageNew: React.FC = () => {
   const [tenantCurrentPage, setTenantCurrentPage] = useState(1);
   const [tenantsPerPage] = useState(8);
   const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
-
-  // Get unique projects from tenants data
-  const projects = React.useMemo(() => {
-    const uniqueProjects = new Map();
-    tenants.forEach(tenant => {
-      if (tenant.project) {
-        uniqueProjects.set(tenant.project.id, tenant.project);
-      }
-    });
-    return Array.from(uniqueProjects.values());
-  }, [tenants]);
 
   const getStatusColorTenant = (hasProfile: boolean) => {
     if (hasProfile) {
@@ -183,15 +174,15 @@ const ContractorTenantsPageNew: React.FC = () => {
 
             {/* Filters and Sort for larger screens */}
             <div className="hidden md:flex gap-3">
-              <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
-                <SelectTrigger className="w-48 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400">
-                  <SelectValue>
-                    {tenantFilterProject === 'all' ? 'כל הפרויקטים' : projects.find(p => p.id === tenantFilterProject)?.name}
+              <Select value={tenantFilterProject} onValueChange={setTenantFilterProject} dir="rtl">
+                <SelectTrigger className="w-48 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 flex-row-reverse text-right justify-end">
+                  <SelectValue className="text-right">
+                    {tenantFilterProject === 'all' ? 'כל הפרויקטים' : allProjects.find(p => p.id === tenantFilterProject)?.name}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="text-right bg-white" dir="rtl">
                   <SelectItem value="all" className="text-right">כל הפרויקטים</SelectItem>
-                  {projects.map((project) => (
+                  {allProjects.map((project) => (
                     <SelectItem key={project.id} value={project.id} className="text-right">
                       {project.name}
                     </SelectItem>
@@ -230,15 +221,15 @@ const ContractorTenantsPageNew: React.FC = () => {
                 <div className="grid gap-4 py-4">
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="project" className="text-right col-span-1">פרויקט</Label>
-                    <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
-                      <SelectTrigger className="col-span-3 bg-white border-gray-200">
-                        <SelectValue>
-                          {tenantFilterProject === 'all' ? 'כל הפרויקטים' : projects.find(p => p.id === tenantFilterProject)?.name}
+                    <Select value={tenantFilterProject} onValueChange={setTenantFilterProject} dir="rtl">
+                      <SelectTrigger className="w-48 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 flex-row-reverse text-right justify-end">
+                        <SelectValue className="text-right">
+                          {tenantFilterProject === 'all' ? 'כל הפרויקטים' : allProjects.find(p => p.id === tenantFilterProject)?.name}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="text-right bg-white" dir="rtl">
                         <SelectItem value="all" className="text-right">כל הפרויקטים</SelectItem>
-                        {projects.map((project) => (
+                        {allProjects.map((project) => (
                           <SelectItem key={project.id} value={project.id} className="text-right">
                             {project.name}
                           </SelectItem>
