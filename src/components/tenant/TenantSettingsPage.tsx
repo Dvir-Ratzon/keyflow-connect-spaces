@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,9 +32,21 @@ const TenantSettingsPage = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      // Invalidate all relevant queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['tenant-projects', profile?.id] });
+      queryClient.invalidateQueries({ queryKey: ['auth'] });
+      
       setIsEditing(false);
       toast.success('הפרופיל עודכן בהצלחה');
+      
+      // Update local form state with the new data
+      if (profile) {
+        setFormData({
+          full_name: formData.full_name,
+          phone: formData.phone,
+        });
+      }
     },
     onError: () => {
       toast.error('שגיאה בעדכון הפרופיל');
@@ -72,8 +85,8 @@ const TenantSettingsPage = () => {
     navigate('/tenant/change-password');
   };
 
-  // Fetch tenant's project
-  const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
+  // Fetch tenant's project with refetch capability
+  const { data: tenantProjects = [], isLoading: projectsLoading, refetch: refetchProjects } = useQuery({
     queryKey: ['tenant-projects', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
@@ -86,7 +99,18 @@ const TenantSettingsPage = () => {
     },
     enabled: !!profile?.id,
   });
+  
   const projectName = tenantProjects[0]?.project?.name || 'לא משויך';
+
+  // Update form data when profile changes
+  React.useEffect(() => {
+    if (profile && !isEditing) {
+      setFormData({
+        full_name: profile.full_name || '',
+        phone: profile.phone || '',
+      });
+    }
+  }, [profile, isEditing]);
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
@@ -174,7 +198,7 @@ const TenantSettingsPage = () => {
                 <Label htmlFor="project_name" className="text-sm font-medium text-gray-700">פרויקט</Label>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                   <Building className="h-5 w-5 text-gray-500" />
-                  <span className="font-medium">{projectName}</span>
+                  <span className="font-medium">{projectsLoading ? 'טוען...' : projectName}</span>
                 </div>
               </div>
             </div>
