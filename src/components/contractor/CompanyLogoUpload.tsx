@@ -89,17 +89,19 @@ const CompanyLogoUpload = () => {
           {/* Current Logo Display */}
           <div className="flex items-center justify-center">
             <div className="relative">
-              <Avatar className="h-24 w-24 border-4 border-gray-100 shadow-lg">
-                <AvatarImage 
-                  src={branding?.company_logo_url || ''} 
-                  alt="לוגו החברה" 
-                  className="object-cover"
-                />
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-blue-600 text-white text-2xl font-bold">
-                  {branding?.company_name ? getInitials(branding.company_name) : <Building2 className="h-8 w-8" />}
-                </AvatarFallback>
-              </Avatar>
-              
+              <div className="h-32 w-32 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
+                {branding?.company_logo_url ? (
+                  <img
+                    src={branding.company_logo_url}
+                    alt="לוגו החברה"
+                    className="object-contain h-28 w-28 p-2"
+                  />
+                ) : (
+                  <AvatarFallback className="bg-gradient-to-br from-blue-500 to-blue-600 text-white text-2xl font-bold h-full w-full flex items-center justify-center rounded-xl">
+                    {branding?.company_name ? getInitials(branding.company_name) : <Building2 className="h-10 w-10" />}
+                  </AvatarFallback>
+                )}
+              </div>
               {branding?.company_logo_url && (
                 <div className="absolute -top-2 -right-2">
                   <Badge variant="secondary" className="bg-green-100 text-green-800">
