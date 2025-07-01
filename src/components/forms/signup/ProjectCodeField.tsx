@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { FormField } from './FormField';
 import { useProjectCodeValidation } from '@/hooks/useProjectCodeValidation';
@@ -117,7 +116,7 @@ export const ProjectCodeField = ({
       onChange={handleProjectCodeChange}
       required
       className={fieldClassName}
-      placeholder="ABC123"
+      placeholder="הקלד את קוד הפרוייקט כאן..."
       maxLength={6}
       disabled={isLoading}
       dir="ltr"
