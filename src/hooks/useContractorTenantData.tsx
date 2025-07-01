@@ -81,13 +81,12 @@ export const useContractorTenantData = () => {
 
         console.log('👥 Found project_tenants:', projectTenants.length);
 
-        // Get all tenant profiles
+        // Get all tenant profiles - Remove role filter to find ALL users linked to projects
         const tenantIds = projectTenants.map(pt => pt.tenant_id);
         const { data: tenantProfiles, error: profilesError } = await supabase
           .from('profiles')
           .select('id, full_name, email, phone, created_at')
-          .in('id', tenantIds)
-          .eq('role', 'tenant');
+          .in('id', tenantIds);
 
         if (profilesError) {
           console.error('❌ Error fetching tenant profiles:', profilesError);
@@ -95,6 +94,24 @@ export const useContractorTenantData = () => {
         }
 
         console.log('👤 Found tenant profiles:', tenantProfiles?.length || 0);
+        console.log('👤 Tenant profiles data:', tenantProfiles);
+
+        // If no profiles found, check if users exist in auth
+        if (!tenantProfiles || tenantProfiles.length === 0) {
+          console.log('🔍 No profiles found, checking tenant IDs:', tenantIds);
+          
+          // Try to get ANY profile data for these IDs
+          const { data: anyProfiles, error: anyError } = await supabase
+            .from('profiles')
+            .select('id, full_name, email, phone, created_at, role')
+            .in('id', tenantIds);
+            
+          console.log('🔍 Any profiles found:', anyProfiles?.length || 0, anyProfiles);
+          
+          if (anyError) {
+            console.error('❌ Error fetching any profiles:', anyError);
+          }
+        }
 
         // Combine all data
         const result: TenantWithProjectData[] = [];
@@ -103,20 +120,20 @@ export const useContractorTenantData = () => {
           const tenant = tenantProfiles?.find(tp => tp.id === pt.tenant_id);
           const project = contractorProjects.find(cp => cp.id === pt.project_id);
           
-          if (tenant && project) {
+          if (project) {
             result.push({
               id: pt.id,
               tenant_id: pt.tenant_id,
               project_id: pt.project_id,
               unit_number: pt.unit_number,
               joined_at: pt.joined_at,
-              tenant: {
+              tenant: tenant ? {
                 id: tenant.id,
                 full_name: tenant.full_name,
                 email: tenant.email,
                 phone: tenant.phone,
                 created_at: tenant.created_at
-              },
+              } : null,
               project: {
                 id: project.id,
                 name: project.name,
@@ -125,15 +142,14 @@ export const useContractorTenantData = () => {
               }
             });
           } else {
-            console.warn('⚠️ Skipping incomplete tenant data:', {
+            console.warn('⚠️ Skipping tenant - no project found:', {
               tenant_id: pt.tenant_id,
-              has_tenant: !!tenant,
-              has_project: !!project
+              project_id: pt.project_id
             });
           }
         }
 
-        console.log('✅ Final tenant data:', result.length, 'valid tenants');
+        console.log('✅ Final tenant data:', result.length, 'entries (including incomplete)');
         return result;
       } catch (error) {
         console.error('❌ Error in contractor tenant data fetch:', error);

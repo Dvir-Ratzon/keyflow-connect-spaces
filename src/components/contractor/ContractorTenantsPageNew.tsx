@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -108,7 +107,7 @@ const ContractorTenantsPageNew: React.FC = () => {
   };
 
   const filteredTenants = tenants.filter(tenant => {
-    const matchesSearch = tenant.tenant?.full_name.toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
+    const matchesSearch = (tenant.tenant?.full_name || 'לא ידוע').toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
       (tenant.unit_number && tenant.unit_number.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
       (tenant.tenant?.email && tenant.tenant.email.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
       (tenant.tenant?.phone && tenant.tenant.phone.includes(tenantSearchTerm));
@@ -116,7 +115,7 @@ const ContractorTenantsPageNew: React.FC = () => {
     return matchesSearch && matchesProject;
   }).sort((a, b) => {
     if (tenantSortOrder === 'name') {
-      return (a.tenant?.full_name || '').localeCompare(b.tenant?.full_name || '', 'he');
+      return (a.tenant?.full_name || 'לא ידוע').localeCompare(b.tenant?.full_name || 'לא ידוע', 'he');
     }
     const dateA = new Date(a.joined_at).getTime();
     const dateB = new Date(b.joined_at).getTime();
@@ -181,6 +180,8 @@ const ContractorTenantsPageNew: React.FC = () => {
             <div className="flex gap-4 mt-2 text-sm text-gray-500">
               <span>סה"כ דיירים: {filteredTenants.length}</span>
               <span>פרויקטים: {projects.length}</span>
+              <span>דיירים עם פרטים: {tenants.filter(t => t.tenant).length}</span>
+              <span>דיירים ללא פרטים: {tenants.filter(t => !t.tenant).length}</span>
             </div>
           </div>
           
@@ -282,6 +283,19 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
+      {/* Display all tenants including those without complete profile data */}
+      {tenants.length > 0 && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 text-yellow-600" />
+            <p className="text-yellow-800">
+              נמצאו {tenants.length} רשומות דיירים: {tenants.filter(t => t.tenant).length} עם פרטים מלאים, 
+              {tenants.filter(t => !t.tenant).length} ללא פרטי פרופיל (ייתכן שטרם הושלמה הרשמה)
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Table for larger screens */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
@@ -307,8 +321,13 @@ const ContractorTenantsPageNew: React.FC = () => {
 
                 <div className="flex items-center">
                   <div className="text-right w-full">
-                    <p className="text-sm font-semibold text-gray-900 text-right">{tenant.tenant?.full_name || 'שם לא זמין'}</p>
+                    <p className="text-sm font-semibold text-gray-900 text-right">
+                      {tenant.tenant?.full_name || 'לא הושלמה הרשמה'}
+                    </p>
                     <p className="text-xs text-gray-500 text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
+                    {!tenant.tenant && (
+                      <p className="text-xs text-orange-600 text-right">זיהוי: {tenant.tenant_id.slice(0, 8)}...</p>
+                    )}
                   </div>
                 </div>
 
