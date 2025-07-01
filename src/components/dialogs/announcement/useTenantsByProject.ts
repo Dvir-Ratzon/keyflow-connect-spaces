@@ -28,7 +28,7 @@ export const useTenantsByProject = (projectId: string) => {
           project_id,
           tenant_id,
           unit_number,
-          tenant:profiles!project_tenants_tenant_id_fkey(id, full_name, email)
+          profiles:tenant_id (id, full_name, email)
         `)
         .eq('project_id', projectId);
 
@@ -42,13 +42,13 @@ export const useTenantsByProject = (projectId: string) => {
 
       // Filter out tenants with null or missing profile data
       const validTenants = (data || [])
-        .filter(t => t.tenant && t.tenant.full_name && t.tenant.email)
+        .filter(t => t.profiles && t.profiles.full_name && t.profiles.email)
         .map(t => ({
           id: t.id,
           tenant_id: t.tenant_id,
           project_id: t.project_id,
           unit_number: t.unit_number,
-          tenant: t.tenant
+          tenant: t.profiles
         }));
       if (validTenants.length === 0) {
         console.warn('No tenants found for project', projectId, 'Raw data:', data);
