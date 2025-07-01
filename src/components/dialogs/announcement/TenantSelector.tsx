@@ -13,7 +13,7 @@ interface TenantWithProjectData {
     id: string;
     full_name: string;
     email: string;
-  } | null;
+  };
 }
 
 interface TenantSelectorProps {
@@ -24,11 +24,13 @@ interface TenantSelectorProps {
 }
 
 const TenantSelector = ({ tenants, selectedTenants, onTenantToggle, isLoading }: TenantSelectorProps) => {
+  console.log('🎯 TenantSelector render:', { tenants, selectedTenants, isLoading });
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-8">
+      <div className="flex items-center justify-center p-8 space-x-2" dir="rtl">
         <Spinner />
-        <span className="mr-2 text-sm text-gray-600">טוען דיירים...</span>
+        <span className="text-sm text-gray-600">טוען דיירים...</span>
       </div>
     );
   }
@@ -54,7 +56,7 @@ const TenantSelector = ({ tenants, selectedTenants, onTenantToggle, isLoading }:
                 onCheckedChange={() => onTenantToggle(tenant.tenant_id)}
               />
               <Label htmlFor={tenant.tenant_id} className="cursor-pointer">
-                {tenant.tenant?.full_name || 'שם לא זמין'}
+                {tenant.tenant.full_name}
               </Label>
             </div>
             <div className="flex items-center gap-2">
@@ -63,7 +65,7 @@ const TenantSelector = ({ tenants, selectedTenants, onTenantToggle, isLoading }:
                   יחידה {tenant.unit_number}
                 </Badge>
               )}
-              <span className="text-xs text-gray-500">{tenant.tenant?.email}</span>
+              <span className="text-xs text-gray-500">{tenant.tenant.email}</span>
             </div>
           </div>
         ))}

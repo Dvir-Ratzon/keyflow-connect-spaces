@@ -36,26 +36,34 @@ const CreateAnnouncementDialog = ({
   const { createAnnouncement, loading } = useCreateAnnouncement();
   const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError } = useTenantsByProject(formData.project_id);
 
-  // DEBUG LOGS
-  console.log('CreateAnnouncementDialog - Selected project_id:', formData.project_id);
-  console.log('CreateAnnouncementDialog - Tenants:', tenants);
-  console.log('CreateAnnouncementDialog - Loading:', tenantsLoading);
-  console.log('CreateAnnouncementDialog - Error:', tenantsError);
+  console.log('🏠 CreateAnnouncementDialog Debug:', {
+    selectedProjectId: formData.project_id,
+    recipientType: formData.recipient_type,
+    selectedTenants: formData.selected_tenants,
+    tenants: tenants,
+    tenantsLoading: tenantsLoading,
+    tenantsError: tenantsError
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('📤 Submitting announcement:', formData);
+    
     if (!formData.title.trim() || !formData.content.trim() || !formData.project_id) {
+      console.log('❌ Missing required fields');
       return;
     }
 
     if (formData.recipient_type === 'specific' && formData.selected_tenants.length === 0) {
+      console.log('❌ No tenants selected for specific announcement');
       return;
     }
 
     const success = await createAnnouncement(formData);
     
     if (success) {
+      console.log('✅ Announcement created successfully');
       setFormData({ 
         title: '', 
         content: '', 
@@ -69,6 +77,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleTenantToggle = (tenantId: string) => {
+    console.log('👥 Toggling tenant:', tenantId);
     setFormData(prev => ({
       ...prev,
       selected_tenants: prev.selected_tenants.includes(tenantId)
@@ -78,7 +87,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleProjectChange = (projectId: string) => {
-    console.log('Project changed to:', projectId);
+    console.log('🏗️ Project changed to:', projectId);
     setFormData(prev => ({
       ...prev,
       project_id: projectId,
@@ -88,7 +97,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleRecipientTypeChange = (value: string) => {
-    console.log('Recipient type changed to:', value);
+    console.log('🎯 Recipient type changed to:', value);
     setFormData(prev => ({ 
       ...prev, 
       recipient_type: value,

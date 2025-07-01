@@ -2,16 +2,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
+interface TenantProfile {
+  id: string;
+  full_name: string;
+  email: string;
+}
+
 interface TenantWithProjectData {
   id: string;
   tenant_id: string;
   project_id: string;
   unit_number?: string;
-  tenant: {
-    id: string;
-    full_name: string;
-    email: string;
-  } | null;
+  tenant: TenantProfile;
 }
 
 export const useTenantsByProject = (projectId: string) => {
@@ -19,75 +21,60 @@ export const useTenantsByProject = (projectId: string) => {
     queryKey: ['project-tenants', projectId],
     queryFn: async (): Promise<TenantWithProjectData[]> => {
       if (!projectId) {
-        console.log('No projectId provided');
+        console.log('❌ No projectId provided');
         return [];
       }
 
-      console.log('Fetching tenants for project:', projectId);
+      console.log('🔍 Fetching tenants for project:', projectId);
 
-      try {
-        // Get project_tenants records for this project
-        const { data: projectTenantsData, error: projectTenantsError } = await supabase
-          .from('project_tenants')
-          .select('id, tenant_id, project_id, unit_number')
-          .eq('project_id', projectId);
+      // Step 1: Get all project_tenants records for this project
+      const { data: projectTenants, error: ptError } = await supabase
+        .from('project_tenants')
+        .select('id, tenant_id, project_id, unit_number')
+        .eq('project_id', projectId);
 
-        console.log('Project tenants query result:', {
-          data: projectTenantsData,
-          error: projectTenantsError
-        });
+      console.log('📋 Project tenants raw data:', { projectTenants, ptError });
 
-        if (projectTenantsError) {
-          console.error('Error fetching project_tenants:', projectTenantsError);
-          throw projectTenantsError;
-        }
+      if (ptError) {
+        console.error('❌ Error fetching project_tenants:', ptError);
+        throw ptError;
+      }
 
-        if (!projectTenantsData || projectTenantsData.length === 0) {
-          console.log('No project_tenants found for project:', projectId);
-          return [];
-        }
+      if (!projectTenants || projectTenants.length === 0) {
+        console.log('⚠️ No project_tenants found for project:', projectId);
+        return [];
+      }
 
-        // Extract tenant IDs
-        const tenantIds = projectTenantsData.map(pt => pt.tenant_id);
-        console.log('Tenant IDs found:', tenantIds);
+      // Step 2: Get tenant profiles for all tenant IDs
+      const tenantIds = projectTenants.map(pt => pt.tenant_id);
+      console.log('👥 Tenant IDs to fetch:', tenantIds);
 
-        // Get profile data for these tenants
-        const { data: profilesData, error: profilesError } = await supabase
-          .from('profiles')
-          .select('id, full_name, email')
-          .in('id', tenantIds)
-          .eq('role', 'tenant'); // Make sure we only get tenant profiles
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', tenantIds)
+        .eq('role', 'tenant');
 
-        console.log('Profiles query result:', {
-          data: profilesData,
-          error: profilesError
-        });
+      console.log('👤 Profiles data:', { profiles, profilesError });
 
-        if (profilesError) {
-          console.error('Error fetching profiles:', profilesError);
-          throw profilesError;
-        }
+      if (profilesError) {
+        console.error('❌ Error fetching profiles:', profilesError);
+        throw profilesError;
+      }
 
-        if (!profilesData || profilesData.length === 0) {
-          console.log('No profiles found for tenant IDs:', tenantIds);
-          return [];
-        }
+      if (!profiles || profiles.length === 0) {
+        console.log('⚠️ No profiles found for tenant IDs:', tenantIds);
+        return [];
+      }
 
-        // Combine the data
-        const result = projectTenantsData.map(pt => {
-          const profile = profilesData.find(p => p.id === pt.tenant_id);
-          
-          if (!profile) {
-            console.warn(`No profile found for tenant_id: ${pt.tenant_id}`);
-            return null;
-          }
-
-          if (!profile.full_name || !profile.email) {
-            console.warn(`Incomplete profile data for tenant_id: ${pt.tenant_id}`, profile);
-            return null;
-          }
-
-          return {
+      // Step 3: Combine the data
+      const result: TenantWithProjectData[] = [];
+      
+      for (const pt of projectTenants) {
+        const profile = profiles.find(p => p.id === pt.tenant_id);
+        
+        if (profile && profile.full_name && profile.email) {
+          result.push({
             id: pt.id,
             tenant_id: pt.tenant_id,
             project_id: pt.project_id,
@@ -97,24 +84,22 @@ export const useTenantsByProject = (projectId: string) => {
               full_name: profile.full_name,
               email: profile.email
             }
-          };
-        }).filter(Boolean) as TenantWithProjectData[];
-
-        console.log('Final result - tenants with profiles:', result);
-
-        if (result.length === 0) {
-          console.warn('No valid tenant-profile combinations found');
+          });
+        } else {
+          console.warn('⚠️ Skipping tenant due to missing profile or incomplete data:', {
+            tenant_id: pt.tenant_id,
+            profile: profile
+          });
         }
-
-        return result;
-
-      } catch (error) {
-        console.error('Error in useTenantsByProject:', error);
-        throw error;
       }
+
+      console.log('✅ Final combined result:', result);
+      console.log(`📊 Found ${result.length} valid tenants out of ${projectTenants.length} project_tenants`);
+
+      return result;
     },
     enabled: !!projectId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    retry: 1, // Only retry once on failure
+    staleTime: 5 * 60 * 1000,
+    retry: 2,
   });
 };
