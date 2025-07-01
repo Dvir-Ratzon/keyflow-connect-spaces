@@ -110,12 +110,19 @@ const ContractorSidebarNew = () => {
                 {branding?.company_name ? 'חברה' : 'קבלן'}
               </span>
             </div>
-            <Avatar className="h-7 w-7 flex-shrink-0">
-              <AvatarImage src={branding?.company_logo_url} alt={`לוגו ${getDisplayName()}`} />
-              <AvatarFallback className="bg-blue-600 text-white text-xs">
-                {getInitials(getDisplayName())}
-              </AvatarFallback>
-            </Avatar>
+            <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
+              {branding?.company_logo_url ? (
+                <img
+                  src={branding.company_logo_url}
+                  alt={`לוגו ${getDisplayName()}`}
+                  className="object-contain h-7 w-7"
+                />
+              ) : (
+                <div className="bg-blue-600 text-white text-xs h-full w-full flex items-center justify-center rounded-xl">
+                  {getInitials(getDisplayName())}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
