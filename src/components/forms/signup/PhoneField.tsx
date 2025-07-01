@@ -17,7 +17,7 @@ export const PhoneField = ({ value, onChange, disabled }: PhoneFieldProps) => {
   return (
     <FormField
       id="phone"
-      label="מספר טלפון *"
+      label="מספר טלפון"
       type="tel"
       value={value}
       onChange={handlePhoneChange}
