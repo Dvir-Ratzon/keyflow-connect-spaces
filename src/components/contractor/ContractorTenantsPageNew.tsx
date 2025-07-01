@@ -41,7 +41,8 @@ import {
   AlertCircle,
   ArrowUpNarrowWide,
   ArrowDownNarrowWide,
-  Filter
+  Filter,
+  AlertTriangle
 } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -67,58 +68,40 @@ const ContractorTenantsPageNew: React.FC = () => {
     return Array.from(uniqueProjects.values());
   }, [tenants]);
 
-  const getStatusColorTenant = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100';
-      case 'inactive':
-        return 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100';
-      case 'pending':
-        return 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100';
-      default:
-        return 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100';
+  const getStatusColorTenant = (hasProfile: boolean) => {
+    if (hasProfile) {
+      return 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100';
+    } else {
+      return 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100';
     }
   };
 
-  const getStatusTextTenant = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'פעיל';
-      case 'inactive':
-        return 'לא פעיל';
-      case 'pending':
-        return 'ממתין';
-      default:
-        return 'פעיל';
-    }
+  const getStatusTextTenant = (hasProfile: boolean) => {
+    return hasProfile ? 'רישום מושלם' : 'רישום לא מושלם';
   };
 
-  const getStatusIconTenant = (status: string) => {
-    switch (status) {
-      case 'active':
-        return <CheckCircle className="w-4 h-4" />;
-      case 'inactive':
-        return <X className="w-4 h-4" />;
-      case 'pending':
-        return <Clock className="w-4 h-4" />;
-      default:
-        return <CheckCircle className="w-4 h-4" />;
-    }
+  const getStatusIconTenant = (hasProfile: boolean) => {
+    return hasProfile ? <CheckCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />;
   };
 
-  // Show all tenants linked to the contractor's projects, including those with incomplete profiles
+  // Filter and sort tenants
   const filteredTenants = tenants
     .filter(tenant => {
-      const matchesSearch = (tenant.tenant?.full_name || 'Registration not completed').toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
+      const displayName = tenant.tenant?.full_name || 'דייר לא השלים רישום';
+      const matchesSearch = displayName.toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
         (tenant.unit_number && tenant.unit_number.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
         (tenant.tenant?.email && tenant.tenant.email.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
-        (tenant.tenant?.phone && tenant.tenant.phone.includes(tenantSearchTerm));
+        (tenant.tenant?.phone && tenant.tenant.phone.includes(tenantSearchTerm)) ||
+        tenant.tenant_id.includes(tenantSearchTerm);
+      
       const matchesProject = tenantFilterProject === 'all' || tenant.project_id === tenantFilterProject;
       return matchesSearch && matchesProject;
     })
     .sort((a, b) => {
       if (tenantSortOrder === 'name') {
-        return (a.tenant?.full_name || 'Registration not completed').localeCompare(b.tenant?.full_name || 'Registration not completed', 'he');
+        const nameA = a.tenant?.full_name || 'דייר לא השלים רישום';
+        const nameB = b.tenant?.full_name || 'דייר לא השלים רישום';
+        return nameA.localeCompare(nameB, 'he');
       }
       const dateA = new Date(a.joined_at).getTime();
       const dateB = new Date(b.joined_at).getTime();
@@ -169,6 +152,10 @@ const ContractorTenantsPageNew: React.FC = () => {
     );
   }
 
+  // Count completed vs incomplete registrations
+  const completedRegistrations = tenants.filter(t => t.tenant?.full_name).length;
+  const incompleteRegistrations = tenants.length - completedRegistrations;
+
   return (
     <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
       {/* Header Section */}
@@ -182,6 +169,8 @@ const ContractorTenantsPageNew: React.FC = () => {
             <p className="text-gray-600">נהל את כל הדיירים שלך במקום אחד</p>
             <div className="flex gap-4 mt-2 text-sm text-gray-500">
               <span>סה"כ דיירים: {filteredTenants.length}</span>
+              <span>רישום מושלם: {completedRegistrations}</span>
+              <span>רישום לא מושלם: {incompleteRegistrations}</span>
               <span>פרויקטים: {projects.length}</span>
             </div>
           </div>
@@ -190,7 +179,7 @@ const ContractorTenantsPageNew: React.FC = () => {
             <div className="relative flex-1">
               <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
-                placeholder="חפש דייר..."
+                placeholder="חפש דייר או מזהה..."
                 className="pr-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400 text-right"
                 value={tenantSearchTerm}
                 onChange={(e) => setTenantSearchTerm(e.target.value)}
@@ -203,7 +192,7 @@ const ContractorTenantsPageNew: React.FC = () => {
               variant="outline"
               className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50"
               onClick={() => refetch()}
-              title="Refresh tenants list"
+              title="רענן רשימת דיירים"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5A9 9 0 1021 12m0 0v5.25m0-5.25h-5.25" />
@@ -312,56 +301,151 @@ const ContractorTenantsPageNew: React.FC = () => {
 
         <div className="divide-y divide-gray-100">
           {currentTenants.length > 0 ? (
-            currentTenants.map((tenant, index) => (
-              <div key={tenant.id} className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 hover:bg-gray-50 transition-colors">
-                <div className="flex items-center justify-center">
-                  <span className="text-sm font-medium text-gray-600">
-                    {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
-                  </span>
-                </div>
+            currentTenants.map((tenant, index) => {
+              const hasProfile = !!tenant.tenant?.full_name;
+              const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+              
+              return (
+                <div key={tenant.id} className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 hover:bg-gray-50 transition-colors">
+                  <div className="flex items-center justify-center">
+                    <span className="text-sm font-medium text-gray-600">
+                      {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
+                    </span>
+                  </div>
 
-                <div className="flex items-center">
-                  <div className="text-right w-full">
-                    <p className="text-sm font-semibold text-gray-900 text-right">
-                      {tenant.tenant?.full_name || 'Registration not completed'}
-                    </p>
-                    <p className="text-xs text-gray-500 text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
-                    {!tenant.tenant && (
-                      <p className="text-xs text-orange-600 text-right">זיהוי: {tenant.tenant_id.slice(0, 8)}...</p>
-                    )}
+                  <div className="flex items-center">
+                    <div className="text-right w-full">
+                      <div className="flex items-center gap-2 justify-end">
+                        <Badge className={`${getStatusColorTenant(hasProfile)} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
+                          {getStatusIconTenant(hasProfile)}
+                          {getStatusTextTenant(hasProfile)}
+                        </Badge>
+                      </div>
+                      <p className="text-sm font-semibold text-gray-900 text-right mt-1">
+                        {displayName}
+                      </p>
+                      <p className="text-xs text-gray-500 text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
+                      {!hasProfile && (
+                        <p className="text-xs text-orange-600 text-right mt-1">מזהה: {tenant.tenant_id.slice(0, 8)}...</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center">
+                    <div className="text-right w-full">
+                      {tenant.tenant?.phone ? (
+                        <p className="text-sm text-gray-900 text-right">{tenant.tenant.phone}</p>
+                      ) : (
+                        <p className="text-sm text-gray-500 text-right">אין מספר טלפון</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-center">
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-gray-900">
+                        {tenant.project?.name || 'לא ידוע'}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {tenant.project?.address || ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-center">
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-gray-900">
+                        {formatDate(tenant.joined_at)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
+                    >
+                      <Eye className="w-3 h-3" />
+                      צפה
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      מחק
+                    </Button>
                   </div>
                 </div>
+              );
+            })
+          ) : (
+            <div className="p-12 text-center">
+              <div className="flex flex-col items-center gap-4">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                  <Users className="w-8 h-8 text-gray-400" />
+                </div>
+                <div className="text-center">
+                  <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו דיירים</p>
+                  <p className="text-sm text-gray-500">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
-                <div className="flex items-center">
-                  <div className="text-right w-full">
-                    {tenant.tenant?.phone ? (
-                      <p className="text-sm text-gray-900 text-right">{tenant.tenant.phone}</p>
-                    ) : (
-                      <p className="text-sm text-gray-500 text-right">No phone</p>
-                    )}
+      {/* Cards for mobile screens - similar updates */}
+      <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {currentTenants.length > 0 ? (
+          currentTenants.map((tenant) => {
+            const hasProfile = !!tenant.tenant?.full_name;
+            const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+            
+            return (
+              <Card key={tenant.id} className="p-4 shadow-sm border border-gray-100 bg-white">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-semibold text-gray-900">{displayName}</h3>
+                  <Badge className={`${getStatusColorTenant(hasProfile)} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
+                    {getStatusIconTenant(hasProfile)}
+                    {getStatusTextTenant(hasProfile)}
+                  </Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Hash className="w-4 h-4" />
+                    <span>{tenant.unit_number || 'דירה לא צוינה'}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Building className="w-4 h-4" />
+                    <span>{tenant.project?.name || 'לא ידוע'}</span>
+                  </div>
+                  {tenant.tenant?.phone && (
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <Phone className="w-4 h-4" />
+                      <span>{tenant.tenant.phone}</span>
+                    </div>
+                  )}
+                  {tenant.tenant?.email && (
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <Mail className="w-4 h-4" />
+                      <span>{tenant.tenant.email}</span>
+                    </div>
+                  )}
+                  {!hasProfile && (
+                    <div className="flex items-center gap-2 text-sm text-orange-600">
+                      <AlertTriangle className="w-4 h-4" />
+                      <span>מזהה: {tenant.tenant_id.slice(0, 8)}...</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <CalendarDays className="w-4 h-4" />
+                    <span>תאריך כניסה: {formatDate(tenant.joined_at)}</span>
                   </div>
                 </div>
-
-                <div className="flex items-center justify-center">
-                  <div className="text-center">
-                    <p className="text-sm font-medium text-gray-900">
-                      {tenant.project?.name || 'לא ידוע'}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {tenant.project?.address || ''}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-center">
-                  <div className="text-center">
-                    <p className="text-sm font-medium text-gray-900">
-                      {formatDate(tenant.joined_at)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex justify-end gap-2 mt-4">
                   <Button
                     variant="outline"
                     size="sm"
@@ -379,82 +463,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                     מחק
                   </Button>
                 </div>
-              </div>
-            ))
-          ) : (
-            <div className="p-12 text-center">
-              <div className="flex flex-col items-center gap-4">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-                  <Users className="w-8 h-8 text-gray-400" />
-                </div>
-                <div className="text-center">
-                  <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו דיירים</p>
-                  <p className="text-sm text-gray-500">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Cards for mobile screens */}
-      <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {currentTenants.length > 0 ? (
-          currentTenants.map((tenant) => (
-            <Card key={tenant.id} className="p-4 shadow-sm border border-gray-100 bg-white">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base font-semibold text-gray-900">{tenant.tenant?.full_name || 'שם לא זמין'}</h3>
-                <Badge className={`${getStatusColorTenant('active')} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
-                  {getStatusIconTenant('active')}
-                  {getStatusTextTenant('active')}
-                </Badge>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <Hash className="w-4 h-4" />
-                  <span>{tenant.unit_number || 'דירה לא צוינה'}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <Building className="w-4 h-4" />
-                  <span>{tenant.project?.name || 'לא ידוע'}</span>
-                </div>
-                {tenant.tenant?.phone && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Phone className="w-4 h-4" />
-                    <span>{tenant.tenant.phone}</span>
-                  </div>
-                )}
-                {tenant.tenant?.email && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Mail className="w-4 h-4" />
-                    <span>{tenant.tenant.email}</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <CalendarDays className="w-4 h-4" />
-                  <span>תאריך כניסה: {formatDate(tenant.joined_at)}</span>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 mt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
-                >
-                  <Eye className="w-3 h-3" />
-                  צפה
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  מחק
-                </Button>
-              </div>
-            </Card>
-          ))
+              </Card>
+            );
+          })
         ) : (
           <div className="p-12 text-center col-span-full">
             <div className="flex flex-col items-center gap-4">
@@ -470,6 +481,7 @@ const ContractorTenantsPageNew: React.FC = () => {
         )}
       </div>
 
+      {/* Pagination */}
       {filteredTenants.length > tenantsPerPage && (
         <div className="flex justify-center items-center gap-2 mt-8">
           <Button
