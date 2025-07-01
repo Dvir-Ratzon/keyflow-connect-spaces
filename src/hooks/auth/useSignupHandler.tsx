@@ -23,6 +23,8 @@ export const useSignupHandler = () => {
     
     console.log('useSignupHandler - Starting signup for:', data.email, 'with role:', data.role);
     console.log('useSignupHandler - Project code:', data.projectCode);
+    console.log('useSignupHandler - Unit number:', data.unitNumber);
+    console.log('useSignupHandler - Phone:', data.phone);
     
     try {
       if (data.role === 'tenant' && !data.projectCode?.trim()) {
@@ -62,22 +64,29 @@ export const useSignupHandler = () => {
         }
       }
 
+      // Build metadata object with all necessary information
       const additionalData: any = {
         role: data.role,
         full_name: data.fullName
       };
       
+      // Add phone if provided
+      if (data.phone) {
+        additionalData.phone = data.phone;
+      }
+      
+      // Add tenant-specific data
       if (data.role === 'tenant' && data.projectCode) {
         additionalData.project_code = data.projectCode.toUpperCase().trim();
         console.log('useSignupHandler - Adding project code to metadata:', additionalData.project_code);
         
-        if (data.unitNumber) {
+        if (data.unitNumber?.trim()) {
           additionalData.unit_number = data.unitNumber.trim();
           console.log('useSignupHandler - Adding unit number to metadata:', additionalData.unit_number);
         }
       }
 
-      // עבור קבלנים, הוספת מידע מיתוג חברה
+      // Add contractor-specific data
       if (data.role === 'contractor') {
         additionalData.company_name = data.fullName;
         additionalData.company_email = data.email;
@@ -93,12 +102,7 @@ export const useSignupHandler = () => {
         });
       }
 
-      // הוספת טלפון תמיד אם סופק
-      if (data.phone) {
-        additionalData.phone = data.phone;
-      }
-
-      console.log('useSignupHandler - Signup metadata:', additionalData);
+      console.log('useSignupHandler - Final signup metadata:', additionalData);
 
       const { error } = await signUp(
         data.email,

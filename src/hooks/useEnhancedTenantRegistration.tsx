@@ -24,18 +24,25 @@ export const useEnhancedTenantRegistration = () => {
     setIsRegistering(true);
     
     try {
-      console.log('Starting enhanced tenant registration process for code:', data.projectCode);
+      console.log('Enhanced tenant registration - Starting process for code:', data.projectCode);
+      console.log('Enhanced tenant registration - Full data:', {
+        email: data.email,
+        fullName: data.fullName,
+        projectCode: data.projectCode,
+        unitNumber: data.unitNumber,
+        phone: data.phone
+      });
       
       // Step 1: Validate project code and data
       const validation = await validateRegistrationData(data);
       
-      console.log('Project code validation result:', validation);
+      console.log('Enhanced tenant registration - Project code validation result:', validation);
 
       // Step 2: Check if user already exists
       await checkExistingUser(data.email);
 
-      // Step 3: Create user account
-      console.log('Creating user account with metadata');
+      // Step 3: Create user account with proper metadata
+      console.log('Enhanced tenant registration - Creating user account with metadata');
       
       const user = await createUserAccount({
         email: data.email,
@@ -48,12 +55,12 @@ export const useEnhancedTenantRegistration = () => {
         unitNumber: data.unitNumber
       });
 
-      console.log('User account created successfully:', user.id);
+      console.log('Enhanced tenant registration - User account created successfully:', user.id);
 
       // Step 4: Verify the registration completed successfully
       await verifyRegistration(user.id, validation.projectId!, validation.contractorId!);
 
-      console.log('Registration completed successfully with full verification');
+      console.log('Enhanced tenant registration - Registration completed successfully with full verification');
       
       toast.success(`נרשמת בהצלחה לפרויקט "${validation.projectName}"`);
       
@@ -66,7 +73,7 @@ export const useEnhancedTenantRegistration = () => {
       };
 
     } catch (error: any) {
-      console.error('Enhanced tenant registration failed:', error);
+      console.error('Enhanced tenant registration - Registration failed:', error);
       
       const errorMessage = error?.message || 'שגיאה לא צפויה ברישום';
       toast.error(errorMessage);

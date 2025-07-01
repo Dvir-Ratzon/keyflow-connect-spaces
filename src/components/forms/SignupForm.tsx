@@ -93,13 +93,20 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       return;
     }
 
+    console.log('SignupForm - Starting registration with data:', {
+      email: email.trim(),
+      fullName: fullName.trim(),
+      projectCode: projectCode.toUpperCase().trim(),
+      phone: phone.trim(),
+    });
+
     try {
       const result = await registerTenant({
         email: email.trim(),
         password,
         fullName: fullName.trim(),
         projectCode: projectCode.toUpperCase().trim(),
-        unitNumber: undefined,
+        unitNumber: undefined, // Can be added later if needed
         phone: phone.trim()
       });
 

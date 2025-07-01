@@ -1012,7 +1012,7 @@ export type Database = {
         Returns: number
       }
       get_tenant_profiles_for_contractor: {
-        Args: { contractor_id: string; tenant_ids: string[] }
+        Args: { contractor_id_param: string; tenant_ids: string[] }
         Returns: {
           id: string
           full_name: string
