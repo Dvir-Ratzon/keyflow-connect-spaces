@@ -167,12 +167,6 @@ const ContractorTenantsPageNew: React.FC = () => {
               הדיירים שלי
             </h1>
             <p className="text-gray-600">נהל את כל הדיירים שלך במקום אחד</p>
-            <div className="flex gap-4 mt-2 text-sm text-gray-500">
-              <span>סה"כ דיירים: {filteredTenants.length}</span>
-              <span>רישום מושלם: {completedRegistrations}</span>
-              <span>רישום לא מושלם: {incompleteRegistrations}</span>
-              <span>פרויקטים: {projects.length}</span>
-            </div>
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
@@ -315,12 +309,6 @@ const ContractorTenantsPageNew: React.FC = () => {
 
                   <div className="flex items-center">
                     <div className="text-right w-full">
-                      <div className="flex items-center gap-2 justify-end">
-                        <Badge className={`${getStatusColorTenant(hasProfile)} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
-                          {getStatusIconTenant(hasProfile)}
-                          {getStatusTextTenant(hasProfile)}
-                        </Badge>
-                      </div>
                       <p className="text-sm font-semibold text-gray-900 text-right mt-1">
                         {displayName}
                       </p>
@@ -408,10 +396,6 @@ const ContractorTenantsPageNew: React.FC = () => {
               <Card key={tenant.id} className="p-4 shadow-sm border border-gray-100 bg-white">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-base font-semibold text-gray-900">{displayName}</h3>
-                  <Badge className={`${getStatusColorTenant(hasProfile)} border font-medium px-2 py-1 text-xs flex items-center gap-1`}>
-                    {getStatusIconTenant(hasProfile)}
-                    {getStatusTextTenant(hasProfile)}
-                  </Badge>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
