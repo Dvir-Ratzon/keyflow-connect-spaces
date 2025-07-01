@@ -9,7 +9,7 @@ import { useContractorBranding } from '@/hooks/useContractorBranding';
 import CompanyLogoUpload from './CompanyLogoUpload';
 
 const ContractorBrandingSettings = () => {
-  const { branding, updateBranding, isLoading } = useContractorBranding();
+  const { branding, updateBranding, isLoading, error } = useContractorBranding();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     company_name: '',
@@ -76,6 +76,29 @@ const ContractorBrandingSettings = () => {
           <div className="animate-pulse">
             <div className="h-64 bg-gray-200 rounded-lg"></div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-8 max-w-xl mx-auto text-center" dir="rtl">
+        <div className="bg-red-100 text-red-800 rounded-lg p-6 mb-4 font-bold text-lg">
+          שגיאה בטעינת נתוני מיתוג החברה
+        </div>
+        <div className="text-red-700 text-sm break-all">
+          {error.message || String(error)}
+        </div>
+      </div>
+    );
+  }
+
+  if (!branding) {
+    return (
+      <div className="p-8 max-w-xl mx-auto text-center" dir="rtl">
+        <div className="bg-yellow-100 text-yellow-800 rounded-lg p-6 font-bold text-lg">
+          לא נמצאו נתוני מיתוג לחברה שלך. ודא שאתה מחובר כקבלן ויש לך הרשאות מתאימות.
         </div>
       </div>
     );
