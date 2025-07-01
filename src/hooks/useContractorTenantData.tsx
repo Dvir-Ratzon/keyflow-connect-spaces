@@ -105,10 +105,16 @@ export const useContractorTenantData = () => {
         console.log('👤 Found tenant profiles:', tenantProfiles?.length || 0);
         console.log('👤 Tenant profiles data:', tenantProfiles);
 
-        // Combine data
+        // Build a map for faster and more robust matching
+        type ProfileType = { id: string; full_name: string; email: string; phone?: string; created_at: string; };
+        const tenantProfileMap = new Map(
+          (tenantProfiles || []).map(tp => [String((tp as ProfileType).id), tp as ProfileType])
+        );
+        // Debug: print the mapping
+        console.log('🔗 tenantProfileMap:', Array.from(tenantProfileMap.entries()).map(([id, tp]) => ({ id, full_name: (tp as ProfileType).full_name })));
+
         const result: TenantWithProjectData[] = tenantsData.map(pt => {
-          const tenant = tenantProfiles?.find(tp => tp.id === pt.tenant_id);
-          
+          const tenant = tenantProfileMap.get(String(pt.tenant_id)) as ProfileType | undefined;
           return {
             id: pt.id,
             tenant_id: pt.tenant_id,
