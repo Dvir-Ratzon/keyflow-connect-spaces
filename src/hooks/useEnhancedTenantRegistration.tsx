@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useProjectCodeValidation } from './useProjectCodeValidation';
@@ -127,7 +128,7 @@ export const useEnhancedTenantRegistration = () => {
       }
 
       // Verify project association was created
-      const { data: projectTenantData, error: projectTенantError } = await supabase
+      const { data: projectTenantData, error: projectTenantError } = await supabase
         .from('project_tenants')
         .select(`
           id,
