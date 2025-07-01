@@ -17,10 +17,33 @@ const TenantSettingsPage = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
+
+  // Always use the latest profile data for form initialization
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
   });
+
+  // Fetch fresh profile data to ensure we have the latest information
+  const { data: freshProfile, isLoading: profileLoading } = useQuery({
+    queryKey: ['fresh-profile', profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return null;
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', profile.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!profile?.id,
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache
+  });
+
+  // Use fresh profile data if available, fallback to auth profile
+  const displayProfile = freshProfile || profile;
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -34,19 +57,12 @@ const TenantSettingsPage = () => {
     onSuccess: () => {
       // Invalidate all relevant queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
       queryClient.invalidateQueries({ queryKey: ['tenant-projects', profile?.id] });
       queryClient.invalidateQueries({ queryKey: ['auth'] });
       
       setIsEditing(false);
       toast.success('הפרופיל עודכן בהצלחה');
-      
-      // Update local form state with the new data
-      if (profile) {
-        setFormData({
-          full_name: formData.full_name,
-          phone: formData.phone,
-        });
-      }
     },
     onError: () => {
       toast.error('שגיאה בעדכון הפרופיל');
@@ -59,8 +75,8 @@ const TenantSettingsPage = () => {
 
   const handleProfileCancel = () => {
     setFormData({
-      full_name: profile?.full_name || '',
-      phone: profile?.phone || '',
+      full_name: displayProfile?.full_name || '',
+      phone: displayProfile?.phone || '',
     });
     setIsEditing(false);
   };
@@ -98,19 +114,33 @@ const TenantSettingsPage = () => {
       return data || [];
     },
     enabled: !!profile?.id,
+    staleTime: 0, // Always fetch fresh data
   });
   
   const projectName = tenantProjects[0]?.project?.name || 'לא משויך';
 
-  // Update form data when profile changes
+  // Update form data when displayProfile changes
   React.useEffect(() => {
-    if (profile && !isEditing) {
+    if (displayProfile && !isEditing) {
       setFormData({
-        full_name: profile.full_name || '',
-        phone: profile.phone || '',
+        full_name: displayProfile.full_name || '',
+        phone: displayProfile.phone || '',
       });
     }
-  }, [profile, isEditing]);
+  }, [displayProfile, isEditing]);
+
+  // Show loading while fetching fresh data
+  if (profileLoading && !displayProfile) {
+    return (
+      <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+        <div className="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-xl p-6 border border-indigo-100">
+          <div className="flex items-center justify-center">
+            <div className="text-lg">טוען נתונים...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
@@ -161,7 +191,7 @@ const TenantSettingsPage = () => {
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                     <User className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">{profile?.full_name || 'לא הוגדר'}</span>
+                    <span className="font-medium">{displayProfile?.full_name || 'לא הוגדר'}</span>
                   </div>
                 )}
               </div>
@@ -170,7 +200,7 @@ const TenantSettingsPage = () => {
                 <Label htmlFor="email" className="text-sm font-medium text-gray-700">אימייל</Label>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                   <Mail className="h-5 w-5 text-gray-500" />
-                  <span className="font-medium">{profile?.email}</span>
+                  <span className="font-medium">{displayProfile?.email}</span>
                 </div>
                 <p className="text-xs text-gray-500">לא ניתן לשנות את כתובת האימייל</p>
               </div>
@@ -189,7 +219,7 @@ const TenantSettingsPage = () => {
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                     <Phone className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">{profile?.phone || 'לא הוגדר'}</span>
+                    <span className="font-medium">{displayProfile?.phone || 'לא הוגדר'}</span>
                   </div>
                 )}
               </div>
@@ -222,7 +252,7 @@ const TenantSettingsPage = () => {
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                     <Calendar className="h-5 w-5 text-gray-500" />
                     <span className="font-medium">
-                      {profile?.created_at ? formatDate(profile.created_at) : 'לא ידוע'}
+                      {displayProfile?.created_at ? formatDate(displayProfile.created_at) : 'לא ידוע'}
                     </span>
                   </div>
                 </div>
