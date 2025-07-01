@@ -59,7 +59,7 @@ const TenantSidebar = () => {
   return (
     <>
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:right-0 md:bg-white md:border-l md:border-gray-200" dir="rtl">
+      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 md:bg-white md:border-r md:border-gray-200" dir="rtl">
         <div className="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
           <div className="flex items-center flex-shrink-0 px-4">
             <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
