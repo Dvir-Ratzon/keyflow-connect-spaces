@@ -1,4 +1,3 @@
-
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -25,12 +24,11 @@ export const useTenantsByProject = (projectId: string) => {
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`
-          *,
-          tenant:profiles!project_tenants_tenant_id_fkey(
-            id,
-            full_name,
-            email
-          )
+          id,
+          project_id,
+          tenant_id,
+          unit_number,
+          tenant:profiles!project_tenants_tenant_id_fkey(id, full_name, email)
         `)
         .eq('project_id', projectId);
 
@@ -39,13 +37,19 @@ export const useTenantsByProject = (projectId: string) => {
         throw error;
       }
 
-      console.log('Fetched tenants data:', data);
-      
-      // Filter out tenants with null tenant data
-      const validTenants = (data || []).filter(t => t.tenant !== null) as TenantWithProjectData[];
-      
-      console.log('Valid tenants after filtering:', validTenants);
-      
+      // Filter out tenants with null or missing profile data
+      const validTenants = (data || [])
+        .filter(t => t.tenant && t.tenant.full_name && t.tenant.email)
+        .map(t => ({
+          id: t.id,
+          tenant_id: t.tenant_id,
+          project_id: t.project_id,
+          unit_number: t.unit_number,
+          tenant: t.tenant
+        }));
+      if (validTenants.length === 0) {
+        console.warn('No tenants found for project', projectId, 'Raw data:', data);
+      }
       return validTenants;
     },
     enabled: !!projectId,
