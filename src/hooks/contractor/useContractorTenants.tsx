@@ -1,4 +1,3 @@
-
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { TenantWithProjectData } from './types';
@@ -90,7 +89,7 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
 
         // Step 3: Build a map for efficient profile lookup
         const profileMap = new Map(
-          (finalProfiles || []).map(profile => [profile.id, profile])
+          (finalProfiles || []).map(profile => [profile.id.trim(), profile])
         );
 
         console.log('🗺️ Profile map size:', profileMap.size);
@@ -98,7 +97,13 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
 
         // Step 4: Combine data and log each tenant
         const result: TenantWithProjectData[] = projectTenantsData.map(pt => {
-          const profileData = profileMap.get(pt.tenant_id);
+          const trimmedTenantId = (pt.tenant_id || '').trim();
+          const profileData = profileMap.get(trimmedTenantId);
+          if (!profileData) {
+            console.warn(`⚠️ No profile found for tenant_id: '${pt.tenant_id}' (trimmed: '${trimmedTenantId}')`, {
+              availableProfileIds: Array.from(profileMap.keys())
+            });
+          }
           console.log(`👤 Processing tenant ${pt.tenant_id}:`, {
             hasProfile: !!profileData,
             profileFullName: profileData?.full_name,
