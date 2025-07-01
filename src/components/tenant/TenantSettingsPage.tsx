@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,7 +24,7 @@ const TenantSettingsPage = () => {
   });
 
   // Fetch fresh profile data to ensure we have the latest information
-  const { data: freshProfile, isLoading: profileLoading } = useQuery({
+  const { data: freshProfile, isLoading: profileLoading, refetch: refetchProfile } = useQuery({
     queryKey: ['fresh-profile', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return null;
@@ -40,6 +39,8 @@ const TenantSettingsPage = () => {
     enabled: !!profile?.id,
     staleTime: 0, // Always fetch fresh data
     gcTime: 0, // Don't cache
+    refetchOnWindowFocus: true, // רענון כשחוזרים לעמוד
+    refetchOnMount: true, // רענון במעבר לעמוד
   });
 
   // Use fresh profile data if available, fallback to auth profile
@@ -60,6 +61,10 @@ const TenantSettingsPage = () => {
       queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
       queryClient.invalidateQueries({ queryKey: ['tenant-projects', profile?.id] });
       queryClient.invalidateQueries({ queryKey: ['auth'] });
+      
+      // רענון מיידי של הנתונים
+      refetchProfile();
+      refetchProjects();
       
       setIsEditing(false);
       toast.success('הפרופיל עודכן בהצלחה');
@@ -115,12 +120,14 @@ const TenantSettingsPage = () => {
     },
     enabled: !!profile?.id,
     staleTime: 0, // Always fetch fresh data
+    refetchOnWindowFocus: true, // רענון כשחוזרים לעמוד
+    refetchOnMount: true, // רענון במעבר לעמוד
   });
   
   const projectName = tenantProjects[0]?.project?.name || 'לא משויך';
 
   // Update form data when displayProfile changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (displayProfile && !isEditing) {
       setFormData({
         full_name: displayProfile.full_name || '',
@@ -128,6 +135,19 @@ const TenantSettingsPage = () => {
       });
     }
   }, [displayProfile, isEditing]);
+
+  // רענון אוטומטי של נתונים כל 30 שניות אם אין נתונים
+  useEffect(() => {
+    if (!displayProfile?.phone || !projectName || projectName === 'לא משויך') {
+      const interval = setInterval(() => {
+        console.log('Auto-refreshing profile data...');
+        refetchProfile();
+        refetchProjects();
+      }, 30000); // כל 30 שניות
+
+      return () => clearInterval(interval);
+    }
+  }, [displayProfile?.phone, projectName, refetchProfile, refetchProjects]);
 
   // Show loading while fetching fresh data
   if (profileLoading && !displayProfile) {
@@ -154,6 +174,18 @@ const TenantSettingsPage = () => {
             </h1>
             <p className="text-gray-600">נהל את הפרופיל שלך</p>
           </div>
+          <Button 
+            onClick={() => {
+              refetchProfile();
+              refetchProjects();
+              toast.success('הנתונים עודכנו');
+            }}
+            variant="outline"
+            className="gap-2"
+          >
+            <Settings className="h-4 w-4" />
+            רענן נתונים
+          </Button>
         </div>
       </div>
 
@@ -220,6 +252,11 @@ const TenantSettingsPage = () => {
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                     <Phone className="h-5 w-5 text-gray-500" />
                     <span className="font-medium">{displayProfile?.phone || 'לא הוגדר'}</span>
+                    {!displayProfile?.phone && (
+                      <span className="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">
+                        מתעדכן...
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -229,6 +266,11 @@ const TenantSettingsPage = () => {
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                   <Building className="h-5 w-5 text-gray-500" />
                   <span className="font-medium">{projectsLoading ? 'טוען...' : projectName}</span>
+                  {projectName === 'לא משויך' && (
+                    <span className="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">
+                      מתעדכן...
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

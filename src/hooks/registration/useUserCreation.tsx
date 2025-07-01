@@ -43,6 +43,25 @@ export const useUserCreation = () => {
       throw new Error('לא ניתן ליצור את החשבון');
     }
 
+    // עדכון נוסף של הפרופיל עם הטלפון במיוחד אם זה לא עודכן בטריגר
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000)); // המתנה קצרה לוודא שהטריגר רץ
+      
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ 
+          phone: data.phone.trim(),
+          full_name: data.fullName.trim() 
+        })
+        .eq('id', authData.user.id);
+
+      if (updateError) {
+        console.warn('Warning: Could not update phone in profile:', updateError);
+      }
+    } catch (error) {
+      console.warn('Warning: Error updating profile after signup:', error);
+    }
+
     return authData.user;
   };
 
