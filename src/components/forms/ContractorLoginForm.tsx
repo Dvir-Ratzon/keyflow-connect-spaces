@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -81,6 +80,15 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
             >
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
+          </div>
+          <div className="flex justify-start mt-2">
+            <Button
+              type="button"
+              className="bg-black text-white hover:bg-gray-800 rounded px-4 py-2 text-sm"
+              variant="ghost"
+            >
+              שכחתי סיסמה
+            </Button>
           </div>
         </div>
       </div>
