@@ -97,10 +97,7 @@ export const ProjectCodeField = ({
     }
   };
 
-  const fieldClassName = `text-center font-mono tracking-widest ${
-    codeError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 
-    codeValidated ? 'border-green-500 bg-green-50' : ''
-  } ${isValidatingCode ? 'bg-yellow-50' : ''}`;
+  const fieldClassName = codeError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : codeValidated ? 'border-green-500 bg-green-50' : isValidatingCode ? 'bg-yellow-50' : '';
 
   const getStatusText = () => {
     if (isValidatingCode) return 'בודק קוד פרויקט...';
@@ -119,7 +116,6 @@ export const ProjectCodeField = ({
       placeholder="הקלד את קוד הפרוייקט כאן..."
       maxLength={6}
       disabled={isLoading}
-      dir="ltr"
       errorText={codeError}
       successText={getStatusText()}
       helpText="הכנס את קוד הגישה בן 6 התווים (אותיות גדולות באנגלית ומספרים) שקיבלת מהקבלן"

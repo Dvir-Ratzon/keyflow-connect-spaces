@@ -20,7 +20,7 @@ export const PhoneField = ({ value, onChange, disabled }: PhoneFieldProps) => {
       value={value}
       onChange={handlePhoneChange}
       required
-      placeholder="הקלד את האיימיל שלך כאן..."
+      placeholder="הקלד את מספר הטלפון שלך כאן..."
       disabled={disabled}
     />
   );
