@@ -22,50 +22,33 @@ export const useContractorPerformanceMetrics = (
       }
 
       try {
-        // Get active projects count
-        const { data: projectsData } = await supabase
-          .from('projects')
-          .select('id')
-          .eq('contractor_id', contractorId)
-          .eq('status', 'active');
+        const { data, error } = await supabase.rpc('get_contractor_performance_metrics', {
+          contractor_uuid: contractorId,
+          period_months: periodMonths
+        });
 
-        const activeProjects = projectsData?.length || 0;
+        if (error) {
+          console.error('Error fetching performance metrics:', error);
+          throw error;
+        }
 
-        // Get documents count
-        const { data: documentsData } = await supabase
-          .from('tenant_documents')
-          .select('id')
-          .in('project_id', (projectsData || []).map(p => p.id));
-
-        const totalDocuments = documentsData?.length || 0;
-
-        // Get feedback rating
-        const { data: feedbackData } = await supabase
-          .from('tenant_feedback')
-          .select('rating')
-          .eq('contractor_id', contractorId)
-          .not('rating', 'is', null);
-
-        const avgRating = (feedbackData && feedbackData.length > 0)
-          ? feedbackData.reduce((sum, f) => sum + (f.rating || 0), 0) / feedbackData.length
-          : 0;
-
-        // Get completion rate
-        const { data: requestsData } = await supabase
-          .from('service_requests')
-          .select('status')
-          .eq('contractor_id', contractorId);
-
-        const completionRate = (requestsData && requestsData.length > 0)
-          ? (requestsData.filter(r => r.status === 'completed').length / requestsData.length) * 100
-          : 0;
+        if (data && data.length > 0) {
+          const metrics = data[0];
+          return {
+            avg_response_time_hours: Number(metrics.avg_response_time_hours) || 0,
+            completion_rate: Number(metrics.completion_rate) || 0,
+            tenant_satisfaction: Number(metrics.tenant_satisfaction) || 0,
+            active_projects: Number(metrics.active_projects) || 0,
+            total_documents: Number(metrics.total_documents) || 0,
+          };
+        }
 
         return {
-          avg_response_time_hours: 24, // Default placeholder
-          completion_rate: completionRate,
-          tenant_satisfaction: avgRating,
-          active_projects: activeProjects,
-          total_documents: totalDocuments,
+          avg_response_time_hours: 0,
+          completion_rate: 0,
+          tenant_satisfaction: 0,
+          active_projects: 0,
+          total_documents: 0,
         };
       } catch (error) {
         console.error('Error in useContractorPerformanceMetrics:', error);
@@ -73,7 +56,7 @@ export const useContractorPerformanceMetrics = (
       }
     },
     enabled: !!contractorId,
-    staleTime: 10 * 60 * 1000, // 10 minutes
-    gcTime: 30 * 60 * 1000, // 30 minutes (replaces cacheTime)
+    staleTime: 10 * 60 * 1000, // 10 דקות
+    cacheTime: 30 * 60 * 1000, // 30 דקות
   });
 };

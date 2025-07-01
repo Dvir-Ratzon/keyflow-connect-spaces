@@ -8,20 +8,14 @@ export const useSystemMaintenance = () => {
 
   const archiveOldActivity = useMutation({
     mutationFn: async () => {
-      // Query old activity records directly instead of using non-existent function
-      const sixMonthsAgo = new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000).toISOString();
-      const { data, error } = await supabase
-        .from('activity_log')
-        .select('id')
-        .lt('created_at', sixMonthsAgo);
-      
+      const { data, error } = await supabase.rpc('archive_old_activity');
       if (error) throw error;
-      return data?.length || 0;
+      return data;
     },
     onSuccess: (archivedCount) => {
       toast({
         title: "ארכיון הושלם",
-        description: `${archivedCount} רשומות פעילות ישנות נמצאו`,
+        description: `${archivedCount} רשומות פעילות ישנות הועברו לארכיון`,
       });
     },
     onError: (error) => {
@@ -36,20 +30,14 @@ export const useSystemMaintenance = () => {
 
   const cleanupExpiredAnnouncements = useMutation({
     mutationFn: async () => {
-      // Query expired announcements directly instead of using non-existent function
-      const { data, error } = await supabase
-        .from('announcements')
-        .select('id')
-        .not('expires_at', 'is', null)
-        .lt('expires_at', new Date().toISOString());
-      
+      const { data, error } = await supabase.rpc('cleanup_expired_announcements');
       if (error) throw error;
-      return data?.length || 0;
+      return data;
     },
     onSuccess: (deletedCount) => {
       toast({
         title: "ניקוי הושלם",
-        description: `${deletedCount} הודעות שפגו נמצאו`,
+        description: `${deletedCount} הודעות שפגו נמחקו`,
       });
     },
     onError: (error) => {
