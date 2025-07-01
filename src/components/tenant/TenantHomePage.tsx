@@ -42,7 +42,6 @@ const TenantHomePage = () => {
     queryKey: ['tenant-projects', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
-
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`
@@ -62,7 +61,6 @@ const TenantHomePage = () => {
           )
         `)
         .eq('tenant_id', profile.id);
-
       if (error) throw error;
       return data?.map((pt: any) => ({
         ...pt.project,
@@ -79,7 +77,6 @@ const TenantHomePage = () => {
     queryKey: ['tenant-recent-requests', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
-
       const { data, error } = await supabase
         .from('service_requests')
         .select(`
@@ -91,7 +88,6 @@ const TenantHomePage = () => {
         .eq('tenant_id', profile.id)
         .order('created_at', { ascending: false })
         .limit(5);
-
       if (error) throw error;
       return data || [];
     },
@@ -103,10 +99,8 @@ const TenantHomePage = () => {
     queryKey: ['tenant-recent-announcements', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
-
       const projectIds = tenantProjects.map(p => p.id);
       if (projectIds.length === 0) return [];
-
       const { data, error } = await supabase
         .from('announcements')
         .select(`
@@ -119,7 +113,6 @@ const TenantHomePage = () => {
         .or(`target_tenant_id.is.null,target_tenant_id.eq.${profile.id}`)
         .order('created_at', { ascending: false })
         .limit(5);
-
       if (error) throw error;
       return data || [];
     },
@@ -149,42 +142,83 @@ const TenantHomePage = () => {
 
   if (projectsLoading || requestsLoading || announcementsLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
-        <div className="flex justify-center items-center h-40">
-          <Spinner />
-        </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center" dir="rtl">
+        <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
-      {/* Welcome Header */}
-      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-              <Building className="h-8 w-8 text-blue-600" />
-              שלום, {profile?.full_name || 'דייר'}!
-            </h1>
-            <p className="text-gray-600 mb-2">
-              ברוך הבא למערכת שירות שהלקוחות של {tenantProjects[0]?.contractor?.company_name ? tenantProjects[0].contractor.company_name : 'החברה שלך'}
-              , כל מה שתצטרך במקום אחד מסודר
-            </p>
-            <div className="flex items-center gap-2 text-gray-600">
-              <Clock className="h-5 w-5 text-blue-500" />
-              <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
-            </div>
+    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8" dir="rtl">
+      {/* Branded Header */}
+      <div className="bg-gradient-to-l from-blue-100 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2 flex items-center gap-3">
+            <Building className="h-9 w-9 text-blue-600" />
+            שלום, {profile?.full_name || 'דייר'}!
+          </h1>
+          <p className="text-gray-700 mb-2 text-lg">
+            ברוך הבא למערכת השירות של {tenantProjects[0]?.contractor?.company_name ? tenantProjects[0].contractor.company_name : 'החברה שלך'} — כל מה שתצטרך במקום אחד.
+          </p>
+          <div className="flex items-center gap-2 text-gray-600">
+            <Clock className="h-5 w-5 text-blue-500" />
+            <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
           </div>
         </div>
+        {tenantProjects[0]?.contractor?.company_logo_url && (
+          <img
+            src={tenantProjects[0].contractor.company_logo_url}
+            alt="לוגו קבלן"
+            className="h-20 w-20 object-contain rounded-xl border shadow bg-white mx-auto md:mx-0"
+          />
+        )}
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <Card className="bg-gradient-to-br from-blue-100 to-blue-50 border-0 shadow-md">
+          <CardContent className="p-4 flex flex-col items-center">
+            <Wrench className="h-7 w-7 text-blue-600 mb-1" />
+            <span className="text-xs text-gray-600">סה"כ פניות</span>
+            <span className="text-2xl font-bold text-blue-900">{tenantStats.totalRequests}</span>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-to-br from-orange-100 to-orange-50 border-0 shadow-md">
+          <CardContent className="p-4 flex flex-col items-center">
+            <Clock className="h-7 w-7 text-orange-600 mb-1" />
+            <span className="text-xs text-gray-600">פניות ממתינות</span>
+            <span className="text-2xl font-bold text-orange-700">{tenantStats.pendingRequests}</span>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-to-br from-green-100 to-green-50 border-0 shadow-md">
+          <CardContent className="p-4 flex flex-col items-center">
+            <CheckCircle className="h-7 w-7 text-green-600 mb-1" />
+            <span className="text-xs text-gray-600">פניות הושלמו</span>
+            <span className="text-2xl font-bold text-green-700">{tenantStats.completedRequests}</span>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-to-br from-red-100 to-red-50 border-0 shadow-md">
+          <CardContent className="p-4 flex flex-col items-center">
+            <AlertTriangle className="h-7 w-7 text-red-600 mb-1" />
+            <span className="text-xs text-gray-600">פניות דחופות</span>
+            <span className="text-2xl font-bold text-red-700">{tenantStats.urgentRequests}</span>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-to-br from-purple-100 to-purple-50 border-0 shadow-md">
+          <CardContent className="p-4 flex flex-col items-center">
+            <Bell className="h-7 w-7 text-purple-600 mb-1" />
+            <span className="text-xs text-gray-600">הודעות חדשות</span>
+            <span className="text-2xl font-bold text-purple-700">{tenantStats.unreadAnnouncements}</span>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-        <Card className="hover:shadow-md transition-shadow cursor-pointer">
-          <CardContent className="p-6 text-center">
-            <Plus className="h-8 w-8 mx-auto mb-2 text-blue-500" />
-            <h3 className="font-semibold mb-2">פנייה חדשה</h3>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer border-0 bg-white">
+          <CardContent className="p-6 text-center flex flex-col items-center">
+            <Plus className="h-10 w-10 mb-2 text-blue-500" />
+            <h3 className="font-semibold mb-2 text-lg">פנייה חדשה</h3>
             <p className="text-sm text-gray-600 mb-4">צור פנייה חדשה לקבלן</p>
             <Button 
               onClick={() => setShowCreateRequest(true)}
@@ -195,95 +229,34 @@ const TenantHomePage = () => {
             </Button>
           </CardContent>
         </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-6 text-center">
-            <MessageSquare className="h-8 w-8 mx-auto mb-2 text-green-500" />
-            <h3 className="font-semibold mb-2">הודעות</h3>
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer border-0 bg-white">
+          <CardContent className="p-6 text-center flex flex-col items-center">
+            <MessageSquare className="h-10 w-10 mb-2 text-green-500" />
+            <h3 className="font-semibold mb-2 text-lg">הודעות</h3>
             <p className="text-sm text-gray-600 mb-4">צפה בהודעות מהקבלן</p>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" onClick={handleNavigateToAnnouncements}>
               צפה בהודעות
             </Button>
           </CardContent>
         </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-6 text-center">
-            <FileText className="h-8 w-8 mx-auto mb-2 text-purple-500" />
-            <h3 className="font-semibold mb-2">מסמכים</h3>
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer border-0 bg-white">
+          <CardContent className="p-6 text-center flex flex-col items-center">
+            <FileText className="h-10 w-10 mb-2 text-purple-500" />
+            <h3 className="font-semibold mb-2 text-lg">מסמכים</h3>
             <p className="text-sm text-gray-600 mb-4">נהל את המסמכים שלך</p>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" onClick={() => navigate('/tenant/documents')}>
               צפה במסמכים
             </Button>
           </CardContent>
         </Card>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">סה"כ פניות</p>
-                <p className="text-2xl font-bold text-gray-900">{tenantStats.totalRequests}</p>
-              </div>
-              <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Wrench className="h-6 w-6 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">פניות ממתינות</p>
-                <p className="text-2xl font-bold text-orange-600">{tenantStats.pendingRequests}</p>
-              </div>
-              <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Clock className="h-6 w-6 text-orange-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">פניות הושלמו</p>
-                <p className="text-2xl font-bold text-green-600">{tenantStats.completedRequests}</p>
-              </div>
-              <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <CheckCircle className="h-6 w-6 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">הודעות חדשות</p>
-                <p className="text-2xl font-bold text-purple-600">{tenantStats.unreadAnnouncements}</p>
-              </div>
-              <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Bell className="h-6 w-6 text-purple-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* My Project */}
-        <Card className="bg-white shadow-sm border border-gray-100">
+        <Card className="bg-white shadow-md border-0">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <Building className="h-5 w-5" />
               הפרויקט שלי
             </CardTitle>
@@ -298,40 +271,38 @@ const TenantHomePage = () => {
             ) : (
               <div className="space-y-4 overflow-x-auto">
                 {tenantProjects.map((project) => (
-                  <div key={project.id} className="border rounded-lg p-4 bg-gray-50">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="text-right">
-                        <h4 className="font-semibold text-lg">{project.name}</h4>
-                        <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
-                          <MapPin className="h-4 w-4" />
-                          <span>{project.address}</span>
-                        </div>
-                        {project.unit_number && (
-                          <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
-                            <User className="h-4 w-4" />
-                            <span>דירה {project.unit_number}</span>
-                          </div>
-                        )}
+                  <div key={project.id} className="border rounded-xl p-4 bg-gray-50 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div className="text-right flex-1">
+                      <h4 className="font-semibold text-lg">{project.name}</h4>
+                      <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                        <MapPin className="h-4 w-4" />
+                        <span>{project.address}</span>
                       </div>
+                      {project.unit_number && (
+                        <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                          <User className="h-4 w-4" />
+                          <span>דירה {project.unit_number}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
                       <Badge variant="outline" className={project.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
                         {project.status === 'active' ? 'פעיל' : 'בתכנון'}
                       </Badge>
+                      {project.contractor && (
+                        <div className="text-xs text-gray-600 p-2 bg-white rounded border mt-2">
+                          <strong>קבלן:</strong> {project.contractor.company_name || project.contractor.full_name}
+                        </div>
+                      )}
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => handleViewRequests(project.id)}
+                        className="w-full"
+                      >
+                        צפה בפניות
+                      </Button>
                     </div>
-                    
-                    {project.contractor && (
-                      <div className="text-sm text-gray-600 mb-3 p-3 bg-white rounded border">
-                        <strong>קבלן:</strong> {project.contractor.company_name || project.contractor.full_name}
-                      </div>
-                    )}
-                    
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => handleViewRequests(project.id)}
-                      className="w-full"
-                    >
-                      צפה בפניות
-                    </Button>
                   </div>
                 ))}
               </div>
@@ -340,9 +311,9 @@ const TenantHomePage = () => {
         </Card>
 
         {/* Recent Service Requests */}
-        <Card className="bg-white shadow-sm border border-gray-100">
+        <Card className="bg-white shadow-md border-0">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <Wrench className="h-5 w-5" />
               פניות אחרונות
             </CardTitle>
@@ -364,34 +335,28 @@ const TenantHomePage = () => {
               <div className="space-y-4 overflow-x-auto">
                 {recentRequests.map((request) => {
                   const statusInfo = getStatusInfo(request.status);
-                  
                   return (
-                    <div key={request.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                      <div className="flex justify-between items-start mb-2">
-                        <div className="text-right">
-                          <h4 className="font-medium">{request.title}</h4>
-                          <p className="text-sm text-gray-600">{request.project?.name}</p>
+                    <div key={request.id} className="border rounded-xl p-4 hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                      <div className="text-right flex-1">
+                        <h4 className="font-medium">{request.title}</h4>
+                        <p className="text-sm text-gray-600">{request.project?.name}</p>
+                        <div className="flex gap-2 mt-2">
+                          <Badge className={getPriorityColor(request.priority)}>
+                            {getPriorityName(request.priority)}
+                          </Badge>
+                          <Badge variant="outline">
+                            {getCategoryDisplayName(request.category)}
+                          </Badge>
                         </div>
-                        <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
+                        <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
+                          <Calendar className="h-3 w-3" />
+                          <span>{formatDateTime(request.created_at)}</span>
+                        </div>
                       </div>
-                      
-                      <div className="flex gap-2 mb-2">
-                        <Badge className={getPriorityColor(request.priority)}>
-                          {getPriorityName(request.priority)}
-                        </Badge>
-                        <Badge variant="outline">
-                          {getCategoryDisplayName(request.category)}
-                        </Badge>
-                      </div>
-                      
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <Calendar className="h-3 w-3" />
-                        <span>{formatDateTime(request.created_at)}</span>
-                      </div>
+                      <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
                     </div>
                   );
                 })}
-                
                 {recentRequests.length > 0 && (
                   <div className="pt-4 border-t">
                     <Button 
@@ -412,9 +377,9 @@ const TenantHomePage = () => {
 
       {/* Recent Announcements */}
       {recentAnnouncements.length > 0 && (
-        <Card className="bg-white shadow-sm border border-gray-100">
+        <Card className="bg-white shadow-md border-0">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <Bell className="h-5 w-5" />
               הודעות אחרונות
             </CardTitle>
@@ -422,21 +387,18 @@ const TenantHomePage = () => {
           <CardContent>
             <div className="space-y-4 overflow-x-auto">
               {recentAnnouncements.map((announcement) => (
-                <div key={announcement.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                  <div className="flex justify-between items-start mb-2">
-                    <div className="text-right">
-                      <h4 className="font-medium">{announcement.title}</h4>
-                      <p className="text-sm text-gray-600">{announcement.project?.name}</p>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <Calendar className="h-3 w-3" />
-                      <span>{formatDateTime(announcement.created_at)}</span>
-                    </div>
+                <div key={announcement.id} className="border rounded-xl p-4 hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div className="text-right flex-1">
+                    <h4 className="font-medium">{announcement.title}</h4>
+                    <p className="text-sm text-gray-600">{announcement.project?.name}</p>
+                    <p className="text-sm text-gray-700 mt-2">{announcement.content}</p>
                   </div>
-                  <p className="text-sm text-gray-700">{announcement.content}</p>
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <Calendar className="h-3 w-3" />
+                    <span>{formatDateTime(announcement.created_at)}</span>
+                  </div>
                 </div>
               ))}
-              
               <div className="pt-4 border-t">
                 <Button 
                   variant="outline" 
