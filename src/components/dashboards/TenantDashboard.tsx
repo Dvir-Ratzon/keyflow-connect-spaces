@@ -13,7 +13,7 @@ const TenantDashboard = () => {
       <TenantSidebar />
       
       {/* Main content with proper RTL padding for desktop sidebar */}
-      <div className="flex-1 md:pl-64 overflow-y-scroll scrollbar-hide">
+      <div className="md:pr-64">
         <main className="min-h-screen">
           <Routes>
             <Route index element={<TenantHomePage />} />
