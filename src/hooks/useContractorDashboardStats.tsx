@@ -33,7 +33,7 @@ export const useContractorDashboardStats = (contractorId?: string) => {
         }
 
         // הפונקציה מחזירה מערך עם שורה אחת
-        if (data && data.length > 0) {
+        if (data && Array.isArray(data) && data.length > 0) {
           const stats = data[0];
           return {
             total_projects: Number(stats.total_projects) || 0,
@@ -64,6 +64,6 @@ export const useContractorDashboardStats = (contractorId?: string) => {
     },
     enabled: !!contractorId,
     staleTime: 5 * 60 * 1000, // 5 דקות
-    cacheTime: 10 * 60 * 1000, // 10 דקות
+    gcTime: 10 * 60 * 1000, // 10 דקות
   });
 };
