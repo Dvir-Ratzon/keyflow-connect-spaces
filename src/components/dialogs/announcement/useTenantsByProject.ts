@@ -32,6 +32,9 @@ export const useTenantsByProject = (projectId: string) => {
         `)
         .eq('project_id', projectId);
 
+      // DEBUG LOG
+      console.log('Raw tenants data:', data);
+
       if (error) {
         console.error('Error fetching tenants:', error);
         throw error;
