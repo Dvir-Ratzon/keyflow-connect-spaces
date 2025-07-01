@@ -266,7 +266,7 @@ const ContractorTenantsPageNew: React.FC = () => {
             <div className="text-sm font-bold text-gray-900 text-right">שם ודירה</div>
             <div className="text-sm font-bold text-gray-900 text-right">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
-            <div className="text-sm font-bold text-gray-900 text-center">תאריך כניסה</div>
+            <div className="text-sm font-bold text-gray-900 text-center">אימייל</div>
             <div className="text-sm font-bold text-gray-900 text-center">פעולות</div>
           </div>
         </div>
@@ -321,7 +321,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                   <div className="flex items-center justify-center">
                     <div className="text-center">
                       <p className="text-sm font-medium text-gray-900">
-                        {formatDate(tenant.joined_at)}
+                        {tenant.tenant?.email || 'אין אימייל'}
                       </p>
                     </div>
                   </div>
@@ -393,7 +393,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                   {tenant.tenant?.email && (
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Mail className="w-4 h-4" />
-                      <span>{tenant.tenant.email}</span>
+                      <span>{tenant.tenant?.email || 'אין אימייל'}</span>
                     </div>
                   )}
                   {!hasProfile && (
@@ -402,10 +402,6 @@ const ContractorTenantsPageNew: React.FC = () => {
                       <span>מזהה: {tenant.tenant_id.slice(0, 8)}...</span>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <CalendarDays className="w-4 h-4" />
-                    <span>תאריך כניסה: {formatDate(tenant.joined_at)}</span>
-                  </div>
                 </div>
                 <div className="flex justify-end gap-2 mt-4">
                   <Button
