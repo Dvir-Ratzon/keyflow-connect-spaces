@@ -106,21 +106,25 @@ const ContractorTenantsPageNew: React.FC = () => {
     }
   };
 
-  const filteredTenants = tenants.filter(tenant => {
-    const matchesSearch = (tenant.tenant?.full_name || 'לא ידוע').toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
-      (tenant.unit_number && tenant.unit_number.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
-      (tenant.tenant?.email && tenant.tenant.email.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
-      (tenant.tenant?.phone && tenant.tenant.phone.includes(tenantSearchTerm));
-    const matchesProject = tenantFilterProject === 'all' || tenant.project_id === tenantFilterProject;
-    return matchesSearch && matchesProject;
-  }).sort((a, b) => {
-    if (tenantSortOrder === 'name') {
-      return (a.tenant?.full_name || 'לא ידוע').localeCompare(b.tenant?.full_name || 'לא ידוע', 'he');
-    }
-    const dateA = new Date(a.joined_at).getTime();
-    const dateB = new Date(b.joined_at).getTime();
-    return tenantSortOrder === 'newest' ? dateB - dateA : dateA - dateB;
-  });
+  // Only show tenants with a completed profile
+  const filteredTenants = tenants
+    .filter(tenant => tenant.tenant)
+    .filter(tenant => {
+      const matchesSearch = (tenant.tenant.full_name || '').toLowerCase().includes(tenantSearchTerm.toLowerCase()) ||
+        (tenant.unit_number && tenant.unit_number.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
+        (tenant.tenant.email && tenant.tenant.email.toLowerCase().includes(tenantSearchTerm.toLowerCase())) ||
+        (tenant.tenant.phone && tenant.tenant.phone.includes(tenantSearchTerm));
+      const matchesProject = tenantFilterProject === 'all' || tenant.project_id === tenantFilterProject;
+      return matchesSearch && matchesProject;
+    })
+    .sort((a, b) => {
+      if (tenantSortOrder === 'name') {
+        return (a.tenant.full_name || '').localeCompare(b.tenant.full_name || '', 'he');
+      }
+      const dateA = new Date(a.joined_at).getTime();
+      const dateB = new Date(b.joined_at).getTime();
+      return tenantSortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+    });
 
   const indexOfLastTenant = tenantCurrentPage * tenantsPerPage;
   const indexOfFirstTenant = indexOfLastTenant - tenantsPerPage;
@@ -180,8 +184,6 @@ const ContractorTenantsPageNew: React.FC = () => {
             <div className="flex gap-4 mt-2 text-sm text-gray-500">
               <span>סה"כ דיירים: {filteredTenants.length}</span>
               <span>פרויקטים: {projects.length}</span>
-              <span>דיירים עם פרטים: {tenants.filter(t => t.tenant).length}</span>
-              <span>דיירים ללא פרטים: {tenants.filter(t => !t.tenant).length}</span>
             </div>
           </div>
           
