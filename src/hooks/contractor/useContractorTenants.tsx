@@ -1,3 +1,4 @@
+
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { TenantWithProjectData } from './types';
@@ -65,7 +66,7 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
           
           const { data: functionProfiles, error: functionError } = await supabase
             .rpc('get_tenant_profiles_for_contractor', {
-              contractor_id: contractorId,
+              contractor_id_param: contractorId,
               tenant_ids: tenantIds
             });
 
