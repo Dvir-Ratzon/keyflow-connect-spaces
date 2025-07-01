@@ -1,7 +1,7 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useContractorTenantData } from '@/hooks/useContractorTenantData';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -46,27 +46,10 @@ import {
 } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 
-interface TenantWithProject {
-  id: string;
-  tenant_id: string;
-  project_id: string;
-  joined_at: string;
-  unit_number?: string;
-  tenant: {
-    id: string;
-    full_name: string;
-    email: string;
-    phone?: string;
-  } | null;
-  project: {
-    id: string;
-    name: string;
-    address: string;
-  } | null;
-}
-
 const ContractorTenantsPageNew: React.FC = () => {
   const { profile } = useAuth();
+  const { tenants, stats, isLoading, error } = useContractorTenantData();
+  
   const [tenantSearchTerm, setTenantSearchTerm] = useState('');
   const [tenantFilterProject, setTenantFilterProject] = useState<string>('all');
   const [tenantSortOrder, setTenantSortOrder] = useState<'newest' | 'oldest' | 'name'>('name');
@@ -74,59 +57,16 @@ const ContractorTenantsPageNew: React.FC = () => {
   const [tenantsPerPage] = useState(8);
   const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
 
-  const { data: tenants = [], isLoading, error } = useQuery({
-    queryKey: ["contractor-tenants", profile?.id],
-    queryFn: async (): Promise<TenantWithProject[]> => {
-      if (!profile?.id) return [];
-      
-      const { data, error } = await supabase
-        .from('project_tenants')
-        .select(`
-          *,
-          tenant:profiles!project_tenants_tenant_id_fkey(
-            id,
-            full_name,
-            email,
-            phone
-          ),
-          project:projects!project_tenants_project_id_fkey(
-            id,
-            name,
-            address
-          )
-        `)
-        .eq('project.contractor_id', profile.id)
-        .order('joined_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching tenants:', error);
-        throw error;
+  // Get unique projects from tenants data
+  const projects = React.useMemo(() => {
+    const uniqueProjects = new Map();
+    tenants.forEach(tenant => {
+      if (tenant.project) {
+        uniqueProjects.set(tenant.project.id, tenant.project);
       }
-
-      return (data || []).filter(
-        (tenantData: any): tenantData is TenantWithProject => 
-          tenantData.tenant !== null && tenantData.project !== null
-      );
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
-
-  const { data: projects = [] } = useQuery({
-    queryKey: ["contractor-projects-for-filter", profile?.id],
-    queryFn: async () => {
-      if (!profile?.id) return [];
-      
-      const { data, error } = await supabase
-        .from('projects')
-        .select('id, name, address')
-        .eq('contractor_id', profile.id)
-        .order('name');
-
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: !!profile?.id && profile.role === 'contractor',
-  });
+    });
+    return Array.from(uniqueProjects.values());
+  }, [tenants]);
 
   const getStatusColorTenant = (status: string) => {
     switch (status) {
@@ -238,6 +178,10 @@ const ContractorTenantsPageNew: React.FC = () => {
               הדיירים שלי
             </h1>
             <p className="text-gray-600">נהל את כל הדיירים שלך במקום אחד</p>
+            <div className="flex gap-4 mt-2 text-sm text-gray-500">
+              <span>סה"כ דיירים: {filteredTenants.length}</span>
+              <span>פרויקטים: {projects.length}</span>
+            </div>
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
