@@ -35,6 +35,10 @@ const CreateAnnouncementDialog = ({
   const { createAnnouncement, loading } = useCreateAnnouncement();
   const { data: tenants = [], isLoading: tenantsLoading } = useTenantsByProject(formData.project_id);
 
+  // DEBUG LOGS
+  console.log('Selected project_id:', formData.project_id);
+  console.log('Tenants returned from useTenantsByProject:', tenants);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
