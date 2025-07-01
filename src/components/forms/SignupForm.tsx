@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -88,7 +87,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
   const validatePhoneNumber = (phoneNumber: string) => {
     const trimmedPhone = phoneNumber.trim();
-    if (!trimmedPhone) return true; // טלפון לא חובה
+    if (!trimmedPhone) return false; // טלפון חובה
     
     // בדיקה בסיסית למספר טלפון ישראלי
     const phoneRegex = /^(05[0-9]|02|03|04|08|09)-?[0-9]{7}$|^05[0-9]-?[0-9]{7}$/;
@@ -113,7 +112,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
     }
     
     if (!password.trim()) {
-      toast.error('נא למלא את הסיסמה');
+      toast.error('နא למלא את הסיסמה');
       return;
     }
     
@@ -122,7 +121,12 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       return;
     }
 
-    if (phone.trim() && !validatePhoneNumber(phone)) {
+    if (!phone.trim()) {
+      toast.error('נא למלא את מספר הטלפון');
+      return;
+    }
+
+    if (!validatePhoneNumber(phone)) {
       toast.error('נא להזין מספר טלפון תקין');
       return;
     }
@@ -141,7 +145,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         fullName: fullName.trim(),
         projectCode: projectCode.toUpperCase().trim(),
         unitNumber: undefined,
-        phone: phone.trim() || undefined
+        phone: phone.trim()
       });
 
       if (result.success) {
@@ -168,7 +172,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           role: 'tenant',
           projectCode: projectCode.toUpperCase().trim(),
           unitNumber: undefined,
-          phone: phone.trim() || undefined
+          phone: phone.trim()
         });
 
         if (result?.autoLoggedIn) {
@@ -220,7 +224,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   };
 
   const isFormLoading = loading || isRegistering || isValidatingCode;
-  const isSubmitDisabled = isFormLoading || !projectCode.trim() || !!codeError || !codeValidated;
+  const isSubmitDisabled = isFormLoading || !projectCode.trim() || !!codeError || !codeValidated || !phone.trim();
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -261,19 +265,20 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
         <div className="space-y-2">
           <Label htmlFor="phone" className="text-right block text-sm font-medium text-gray-700">
-            מספר טלפון
+            מספר טלפון *
           </Label>
           <Input
             id="phone"
             type="tel"
             value={phone}
             onChange={handlePhoneChange}
+            required
             className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
             placeholder="050-1234567"
             disabled={isFormLoading}
             dir="rtl"
           />
-          <p className="text-xs text-gray-500 text-right">שדה לא חובה - לדוגמה: 050-1234567</p>
+          <p className="text-xs text-gray-500 text-right">נדרש מספר טלפון ישראלי תקין - לדוגמה: 050-1234567</p>
         </div>
 
         <div className="space-y-2">

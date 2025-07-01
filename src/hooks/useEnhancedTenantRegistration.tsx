@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useProjectCodeValidation } from './useProjectCodeValidation';
@@ -10,7 +9,7 @@ interface TenantRegistrationData {
   fullName: string;
   projectCode: string;
   unitNumber?: string;
-  phone?: string;
+  phone: string; // Now required instead of optional
 }
 
 export const useEnhancedTenantRegistration = () => {
@@ -23,6 +22,11 @@ export const useEnhancedTenantRegistration = () => {
     try {
       console.log('Starting enhanced tenant registration process for code:', data.projectCode);
       
+      // Validate phone number is provided since it's now required
+      if (!data.phone || !data.phone.trim()) {
+        throw new Error('מספר טלפון נדרש');
+      }
+
       // Step 1: Validate project code thoroughly
       const validation = await validateProjectCode(data.projectCode);
       
@@ -56,7 +60,7 @@ export const useEnhancedTenantRegistration = () => {
         throw new Error('משתמש עם כתובת אימייל זו כבר רשום במערכת');
       }
 
-      // Step 3: Create user account with enhanced metadata including phone
+      // Step 3: Create user account with enhanced metadata including required phone
       console.log('Creating user account with metadata:', {
         full_name: data.fullName.trim(),
         role: 'tenant',
@@ -64,7 +68,7 @@ export const useEnhancedTenantRegistration = () => {
         project_id: validation.projectId,
         contractor_id: validation.contractorId,
         unit_number: data.unitNumber?.trim() || null,
-        phone: data.phone?.trim() || null
+        phone: data.phone.trim()
       });
 
       const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -78,7 +82,7 @@ export const useEnhancedTenantRegistration = () => {
             project_id: validation.projectId,
             contractor_id: validation.contractorId,
             unit_number: data.unitNumber?.trim() || null,
-            phone: data.phone?.trim() || null,
+            phone: data.phone.trim(),
             registration_source: 'enhanced_signup'
           }
         }
@@ -123,7 +127,7 @@ export const useEnhancedTenantRegistration = () => {
       }
 
       // Verify project association was created
-      const { data: projectTenantData, error: projectTenantError } = await supabase
+      const { data: projectTenantData, error: projectTенantError } = await supabase
         .from('project_tenants')
         .select(`
           id,
