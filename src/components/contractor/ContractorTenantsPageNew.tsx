@@ -181,19 +181,6 @@ const ContractorTenantsPageNew: React.FC = () => {
               />
             </div>
 
-            {/* Manual Refresh Button */}
-            <Button
-              variant="outline"
-              className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50"
-              onClick={() => refetch()}
-              title="רענן רשימת דיירים"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5A9 9 0 1021 12m0 0v5.25m0-5.25h-5.25" />
-              </svg>
-              רענן
-            </Button>
-
             {/* Filters and Sort for larger screens */}
             <div className="hidden md:flex gap-3">
               <Select value={tenantFilterProject} onValueChange={setTenantFilterProject}>
