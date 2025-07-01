@@ -1,3 +1,4 @@
+
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -77,12 +78,12 @@ export const useContractorTenantData = () => {
         const tenantIds = [...new Set(tenantsData.map(pt => pt.tenant_id))];
         console.log('👥 Unique tenant IDs to fetch profiles for:', tenantIds);
 
-        // Use our new RPC function to fetch tenant profiles
+        // Use RPC function with manual type assertion to avoid TypeScript issues
         const { data: profilesData, error: profilesError } = await supabase
-          .rpc('get_tenant_profiles_for_contractor', {
+          .rpc('get_tenant_profiles_for_contractor' as any, {
             contractor_id: profile.id,
             tenant_ids: tenantIds
-          }) as { data: any[] | null, error: any };
+          });
 
         let tenantProfiles = profilesData || [];
 
