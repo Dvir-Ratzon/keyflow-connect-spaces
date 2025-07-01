@@ -275,14 +275,9 @@ const TenantSettingsPage = () => {
                       {displayProfile?.phone || 'לא הוגדר'}
                     </span>
                     {!displayProfile?.phone && (
-                      <Button
-                        onClick={handleManualRefresh}
-                        variant="ghost"
-                        size="sm"
-                        className="text-xs text-orange-600 hover:text-orange-700"
-                      >
-                        רענן
-                      </Button>
+                      <span className="text-xs text-orange-600 font-medium">
+                        נרשמת לאחרונה? נתונים נוספים יתעדכנו בקרוב
+                      </span>
                     )}
                   </div>
                 )}
@@ -293,16 +288,6 @@ const TenantSettingsPage = () => {
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                   <Building className="h-5 w-5 text-gray-500" />
                   <span className="font-medium">{projectsLoading ? 'טוען...' : projectName}</span>
-                  {projectName === 'לא משויך' && (
-                    <Button
-                      onClick={handleManualRefresh}
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs text-orange-600 hover:text-orange-700"
-                    >
-                      רענן
-                    </Button>
-                  )}
                 </div>
               </div>
             </div>
