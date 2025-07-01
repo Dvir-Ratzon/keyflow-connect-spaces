@@ -1,9 +1,9 @@
-
 import React, { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface ServiceRequest {
   id: string;
@@ -44,6 +44,7 @@ const ServiceRequestsTable = memo(({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [updating, setUpdating] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -177,6 +178,8 @@ const ServiceRequestsTable = memo(({
         toast.error('שגיאה במחיקת הבקשה');
         return;
       }
+
+      await queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
 
       toast.success('הבקשה נמחקה בהצלחה');
       setShowDeleteConfirm(null);

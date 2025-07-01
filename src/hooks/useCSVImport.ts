@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -153,6 +152,8 @@ export const useCSVImport = () => {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['csv-import-temp'] });
       queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-codes'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-tenants'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
       
       if (result && result.length > 0) {
         const { success_count, error_count } = result[0];

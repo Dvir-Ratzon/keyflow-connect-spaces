@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -70,6 +69,8 @@ export const useProjectCreation = () => {
 
       // Invalidate and update queries
       await queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes", profile.id] });
+      await queryClient.invalidateQueries({ queryKey: ["contractor-projects", profile.id] });
+      await queryClient.invalidateQueries({ queryKey: ["contractor-dashboard-stats", profile.id] });
       
       queryClient.setQueryData(
         ["contractor-projects-with-codes", profile.id],

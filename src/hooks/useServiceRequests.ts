@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
@@ -91,6 +90,7 @@ export const useUpdateServiceRequest = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["service-requests"] });
       queryClient.invalidateQueries({ queryKey: ["tenant-service-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["contractor-dashboard-stats"] });
       toast.success('הפנייה עודכנה בהצלחה');
     },
     onError: (error) => {
@@ -129,6 +129,7 @@ export const useCreateServiceRequest = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["service-requests"] });
       queryClient.invalidateQueries({ queryKey: ["tenant-service-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["contractor-dashboard-stats"] });
       toast.success('הפנייה נוצרה בהצלחה');
     },
     onError: (error) => {

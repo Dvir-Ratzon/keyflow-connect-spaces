@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -131,6 +130,8 @@ export const useDeleteProject = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
       toast.success('הפרויקט נמחק בהצלחה');
     },
     onError: (error: any) => {
@@ -170,6 +171,8 @@ export const useUpdateProject = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
       toast.success('הפרויקט עודכן בהצלחה');
     },
     onError: (error: any) => {
