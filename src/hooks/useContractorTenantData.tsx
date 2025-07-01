@@ -10,16 +10,29 @@ export const useContractorTenantData = () => {
   const isContractor = profile?.role === 'contractor';
   const contractorId = user?.id;
 
+  console.log('🏗️ useContractorTenantData called with:', {
+    contractorId,
+    isContractor,
+    userRole: profile?.role
+  });
+
   // First get contractor's projects
   const { data: projects = [] } = useContractorProjects(contractorId);
 
-  // Get all tenants associated with contractor's projects - fix the parameters
+  // Get all tenants associated with contractor's projects
   const { 
     data: tenants = [], 
     isLoading: tenantsLoading, 
     error: tenantsError, 
     refetch 
   } = useContractorTenants(contractorId, isContractor);
+
+  console.log('📊 Tenant data from hook:', {
+    tenantsCount: tenants.length,
+    tenantsWithProfiles: tenants.filter(t => t.tenant?.full_name).length,
+    tenantsWithoutProfiles: tenants.filter(t => !t.tenant?.full_name).length,
+    sampleTenant: tenants[0]
+  });
 
   // Get contractor statistics with projects data
   const { 
