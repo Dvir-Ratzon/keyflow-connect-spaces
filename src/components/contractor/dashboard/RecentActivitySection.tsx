@@ -1,21 +1,23 @@
+
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, Clock, MessageSquare, User, FileText, Activity, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
+import { useContractorActivity } from '@/hooks/useContractorActivity';
 import { ActivityItem } from '@/hooks/useContractorActivity';
 import { ActivityItemComponent } from './ActivityItem';
 import { ActivityExpandedModal } from './ActivityExpandedModal';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 
 interface RecentActivitySectionProps {
-  activities: ActivityItem[];
-  isLoading?: boolean;
-  error?: string;
   onMarkAsRead?: (id: string) => void;
 }
 
-const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: RecentActivitySectionProps) => {
+const RecentActivitySection = ({ onMarkAsRead }: RecentActivitySectionProps) => {
+  const { user } = useAuth();
+  const { data: activities = [], isLoading, error } = useContractorActivity(user?.id);
   const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
@@ -193,4 +195,3 @@ const RecentActivitySection = ({ activities, isLoading, error, onMarkAsRead }: R
 };
 
 export default RecentActivitySection;
-

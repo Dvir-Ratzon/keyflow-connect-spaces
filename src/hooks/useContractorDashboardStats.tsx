@@ -22,7 +22,7 @@ export const useContractorDashboardStats = (contractorId?: string) => {
       }
 
       try {
-        // שימוש בפונקציה החדשה לקבלת סטטיסטיקות
+        // Using the new function to get statistics
         const { data, error } = await supabase.rpc('get_contractor_dashboard_stats', {
           contractor_uuid: contractorId
         });
@@ -32,8 +32,8 @@ export const useContractorDashboardStats = (contractorId?: string) => {
           throw error;
         }
 
-        // הפונקציה מחזירה מערך עם שורה אחת
-        if (data && data.length > 0) {
+        // The function returns an array with one row
+        if (data && Array.isArray(data) && data.length > 0) {
           const stats = data[0];
           return {
             total_projects: Number(stats.total_projects) || 0,
@@ -63,7 +63,7 @@ export const useContractorDashboardStats = (contractorId?: string) => {
       }
     },
     enabled: !!contractorId,
-    staleTime: 5 * 60 * 1000, // 5 דקות
-    cacheTime: 10 * 60 * 1000, // 10 דקות
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes (replaces cacheTime)
   });
 };
