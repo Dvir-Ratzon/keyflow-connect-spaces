@@ -2,6 +2,7 @@
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Spinner } from '@/components/ui/spinner';
 
 interface TenantWithProjectData {
   id: string;
@@ -19,18 +20,30 @@ interface TenantSelectorProps {
   tenants: TenantWithProjectData[];
   selectedTenants: string[];
   onTenantToggle: (tenantId: string) => void;
+  isLoading?: boolean;
 }
 
-const TenantSelector = ({ tenants, selectedTenants, onTenantToggle }: TenantSelectorProps) => {
-  if (tenants.length === 0) return (
-    <div className="text-sm text-gray-500 p-4 text-center border border-dashed rounded-md">
-      אין דיירים זמינים בפרויקט שנבחר
-    </div>
-  );
+const TenantSelector = ({ tenants, selectedTenants, onTenantToggle, isLoading }: TenantSelectorProps) => {
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <Spinner />
+        <span className="mr-2 text-sm text-gray-600">טוען דיירים...</span>
+      </div>
+    );
+  }
+
+  if (!tenants || tenants.length === 0) {
+    return (
+      <div className="text-sm text-gray-500 p-4 text-center border border-dashed rounded-md">
+        לא נמצאו דיירים בפרויקט שנבחר
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
-      <Label>בחר דיירים</Label>
+      <Label>בחר דיירים ({tenants.length} דיירים זמינים)</Label>
       <div className="max-h-40 overflow-y-auto border rounded-md p-3 space-y-2">
         {tenants.map((tenant) => (
           <div key={tenant.tenant_id} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
@@ -57,7 +70,7 @@ const TenantSelector = ({ tenants, selectedTenants, onTenantToggle }: TenantSele
       </div>
       {selectedTenants.length > 0 && (
         <p className="text-sm text-blue-600">
-          נבחרו {selectedTenants.length} דיירים
+          נבחרו {selectedTenants.length} מתוך {tenants.length} דיירים
         </p>
       )}
     </div>

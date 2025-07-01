@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -33,11 +34,13 @@ const CreateAnnouncementDialog = ({
   });
 
   const { createAnnouncement, loading } = useCreateAnnouncement();
-  const { data: tenants = [], isLoading: tenantsLoading } = useTenantsByProject(formData.project_id);
+  const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError } = useTenantsByProject(formData.project_id);
 
   // DEBUG LOGS
-  console.log('Selected project_id:', formData.project_id);
-  console.log('Tenants returned from useTenantsByProject:', tenants);
+  console.log('CreateAnnouncementDialog - Selected project_id:', formData.project_id);
+  console.log('CreateAnnouncementDialog - Tenants:', tenants);
+  console.log('CreateAnnouncementDialog - Loading:', tenantsLoading);
+  console.log('CreateAnnouncementDialog - Error:', tenantsError);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +78,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleProjectChange = (projectId: string) => {
+    console.log('Project changed to:', projectId);
     setFormData(prev => ({
       ...prev,
       project_id: projectId,
@@ -84,6 +88,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleRecipientTypeChange = (value: string) => {
+    console.log('Recipient type changed to:', value);
     setFormData(prev => ({ 
       ...prev, 
       recipient_type: value,
@@ -128,16 +133,16 @@ const CreateAnnouncementDialog = ({
 
             {formData.project_id && formData.recipient_type === 'specific' && (
               <div>
-                {tenantsLoading ? (
-                  <div className="text-center py-4">
-                    <div className="text-sm text-gray-500">טוען דיירים...</div>
+                <TenantSelector
+                  tenants={tenants}
+                  selectedTenants={formData.selected_tenants}
+                  onTenantToggle={handleTenantToggle}
+                  isLoading={tenantsLoading}
+                />
+                {tenantsError && (
+                  <div className="text-red-500 text-sm mt-2">
+                    שגיאה בטעינת הדיירים: {tenantsError.message}
                   </div>
-                ) : (
-                  <TenantSelector
-                    tenants={tenants}
-                    selectedTenants={formData.selected_tenants}
-                    onTenantToggle={handleTenantToggle}
-                  />
                 )}
               </div>
             )}
