@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
@@ -229,7 +228,7 @@ const ContractorTenantsPageNew: React.FC = () => {
   }
 
   return (
-    <div dir="rtl" className="p-6 max-w-7xl mx-auto space-y-6">
+    <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
       {/* Header Section */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
