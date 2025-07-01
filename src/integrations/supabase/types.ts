@@ -910,10 +910,35 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      contractor_dashboard_stats: {
+        Row: {
+          avg_feedback_rating: number | null
+          completed_requests: number | null
+          contractor_id: string | null
+          pending_requests: number | null
+          total_announcements: number | null
+          total_documents: number | null
+          total_projects: number | null
+          total_service_requests: number | null
+          total_tenants: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       cleanup_csv_import_temp: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_old_csv_imports: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
@@ -944,6 +969,19 @@ export type Database = {
           period_end: string
         }
         Returns: number
+      }
+      get_contractor_dashboard_stats: {
+        Args: { contractor_uuid: string }
+        Returns: {
+          total_projects: number
+          total_tenants: number
+          total_service_requests: number
+          completed_requests: number
+          pending_requests: number
+          total_announcements: number
+          avg_feedback_rating: number
+          total_documents: number
+        }[]
       }
       get_current_user_role: {
         Args: Record<PropertyKey, never>
