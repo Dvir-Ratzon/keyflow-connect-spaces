@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface ContractorLoginFormProps {
   onSubmit: (data: { email: string; password: string }) => Promise<void>;
@@ -81,14 +82,13 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
-          <div className="flex justify-start mt-2">
-            <Button
-              type="button"
-              className="bg-black text-white hover:bg-gray-800 rounded px-4 py-2 text-sm"
-              variant="ghost"
+          <div className="mt-1 text-right">
+            <Link
+              to="/forgot-password"
+              className="text-sm text-black hover:text-gray-700 underline font-medium"
             >
               שכחתי סיסמה
-            </Button>
+            </Link>
           </div>
         </div>
       </div>
