@@ -60,7 +60,7 @@ const ContractorTenantsPage = () => {
               <Users className="h-5 w-5 text-blue-600" />
               <div>
                 <p className="text-sm text-blue-600 font-medium">דיירים</p>
-                <p className="text-xl font-bold text-blue-800">{stats.totalTenants}</p>
+                <p className="text-xl font-bold text-blue-800">{stats.activeTenantsCount}</p>
               </div>
             </div>
           </div>
@@ -69,8 +69,8 @@ const ContractorTenantsPage = () => {
             <div className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-green-600" />
               <div>
-                <p className="text-sm text-green-600 font-medium">פרויקטים</p>
-                <p className="text-xl font-bold text-green-800">{stats.totalProjects}</p>
+                <p className="text-sm text-green-600 font-medium">פניות הושלמו</p>
+                <p className="text-xl font-bold text-green-800">{stats.completedRequestsCount}</p>
               </div>
             </div>
           </div>
@@ -79,8 +79,8 @@ const ContractorTenantsPage = () => {
             <div className="flex items-center gap-2">
               <Hash className="h-5 w-5 text-purple-600" />
               <div>
-                <p className="text-sm text-purple-600 font-medium">פניות</p>
-                <p className="text-xl font-bold text-purple-800">{stats.totalServiceRequests}</p>
+                <p className="text-sm text-purple-600 font-medium">פניות ממתינות</p>
+                <p className="text-xl font-bold text-purple-800">{stats.pendingRequestsCount}</p>
               </div>
             </div>
           </div>
@@ -89,8 +89,8 @@ const ContractorTenantsPage = () => {
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-orange-600" />
               <div>
-                <p className="text-sm text-orange-600 font-medium">מסמכים</p>
-                <p className="text-xl font-bold text-orange-800">{stats.totalDocuments}</p>
+                <p className="text-sm text-orange-600 font-medium">עדיפות גבוהה</p>
+                <p className="text-xl font-bold text-orange-800">{stats.highPriorityRequestsCount}</p>
               </div>
             </div>
           </div>
