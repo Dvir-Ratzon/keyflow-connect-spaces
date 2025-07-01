@@ -1,4 +1,3 @@
-
 import { FormField } from './FormField';
 
 interface PhoneFieldProps {
@@ -23,7 +22,7 @@ export const PhoneField = ({ value, onChange, disabled }: PhoneFieldProps) => {
       value={value}
       onChange={handlePhoneChange}
       required
-      placeholder="05X-XXXXXXX או +972-5X-XXXXXXX"
+      placeholder="הקלד את הטלפון שלך כאן..."
       disabled={disabled}
       dir="ltr"
     />
