@@ -29,7 +29,7 @@ export const useTenantsByProject = (projectId: string) => {
           tenant_id,
           project_id,
           unit_number,
-          tenant:profiles!project_tenants_tenant_id_fkey (
+          profiles!tenant_id (
             id,
             full_name,
             email
@@ -46,16 +46,16 @@ export const useTenantsByProject = (projectId: string) => {
 
       // Transform the data to match our interface
       const validTenants = (data || [])
-        .filter(item => item.tenant && item.tenant.full_name && item.tenant.email)
+        .filter(item => item.profiles && item.profiles.full_name && item.profiles.email)
         .map(item => ({
           id: item.id,
           tenant_id: item.tenant_id,
           project_id: item.project_id,
           unit_number: item.unit_number,
           tenant: {
-            id: item.tenant.id,
-            full_name: item.tenant.full_name,
-            email: item.tenant.email
+            id: item.profiles.id,
+            full_name: item.profiles.full_name,
+            email: item.profiles.email
           }
         }));
 
