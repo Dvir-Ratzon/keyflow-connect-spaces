@@ -10,6 +10,7 @@ interface TenantRegistrationData {
   fullName: string;
   projectCode: string;
   unitNumber?: string;
+  phone?: string;
 }
 
 export const useEnhancedTenantRegistration = () => {
@@ -55,14 +56,15 @@ export const useEnhancedTenantRegistration = () => {
         throw new Error('משתמש עם כתובת אימייל זו כבר רשום במערכת');
       }
 
-      // Step 3: Create user account with enhanced metadata
+      // Step 3: Create user account with enhanced metadata including phone
       console.log('Creating user account with metadata:', {
         full_name: data.fullName.trim(),
         role: 'tenant',
         project_code: data.projectCode.toUpperCase().trim(),
         project_id: validation.projectId,
         contractor_id: validation.contractorId,
-        unit_number: data.unitNumber?.trim() || null
+        unit_number: data.unitNumber?.trim() || null,
+        phone: data.phone?.trim() || null
       });
 
       const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -76,6 +78,7 @@ export const useEnhancedTenantRegistration = () => {
             project_id: validation.projectId,
             contractor_id: validation.contractorId,
             unit_number: data.unitNumber?.trim() || null,
+            phone: data.phone?.trim() || null,
             registration_source: 'enhanced_signup'
           }
         }
@@ -108,7 +111,7 @@ export const useEnhancedTenantRegistration = () => {
       // Verify profile was created
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('id, role, full_name, email')
+        .select('id, role, full_name, email, phone')
         .eq('id', authData.user.id)
         .maybeSingle();
 

@@ -18,6 +18,7 @@ interface SignupFormProps {
     role: 'contractor' | 'tenant';
     projectCode?: string;
     unitNumber?: string;
+    phone?: string;
   }) => Promise<{ error: any; switchToLogin?: boolean; autoLoggedIn?: boolean }>;
   loading: boolean;
   error: string;
@@ -27,6 +28,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [projectCode, setProjectCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [codeError, setCodeError] = useState('');
@@ -84,6 +86,15 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
     return true;
   };
 
+  const validatePhoneNumber = (phoneNumber: string) => {
+    const trimmedPhone = phoneNumber.trim();
+    if (!trimmedPhone) return true; // טלפון לא חובה
+    
+    // בדיקה בסיסית למספר טלפון ישראלי
+    const phoneRegex = /^(05[0-9]|02|03|04|08|09)-?[0-9]{7}$|^05[0-9]-?[0-9]{7}$/;
+    return phoneRegex.test(trimmedPhone.replace(/[-\s]/g, ''));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -110,6 +121,11 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       toast.error('הסיסמה חייבת להכיל לפחות 6 תווים');
       return;
     }
+
+    if (phone.trim() && !validatePhoneNumber(phone)) {
+      toast.error('נא להזין מספר טלפון תקין');
+      return;
+    }
     
     const codeValid = await validateProjectCodeInput(projectCode);
     if (!codeValid || !codeValidated) {
@@ -124,7 +140,8 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         password,
         fullName: fullName.trim(),
         projectCode: projectCode.toUpperCase().trim(),
-        unitNumber: undefined
+        unitNumber: undefined,
+        phone: phone.trim() || undefined
       });
 
       if (result.success) {
@@ -150,7 +167,8 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
           fullName,
           role: 'tenant',
           projectCode: projectCode.toUpperCase().trim(),
-          unitNumber: undefined
+          unitNumber: undefined,
+          phone: phone.trim() || undefined
         });
 
         if (result?.autoLoggedIn) {
@@ -188,6 +206,13 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         validateProjectCodeInput(uppercaseValue);
       }
     }
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    // Allow only numbers, spaces, and dashes
+    const filteredValue = value.replace(/[^0-9\s-]/g, '');
+    setPhone(filteredValue);
   };
 
   const handleContractorSignup = () => {
@@ -232,6 +257,23 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             disabled={isFormLoading}
             dir="rtl"
           />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="phone" className="text-right block text-sm font-medium text-gray-700">
+            מספר טלפון
+          </Label>
+          <Input
+            id="phone"
+            type="tel"
+            value={phone}
+            onChange={handlePhoneChange}
+            className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
+            placeholder="050-1234567"
+            disabled={isFormLoading}
+            dir="rtl"
+          />
+          <p className="text-xs text-gray-500 text-right">שדה לא חובה - לדוגמה: 050-1234567</p>
         </div>
 
         <div className="space-y-2">
