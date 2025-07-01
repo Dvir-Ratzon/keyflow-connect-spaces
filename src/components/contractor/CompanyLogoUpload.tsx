@@ -97,9 +97,9 @@ const CompanyLogoUpload = () => {
                     className="object-contain h-28 w-28 p-2"
                   />
                 ) : (
-                  <AvatarFallback className="bg-gradient-to-br from-blue-500 to-blue-600 text-white text-2xl font-bold h-full w-full flex items-center justify-center rounded-xl">
+                  <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white text-2xl font-bold h-full w-full flex items-center justify-center rounded-xl">
                     {branding?.company_name ? getInitials(branding.company_name) : <Building2 className="h-10 w-10" />}
-                  </AvatarFallback>
+                  </div>
                 )}
               </div>
               {branding?.company_logo_url && (
