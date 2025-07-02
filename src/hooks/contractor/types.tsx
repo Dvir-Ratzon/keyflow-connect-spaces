@@ -4,6 +4,7 @@ export interface TenantProfile {
   full_name: string;
   email: string;
   phone?: string;
+  apartment_number?: string;
   created_at: string;
 }
 
