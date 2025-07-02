@@ -362,9 +362,11 @@ const ContractorTenantsPageNew: React.FC = () => {
                           ערוך
                         </Button>
                       </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>עריכת פרטי דייר</DialogTitle>
+                      <DialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
+                        <DialogHeader className="mb-4">
+                          <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2">
+                            <Pencil className="w-5 h-5 text-blue-500" /> עריכת פרטי דייר
+                          </DialogTitle>
                         </DialogHeader>
                         <EditTenantForm tenant={editTenant} onClose={() => setIsEditDialogOpen(false)} />
                       </DialogContent>
@@ -381,17 +383,20 @@ const ContractorTenantsPageNew: React.FC = () => {
                           מחק
                         </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? פעולה זו אינה הפיכה.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>בטל</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteTenant(deleteTenant)}>מחק</AlertDialogAction>
-                        </AlertDialogFooter>
+                      <AlertDialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
+                        <div className="flex flex-col items-center text-center">
+                          <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
+                          <AlertDialogHeader className="mb-2">
+                            <AlertDialogTitle className="text-xl font-bold text-red-700">האם אתה בטוח?</AlertDialogTitle>
+                            <AlertDialogDescription className="text-red-500 text-base mt-2">
+                              האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
+                            <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
+                            <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
+                          </AlertDialogFooter>
+                        </div>
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>
@@ -467,9 +472,11 @@ const ContractorTenantsPageNew: React.FC = () => {
                         ערוך
                       </Button>
                     </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>עריכת פרטי דייר</DialogTitle>
+                    <DialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
+                      <DialogHeader className="mb-4">
+                        <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2">
+                          <Pencil className="w-5 h-5 text-blue-500" /> עריכת פרטי דייר
+                        </DialogTitle>
                       </DialogHeader>
                       <EditTenantForm tenant={editTenant} onClose={() => setIsEditDialogOpen(false)} />
                     </DialogContent>
@@ -486,17 +493,20 @@ const ContractorTenantsPageNew: React.FC = () => {
                         מחק
                       </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? פעולה זו אינה הפיכה.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>בטל</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDeleteTenant(deleteTenant)}>מחק</AlertDialogAction>
-                      </AlertDialogFooter>
+                    <AlertDialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
+                      <div className="flex flex-col items-center text-center">
+                        <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
+                        <AlertDialogHeader className="mb-2">
+                          <AlertDialogTitle className="text-xl font-bold text-red-700">האם אתה בטוח?</AlertDialogTitle>
+                          <AlertDialogDescription className="text-red-500 text-base mt-2">
+                            האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
+                          <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
+                          <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
+                        </AlertDialogFooter>
+                      </div>
                     </AlertDialogContent>
                   </AlertDialog>
                 </div>
@@ -575,46 +585,46 @@ function EditTenantForm({ tenant, onClose }) {
   };
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <FormField name="full_name" control={form.control} render={({ field }) => (
-          <FormItem>
-            <FormLabel>שם מלא</FormLabel>
+          <FormItem className="space-y-1">
+            <FormLabel className="font-semibold text-gray-700">שם מלא</FormLabel>
             <FormControl>
-              <input className="input" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
         <FormField name="phone" control={form.control} render={({ field }) => (
-          <FormItem>
-            <FormLabel>טלפון</FormLabel>
+          <FormItem className="space-y-1">
+            <FormLabel className="font-semibold text-gray-700">טלפון</FormLabel>
             <FormControl>
-              <input className="input" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
         <FormField name="email" control={form.control} render={({ field }) => (
-          <FormItem>
-            <FormLabel>אימייל</FormLabel>
+          <FormItem className="space-y-1">
+            <FormLabel className="font-semibold text-gray-700">אימייל</FormLabel>
             <FormControl>
-              <input className="input" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
         <FormField name="unit_number" control={form.control} render={({ field }) => (
-          <FormItem>
-            <FormLabel>מספר דירה</FormLabel>
+          <FormItem className="space-y-1">
+            <FormLabel className="font-semibold text-gray-700">מספר דירה</FormLabel>
             <FormControl>
-              <input className="input" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>ביטול</Button>
-          <Button type="submit">שמור</Button>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="outline" className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg" onClick={onClose}>ביטול</Button>
+          <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-lg">שמור</Button>
         </div>
       </form>
     </Form>
