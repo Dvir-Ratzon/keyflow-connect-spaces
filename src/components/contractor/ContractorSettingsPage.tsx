@@ -43,7 +43,7 @@ const ContractorSettingsPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-tr from-blue-50 to-white py-12 px-2 md:px-0 flex flex-col items-center" dir="rtl">
-      <div className="w-full max-w-2xl space-y-10">
+      <div className="w-full max-w-2xl space-y-10 bg-transparent shadow-none p-0">
         <div>
           <h1 className="text-4xl font-extrabold text-blue-900 mb-2 text-center">הגדרות</h1>
           <p className="text-gray-500 text-lg text-center">נהל את הפרופיל והעדפות החשבון שלך</p>
