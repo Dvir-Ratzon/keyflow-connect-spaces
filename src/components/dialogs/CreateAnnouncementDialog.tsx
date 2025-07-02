@@ -120,8 +120,8 @@ const CreateAnnouncementDialog = ({
       <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto bg-gray-50 shadow-2xl rounded-2xl p-0" dir="rtl">
         <div className="p-8 pb-0">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-blue-700 mb-1">שלח הודעה לדיירים</DialogTitle>
-            <p className="text-gray-500 text-sm mb-4">ההודעה תישלח לכל הדיירים או לדיירים שתבחר בפרויקט הנבחר.</p>
+            <DialogTitle className="text-2xl font-bold text-blue-700 mb-1 text-right">שלח הודעה לדיירים</DialogTitle>
+            <p className="text-gray-500 text-sm mb-4 text-right">ההודעה תישלח לכל הדיירים או לדיירים שתבחר בפרויקט הנבחר.</p>
           </DialogHeader>
         </div>
         <hr className="border-gray-200 mb-0" />
@@ -149,8 +149,9 @@ const CreateAnnouncementDialog = ({
                   isLoading={tenantsLoading}
                 />
                 {tenantsError && (
-                  <div className="text-red-500 text-sm mt-2">
-                    שגיאה בטעינת הדיירים: {tenantsError.message}
+                  <div className="text-red-500 text-sm mt-2 p-3 bg-red-50 rounded-md border border-red-200" dir="rtl">
+                    <p className="font-medium">שגיאה בטעינת הדיירים</p>
+                    <p className="text-xs mt-1">נסה לרענן את הדף או לבחור פרויקט אחר</p>
                   </div>
                 )}
               </div>
