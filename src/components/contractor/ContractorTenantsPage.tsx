@@ -1,4 +1,3 @@
-
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -135,10 +134,10 @@ const ContractorTenantsPage = () => {
                     </div>
                   )}
                   
-                  {tenantData.unit_number && (
+                  {tenantData.tenant?.apartment_number && (
                     <div className="flex items-center gap-2 text-sm">
                       <Hash className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                      <span className="text-gray-600">יחידה: {tenantData.unit_number}</span>
+                      <span className="text-gray-600">יחידה: {tenantData.tenant.apartment_number}</span>
                     </div>
                   )}
                   
