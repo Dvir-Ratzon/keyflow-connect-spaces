@@ -1,4 +1,5 @@
 
+
 import { createContext, useContext, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -42,57 +43,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     let mounted = true;
 
-    // Initialize auth state immediately to prevent blank screens
-    const initializeAuth = async () => {
-      try {
-        console.log('🔍 useAuth - Initializing auth state...');
-        
-        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
-        
-        if (error) {
-          console.error('❌ useAuth - Error getting session:', error);
-          if (mounted) {
-            clearAuthState();
-          }
-          return;
-        }
-
-        console.log('📋 useAuth - Initial session check:', {
-          hasSession: !!currentSession,
-          userId: currentSession?.user?.id
-        });
-
-        if (mounted) {
-          updateAuthState(currentSession);
-
-          if (currentSession?.user) {
-            console.log('👤 useAuth - Session found, fetching profile...');
-            try {
-              const profileData = await fetchProfile(currentSession.user.id);
-              if (profileData && mounted) {
-                console.log('✅ useAuth - Profile loaded:', {
-                  role: profileData.role,
-                  email: profileData.email
-                });
-                setProfile(profileData);
-              }
-            } catch (error) {
-              console.error('❌ useAuth - Error fetching profile:', error);
-            }
-          } else {
-            console.log('🔍 useAuth - No session found');
-            setInitialLoadingComplete();
-          }
-        }
-      } catch (error) {
-        console.error('❌ useAuth - Error in initializeAuth:', error);
-        if (mounted) {
-          clearAuthState();
-        }
-      }
-    };
-
-    // Set up auth state listener AFTER initial check
+    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('🔄 useAuth - Auth state changed:', event, {
@@ -150,7 +101,57 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
-    // Initialize auth state immediately
+    // THEN check for existing session
+    const initializeAuth = async () => {
+      try {
+        console.log('🔍 useAuth - Checking for existing session...');
+        
+        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          console.error('❌ useAuth - Error getting session:', error);
+          if (mounted) {
+            clearAuthState();
+          }
+          return;
+        }
+
+        console.log('📋 useAuth - Initial session check:', {
+          hasSession: !!currentSession,
+          userId: currentSession?.user?.id
+        });
+
+        if (mounted) {
+          updateAuthState(currentSession);
+
+          if (currentSession?.user) {
+            console.log('👤 useAuth - Session found, fetching profile...');
+            try {
+              const profileData = await fetchProfile(currentSession.user.id);
+              if (profileData && mounted) {
+                console.log('✅ useAuth - Profile loaded:', {
+                  role: profileData.role,
+                  email: profileData.email
+                });
+                setProfile(profileData);
+              }
+            } catch (error) {
+              console.error('❌ useAuth - Error fetching profile:', error);
+            }
+          } else {
+            console.log('🔍 useAuth - No session found');
+            setInitialLoadingComplete();
+          }
+        }
+      } catch (error) {
+        console.error('❌ useAuth - Error in initializeAuth:', error);
+        if (mounted) {
+          clearAuthState();
+        }
+      }
+    };
+
+    // Initialize auth state
     initializeAuth();
 
     return () => {
@@ -181,3 +182,4 @@ export const useAuth = () => {
   }
   return context;
 };
+
