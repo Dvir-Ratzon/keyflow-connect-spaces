@@ -104,7 +104,7 @@ const ContractorSidebarNew = () => {
               {getDisplayName()}
             </span>
             <span className="text-xs text-gray-500">
-              {branding?.company_name ? 'חברה' : 'קבלן'}
+              {'קבלן'}
             </span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -132,7 +132,7 @@ const ContractorSidebarNew = () => {
           {branding?.company_name || 'קבלן'}
         </span>
         <span className="text-xs lg:text-sm text-gray-500">
-          {branding?.company_name ? 'חברה' : 'קבלן'}
+          {'קבלן'}
         </span>
       </div>
       <div className="rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0 h-9 w-9 lg:h-12 lg:w-12">
