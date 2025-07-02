@@ -33,6 +33,11 @@ export const useAuthState = () => {
     setAuthChecked(true);
   }, []);
 
+  const setInitialLoadingComplete = useCallback(() => {
+    setLoading(false);
+    setAuthChecked(true);
+  }, []);
+
   return {
     user,
     session,
@@ -42,5 +47,6 @@ export const useAuthState = () => {
     setProfile,
     updateAuthState,
     clearAuthState,
+    setInitialLoadingComplete,
   };
 };

@@ -26,28 +26,28 @@ export const ProtectedRoute = ({
     requiredRole
   });
 
-  // Show loading during auth check - CRITICAL to prevent premature redirects
-  // Wait for both authChecked AND loading states to be ready
+  // Critical: Wait for both auth check AND loading completion
+  // This prevents premature redirects during session restoration
   if (!authChecked || loading) {
-    console.log('⏳ ProtectedRoute: Auth still loading, showing spinner');
+    console.log('⏳ ProtectedRoute: Waiting for auth initialization...');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingOverlay isLoading={true} message="טוען...">
+        <LoadingOverlay isLoading={true} message="טוען מערכת...">
           <div className="w-64 h-32"></div>
         </LoadingOverlay>
       </div>
     );
   }
 
-  // Not authenticated - redirect to login
+  // Only redirect after auth is fully checked
   if (!user || !profile) {
-    console.log('❌ ProtectedRoute: No user/profile, redirecting to:', fallbackPath);
+    console.log('❌ ProtectedRoute: No authenticated user, redirecting to:', fallbackPath);
     return <Navigate to={fallbackPath} replace />;
   }
 
   // Role validation if required
   if (requiredRole && profile.role !== requiredRole) {
-    console.log('🔄 ProtectedRoute: Role mismatch, redirecting based on actual role');
+    console.log('🔄 ProtectedRoute: Wrong role, redirecting to appropriate dashboard');
     const redirectPath = profile.role === 'contractor' ? '/contractor' : 
                         profile.role === 'admin' ? '/admin' : '/tenant';
     return <Navigate to={redirectPath} replace />;
