@@ -43,9 +43,23 @@ import {
   ArrowUpNarrowWide,
   ArrowDownNarrowWide,
   Filter,
-  AlertTriangle
+  AlertTriangle,
+  Pencil
 } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from '@/components/ui/alert-dialog';
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
+import { useForm } from 'react-hook-form';
 
 const ContractorTenantsPageNew: React.FC = () => {
   const { profile } = useAuth();
@@ -58,6 +72,10 @@ const ContractorTenantsPageNew: React.FC = () => {
   const [tenantCurrentPage, setTenantCurrentPage] = useState(1);
   const [tenantsPerPage] = useState(8);
   const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
+  const [editTenant, setEditTenant] = useState(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [deleteTenant, setDeleteTenant] = useState(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const getStatusColorTenant = (hasProfile: boolean) => {
     if (hasProfile) {
@@ -114,6 +132,11 @@ const ContractorTenantsPageNew: React.FC = () => {
       day: "2-digit",
     }).format(date);
   };
+
+  function handleDeleteTenant(tenant) {
+    // כאן יש לממש מחיקת דייר בשרת
+    setIsDeleteDialogOpen(false);
+  }
 
   if (isLoading) {
     return (
@@ -327,22 +350,50 @@ const ContractorTenantsPageNew: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
-                    >
-                      <Eye className="w-3 h-3" />
-                      צפה
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      מחק
-                    </Button>
+                    <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
+                          onClick={() => { setEditTenant(tenant); setIsEditDialogOpen(true); }}
+                        >
+                          <Pencil className="w-3 h-3" />
+                          ערוך
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>עריכת פרטי דייר</DialogTitle>
+                        </DialogHeader>
+                        <EditTenantForm tenant={editTenant} onClose={() => setIsEditDialogOpen(false)} />
+                      </DialogContent>
+                    </Dialog>
+                    <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
+                          onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          מחק
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? פעולה זו אינה הפיכה.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>בטל</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteTenant(deleteTenant)}>מחק</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               );
@@ -404,22 +455,50 @@ const ContractorTenantsPageNew: React.FC = () => {
                   )}
                 </div>
                 <div className="flex justify-end gap-2 mt-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
-                  >
-                    <Eye className="w-3 h-3" />
-                    צפה
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    מחק
-                  </Button>
+                  <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
+                        onClick={() => { setEditTenant(tenant); setIsEditDialogOpen(true); }}
+                      >
+                        <Pencil className="w-3 h-3" />
+                        ערוך
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>עריכת פרטי דייר</DialogTitle>
+                      </DialogHeader>
+                      <EditTenantForm tenant={editTenant} onClose={() => setIsEditDialogOpen(false)} />
+                    </DialogContent>
+                  </Dialog>
+                  <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
+                        onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        מחק
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? פעולה זו אינה הפיכה.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>בטל</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDeleteTenant(deleteTenant)}>מחק</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </Card>
             );
@@ -480,5 +559,66 @@ const ContractorTenantsPageNew: React.FC = () => {
     </div>
   );
 };
+
+function EditTenantForm({ tenant, onClose }) {
+  const form = useForm({
+    defaultValues: {
+      full_name: tenant?.tenant?.full_name || '',
+      phone: tenant?.tenant?.phone || '',
+      email: tenant?.tenant?.email || '',
+      unit_number: tenant?.unit_number || '',
+    },
+  });
+  const onSubmit = (data) => {
+    // כאן יש לממש עדכון דייר בשרת
+    onClose();
+  };
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField name="full_name" control={form.control} render={({ field }) => (
+          <FormItem>
+            <FormLabel>שם מלא</FormLabel>
+            <FormControl>
+              <input className="input" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <FormField name="phone" control={form.control} render={({ field }) => (
+          <FormItem>
+            <FormLabel>טלפון</FormLabel>
+            <FormControl>
+              <input className="input" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <FormField name="email" control={form.control} render={({ field }) => (
+          <FormItem>
+            <FormLabel>אימייל</FormLabel>
+            <FormControl>
+              <input className="input" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <FormField name="unit_number" control={form.control} render={({ field }) => (
+          <FormItem>
+            <FormLabel>מספר דירה</FormLabel>
+            <FormControl>
+              <input className="input" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>ביטול</Button>
+          <Button type="submit">שמור</Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
 
 export default ContractorTenantsPageNew;
