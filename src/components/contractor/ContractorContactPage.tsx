@@ -4,14 +4,20 @@ import { Mail, Phone, Clock } from 'lucide-react';
 
 const ContractorContactPage = () => {
   return (
-    <div className="space-y-6" dir="rtl">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">יצירת קשר עם KeyFlow</h1>
-        <p className="text-gray-600 mt-2">צור קשר עם צוות התמיכה שלנו לקבלת עזרה ותמיכה</p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6" dir="rtl">
+      {/* Header */}
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-4 sm:p-6 border border-blue-100">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="bg-blue-600 p-3 rounded-xl">
+            <Phone className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">יצירת קשר עם KeyFlow</h1>
+            <p className="text-gray-600 mt-1 text-sm sm:text-base">צור קשר עם צוות התמיכה שלנו לקבלת עזרה ותמיכה</p>
+          </div>
+        </div>
       </div>
-
-      {/* Contact Methods */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <Card className="hover:shadow-lg transition-shadow">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
@@ -56,19 +62,19 @@ const ContractorContactPage = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            <h4 className="font-semibold text-gray-900">תמיכה טכנית</h4>
+            <h4 className="font-semibold text-gray-900 text-base sm:text-lg">תמיכה טכנית</h4>
             <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600">ימים א׳-ה׳</span>
-                <span className="font-medium">09:00 - 18:00</span>
+              <div className="flex flex-col sm:flex-row sm:justify-between">
+                <span className="text-gray-600 text-sm sm:text-base">ימים א׳-ה׳</span>
+                <span className="font-medium text-sm sm:text-base">09:00 - 18:00</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">יום ו׳</span>
-                <span className="font-medium">09:00 - 13:00</span>
+              <div className="flex flex-col sm:flex-row sm:justify-between">
+                <span className="text-gray-600 text-sm sm:text-base">יום ו׳</span>
+                <span className="font-medium text-sm sm:text-base">09:00 - 13:00</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">שבת</span>
-                <span className="text-red-600">סגור</span>
+              <div className="flex flex-col sm:flex-row sm:justify-between">
+                <span className="text-gray-600 text-sm sm:text-base">שבת</span>
+                <span className="text-red-600 text-sm sm:text-base">סגור</span>
               </div>
             </div>
           </div>

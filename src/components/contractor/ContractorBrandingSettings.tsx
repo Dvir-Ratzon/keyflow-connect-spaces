@@ -138,7 +138,7 @@ const ContractorBrandingSettings = () => {
           {!isEditing ? (
             // View Mode
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                     <Palette className="h-4 w-4" />
@@ -194,7 +194,7 @@ const ContractorBrandingSettings = () => {
                 </div>
               </div>
               <Separator />
-              <Button onClick={handleEditClick} className="w-full md:w-auto">
+              <Button onClick={handleEditClick} className="w-full sm:w-auto">
                 <Edit className="ml-2 h-4 w-4" />
                 עדכן פרטים
               </Button>
@@ -202,7 +202,7 @@ const ContractorBrandingSettings = () => {
           ) : (
             // Edit Mode
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="company_name" className="flex items-center gap-2">
                     <Palette className="h-4 w-4" />
@@ -272,11 +272,11 @@ const ContractorBrandingSettings = () => {
                 </div>
               </div>
               <Separator />
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <Button 
                   type="submit" 
                   disabled={updateBranding.isPending}
-                  className="flex-1 md:flex-none"
+                  className="w-full sm:w-auto"
                 >
                   <Save className="ml-2 h-4 w-4" />
                   {updateBranding.isPending ? 'שומר...' : 'שמור שינויים'}
@@ -285,7 +285,7 @@ const ContractorBrandingSettings = () => {
                   type="button" 
                   variant="outline"
                   onClick={handleCancelEdit}
-                  className="flex-1 md:flex-none"
+                  className="w-full sm:w-auto"
                 >
                   <X className="ml-2 h-4 w-4" />
                   ביטול

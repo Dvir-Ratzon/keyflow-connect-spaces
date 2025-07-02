@@ -69,21 +69,21 @@ const SubscriptionManagement = () => {
   };
 
   return (
-    <div className="space-y-6" dir="rtl">
+    <div className="space-y-4 sm:space-y-6" dir="rtl">
       {/* Current Plan */}
       <Card className="relative overflow-hidden shadow-lg border-0 rounded-xl bg-white">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-600"></div>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-2xl font-bold text-purple-800">
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-xl sm:text-2xl font-bold text-purple-800">
             {iconCircle(Crown, 'purple')}
-            המנוי הנוכחי שלך
+            <span>המנוי הנוכחי שלך</span>
           </CardTitle>
-          <CardDescription className="text-base text-gray-500">נהל את המנוי והתשלום שלך</CardDescription>
+          <CardDescription className="text-sm sm:text-base text-gray-500">נהל את המנוי והתשלום שלך</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-6">
           {/* כאן יש להציג נתוני מנוי אמיתיים בלבד */}
           {/* דוגמה: אם אין נתונים */}
-          <div className="text-center text-gray-400 py-8">
+          <div className="text-center text-gray-400 py-6 sm:py-8">
             נתוני מנוי לא זמינים כרגע
           </div>
         </CardContent>
@@ -91,16 +91,16 @@ const SubscriptionManagement = () => {
 
       {/* Billing History */}
       <Card className="shadow-lg border-0 rounded-xl bg-white">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-xl sm:text-2xl font-bold text-blue-800">
             {iconCircle(FileText, 'blue')}
-            היסטוריית חיובים
+            <span>היסטוריית חיובים</span>
           </CardTitle>
-          <CardDescription className="text-base text-gray-500">צפה בכל החיובים והחשבוניות שלך</CardDescription>
+          <CardDescription className="text-sm sm:text-base text-gray-500">צפה בכל החיובים והחשבוניות שלך</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-6">
           {/* כאן יש להציג היסטוריית חיובים אמיתית בלבד */}
-          <div className="text-center text-gray-400 py-8">
+          <div className="text-center text-gray-400 py-6 sm:py-8">
             אין נתוני חיובים זמינים
           </div>
         </CardContent>
@@ -108,16 +108,16 @@ const SubscriptionManagement = () => {
 
       {/* Usage Statistics */}
       <Card className="shadow-lg border-0 rounded-xl bg-white">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-xl sm:text-2xl font-bold text-blue-800">
             {iconCircle(TrendingUp, 'teal')}
-            סטטיסטיקות שימוש
+            <span>סטטיסטיקות שימוש</span>
           </CardTitle>
-          <CardDescription className="text-base text-gray-500">נתוני השימוש שלך החודש</CardDescription>
+          <CardDescription className="text-sm sm:text-base text-gray-500">נתוני השימוש שלך החודש</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-6">
           {/* כאן יש להציג סטטיסטיקות אמיתיות בלבד */}
-          <div className="text-center text-gray-400 py-8">
+          <div className="text-center text-gray-400 py-6 sm:py-8">
             אין נתוני שימוש זמינים
           </div>
         </CardContent>
