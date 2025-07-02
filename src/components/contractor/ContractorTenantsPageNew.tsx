@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -110,18 +109,18 @@ const ContractorTenantsPageNew: React.FC = () => {
     try {
       console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
       
-      const { data, error } = await supabase
-        .from('profiles')
-        .update({ apartment_number: apartmentNumberValue.trim() || null })
-        .eq('id', tenantId)
-        .select();
+      // Use the RPC function to update apartment number with proper permissions
+      const { data, error } = await supabase.rpc('update_tenant_apartment_number', {
+        tenant_id: tenantId,
+        new_apartment_number: apartmentNumberValue.trim() || null
+      });
 
       if (error) {
-        console.error('Error updating apartment number:', error);
+        console.error('RPC Error updating apartment number:', error);
         throw error;
       }
 
-      console.log('Successfully updated apartment number:', data);
+      console.log('Successfully updated apartment number via RPC:', data);
       toast.success('מספר הדירה עודכן בהצלחה');
       setEditingApartmentNumber(null);
       setApartmentNumberValue('');
@@ -384,7 +383,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                           className="h-8 w-8 p-0 hover:bg-green-100 text-green-600"
                           disabled={isSaving}
                         >
-                          <Save className="w-3 h-3" />
+                          {isSaving ? <Spinner /> : <Save className="w-3 h-3" />}
                         </Button>
                         <Button
                           size="sm"
@@ -526,7 +525,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                           className="h-7 w-7 p-0 hover:bg-green-100 text-green-600"
                           disabled={isSaving}
                         >
-                          <Save className="w-3 h-3" />
+                          {isSaving ? <Spinner /> : <Save className="w-3 h-3" />}
                         </Button>
                         <Button
                           size="sm"
