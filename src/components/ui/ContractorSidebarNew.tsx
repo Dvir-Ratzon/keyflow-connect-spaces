@@ -154,7 +154,7 @@ const ContractorSidebarNew = () => {
       {/* Desktop Sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col" dir="rtl">
         <div className="flex grow flex-col gap-y-5 overflow-y-auto border-l border-gray-200 bg-gray-50 px-0">
-          <div className="flex items-center h-20 border-b border-gray-200 px-4 pt-4">
+          <div className="flex items-center h-20 border-b border-gray-200 px-4 pt-4 mb-2">
             <BrandedHeader />
           </div>
           <SidebarContent />
