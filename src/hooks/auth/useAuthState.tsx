@@ -13,6 +13,11 @@ export const useAuthState = () => {
   const [authChecked, setAuthChecked] = useState(false);
 
   const updateAuthState = useCallback((newSession: Session | null) => {
+    console.log('🔄 useAuthState - Updating auth state:', {
+      hasSession: !!newSession,
+      userId: newSession?.user?.id
+    });
+    
     setSession(newSession);
     setUser(newSession?.user ?? null);
     setLoading(false);
@@ -20,6 +25,7 @@ export const useAuthState = () => {
   }, []);
 
   const clearAuthState = useCallback(() => {
+    console.log('🧹 useAuthState - Clearing auth state');
     setUser(null);
     setSession(null);
     setProfile(null);

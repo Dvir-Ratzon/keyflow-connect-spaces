@@ -27,6 +27,7 @@ export const ProtectedRoute = ({
   });
 
   // Show loading during auth check - CRITICAL to prevent premature redirects
+  // Wait for both authChecked AND loading states to be ready
   if (!authChecked || loading) {
     console.log('⏳ ProtectedRoute: Auth still loading, showing spinner');
     return (
