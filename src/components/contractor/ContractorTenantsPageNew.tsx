@@ -72,8 +72,6 @@ const ContractorTenantsPageNew: React.FC = () => {
   const [tenantCurrentPage, setTenantCurrentPage] = useState(1);
   const [tenantsPerPage] = useState(8);
   const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
-  const [editTenant, setEditTenant] = useState(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [deleteTenant, setDeleteTenant] = useState(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -350,27 +348,6 @@ const ContractorTenantsPageNew: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-center gap-2">
-                    <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
-                          onClick={() => { setEditTenant(tenant); setIsEditDialogOpen(true); }}
-                        >
-                          <Pencil className="w-3 h-3" />
-                          ערוך
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
-                        <DialogHeader className="mb-4 text-right">
-                          <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2 text-right">
-                            <Pencil className="w-5 h-5 text-blue-500" /> עריכת פרטי דייר
-                          </DialogTitle>
-                        </DialogHeader>
-                        <EditTenantForm tenant={editTenant} onClose={() => setIsEditDialogOpen(false)} />
-                      </DialogContent>
-                    </Dialog>
                     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                       <AlertDialogTrigger asChild>
                         <Button
@@ -460,27 +437,6 @@ const ContractorTenantsPageNew: React.FC = () => {
                   )}
                 </div>
                 <div className="flex justify-end gap-2 mt-4">
-                  <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1 bg-white border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm transition-all duration-200"
-                        onClick={() => { setEditTenant(tenant); setIsEditDialogOpen(true); }}
-                      >
-                        <Pencil className="w-3 h-3" />
-                        ערוך
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
-                      <DialogHeader className="mb-4 text-right">
-                        <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2 text-right">
-                          <Pencil className="w-5 h-5 text-blue-500" /> עריכת פרטי דייר
-                        </DialogTitle>
-                      </DialogHeader>
-                      <EditTenantForm tenant={editTenant} onClose={() => setIsEditDialogOpen(false)} />
-                    </DialogContent>
-                  </Dialog>
                   <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                     <AlertDialogTrigger asChild>
                       <Button
@@ -569,66 +525,5 @@ const ContractorTenantsPageNew: React.FC = () => {
     </div>
   );
 };
-
-function EditTenantForm({ tenant, onClose }) {
-  const form = useForm({
-    defaultValues: {
-      full_name: tenant?.tenant?.full_name || '',
-      phone: tenant?.tenant?.phone || '',
-      email: tenant?.tenant?.email || '',
-      unit_number: tenant?.unit_number || '',
-    },
-  });
-  const onSubmit = (data) => {
-    // כאן יש לממש עדכון דייר בשרת
-    onClose();
-  };
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 text-right" dir="rtl">
-        <FormField name="full_name" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1 text-right">
-            <FormLabel className="font-semibold text-gray-700 text-right">שם מלא</FormLabel>
-            <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )} />
-        <FormField name="phone" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1 text-right">
-            <FormLabel className="font-semibold text-gray-700 text-right">טלפון</FormLabel>
-            <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )} />
-        <FormField name="email" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1 text-right">
-            <FormLabel className="font-semibold text-gray-700 text-right">אימייל</FormLabel>
-            <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )} />
-        <FormField name="unit_number" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1 text-right">
-            <FormLabel className="font-semibold text-gray-700 text-right">מספר דירה</FormLabel>
-            <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )} />
-        <div className="flex justify-end gap-2 pt-2 flex-row-reverse">
-          <Button type="button" variant="outline" className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">ביטול</Button>
-          <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-lg">שמור</Button>
-        </div>
-      </form>
-    </Form>
-  );
-}
 
 export default ContractorTenantsPageNew;
