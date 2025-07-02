@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         console.log('🔍 useAuth - Checking for existing session...');
         
-        // Check for existing session first
+        // Check for existing session first - this is critical for refresh behavior
         const { data: { session: currentSession }, error } = await supabase.auth.getSession();
         
         if (error) {
@@ -71,6 +71,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (currentSession?.user) {
             console.log('👤 useAuth - Session found, fetching profile...');
             try {
+              // Add a small delay to ensure profile is available
+              await new Promise(resolve => setTimeout(resolve, 100));
+              
               const profileData = await fetchProfile(currentSession.user.id);
               if (profileData && mounted) {
                 console.log('✅ useAuth - Profile loaded:', {
@@ -84,6 +87,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
           } else {
             // No session found, mark as checked
+            console.log('🔍 useAuth - No session found, marking as checked');
             setInitialLoadingComplete();
           }
         }
@@ -157,7 +161,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
-    // Initialize auth state
+    // Initialize auth state - this must happen after setting up the listener
     initializeAuth();
 
     return () => {
