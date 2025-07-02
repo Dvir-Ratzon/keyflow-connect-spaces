@@ -1,6 +1,6 @@
 
 import { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 
@@ -13,9 +13,10 @@ interface ProtectedRouteProps {
 export const ProtectedRoute = ({ 
   children, 
   requiredRole, 
-  fallbackPath = '/auth' 
+  fallbackPath 
 }: ProtectedRouteProps) => {
   const { user, profile, loading, authChecked } = useAuth();
+  const location = useLocation();
 
   console.log('🛡️ ProtectedRoute check:', {
     authChecked,
@@ -24,7 +25,7 @@ export const ProtectedRoute = ({
     hasProfile: !!profile,
     profileRole: profile?.role,
     requiredRole,
-    fallbackPath
+    currentPath: location.pathname
   });
 
   // Critical: Wait for both auth check AND loading completion
@@ -42,8 +43,23 @@ export const ProtectedRoute = ({
 
   // Only redirect after auth is fully checked
   if (!user || !profile) {
-    console.log('❌ ProtectedRoute: No authenticated user, redirecting to:', fallbackPath);
-    return <Navigate to={fallbackPath} replace />;
+    console.log('❌ ProtectedRoute: No authenticated user, determining redirect...');
+    
+    // Determine fallback based on current path or required role
+    let redirectPath = fallbackPath;
+    
+    if (!redirectPath) {
+      // If we're on a contractor route or need contractor role, go to contractor login
+      if (location.pathname.includes('/contractor') || requiredRole === 'contractor') {
+        redirectPath = '/login-contractor';
+      } else {
+        // Default to tenant auth page
+        redirectPath = '/auth';
+      }
+    }
+    
+    console.log('🔄 ProtectedRoute: Redirecting to:', redirectPath);
+    return <Navigate to={redirectPath} replace />;
   }
 
   // Role validation if required
