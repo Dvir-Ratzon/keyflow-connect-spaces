@@ -123,6 +123,32 @@ const ContractorSidebarNew = () => {
     </div>
   );
 
+  const BrandedHeader = () => (
+    <div className="flex flex-row-reverse items-center gap-2 min-w-0">
+      <div className="flex flex-col text-right min-w-0">
+        <span className="text-sm font-medium text-gray-900 truncate">
+          {branding?.company_name || 'קבלן'}
+        </span>
+        <span className="text-xs text-gray-500">
+          {branding?.company_name ? 'חברה' : 'קבלן'}
+        </span>
+      </div>
+      <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
+        {branding?.company_logo_url ? (
+          <img
+            src={branding.company_logo_url}
+            alt={`לוגו ${branding?.company_name || 'קבלן'}`}
+            className="object-contain h-7 w-7"
+          />
+        ) : (
+          <div className="bg-blue-600 text-white text-xs h-full w-full flex items-center justify-center rounded-xl">
+            {getInitials(branding?.company_name || 'קבלן')}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -144,7 +170,8 @@ const ContractorSidebarNew = () => {
           </Button>
         </SheetTrigger>
         <SheetContent side="right" className="w-64 p-0" dir="rtl" hideDefaultCloseButton={true}>
-          <div className="flex items-center justify-end h-14 border-b border-gray-200 px-4">
+          <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">
+            <BrandedHeader />
             <button
               onClick={() => setIsMobileOpen(false)}
               className="p-0"
