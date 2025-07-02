@@ -1,3 +1,4 @@
+
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -46,8 +47,16 @@ const Layout = ({ children, title }: LayoutProps) => {
   // Show appropriate sidebar based on role
   const showSidebar = profile?.role === 'contractor' || profile?.role === 'tenant';
 
+  // Set background based on role
+  const getBackgroundClass = () => {
+    if (profile?.role === 'contractor') {
+      return 'min-h-screen bg-gradient-to-tr from-blue-50 to-white';
+    }
+    return 'min-h-screen bg-transparent';
+  };
+
   return (
-    <div className="min-h-screen bg-transparent" dir="rtl">
+    <div className={getBackgroundClass()} dir="rtl">
       {/* Render appropriate sidebar based on role */}
       {profile?.role === 'tenant' && <TenantSidebar />}
       {profile?.role === 'contractor' && <ContractorSidebarNew />}

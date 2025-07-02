@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -68,61 +69,59 @@ const SubscriptionManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-tr from-blue-50 to-white py-10 px-2 md:px-0 flex flex-col items-center" dir="rtl">
-      <div className="w-full max-w-3xl space-y-10 bg-transparent shadow-none p-0">
-        {/* Current Plan */}
-        <Card className="relative overflow-hidden shadow-2xl border-0 rounded-2xl bg-white/90">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-600"></div>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-purple-800">
-              {iconCircle(Crown, 'purple')}
-              המנוי הנוכחי שלך
-            </CardTitle>
-            <CardDescription className="text-base text-gray-500">נהל את המנוי והתשלום שלך</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {/* כאן יש להציג נתוני מנוי אמיתיים בלבד */}
-            {/* דוגמה: אם אין נתונים */}
-            <div className="text-center text-gray-400 py-8">
-              נתוני מנוי לא זמינים כרגע
-            </div>
-          </CardContent>
-        </Card>
+    <div className="space-y-6" dir="rtl">
+      {/* Current Plan */}
+      <Card className="relative overflow-hidden shadow-lg border-0 rounded-xl bg-white">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-3 text-2xl font-bold text-purple-800">
+            {iconCircle(Crown, 'purple')}
+            המנוי הנוכחי שלך
+          </CardTitle>
+          <CardDescription className="text-base text-gray-500">נהל את המנוי והתשלום שלך</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {/* כאן יש להציג נתוני מנוי אמיתיים בלבד */}
+          {/* דוגמה: אם אין נתונים */}
+          <div className="text-center text-gray-400 py-8">
+            נתוני מנוי לא זמינים כרגע
+          </div>
+        </CardContent>
+      </Card>
 
-        {/* Billing History */}
-        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
-              {iconCircle(FileText, 'blue')}
-              היסטוריית חיובים
-            </CardTitle>
-            <CardDescription className="text-base text-gray-500">צפה בכל החיובים והחשבוניות שלך</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {/* כאן יש להציג היסטוריית חיובים אמיתית בלבד */}
-            <div className="text-center text-gray-400 py-8">
-              אין נתוני חיובים זמינים
-            </div>
-          </CardContent>
-        </Card>
+      {/* Billing History */}
+      <Card className="shadow-lg border-0 rounded-xl bg-white">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+            {iconCircle(FileText, 'blue')}
+            היסטוריית חיובים
+          </CardTitle>
+          <CardDescription className="text-base text-gray-500">צפה בכל החיובים והחשבוניות שלך</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {/* כאן יש להציג היסטוריית חיובים אמיתית בלבד */}
+          <div className="text-center text-gray-400 py-8">
+            אין נתוני חיובים זמינים
+          </div>
+        </CardContent>
+      </Card>
 
-        {/* Usage Statistics */}
-        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
-              {iconCircle(TrendingUp, 'teal')}
-              סטטיסטיקות שימוש
-            </CardTitle>
-            <CardDescription className="text-base text-gray-500">נתוני השימוש שלך החודש</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {/* כאן יש להציג סטטיסטיקות אמיתיות בלבד */}
-            <div className="text-center text-gray-400 py-8">
-              אין נתוני שימוש זמינים
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Usage Statistics */}
+      <Card className="shadow-lg border-0 rounded-xl bg-white">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+            {iconCircle(TrendingUp, 'teal')}
+            סטטיסטיקות שימוש
+          </CardTitle>
+          <CardDescription className="text-base text-gray-500">נתוני השימוש שלך החודש</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {/* כאן יש להציג סטטיסטיקות אמיתיות בלבד */}
+          <div className="text-center text-gray-400 py-8">
+            אין נתוני שימוש זמינים
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };
