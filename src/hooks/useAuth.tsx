@@ -23,12 +23,24 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const { user, session, profile, loading, authChecked, setProfile, updateAuthState } = useAuthState();
+  const { 
+    user, 
+    session, 
+    profile, 
+    loading, 
+    authChecked, 
+    setProfile, 
+    updateAuthState, 
+    resetLoadingState 
+  } = useAuthState();
+  
   const { fetchProfile } = useProfileFetcher();
   const { signIn, signUp, signOut } = useAuthActions();
 
   useEffect(() => {
     console.log('🔧 useAuth - Setting up auth state listener...');
+    
+    let initialSessionCheckDone = false;
     
     // First, get the current session immediately
     const getCurrentSession = async () => {
@@ -48,6 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           sessionExpiry: currentSession?.expires_at
         });
 
+        initialSessionCheckDone = true;
         updateAuthState(currentSession);
 
         if (currentSession?.user) {
@@ -67,24 +80,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       } catch (error) {
         console.error('❌ useAuth - Error in getCurrentSession:', error);
+        initialSessionCheckDone = true;
         updateAuthState(null);
       }
     };
 
-    // Get current session first
-    getCurrentSession();
-
-    // Then set up the listener for future changes
+    // Set up the listener for future changes first
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('🔄 useAuth - Auth state changed:', event, {
           userId: session?.user?.id,
           hasSession: !!session,
-          sessionExpiry: session?.expires_at
+          sessionExpiry: session?.expires_at,
+          initialCheckDone: initialSessionCheckDone
         });
 
-        // Only update state if this is a real change, not initial load
-        if (event !== 'INITIAL_SESSION') {
+        // אם זה לא האירוע הראשוני, נעדכן את המצב
+        if (event !== 'INITIAL_SESSION' || initialSessionCheckDone) {
           updateAuthState(session);
 
           if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
@@ -137,6 +149,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       }
     );
+
+    // Then get current session
+    getCurrentSession();
 
     return () => {
       console.log('🧹 useAuth - Cleaning up auth listener');

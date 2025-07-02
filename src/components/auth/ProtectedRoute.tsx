@@ -26,8 +26,8 @@ export const ProtectedRoute = ({
     requiredRole
   });
 
-  // Show loading during auth check - CRITICAL to prevent premature redirects
-  // Wait for both authChecked AND loading states to be ready
+  // המערכת צריכה לחכות עד שבדיקת האימות תושלם במלואה
+  // נציג טעינה רק אם עדיין לא בדקנו את מצב האימות
   if (!authChecked || loading) {
     console.log('⏳ ProtectedRoute: Auth still loading, showing spinner');
     return (
@@ -39,9 +39,9 @@ export const ProtectedRoute = ({
     );
   }
 
-  // Not authenticated - redirect to login
+  // רק אחרי שווידאנו שבדיקת האימות הושלמה - נבדוק אם המשתמש מחובר
   if (!user || !profile) {
-    console.log('❌ ProtectedRoute: No user/profile, redirecting to:', fallbackPath);
+    console.log('❌ ProtectedRoute: No user/profile after auth check completed, redirecting to:', fallbackPath);
     return <Navigate to={fallbackPath} replace />;
   }
 
