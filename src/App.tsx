@@ -6,6 +6,7 @@ import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
 import ForgotPassword from './pages/ForgotPassword';
 import UpdatePassword from './pages/UpdatePassword';
+import ChangePassword from './pages/ChangePassword';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import ContractorDashboard from './components/dashboards/ContractorDashboard';
 import TenantDashboard from './components/dashboards/TenantDashboard';
@@ -36,6 +37,16 @@ function App() {
               {/* Public password update routes */}
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/update-password" element={<UpdatePassword />} />
+              
+              {/* Protected change password route */}
+              <Route 
+                path="/change-password" 
+                element={
+                  <ProtectedRoute>
+                    <ChangePassword />
+                  </ProtectedRoute>
+                } 
+              />
 
               <Route
                 path="/contractor/*"
