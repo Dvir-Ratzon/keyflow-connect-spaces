@@ -120,7 +120,7 @@ const ContractorBrandingSettings = () => {
       </div>
 
       <div className="flex flex-col gap-6">
-        <CompanyLogoUpload />
+        {/* הלוגו יועבר למטה */}
       </div>
 
       {/* Company Details Form */}
@@ -295,6 +295,10 @@ const ContractorBrandingSettings = () => {
           )}
         </CardContent>
       </Card>
+      {/* הצגת הלוגו אחרי פרטי החברה */}
+      <div className="flex flex-col gap-6 mt-6">
+        <CompanyLogoUpload />
+      </div>
     </div>
   );
 };
