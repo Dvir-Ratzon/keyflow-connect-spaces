@@ -34,17 +34,24 @@ const ContractorSettingsPage = () => {
       {/* Profile/Company Header */}
       <Card className="p-0 bg-gradient-to-tr from-blue-50 to-white border-0 shadow-lg">
         <div className="flex flex-col md:flex-row items-center gap-6 p-8">
-          <div className="flex flex-col items-center gap-2 md:items-end">
-            <Avatar className="h-20 w-20 border-2 border-blue-200 shadow-md">
+          {/* Logo and company name */}
+          <div className="flex flex-col items-center gap-2 md:items-center min-w-[140px]">
+            <div className="h-28 w-28 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
               {companyLogo ? (
-                <AvatarImage src={companyLogo} alt={companyName} />
+                <img
+                  src={companyLogo}
+                  alt={companyName}
+                  className="object-contain h-24 w-24 p-2"
+                />
               ) : (
-                <AvatarFallback className="bg-blue-600 text-white text-2xl">{companyName ? companyName.charAt(0) : fullName.charAt(0)}</AvatarFallback>
+                <div className="bg-blue-600 text-white text-2xl h-full w-full flex items-center justify-center rounded-xl">
+                  {companyName ? companyName.charAt(0) : fullName.charAt(0)}
+                </div>
               )}
-            </Avatar>
-            <span className="text-lg font-bold text-gray-900 mt-2">{companyName}</span>
-            <span className="text-sm text-gray-500">{branding?.company_description || profile?.company_description}</span>
+            </div>
+            <span className="text-lg font-bold text-gray-900 mt-2 text-center w-full">{companyName}</span>
           </div>
+          {/* User info */}
           <div className="flex-1 flex flex-col items-center md:items-end gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xl font-semibold text-gray-900">{fullName}</span>
