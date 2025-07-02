@@ -5,7 +5,7 @@ export interface TenantProfile {
   email: string;
   phone: string;
   created_at: string;
-  apartment_number?: string; // Add apartment_number field
+  apartment_number?: string; // Make apartment_number optional
 }
 
 export interface ProjectData {

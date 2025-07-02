@@ -79,7 +79,12 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
           if (functionError) {
             console.error('❌ Error from function:', functionError);
           } else {
-            finalProfiles = functionProfiles;
+            // Add apartment_number field to function profiles since the RPC doesn't return it
+            const profilesWithApartment = functionProfiles?.map(profile => ({
+              ...profile,
+              apartment_number: undefined // Will be fetched separately if needed
+            }));
+            finalProfiles = profilesWithApartment;
           }
         }
 

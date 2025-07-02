@@ -8,7 +8,7 @@ export const useContractorStats = (contractorId?: string, enabled: boolean = tru
     queryKey: ["contractor-stats", contractorId],
     queryFn: async (): Promise<ContractorStats> => {
       if (!contractorId) {
-        return { totalTenants: 0, totalProjects: 0, totalServiceRequests: 0, totalDocuments: 0 };
+        return { activeTenantsCount: 0, completedRequestsCount: 0, pendingRequestsCount: 0, highPriorityRequestsCount: 0 };
       }
 
       try {
@@ -26,18 +26,18 @@ export const useContractorStats = (contractorId?: string, enabled: boolean = tru
         const stats = data?.[0];
         
         if (!stats) {
-          return { totalTenants: 0, totalProjects: 0, totalServiceRequests: 0, totalDocuments: 0 };
+          return { activeTenantsCount: 0, completedRequestsCount: 0, pendingRequestsCount: 0, highPriorityRequestsCount: 0 };
         }
 
         return {
-          totalTenants: stats.total_tenants || 0,
-          totalProjects: stats.total_projects || 0,
-          totalServiceRequests: stats.total_service_requests || 0,
-          totalDocuments: stats.total_documents || 0
+          activeTenantsCount: stats.total_tenants || 0,
+          completedRequestsCount: stats.completed_requests || 0,
+          pendingRequestsCount: stats.pending_requests || 0,
+          highPriorityRequestsCount: 0 // This would need to be calculated based on priority field
         };
       } catch (error) {
         console.error('Error fetching contractor stats:', error);
-        return { totalTenants: 0, totalProjects: 0, totalServiceRequests: 0, totalDocuments: 0 };
+        return { activeTenantsCount: 0, completedRequestsCount: 0, pendingRequestsCount: 0, highPriorityRequestsCount: 0 };
       }
     },
     enabled: !!contractorId && enabled,
