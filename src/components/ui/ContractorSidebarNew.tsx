@@ -126,22 +126,22 @@ const ContractorSidebarNew = () => {
   const BrandedHeader = () => (
     <div className="flex flex-row-reverse items-center gap-2 min-w-0">
       <div className="flex flex-col text-right min-w-0">
-        <span className="text-sm font-medium text-gray-900 truncate">
+        <span className="font-bold text-gray-900 truncate text-base lg:text-lg">
           {branding?.company_name || 'קבלן'}
         </span>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs lg:text-sm text-gray-500">
           {branding?.company_name ? 'חברה' : 'קבלן'}
         </span>
       </div>
-      <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
+      <div className="rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0 h-9 w-9 lg:h-12 lg:w-12">
         {branding?.company_logo_url ? (
           <img
             src={branding.company_logo_url}
             alt={`לוגו ${branding?.company_name || 'קבלן'}`}
-            className="object-contain h-7 w-7"
+            className="object-contain h-7 w-7 lg:h-10 lg:w-10"
           />
         ) : (
-          <div className="bg-blue-600 text-white text-xs h-full w-full flex items-center justify-center rounded-xl">
+          <div className="bg-blue-600 text-white text-xs lg:text-base h-full w-full flex items-center justify-center rounded-xl">
             {getInitials(branding?.company_name || 'קבלן')}
           </div>
         )}
