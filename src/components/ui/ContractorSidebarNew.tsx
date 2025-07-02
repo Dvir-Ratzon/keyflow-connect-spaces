@@ -8,7 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import BrandedHeader from '@/components/ui/BrandedHeader';
 import {
   Home,
   Building2,
@@ -60,11 +59,6 @@ const ContractorSidebarNew = () => {
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col" dir="rtl">
-      {/* Header */}
-      <div className="flex h-14 items-center border-b border-gray-200 px-4">
-        <BrandedHeader />
-      </div>
-
       {/* Navigation */}
       <ScrollArea className="flex-1 px-2 py-3">
         <nav className="space-y-1">
@@ -150,8 +144,7 @@ const ContractorSidebarNew = () => {
           </Button>
         </SheetTrigger>
         <SheetContent side="right" className="w-64 p-0" dir="rtl" hideDefaultCloseButton={true}>
-          <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">
-            <BrandedHeader />
+          <div className="flex items-center justify-end h-14 border-b border-gray-200 px-4">
             <button
               onClick={() => setIsMobileOpen(false)}
               className="p-0"
