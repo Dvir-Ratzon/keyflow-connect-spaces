@@ -60,7 +60,7 @@ const ContractorSettingsPage = () => {
                   <Badge variant="secondary" className="text-sm px-3 py-1">{role === 'contractor' ? 'קבלן' : role}</Badge>
                 )}
               </div>
-              <span className="text-base md:text-lg text-gray-500 mt-1 w-full text-center block mr-4">{email}</span>
+              <span className="text-base md:text-lg text-gray-400 mt-2 w-full text-center block">{email}</span>
             </div>
           </div>
         </div>
