@@ -83,40 +83,42 @@ const ContractorSidebarNew = () => {
           })}
         </nav>
       </ScrollArea>
+    </div>
+  );
 
-      {/* User Profile */}
-      <div className="border-t border-gray-200 p-3">
-        <div className="flex flex-row-reverse items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="h-7 w-7 p-0 text-gray-500 hover:text-red-600"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-          </Button>
-          <div className="flex flex-row-reverse items-center gap-2 min-w-0">
-            <div className="flex flex-col text-right min-w-0">
-              <span className="text-sm font-medium text-gray-900 truncate">
-                {getDisplayName()}
-              </span>
-              <span className="text-xs text-gray-500">
-                {branding?.company_name ? 'חברה' : 'קבלן'}
-              </span>
-            </div>
-            <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
-              {branding?.company_logo_url ? (
-                <img
-                  src={branding.company_logo_url}
-                  alt={`לוגו ${getDisplayName()}`}
-                  className="object-contain h-7 w-7"
-                />
-              ) : (
-                <div className="bg-blue-600 text-white text-xs h-full w-full flex items-center justify-center rounded-xl">
-                  {getInitials(getDisplayName())}
-                </div>
-              )}
-            </div>
+  // User Profile section for both desktop and mobile
+  const SidebarProfile = () => (
+    <div className="border-t border-gray-200 p-3">
+      <div className="flex flex-row-reverse items-center justify-between">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleLogout}
+          className="h-7 w-7 p-0 text-gray-500 hover:text-red-600"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+        </Button>
+        <div className="flex flex-row-reverse items-center gap-2 min-w-0">
+          <div className="flex flex-col text-right min-w-0">
+            <span className="text-sm font-medium text-gray-900 truncate">
+              {getDisplayName()}
+            </span>
+            <span className="text-xs text-gray-500">
+              {branding?.company_name ? 'חברה' : 'קבלן'}
+            </span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
+            {branding?.company_logo_url ? (
+              <img
+                src={branding.company_logo_url}
+                alt={`לוגו ${getDisplayName()}`}
+                className="object-contain h-7 w-7"
+              />
+            ) : (
+              <div className="bg-blue-600 text-white text-xs h-full w-full flex items-center justify-center rounded-xl">
+                {getInitials(getDisplayName())}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -157,7 +159,10 @@ const ContractorSidebarNew = () => {
           <div className="flex items-center h-20 border-b border-gray-200 px-4 pt-4">
             <BrandedHeader />
           </div>
-          <SidebarContent />
+          <div className="flex-1 flex flex-col">
+            <SidebarContent />
+            <SidebarProfile />
+          </div>
         </div>
       </div>
 
@@ -172,7 +177,7 @@ const ContractorSidebarNew = () => {
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="w-64 p-0" dir="rtl" hideDefaultCloseButton={true}>
+        <SheetContent side="right" className="w-64 p-0 flex flex-col h-full" dir="rtl" hideDefaultCloseButton={true}>
           <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">
             <BrandedHeader />
             <button
@@ -186,7 +191,10 @@ const ContractorSidebarNew = () => {
               </svg>
             </button>
           </div>
-          <SidebarContent />
+          <div className="flex-1 flex flex-col">
+            <SidebarContent />
+            <SidebarProfile />
+          </div>
         </SheetContent>
       </Sheet>
     </>
