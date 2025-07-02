@@ -3,12 +3,10 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useProfileFetcher } from './useProfileFetcher';
-import { useNavigate } from 'react-router-dom';
 
 export const useLoginHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { fetchProfile } = useProfileFetcher();
-  const navigate = useNavigate();
 
   const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setIsSubmitting(true);
@@ -94,40 +92,8 @@ export const useLoginHandler = () => {
       console.log('🎉 Login process completed successfully');
       toast.success('התחברת בהצלחה!');
 
-      // Navigate based on role - with additional logging
-      console.log('🧭 Starting navigation process...');
-      
-      // Wait for auth state to propagate
-      setTimeout(() => {
-        try {
-          if (expectedRole === 'contractor') {
-            console.log('🏢 Navigating to contractor dashboard');
-            navigate('/contractor', { replace: true });
-          } else if (expectedRole === 'tenant') {
-            console.log('🏠 Navigating to tenant dashboard');
-            navigate('/tenant', { replace: true });
-          } else {
-            // Determine redirect from profile
-            console.log('🔍 Determining navigation from profile role:', profile.role);
-            
-            if (profile.role?.toLowerCase() === 'contractor') {
-              console.log('🏢 Navigating to contractor dashboard (from profile)');
-              navigate('/contractor', { replace: true });
-            } else if (profile.role?.toLowerCase() === 'admin') {
-              console.log('👑 Navigating to admin dashboard');
-              navigate('/admin', { replace: true });
-            } else {
-              console.log('🏠 Navigating to tenant dashboard (default)');
-              navigate('/tenant', { replace: true });
-            }
-          }
-          
-          console.log('✅ Navigation completed');
-        } catch (navError) {
-          console.error('❌ Navigation error:', navError);
-          toast.error('שגיאה בניווט. אנא רענן את הדף.');
-        }
-      }, 300);
+      // Don't navigate here - let the auth state change handle it
+      console.log('✅ Login successful, auth state will handle navigation');
 
       return { error: null };
     } catch (err: any) {
