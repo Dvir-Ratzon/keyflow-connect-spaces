@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -109,29 +110,18 @@ const ContractorTenantsPageNew: React.FC = () => {
     try {
       console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
       
-      // Use a raw SQL update to handle the apartment_number field
-      const { data, error } = await supabase.rpc('sql', {
-        query: `UPDATE profiles SET apartment_number = $1 WHERE id = $2 RETURNING *`,
-        params: [apartmentNumberValue.trim() || null, tenantId]
-      });
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ apartment_number: apartmentNumberValue.trim() || null })
+        .eq('id', tenantId)
+        .select();
 
       if (error) {
         console.error('Error updating apartment number:', error);
-        // Fallback to direct table update
-        const { data: updateData, error: directError } = await supabase
-          .from('profiles')
-          .update({ apartment_number: apartmentNumberValue.trim() || null } as any)
-          .eq('id', tenantId)
-          .select();
-
-        if (directError) {
-          throw directError;
-        }
-        console.log('Successfully updated apartment number via direct update:', updateData);
-      } else {
-        console.log('Successfully updated apartment number via RPC:', data);
+        throw error;
       }
 
+      console.log('Successfully updated apartment number:', data);
       toast.success('מספר הדירה עודכן בהצלחה');
       setEditingApartmentNumber(null);
       setApartmentNumberValue('');
@@ -340,13 +330,13 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Improved Table for larger screens with better column spacing */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[50px_2.5fr_1.2fr_1.4fr_1.4fr_3.2fr_100px] gap-4 p-4 text-right">
+          <div className="grid grid-cols-[50px_2.2fr_1.3fr_1.4fr_1.4fr_3.8fr_100px] gap-4 p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
-            <div className="text-sm font-bold text-gray-900 text-right pr-4">שם מלא</div>
-            <div className="text-sm font-bold text-gray-900 text-center pr-2">מס' דירה</div>
+            <div className="text-sm font-bold text-gray-900 text-right pr-2">שם מלא</div>
+            <div className="text-sm font-bold text-gray-900 text-center pr-4">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-center">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
-            <div className="text-sm font-bold text-gray-900 text-center pr-4">אימייל</div>
+            <div className="text-sm font-bold text-gray-900 text-center pr-6">אימייל</div>
             <div className="text-sm font-bold text-gray-900 text-center">פעולות</div>
           </div>
         </div>
@@ -359,14 +349,14 @@ const ContractorTenantsPageNew: React.FC = () => {
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[50px_2.5fr_1.2fr_1.4fr_1.4fr_3.2fr_100px] gap-4 p-4 hover:bg-gray-50 transition-colors items-center">
+                <div key={tenant.id} className="grid grid-cols-[50px_2.2fr_1.3fr_1.4fr_1.4fr_3.8fr_100px] gap-4 p-4 hover:bg-gray-50 transition-colors items-center">
                   <div className="flex items-center justify-center">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
                     </span>
                   </div>
 
-                  <div className="flex items-center text-right pr-4">
+                  <div className="flex items-center text-right pr-2">
                     <div className="w-full">
                       <p className="text-sm font-semibold text-gray-900 text-right">
                         {displayName}
@@ -377,7 +367,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center pr-2">
+                  <div className="flex items-center justify-center pr-4">
                     {isEditing ? (
                       <div className="flex items-center gap-1 w-full">
                         <Input
@@ -445,10 +435,10 @@ const ContractorTenantsPageNew: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center pr-4">
+                  <div className="flex items-center justify-center pr-6">
                     <div className="text-center w-full px-2">
-                      <p className="text-sm font-medium text-gray-900 text-center break-words overflow-hidden" 
-                         style={{ wordBreak: 'break-all', lineHeight: '1.3', maxWidth: '100%' }}
+                      <p className="text-sm text-gray-900 text-center break-words" 
+                         style={{ wordBreak: 'break-all', lineHeight: '1.3' }}
                          title={tenant.tenant?.email || 'אין אימייל'}>
                         {tenant.tenant?.email || 'אין אימייל'}
                       </p>

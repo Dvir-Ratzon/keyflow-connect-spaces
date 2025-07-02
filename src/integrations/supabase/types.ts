@@ -425,6 +425,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          apartment_number: string | null
           company_address: string | null
           company_description: string | null
           company_email: string | null
@@ -444,6 +445,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          apartment_number?: string | null
           company_address?: string | null
           company_description?: string | null
           company_email?: string | null
@@ -463,6 +465,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          apartment_number?: string | null
           company_address?: string | null
           company_description?: string | null
           company_email?: string | null
