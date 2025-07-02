@@ -910,28 +910,7 @@ export type Database = {
       }
     }
     Views: {
-      contractor_dashboard_stats: {
-        Row: {
-          avg_feedback_rating: number | null
-          completed_requests: number | null
-          contractor_id: string | null
-          pending_requests: number | null
-          total_announcements: number | null
-          total_documents: number | null
-          total_projects: number | null
-          total_service_requests: number | null
-          total_tenants: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "projects_contractor_id_fkey"
-            columns: ["contractor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       cleanup_csv_import_temp: {

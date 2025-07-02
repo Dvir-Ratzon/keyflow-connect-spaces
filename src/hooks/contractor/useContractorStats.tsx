@@ -12,48 +12,28 @@ export const useContractorStats = (contractorId?: string, enabled: boolean = tru
       }
 
       try {
-        // Get contractor's project IDs first
-        const { data: projectIds, error: projectError } = await supabase
-          .from('projects')
-          .select('id')
-          .eq('contractor_id', contractorId);
+        // Use the database function instead of the dropped view
+        const { data, error } = await supabase
+          .rpc('get_contractor_dashboard_stats', {
+            contractor_uuid: contractorId
+          });
 
-        if (projectError) {
-          console.error('Error fetching project IDs:', projectError);
-          throw projectError;
+        if (error) {
+          console.error('Error fetching contractor stats:', error);
+          throw error;
         }
 
-        const projectIdArray = (projectIds || []).map(p => p.id);
-
-        // Get total tenants through projects
-        const { count: tenantsCount } = await supabase
-          .from('project_tenants')
-          .select('id', { count: 'exact' })
-          .in('project_id', projectIdArray);
-
-        // Get total projects
-        const { count: projectsCount } = await supabase
-          .from('projects')
-          .select('id', { count: 'exact' })
-          .eq('contractor_id', contractorId);
-
-        // Get total service requests through projects
-        const { count: serviceRequestsCount } = await supabase
-          .from('service_requests')
-          .select('id', { count: 'exact' })
-          .eq('contractor_id', contractorId);
-
-        // Get total documents through projects
-        const { count: documentsCount } = await supabase
-          .from('tenant_documents')
-          .select('id', { count: 'exact' })
-          .in('project_id', projectIdArray);
+        const stats = data?.[0];
+        
+        if (!stats) {
+          return { totalTenants: 0, totalProjects: 0, totalServiceRequests: 0, totalDocuments: 0 };
+        }
 
         return {
-          totalTenants: tenantsCount || 0,
-          totalProjects: projectsCount || 0,
-          totalServiceRequests: serviceRequestsCount || 0,
-          totalDocuments: documentsCount || 0
+          totalTenants: stats.total_tenants || 0,
+          totalProjects: stats.total_projects || 0,
+          totalServiceRequests: stats.total_service_requests || 0,
+          totalDocuments: stats.total_documents || 0
         };
       } catch (error) {
         console.error('Error fetching contractor stats:', error);
