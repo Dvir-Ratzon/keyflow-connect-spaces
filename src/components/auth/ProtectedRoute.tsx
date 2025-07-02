@@ -28,8 +28,7 @@ export const ProtectedRoute = ({
     currentPath: location.pathname
   });
 
-  // Critical: Wait for both auth check AND loading completion
-  // This prevents premature redirects during session restoration
+  // Show loading while auth is being checked
   if (!authChecked || loading) {
     console.log('⏳ ProtectedRoute: Waiting for auth initialization...');
     return (
@@ -41,7 +40,7 @@ export const ProtectedRoute = ({
     );
   }
 
-  // Only redirect after auth is fully checked
+  // Redirect to login if not authenticated
   if (!user || !profile) {
     console.log('❌ ProtectedRoute: No authenticated user, determining redirect...');
     

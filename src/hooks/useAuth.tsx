@@ -42,64 +42,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     let mounted = true;
 
-    // Initialize auth state immediately
-    const initializeAuth = async () => {
-      try {
-        console.log('🔍 useAuth - Checking for existing session...');
-        
-        // Check for existing session first - this is critical for refresh behavior
-        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
-        
-        if (error) {
-          console.error('❌ useAuth - Error getting session:', error);
-          if (mounted) {
-            clearAuthState();
-          }
-          return;
-        }
-
-        console.log('📋 useAuth - Session check result:', {
-          hasSession: !!currentSession,
-          userId: currentSession?.user?.id,
-          sessionExpiry: currentSession?.expires_at
-        });
-
-        if (mounted) {
-          updateAuthState(currentSession);
-
-          // If we have a session, fetch the profile
-          if (currentSession?.user) {
-            console.log('👤 useAuth - Session found, fetching profile...');
-            try {
-              // Add a small delay to ensure profile is available
-              await new Promise(resolve => setTimeout(resolve, 100));
-              
-              const profileData = await fetchProfile(currentSession.user.id);
-              if (profileData && mounted) {
-                console.log('✅ useAuth - Profile loaded:', {
-                  role: profileData.role,
-                  email: profileData.email
-                });
-                setProfile(profileData);
-              }
-            } catch (error) {
-              console.error('❌ useAuth - Error fetching profile:', error);
-            }
-          } else {
-            // No session found, mark as checked
-            console.log('🔍 useAuth - No session found, marking as checked');
-            setInitialLoadingComplete();
-          }
-        }
-      } catch (error) {
-        console.error('❌ useAuth - Error in initializeAuth:', error);
-        if (mounted) {
-          clearAuthState();
-        }
-      }
-    };
-
-    // Set up auth state listener
+    // Set up auth state listener first
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('🔄 useAuth - Auth state changed:', event, {
@@ -161,7 +104,64 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
-    // Initialize auth state - this must happen after setting up the listener
+    // Initialize auth state after setting up listener
+    const initializeAuth = async () => {
+      try {
+        console.log('🔍 useAuth - Checking for existing session...');
+        
+        // Check for existing session
+        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          console.error('❌ useAuth - Error getting session:', error);
+          if (mounted) {
+            clearAuthState();
+          }
+          return;
+        }
+
+        console.log('📋 useAuth - Session check result:', {
+          hasSession: !!currentSession,
+          userId: currentSession?.user?.id,
+          sessionExpiry: currentSession?.expires_at
+        });
+
+        if (mounted) {
+          updateAuthState(currentSession);
+
+          // If we have a session, fetch the profile
+          if (currentSession?.user) {
+            console.log('👤 useAuth - Session found, fetching profile...');
+            try {
+              // Add a small delay to ensure profile is available
+              await new Promise(resolve => setTimeout(resolve, 100));
+              
+              const profileData = await fetchProfile(currentSession.user.id);
+              if (profileData && mounted) {
+                console.log('✅ useAuth - Profile loaded:', {
+                  role: profileData.role,
+                  email: profileData.email
+                });
+                setProfile(profileData);
+              }
+            } catch (error) {
+              console.error('❌ useAuth - Error fetching profile:', error);
+            }
+          } else {
+            // No session found, mark as checked
+            console.log('🔍 useAuth - No session found, marking as checked');
+            setInitialLoadingComplete();
+          }
+        }
+      } catch (error) {
+        console.error('❌ useAuth - Error in initializeAuth:', error);
+        if (mounted) {
+          clearAuthState();
+        }
+      }
+    };
+
+    // Initialize auth state
     initializeAuth();
 
     return () => {
