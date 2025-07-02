@@ -43,7 +43,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            כתובת אימייל *
+            כתובת אימייל
           </Label>
           <Input
             id="email"
@@ -60,7 +60,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
 
         <div className="space-y-2">
           <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            סיסמה *
+            סיסמה
           </Label>
           <div className="relative">
             <Input
