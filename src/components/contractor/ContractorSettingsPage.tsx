@@ -53,13 +53,15 @@ const ContractorSettingsPage = () => {
           </div>
           {/* User info */}
           <div className="flex-1 flex flex-col items-center md:items-end gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-semibold text-gray-900">{fullName}</span>
-              {role && (
-                <Badge variant="secondary" className="text-xs px-2 py-0.5">{role === 'contractor' ? 'קבלן' : role}</Badge>
-              )}
+            <div className="flex flex-col items-center md:items-end gap-1">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl md:text-3xl font-extrabold text-gray-900 leading-tight">{companyName}</span>
+                {role && (
+                  <Badge variant="secondary" className="text-sm px-3 py-1">{role === 'contractor' ? 'קבלן' : role}</Badge>
+                )}
+              </div>
+              <span className="text-base md:text-lg text-gray-500 mt-1">{email}</span>
             </div>
-            <span className="text-sm text-gray-500">{email}</span>
           </div>
         </div>
       </Card>
