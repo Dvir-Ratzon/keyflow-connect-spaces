@@ -1,4 +1,3 @@
-
 import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -28,13 +27,13 @@ export const ProtectedRoute = ({
     currentPath: location.pathname
   });
 
-  // Show loading while auth is being checked
-  if (!authChecked || loading) {
-    console.log('⏳ ProtectedRoute: Waiting for auth initialization...');
+  // Show loading while auth is being checked - this prevents blank screens
+  if (!authChecked || loading || (user && !profile)) {
+    console.log('⏳ ProtectedRoute: Showing loading state...');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <LoadingOverlay isLoading={true} message="טוען מערכת...">
-          <div className="w-64 h-32"></div>
+          <div className="w-64 h-32 bg-white rounded-lg shadow-sm"></div>
         </LoadingOverlay>
       </div>
     );
@@ -42,17 +41,14 @@ export const ProtectedRoute = ({
 
   // Redirect to login if not authenticated
   if (!user || !profile) {
-    console.log('❌ ProtectedRoute: No authenticated user, determining redirect...');
+    console.log('❌ ProtectedRoute: No authenticated user, redirecting...');
     
-    // Determine fallback based on current path or required role
     let redirectPath = fallbackPath;
     
     if (!redirectPath) {
-      // If we're on a contractor route or need contractor role, go to contractor login
       if (location.pathname.includes('/contractor') || requiredRole === 'contractor') {
         redirectPath = '/login-contractor';
       } else {
-        // Default to tenant auth page
         redirectPath = '/auth';
       }
     }
