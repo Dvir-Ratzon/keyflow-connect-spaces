@@ -282,7 +282,7 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Table for larger screens */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[0.5fr_1.7fr_1fr_1.2fr_1.2fr_1.7fr_1fr] gap-4 p-4 text-right">
+          <div className="grid grid-cols-[40px_2.2fr_1fr_1.2fr_1.3fr_2.2fr_80px] gap-4 p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
             <div className="text-sm font-bold text-gray-900 text-right">שם מלא</div>
             <div className="text-sm font-bold text-gray-900 text-center">מס' דירה</div>
@@ -300,14 +300,14 @@ const ContractorTenantsPageNew: React.FC = () => {
               const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[0.5fr_1.7fr_1fr_1.2fr_1.2fr_1.7fr_1fr] gap-4 p-4 hover:bg-gray-50 transition-colors">
+                <div key={tenant.id} className="grid grid-cols-[40px_2.2fr_1fr_1.2fr_1.3fr_2.2fr_80px] gap-4 p-4 hover:bg-gray-50 transition-colors">
                   <div className="flex items-center justify-center">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
                     </span>
                   </div>
 
-                  <div className="flex items-center">
+                  <div className="flex items-center min-w-[140px]">
                     <div className="text-right w-full">
                       <p className="text-sm font-semibold text-gray-900 text-right mt-1">
                         {displayName}
@@ -345,9 +345,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center">
-                    <div className="text-center">
-                      <p className="text-sm font-medium text-gray-900">
+                  <div className="flex items-center justify-center min-w-[140px]">
+                    <div className="text-center w-full">
+                      <p className="text-sm font-medium text-gray-900 text-center">
                         {tenant.tenant?.email || 'אין אימייל'}
                       </p>
                     </div>
