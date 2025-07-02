@@ -1,11 +1,10 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Settings, Building2, Bell, LogOut, Lock, Palette, CreditCard, MessageCircle, Phone } from 'lucide-react';
+import { Settings, LogOut, Lock, Palette, CreditCard, MessageCircle, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ExtendedProfile {
@@ -23,6 +22,12 @@ interface ExtendedProfile {
   updated_at: string;
 }
 
+const iconCircle = (Icon: any, color: string) => (
+  <span className={`inline-flex items-center justify-center h-12 w-12 rounded-full bg-${color}-50 shadow text-${color}-700 mr-2`}>
+    <Icon className="h-6 w-6" />
+  </span>
+);
+
 const ContractorSettingsPage = () => {
   const { profile, signOut } = useAuth();
   const extendedProfile = profile as ExtendedProfile;
@@ -37,130 +42,126 @@ const ContractorSettingsPage = () => {
   };
 
   return (
-    <div className="space-y-6" dir="rtl">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">הגדרות</h1>
-        <p className="text-gray-600 mt-2">נהל את הפרופיל והעדפות החשבון שלך</p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-tr from-blue-50 to-white py-12 px-2 md:px-0 flex flex-col items-center" dir="rtl">
+      <div className="w-full max-w-2xl space-y-10">
+        <div>
+          <h1 className="text-4xl font-extrabold text-blue-900 mb-2 text-center">הגדרות</h1>
+          <p className="text-gray-500 text-lg text-center">נהל את הפרופיל והעדפות החשבון שלך</p>
+        </div>
 
-      {/* Subscription Management */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5" />
-            ניהול מנוי
-          </CardTitle>
-          <CardDescription>נהל את המנוי, התשלומים והחיובים שלך</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
+        {/* Subscription Management */}
+        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90 p-0">
+          <CardHeader className="pb-0">
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+              {iconCircle(CreditCard, 'blue')}
+              ניהול מנוי
+            </CardTitle>
+            <CardDescription className="text-base text-gray-500">נהל את המנוי, התשלומים והחיובים שלך</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
-                <h4 className="font-medium">מנוי ותשלומים</h4>
+                <h4 className="font-semibold text-lg text-gray-800">מנוי ותשלומים</h4>
                 <p className="text-sm text-gray-500">צפה בפרטי המנוי, היסטוריית חיובים וסטטיסטיקות שימוש</p>
               </div>
-              <Button variant="outline" asChild>
+              <Button variant="default" asChild className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-lg shadow">
                 <Link to="/contractor/subscription">
-                  <CreditCard className="ml-2 h-4 w-4" />
+                  <CreditCard className="ml-2 h-5 w-5" />
                   נהל מנוי
                 </Link>
               </Button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Company Branding */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Palette className="h-5 w-5" />
-            מיתוג החברה
-          </CardTitle>
-          <CardDescription>נהל את המיתוג והמראה של החברה שלך</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
+        {/* Company Branding */}
+        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90 p-0">
+          <CardHeader className="pb-0">
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+              {iconCircle(Palette, 'purple')}
+              מיתוג החברה
+            </CardTitle>
+            <CardDescription className="text-base text-gray-500">נהל את המיתוג והמראה של החברה שלך</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
-                <h4 className="font-medium">לוגו וזהות חזותית</h4>
+                <h4 className="font-semibold text-lg text-gray-800">לוגו וזהות חזותית</h4>
                 <p className="text-sm text-gray-500">נהל את הלוגו, הצבעים והמראה של החברה</p>
               </div>
-              <Button variant="outline" asChild>
+              <Button variant="default" asChild className="bg-purple-600 hover:bg-purple-700 text-white rounded-full px-6 py-2 text-lg shadow">
                 <Link to="/contractor/branding">
-                  <Palette className="ml-2 h-4 w-4" />
+                  <Palette className="ml-2 h-5 w-5" />
                   נהל מיתוג
                 </Link>
               </Button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Contact KeyFlow */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5" />
-            יצירת קשר עם KeyFlow
-          </CardTitle>
-          <CardDescription>צור קשר עם צוות התמיכה שלנו לקבלת עזרה ותמיכה</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
+        {/* Contact KeyFlow */}
+        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90 p-0">
+          <CardHeader className="pb-0">
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+              {iconCircle(MessageCircle, 'teal')}
+              יצירת קשר עם KeyFlow
+            </CardTitle>
+            <CardDescription className="text-base text-gray-500">צור קשר עם צוות התמיכה שלנו לקבלת עזרה ותמיכה</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
-                <h4 className="font-medium">תמיכה ויצירת קשר</h4>
+                <h4 className="font-semibold text-lg text-gray-800">תמיכה ויצירת קשר</h4>
                 <p className="text-sm text-gray-500">צפה בדרכי יצירת קשר עם צוות KeyFlow לקבלת תמיכה</p>
               </div>
-              <Button variant="outline" asChild>
+              <Button variant="default" asChild className="bg-teal-600 hover:bg-teal-700 text-white rounded-full px-6 py-2 text-lg shadow">
                 <Link to="/contractor/contact">
-                  <Phone className="ml-2 h-4 w-4" />
+                  <Phone className="ml-2 h-5 w-5" />
                   פרטי קשר
                 </Link>
               </Button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Account Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5" />
-            פעולות חשבון
-          </CardTitle>
-          <CardDescription>פעולות ניהול החשבון שלך</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium">שינוי סיסמה</h4>
-                <p className="text-sm text-gray-500">עדכן את סיסמת החשבון שלך</p>
+        {/* Account Actions */}
+        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90 p-0">
+          <CardHeader className="pb-0">
+            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
+              {iconCircle(Settings, 'gray')}
+              פעולות חשבון
+            </CardTitle>
+            <CardDescription className="text-base text-gray-500">פעולות ניהול החשבון שלך</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="space-y-6">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                  <h4 className="font-semibold text-lg text-gray-800">שינוי סיסמה</h4>
+                  <p className="text-sm text-gray-500">עדכן את סיסמת החשבון שלך</p>
+                </div>
+                <Button variant="default" asChild className="bg-gray-700 hover:bg-gray-900 text-white rounded-full px-6 py-2 text-lg shadow">
+                  <Link to="/change-password">
+                    <Lock className="ml-2 h-5 w-5" />
+                    שנה סיסמה
+                  </Link>
+                </Button>
               </div>
-              <Button variant="outline" asChild>
-                <Link to="/change-password">
-                  <Lock className="ml-2 h-4 w-4" />
-                  שנה סיסמה
-                </Link>
-              </Button>
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium text-red-600">התנתקות</h4>
-                <p className="text-sm text-gray-500">התנתק מהחשבון שלך</p>
+              <Separator />
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                  <h4 className="font-semibold text-lg text-red-600">התנתקות</h4>
+                  <p className="text-sm text-gray-500">התנתק מהחשבון שלך</p>
+                </div>
+                <Button variant="destructive" onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white rounded-full px-6 py-2 text-lg shadow">
+                  <LogOut className="ml-2 h-5 w-5" />
+                  התנתק
+                </Button>
               </div>
-              <Button variant="outline" onClick={handleLogout} className="text-red-600 hover:text-red-700">
-                <LogOut className="ml-2 h-4 w-4" />
-                התנתק
-              </Button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
