@@ -43,14 +43,14 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
         console.log('📋 Found project_tenants:', projectTenantsData.length);
         console.log('📋 Sample project_tenant data:', projectTenantsData[0]);
 
-        // Step 2: Get unique tenant IDs and fetch their profiles
+        // Step 2: Get unique tenant IDs and fetch their profiles including apartment_number
         const tenantIds = [...new Set(projectTenantsData.map(pt => pt.tenant_id))];
         console.log('👥 Unique tenant IDs to fetch profiles for:', tenantIds);
 
-        // Try to fetch profiles directly first
+        // Try to fetch profiles directly first - including apartment_number
         const { data: tenantProfiles, error: profilesError } = await supabase
           .from('profiles')
-          .select('id, full_name, email, phone, created_at, role')
+          .select('id, full_name, email, phone, created_at, role, apartment_number')
           .in('id', tenantIds);
 
         console.log('👤 Direct profiles query result:', {
@@ -108,7 +108,8 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
           console.log(`👤 Processing tenant ${pt.tenant_id}:`, {
             hasProfile: !!profileData,
             profileFullName: profileData?.full_name,
-            profileEmail: profileData?.email
+            profileEmail: profileData?.email,
+            apartmentNumber: profileData?.apartment_number
           });
 
           return {
@@ -123,6 +124,7 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
               email: profileData.email,
               phone: profileData.phone,
               created_at: profileData.created_at,
+              apartment_number: profileData.apartment_number, // Include apartment_number here
             } : null,
             project: pt.projects ? {
               id: pt.projects.id,
