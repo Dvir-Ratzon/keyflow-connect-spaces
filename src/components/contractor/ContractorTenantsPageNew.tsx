@@ -284,7 +284,7 @@ const ContractorTenantsPageNew: React.FC = () => {
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
           <div className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
-            <div className="text-sm font-bold text-gray-900 text-right">שם ודירה</div>
+            <div className="text-sm font-bold text-gray-900 text-right">שם מלא</div>
             <div className="text-sm font-bold text-gray-900 text-right">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
             <div className="text-sm font-bold text-gray-900 text-center">אימייל</div>
@@ -311,7 +311,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                       <p className="text-sm font-semibold text-gray-900 text-right mt-1">
                         {displayName}
                       </p>
-                      <p className="text-xs text-gray-500 text-right">{tenant.unit_number || 'דירה לא צוינה'}</p>
+                      {tenant.unit_number && (
+                        <p className="text-xs text-gray-500 text-right">{tenant.unit_number}</p>
+                      )}
                       {!hasProfile && (
                         <p className="text-xs text-orange-600 text-right mt-1">מזהה: {tenant.tenant_id.slice(0, 8)}...</p>
                       )}
@@ -411,7 +413,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Hash className="w-4 h-4" />
-                    <span>{tenant.unit_number || 'דירה לא צוינה'}</span>
+                    {tenant.unit_number && <span>{tenant.unit_number}</span>}
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Building className="w-4 h-4" />
