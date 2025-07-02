@@ -1038,6 +1038,10 @@ export type Database = {
           error_count: number
         }[]
       }
+      update_tenant_apartment_number: {
+        Args: { tenant_id: string; new_apartment_number: string }
+        Returns: undefined
+      }
       validate_project_code: {
         Args: { input_code: string }
         Returns: {

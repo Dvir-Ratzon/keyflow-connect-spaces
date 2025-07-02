@@ -109,18 +109,19 @@ const ContractorTenantsPageNew: React.FC = () => {
     try {
       console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
       
-      // Use the RPC function to update apartment number with proper permissions
-      const { data, error } = await supabase.rpc('update_tenant_apartment_number', {
-        tenant_id: tenantId,
-        new_apartment_number: apartmentNumberValue.trim() || null
-      });
+      // Call the RPC function directly
+      const { error } = await supabase
+        .rpc('update_tenant_apartment_number' as any, {
+          tenant_id: tenantId,
+          new_apartment_number: apartmentNumberValue.trim() || null
+        });
 
       if (error) {
         console.error('RPC Error updating apartment number:', error);
         throw error;
       }
 
-      console.log('Successfully updated apartment number via RPC:', data);
+      console.log('Successfully updated apartment number via RPC');
       toast.success('מספר הדירה עודכן בהצלחה');
       setEditingApartmentNumber(null);
       setApartmentNumberValue('');
