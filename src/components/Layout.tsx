@@ -1,4 +1,3 @@
-
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -48,7 +47,7 @@ const Layout = ({ children, title }: LayoutProps) => {
   const showSidebar = profile?.role === 'contractor' || profile?.role === 'tenant';
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-transparent" dir="rtl">
       {/* Render appropriate sidebar based on role */}
       {profile?.role === 'tenant' && <TenantSidebar />}
       {profile?.role === 'contractor' && <ContractorSidebarNew />}
