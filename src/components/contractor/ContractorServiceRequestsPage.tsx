@@ -40,7 +40,7 @@ const ContractorServiceRequestsPage = () => {
 
   // Filter and sort requests
   const filteredAndSortedRequests = useMemo(() => {
-    let filtered = serviceRequests.filter(request => {
+    const filtered = serviceRequests.filter(request => {
       // Status filter
       if (statusFilter !== 'all' && request.status !== statusFilter) return false;
       

@@ -9,8 +9,10 @@ interface PhoneFieldProps {
 export const PhoneField = ({ value, onChange, disabled }: PhoneFieldProps) => {
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // Allow numbers, spaces, hyphens, and plus sign for international format
-    const filteredValue = e.target.value.replace(/[^0-9\s\-\+]/g, '');
-    console.log('Phone field changed to:', filteredValue);
+    const filteredValue = e.target.value.replace(/[^0-9\s\-+]/g, '');
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Phone field changed to:', filteredValue);
+    }
     onChange({ ...e, target: { ...e.target, value: filteredValue } });
   };
 

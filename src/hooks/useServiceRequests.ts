@@ -12,7 +12,9 @@ export const useServiceRequests = (contractorId?: string) => {
     queryFn: async (): Promise<ServiceRequest[]> => {
       if (!contractorId) return [];
 
-      console.log('Fetching service requests for contractor:', contractorId);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Fetching service requests for contractor:', contractorId);
+      }
 
       try {
         const { data, error } = await supabase
@@ -30,14 +32,20 @@ export const useServiceRequests = (contractorId?: string) => {
           .order('created_at', { ascending: false });
 
         if (error) {
-          console.error('Error fetching service requests:', error);
+          if (process.env.NODE_ENV === 'development') {
+            console.error('Error fetching service requests:', error);
+          }
           throw error;
         }
 
-        console.log('Successfully fetched service requests:', data?.length || 0);
+        if (process.env.NODE_ENV === 'development') {
+          console.log('Successfully fetched service requests:', data?.length || 0);
+        }
         return data || [];
       } catch (error) {
-        console.error('Service requests fetch error:', error);
+        if (process.env.NODE_ENV === 'development') {
+          console.error('Service requests fetch error:', error);
+        }
         throw error;
       }
     },

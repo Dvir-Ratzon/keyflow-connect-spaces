@@ -23,5 +23,9 @@ const protectedPaths = [
 
 // Note: In Vite/React Router, authentication is handled by the ProtectedRoute component
 // This file serves as documentation for which routes should be public
-console.log('📋 Middleware - Public paths:', publicPaths);
-console.log('📋 Middleware - Protected paths:', protectedPaths);
+
+// Debug info (only in development)
+if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+  console.log('📋 Middleware - Public paths:', publicPaths);
+  console.log('📋 Middleware - Protected paths:', protectedPaths);
+}
