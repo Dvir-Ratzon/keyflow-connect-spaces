@@ -1,8 +1,7 @@
-
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider, useAuth } from './hooks/useAuth';
+import { AuthProvider } from './hooks/useAuth';
 import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
 import ForgotPassword from './pages/ForgotPassword';
@@ -21,44 +20,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-// Component to handle root redirect based on auth state
-const RootRedirect = () => {
-  const { user, profile, loading, authChecked } = useAuth();
-
-  console.log('🏠 RootRedirect - Auth state:', {
-    loading,
-    authChecked,
-    hasUser: !!user,
-    hasProfile: !!profile,
-    userRole: profile?.role
-  });
-
-  // Show loading while checking auth
-  if (!authChecked || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">טוען...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Redirect based on auth state and role
-  if (!user || !profile) {
-    console.log('🏠 RootRedirect - No user/profile, redirecting to auth');
-    return <Navigate to="/auth" replace />;
-  }
-
-  // Redirect to appropriate dashboard based on role
-  const redirectPath = profile.role === 'contractor' ? '/contractor' : 
-                      profile.role === 'admin' ? '/admin' : '/tenant';
-  
-  console.log('🏠 RootRedirect - Authenticated user, redirecting to:', redirectPath);
-  return <Navigate to={redirectPath} replace />;
-};
 
 function App() {
   return (
@@ -101,7 +62,7 @@ function App() {
                 }
               />
 
-              <Route path="/" element={<RootRedirect />} />
+              <Route path="/" element={<Auth />} />
             </Routes>
           </div>
         </Router>

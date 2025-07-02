@@ -20,8 +20,6 @@ export const useAuthState = () => {
     
     setSession(newSession);
     setUser(newSession?.user ?? null);
-    
-    // רק כאשר יש session או כאשר סיימנו לבדוק - נסמן שהטעינה הושלמה
     setLoading(false);
     setAuthChecked(true);
   }, []);
@@ -35,12 +33,6 @@ export const useAuthState = () => {
     setAuthChecked(true);
   }, []);
 
-  const resetLoadingState = useCallback(() => {
-    console.log('🔄 useAuthState - Resetting loading state');
-    setLoading(true);
-    setAuthChecked(false);
-  }, []);
-
   return {
     user,
     session,
@@ -50,6 +42,5 @@ export const useAuthState = () => {
     setProfile,
     updateAuthState,
     clearAuthState,
-    resetLoadingState,
   };
 };

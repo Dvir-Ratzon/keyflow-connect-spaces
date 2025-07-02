@@ -1,6 +1,5 @@
-
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,38 +9,9 @@ import { ContractorLoginForm } from '@/components/forms/ContractorLoginForm';
 import { ContractorSignupForm } from '@/components/forms/ContractorSignupForm';
 
 const ContractorLogin = () => {
-  const { user, profile, loading, authChecked } = useAuth();
-  const navigate = useNavigate();
+  const { loading } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
-
-  // Check if user is already logged in and redirect
-  useEffect(() => {
-    console.log('🔍 ContractorLogin - Auth state check:', {
-      authChecked,
-      loading,
-      hasUser: !!user,
-      hasProfile: !!profile,
-      profileRole: profile?.role
-    });
-
-    // Only redirect if auth is fully checked and we have a user
-    if (authChecked && !loading && user && profile) {
-      console.log('👤 ContractorLogin - User already authenticated, redirecting...');
-      
-      // Redirect based on role
-      if (profile.role === 'contractor') {
-        console.log('🏢 ContractorLogin - Redirecting to contractor dashboard');
-        navigate('/contractor', { replace: true });
-      } else if (profile.role === 'tenant') {
-        console.log('🏠 ContractorLogin - Redirecting to tenant dashboard');
-        navigate('/tenant', { replace: true });
-      } else if (profile.role === 'admin') {
-        console.log('👑 ContractorLogin - Redirecting to admin dashboard');
-        navigate('/admin', { replace: true });
-      }
-    }
-  }, [authChecked, loading, user, profile, navigate]);
 
   const onLoginSubmit = async (data: { email: string; password: string }) => {
     await handleLogin(data, 'contractor'); // Validate contractor role
@@ -62,19 +32,6 @@ const ContractorLogin = () => {
     clearError();
   };
 
-  // Show loading while checking auth
-  if (!authChecked || loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">בודק מצב התחברות...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // If we got here, user is not authenticated, show login form
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
