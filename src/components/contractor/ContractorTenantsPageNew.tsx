@@ -282,9 +282,10 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Table for larger screens */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 text-right">
+          <div className="grid grid-cols-[0.5fr_1.7fr_1fr_1.2fr_1.2fr_1.7fr_1fr] gap-4 p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
             <div className="text-sm font-bold text-gray-900 text-right">שם מלא</div>
+            <div className="text-sm font-bold text-gray-900 text-center">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-right">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
             <div className="text-sm font-bold text-gray-900 text-center">אימייל</div>
@@ -299,7 +300,7 @@ const ContractorTenantsPageNew: React.FC = () => {
               const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[0.5fr_1.5fr_1.5fr_1.5fr_1.5fr_2fr] gap-4 p-4 hover:bg-gray-50 transition-colors">
+                <div key={tenant.id} className="grid grid-cols-[0.5fr_1.7fr_1fr_1.2fr_1.2fr_1.7fr_1fr] gap-4 p-4 hover:bg-gray-50 transition-colors">
                   <div className="flex items-center justify-center">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
@@ -311,13 +312,16 @@ const ContractorTenantsPageNew: React.FC = () => {
                       <p className="text-sm font-semibold text-gray-900 text-right mt-1">
                         {displayName}
                       </p>
-                      {tenant.unit_number && (
-                        <p className="text-xs text-gray-500 text-right">{tenant.unit_number}</p>
-                      )}
                       {!hasProfile && (
                         <p className="text-xs text-orange-600 text-right mt-1">מזהה: {tenant.tenant_id.slice(0, 8)}...</p>
                       )}
                     </div>
+                  </div>
+
+                  <div className="flex items-center justify-center">
+                    <span className="text-sm text-gray-700">
+                      {tenant.unit_number || ''}
+                    </span>
                   </div>
 
                   <div className="flex items-center">
