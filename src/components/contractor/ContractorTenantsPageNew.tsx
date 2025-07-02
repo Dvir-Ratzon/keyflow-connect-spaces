@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -44,7 +45,8 @@ import {
   ArrowDownNarrowWide,
   Filter,
   AlertTriangle,
-  Pencil
+  Pencil,
+  Save
 } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -60,6 +62,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { useForm } from 'react-hook-form';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const ContractorTenantsPageNew: React.FC = () => {
   const { profile } = useAuth();
@@ -74,6 +78,8 @@ const ContractorTenantsPageNew: React.FC = () => {
   const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
   const [deleteTenant, setDeleteTenant] = useState(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [editingUnitNumber, setEditingUnitNumber] = useState<string | null>(null);
+  const [unitNumberValue, setUnitNumberValue] = useState('');
 
   const getStatusColorTenant = (hasProfile: boolean) => {
     if (hasProfile) {
@@ -89,6 +95,34 @@ const ContractorTenantsPageNew: React.FC = () => {
 
   const getStatusIconTenant = (hasProfile: boolean) => {
     return hasProfile ? <CheckCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />;
+  };
+
+  const handleEditUnitNumber = (tenantId: string, currentUnitNumber: string) => {
+    setEditingUnitNumber(tenantId);
+    setUnitNumberValue(currentUnitNumber || '');
+  };
+
+  const handleSaveUnitNumber = async (tenantId: string) => {
+    try {
+      const { error } = await supabase
+        .from('project_tenants')
+        .update({ unit_number: unitNumberValue })
+        .eq('id', tenantId);
+
+      if (error) throw error;
+
+      toast.success('מספר הדירה עודכן בהצלחה');
+      setEditingUnitNumber(null);
+      refetch();
+    } catch (error) {
+      toast.error('שגיאה בעדכון מספר הדירה');
+      console.error('Error updating unit number:', error);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingUnitNumber(null);
+    setUnitNumberValue('');
   };
 
   // Filter and sort tenants
@@ -279,14 +313,14 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
-      {/* Table for larger screens */}
+      {/* Table for larger screens with improved spacing */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[40px_2.2fr_1fr_1.2fr_1.3fr_2.2fr_80px] gap-8 p-4 text-right">
+          <div className="grid grid-cols-[50px_2fr_1.2fr_1.5fr_1.8fr_2fr_100px] gap-4 p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
             <div className="text-sm font-bold text-gray-900 text-right">שם מלא</div>
             <div className="text-sm font-bold text-gray-900 text-center">מס' דירה</div>
-            <div className="text-sm font-bold text-gray-900 text-right">מספר טלפון</div>
+            <div className="text-sm font-bold text-gray-900 text-center">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
             <div className="text-sm font-bold text-gray-900 text-center">אימייל</div>
             <div className="text-sm font-bold text-gray-900 text-center">פעולות</div>
@@ -298,18 +332,19 @@ const ContractorTenantsPageNew: React.FC = () => {
             currentTenants.map((tenant, index) => {
               const hasProfile = !!tenant.tenant?.full_name;
               const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+              const isEditing = editingUnitNumber === tenant.id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[40px_2.2fr_1fr_1.2fr_1.3fr_2.2fr_80px] gap-8 p-4 hover:bg-gray-50 transition-colors">
+                <div key={tenant.id} className="grid grid-cols-[50px_2fr_1.2fr_1.5fr_1.8fr_2fr_100px] gap-4 p-4 hover:bg-gray-50 transition-colors items-center">
                   <div className="flex items-center justify-center">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
                     </span>
                   </div>
 
-                  <div className="flex items-center min-w-[140px] pr-2">
-                    <div className="text-right w-full">
-                      <p className="text-sm font-semibold text-gray-900 text-right mt-1">
+                  <div className="flex items-center text-right">
+                    <div className="w-full">
+                      <p className="text-sm font-semibold text-gray-900 text-right">
                         {displayName}
                       </p>
                       {!hasProfile && (
@@ -318,18 +353,56 @@ const ContractorTenantsPageNew: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center pr-2">
-                    <span className="text-sm text-gray-700">
-                      {tenant.unit_number || ''}
-                    </span>
+                  <div className="flex items-center justify-center">
+                    {isEditing ? (
+                      <div className="flex items-center gap-1 w-full">
+                        <Input
+                          value={unitNumberValue}
+                          onChange={(e) => setUnitNumberValue(e.target.value)}
+                          className="h-8 text-center text-sm"
+                          placeholder="מס' דירה"
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleSaveUnitNumber(tenant.id)}
+                          className="h-8 w-8 p-0 hover:bg-green-100 text-green-600"
+                        >
+                          <Save className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={handleCancelEdit}
+                          className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-700 min-w-[50px] text-center">
+                          {tenant.unit_number || 'לא הוזן'}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleEditUnitNumber(tenant.id, tenant.unit_number)}
+                          className="h-6 w-6 p-0 hover:bg-blue-100 text-blue-600"
+                          title="ערוך מספר דירה"
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex items-center pl-2">
-                    <div className="text-right w-full">
+                  <div className="flex items-center justify-center">
+                    <div className="text-center">
                       {tenant.tenant?.phone ? (
-                        <p className="text-sm text-gray-900 text-right">{tenant.tenant.phone}</p>
+                        <p className="text-sm text-gray-900">{tenant.tenant.phone}</p>
                       ) : (
-                        <p className="text-sm text-gray-500 text-right">אין מספר טלפון</p>
+                        <p className="text-sm text-gray-500">אין מספר טלפון</p>
                       )}
                     </div>
                   </div>
@@ -345,21 +418,21 @@ const ContractorTenantsPageNew: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center min-w-[140px]">
+                  <div className="flex items-center justify-center">
                     <div className="text-center w-full">
-                      <p className="text-sm font-medium text-gray-900 text-center">
+                      <p className="text-sm font-medium text-gray-900 text-center truncate max-w-[150px]" title={tenant.tenant?.email || 'אין אימייל'}>
                         {tenant.tenant?.email || 'אין אימייל'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center gap-1">
                     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                       <AlertDialogTrigger asChild>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200"
+                          className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200 h-8 px-2"
                           onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -408,6 +481,7 @@ const ContractorTenantsPageNew: React.FC = () => {
           currentTenants.map((tenant) => {
             const hasProfile = !!tenant.tenant?.full_name;
             const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+            const isEditing = editingUnitNumber === tenant.id;
             
             return (
               <Card key={tenant.id} className="p-4 shadow-sm border border-gray-100 bg-white">
@@ -417,7 +491,45 @@ const ContractorTenantsPageNew: React.FC = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Hash className="w-4 h-4" />
-                    {tenant.unit_number && <span>{tenant.unit_number}</span>}
+                    {isEditing ? (
+                      <div className="flex items-center gap-1 flex-1">
+                        <Input
+                          value={unitNumberValue}
+                          onChange={(e) => setUnitNumberValue(e.target.value)}
+                          className="h-7 text-sm flex-1"
+                          placeholder="מס' דירה"
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleSaveUnitNumber(tenant.id)}
+                          className="h-7 w-7 p-0 hover:bg-green-100 text-green-600"
+                        >
+                          <Save className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={handleCancelEdit}
+                          className="h-7 w-7 p-0 hover:bg-red-100 text-red-600"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 flex-1">
+                        <span>{tenant.unit_number || 'לא הוזן'}</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleEditUnitNumber(tenant.id, tenant.unit_number)}
+                          className="h-6 w-6 p-0 hover:bg-blue-100 text-blue-600"
+                          title="ערוך מספר דירה"
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Building className="w-4 h-4" />
