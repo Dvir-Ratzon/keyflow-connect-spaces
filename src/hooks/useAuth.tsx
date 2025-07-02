@@ -31,7 +31,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     authChecked, 
     setProfile, 
     updateAuthState, 
-    setInitialLoadingComplete 
+    clearAuthState,
+    setInitialLoadingComplete
   } = useAuthState();
   const { fetchProfile } = useProfileFetcher();
   const { signIn, signUp, signOut } = useAuthActions();
@@ -41,16 +42,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     let mounted = true;
 
-    // Check for existing session immediately
+    // Initialize auth state immediately
     const initializeAuth = async () => {
       try {
         console.log('🔍 useAuth - Checking for existing session...');
+        
+        // Check for existing session first
         const { data: { session: currentSession }, error } = await supabase.auth.getSession();
         
         if (error) {
           console.error('❌ useAuth - Error getting session:', error);
           if (mounted) {
-            updateAuthState(null);
+            clearAuthState();
           }
           return;
         }
@@ -64,6 +67,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (mounted) {
           updateAuthState(currentSession);
 
+          // If we have a session, fetch the profile
           if (currentSession?.user) {
             console.log('👤 useAuth - Session found, fetching profile...');
             try {
@@ -78,20 +82,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             } catch (error) {
               console.error('❌ useAuth - Error fetching profile:', error);
             }
+          } else {
+            // No session found, mark as checked
+            setInitialLoadingComplete();
           }
         }
       } catch (error) {
         console.error('❌ useAuth - Error in initializeAuth:', error);
         if (mounted) {
-          updateAuthState(null);
+          clearAuthState();
         }
       }
     };
 
-    // Initialize auth state
-    initializeAuth();
-
-    // Set up auth state change listener
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('🔄 useAuth - Auth state changed:', event, {
@@ -104,8 +108,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Handle different auth events
         if (event === 'SIGNED_OUT') {
           console.log('🚪 useAuth - User signed out');
-          updateAuthState(null);
-          setProfile(null);
+          clearAuthState();
         } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           console.log('👤 useAuth - User signed in or token refreshed');
           updateAuthState(session);
@@ -153,6 +156,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       }
     );
+
+    // Initialize auth state
+    initializeAuth();
 
     return () => {
       console.log('🧹 useAuth - Cleaning up auth listener');

@@ -34,6 +34,7 @@ export const useAuthState = () => {
   }, []);
 
   const setInitialLoadingComplete = useCallback(() => {
+    console.log('✅ useAuthState - Initial loading complete, no session found');
     setLoading(false);
     setAuthChecked(true);
   }, []);

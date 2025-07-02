@@ -23,7 +23,8 @@ export const ProtectedRoute = ({
     hasUser: !!user,
     hasProfile: !!profile,
     profileRole: profile?.role,
-    requiredRole
+    requiredRole,
+    fallbackPath
   });
 
   // Critical: Wait for both auth check AND loading completion
