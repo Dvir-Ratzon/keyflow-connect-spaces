@@ -1,8 +1,8 @@
 
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider } from './hooks/useAuth';
+import { AuthProvider, useAuth } from './hooks/useAuth';
 import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
 import ForgotPassword from './pages/ForgotPassword';
@@ -22,6 +22,41 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Root redirect component
+const RootRedirect = () => {
+  const { user, profile, loading, authChecked } = useAuth();
+
+  console.log('🏠 RootRedirect - Auth state:', {
+    loading,
+    authChecked,
+    hasUser: !!user,
+    profileRole: profile?.role
+  });
+
+  if (!authChecked || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-2 text-gray-600">טוען...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || !profile) {
+    console.log('🔄 RootRedirect: No user, redirecting to auth');
+    return <Navigate to="/auth" replace />;
+  }
+
+  // Redirect based on user role
+  const redirectPath = profile.role === 'contractor' ? '/contractor' : 
+                      profile.role === 'admin' ? '/admin' : '/tenant';
+  
+  console.log('🔄 RootRedirect: Redirecting to', redirectPath);
+  return <Navigate to={redirectPath} replace />;
+};
 
 function App() {
   return (
@@ -74,8 +109,8 @@ function App() {
                 }
               />
 
-              {/* Redirect root path to auth page */}
-              <Route path="/" element={<Auth />} />
+              {/* Root path with smart redirect */}
+              <Route path="/" element={<RootRedirect />} />
             </Routes>
           </div>
         </Router>
