@@ -74,31 +74,6 @@ const ContractorSettingsPage = () => {
           </CardContent>
         </Card>
 
-        {/* Company Branding */}
-        <Card className="shadow-2xl border-0 rounded-2xl bg-white/90 p-0">
-          <CardHeader className="pb-0">
-            <CardTitle className="flex items-center gap-3 text-2xl font-bold text-blue-800">
-              {iconCircle(Palette, 'purple')}
-              מיתוג החברה
-            </CardTitle>
-            <CardDescription className="text-base text-gray-500">נהל את המיתוג והמראה של החברה שלך</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <div>
-                <h4 className="font-semibold text-lg text-gray-800">לוגו וזהות חזותית</h4>
-                <p className="text-sm text-gray-500">נהל את הלוגו, הצבעים והמראה של החברה</p>
-              </div>
-              <Button variant="default" asChild className="bg-purple-600 hover:bg-purple-700 text-white rounded-full px-6 py-2 text-lg shadow">
-                <Link to="/contractor/branding">
-                  <Palette className="ml-2 h-5 w-5" />
-                  נהל מיתוג
-                </Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Contact KeyFlow */}
         <Card className="shadow-2xl border-0 rounded-2xl bg-white/90 p-0">
           <CardHeader className="pb-0">
