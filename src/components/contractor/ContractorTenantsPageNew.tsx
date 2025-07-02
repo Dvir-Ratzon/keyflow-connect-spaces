@@ -79,6 +79,7 @@ const ContractorTenantsPageNew: React.FC = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editingApartmentNumber, setEditingApartmentNumber] = useState<string | null>(null);
   const [apartmentNumberValue, setApartmentNumberValue] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const getStatusColorTenant = (hasProfile: boolean) => {
     if (hasProfile) {
@@ -102,20 +103,33 @@ const ContractorTenantsPageNew: React.FC = () => {
   };
 
   const handleSaveApartmentNumber = async (tenantId: string) => {
+    if (isSaving) return;
+    
+    setIsSaving(true);
     try {
-      const { error } = await supabase
+      console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
+      
+      const { data, error } = await supabase
         .from('profiles')
-        .update({ apartment_number: apartmentNumberValue })
-        .eq('id', tenantId);
+        .update({ apartment_number: apartmentNumberValue.trim() || null })
+        .eq('id', tenantId)
+        .select();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error updating apartment number:', error);
+        throw error;
+      }
 
+      console.log('Successfully updated apartment number:', data);
       toast.success('מספר הדירה עודכן בהצלחה');
       setEditingApartmentNumber(null);
-      refetch();
+      setApartmentNumberValue('');
+      await refetch();
     } catch (error) {
-      toast.error('שגיאה בעדכון מספר הדירה');
       console.error('Error updating apartment number:', error);
+      toast.error('שגיאה בעדכון מספר הדירה');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -315,9 +329,9 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Table for larger screens with improved spacing and column positioning */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[50px_2.5fr_1.3fr_1.5fr_1.8fr_2.5fr_100px] gap-6 p-4 text-right">
+          <div className="grid grid-cols-[50px_2.2fr_1.2fr_1.4fr_1.6fr_2.8fr_100px] gap-4 p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
-            <div className="text-sm font-bold text-gray-900 text-right pr-4">שם מלא</div>
+            <div className="text-sm font-bold text-gray-900 text-right pr-2">שם מלא</div>
             <div className="text-sm font-bold text-gray-900 text-center">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-center">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
@@ -334,14 +348,14 @@ const ContractorTenantsPageNew: React.FC = () => {
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[50px_2.5fr_1.3fr_1.5fr_1.8fr_2.5fr_100px] gap-6 p-4 hover:bg-gray-50 transition-colors items-center">
+                <div key={tenant.id} className="grid grid-cols-[50px_2.2fr_1.2fr_1.4fr_1.6fr_2.8fr_100px] gap-4 p-4 hover:bg-gray-50 transition-colors items-center">
                   <div className="flex items-center justify-center">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
                     </span>
                   </div>
 
-                  <div className="flex items-center text-right pr-4">
+                  <div className="flex items-center text-right pr-2">
                     <div className="w-full">
                       <p className="text-sm font-semibold text-gray-900 text-right">
                         {displayName}
@@ -360,12 +374,14 @@ const ContractorTenantsPageNew: React.FC = () => {
                           onChange={(e) => setApartmentNumberValue(e.target.value)}
                           className="h-8 text-center text-sm"
                           placeholder="מס' דירה"
+                          disabled={isSaving}
                         />
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => handleSaveApartmentNumber(tenant.tenant_id)}
                           className="h-8 w-8 p-0 hover:bg-green-100 text-green-600"
+                          disabled={isSaving}
                         >
                           <Save className="w-3 h-3" />
                         </Button>
@@ -374,6 +390,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                           variant="ghost"
                           onClick={handleCancelEdit}
                           className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
+                          disabled={isSaving}
                         >
                           <X className="w-3 h-3" />
                         </Button>
@@ -418,8 +435,10 @@ const ContractorTenantsPageNew: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-center">
-                    <div className="text-center w-full">
-                      <p className="text-sm font-medium text-gray-900 text-center break-all max-w-[180px]" title={tenant.tenant?.email || 'אין אימייל'}>
+                    <div className="text-center w-full px-2">
+                      <p className="text-sm font-medium text-gray-900 text-center break-words" 
+                         style={{ wordBreak: 'break-all', lineHeight: '1.3' }}
+                         title={tenant.tenant?.email || 'אין אימייל'}>
                         {tenant.tenant?.email || 'אין אימייל'}
                       </p>
                     </div>
@@ -497,12 +516,14 @@ const ContractorTenantsPageNew: React.FC = () => {
                           onChange={(e) => setApartmentNumberValue(e.target.value)}
                           className="h-7 text-sm flex-1"
                           placeholder="מס' דירה"
+                          disabled={isSaving}
                         />
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => handleSaveApartmentNumber(tenant.tenant_id)}
                           className="h-7 w-7 p-0 hover:bg-green-100 text-green-600"
+                          disabled={isSaving}
                         >
                           <Save className="w-3 h-3" />
                         </Button>
@@ -511,6 +532,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                           variant="ghost"
                           onClick={handleCancelEdit}
                           className="h-7 w-7 p-0 hover:bg-red-100 text-red-600"
+                          disabled={isSaving}
                         >
                           <X className="w-3 h-3" />
                         </Button>
@@ -524,6 +546,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                           onClick={() => handleEditApartmentNumber(tenant.tenant_id, tenant.tenant?.apartment_number)}
                           className="h-6 w-6 p-0 hover:bg-blue-100 text-blue-600"
                           title="ערוך מספר דירה"
+                          disabled={isSaving}
                         >
                           <Pencil className="w-3 h-3" />
                         </Button>
