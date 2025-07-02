@@ -362,9 +362,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                           ערוך
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
-                        <DialogHeader className="mb-4">
-                          <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2">
+                      <DialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
+                        <DialogHeader className="mb-4 text-right">
+                          <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2 text-right">
                             <Pencil className="w-5 h-5 text-blue-500" /> עריכת פרטי דייר
                           </DialogTitle>
                         </DialogHeader>
@@ -383,12 +383,12 @@ const ContractorTenantsPageNew: React.FC = () => {
                           מחק
                         </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
+                      <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
                         <div className="flex flex-col items-center text-center">
                           <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
-                          <AlertDialogHeader className="mb-2">
-                            <AlertDialogTitle className="text-xl font-bold text-red-700">האם אתה בטוח?</AlertDialogTitle>
-                            <AlertDialogDescription className="text-red-500 text-base mt-2">
+                          <AlertDialogHeader className="mb-2 text-right w-full">
+                            <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
+                            <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
                               האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
@@ -472,9 +472,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                         ערוך
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
-                      <DialogHeader className="mb-4">
-                        <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2">
+                    <DialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
+                      <DialogHeader className="mb-4 text-right">
+                        <DialogTitle className="text-2xl font-bold text-blue-700 flex items-center gap-2 text-right">
                           <Pencil className="w-5 h-5 text-blue-500" /> עריכת פרטי דייר
                         </DialogTitle>
                       </DialogHeader>
@@ -493,12 +493,12 @@ const ContractorTenantsPageNew: React.FC = () => {
                         מחק
                       </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full">
+                    <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
                       <div className="flex flex-col items-center text-center">
                         <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
-                        <AlertDialogHeader className="mb-2">
-                          <AlertDialogTitle className="text-xl font-bold text-red-700">האם אתה בטוח?</AlertDialogTitle>
-                          <AlertDialogDescription className="text-red-500 text-base mt-2">
+                        <AlertDialogHeader className="mb-2 text-right w-full">
+                          <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
+                          <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
                             האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
@@ -585,45 +585,45 @@ function EditTenantForm({ tenant, onClose }) {
   };
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 text-right" dir="rtl">
         <FormField name="full_name" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1">
-            <FormLabel className="font-semibold text-gray-700">שם מלא</FormLabel>
+          <FormItem className="space-y-1 text-right">
+            <FormLabel className="font-semibold text-gray-700 text-right">שם מלא</FormLabel>
             <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
         <FormField name="phone" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1">
-            <FormLabel className="font-semibold text-gray-700">טלפון</FormLabel>
+          <FormItem className="space-y-1 text-right">
+            <FormLabel className="font-semibold text-gray-700 text-right">טלפון</FormLabel>
             <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
         <FormField name="email" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1">
-            <FormLabel className="font-semibold text-gray-700">אימייל</FormLabel>
+          <FormItem className="space-y-1 text-right">
+            <FormLabel className="font-semibold text-gray-700 text-right">אימייל</FormLabel>
             <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
         <FormField name="unit_number" control={form.control} render={({ field }) => (
-          <FormItem className="space-y-1">
-            <FormLabel className="font-semibold text-gray-700">מספר דירה</FormLabel>
+          <FormItem className="space-y-1 text-right">
+            <FormLabel className="font-semibold text-gray-700 text-right">מספר דירה</FormLabel>
             <FormControl>
-              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" {...field} />
+              <input className="input w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-right" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )} />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg" onClick={onClose}>ביטול</Button>
+        <div className="flex justify-end gap-2 pt-2 flex-row-reverse">
+          <Button type="button" variant="outline" className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">ביטול</Button>
           <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-lg">שמור</Button>
         </div>
       </form>
