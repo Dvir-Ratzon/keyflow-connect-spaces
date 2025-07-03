@@ -16,11 +16,11 @@ const TenantStatsCards = () => {
 
   const cards = [
     {
-      title: 'פניות פעילות',
-      value: stats?.activeRequests || 0,
-      icon: Clock,
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50'
+      title: 'סה"כ פניות',
+      value: stats?.totalRequests || 0,
+      icon: Wrench,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50'
     },
     {
       title: 'פניות שהושלמו',
@@ -30,11 +30,11 @@ const TenantStatsCards = () => {
       bgColor: 'bg-green-50'
     },
     {
-      title: 'סה"כ פניות',
-      value: stats?.totalRequests || 0,
-      icon: Wrench,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50'
+      title: 'פניות פעילות',
+      value: stats?.activeRequests || 0,
+      icon: Clock,
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50'
     }
   ];
 
@@ -43,12 +43,12 @@ const TenantStatsCards = () => {
       {cards.map((card, index) => (
         <Card key={index} className="border-0 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
-            <div className="flex flex-row-reverse items-center justify-between">
-              <div className="text-right order-1">
+            <div className="flex flex-row items-center justify-between">
+              <div className="text-right">
                 <p className="text-sm text-gray-600 mb-1">{card.title}</p>
                 <p className="text-3xl font-bold text-gray-900">{card.value}</p>
               </div>
-              <div className={`${card.bgColor} p-3 rounded-lg order-2 ml-3`}>
+              <div className={`${card.bgColor} p-3 rounded-lg ml-3`}>
                 <card.icon className={`h-6 w-6 ${card.color}`} />
               </div>
             </div>
