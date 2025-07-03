@@ -41,7 +41,7 @@ const TenantWelcomeHeader = () => {
             <h2 className="text-lg font-bold text-gray-900 mb-1">{getCompanyName()}</h2>
             <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-center text-center">
               <span>
-                שלום, {getDisplayName()}! 👋
+                שלום, {getDisplayName()}!
               </span>
             </h1>
           </div>
@@ -69,7 +69,7 @@ const TenantWelcomeHeader = () => {
         <div className="hidden lg:flex flex-col items-end order-2 lg:order-1 w-auto">
           <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-end text-right">
             <span>
-              שלום, {getDisplayName()}! 👋
+              שלום, {getDisplayName()}! <span className="hidden lg:inline">👋</span>
             </span>
           </h1>
           <p className="text-gray-600 mb-2 text-right">ברוך הבא לדשבורד הדיירים שלך</p>
