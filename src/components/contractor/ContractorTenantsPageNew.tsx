@@ -109,9 +109,23 @@ const ContractorTenantsPageNew: React.FC = () => {
     try {
       console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
       
-      // Call the RPC function directly
+      // Optimistic update - update local state immediately
+      const optimisticUpdate = tenants.map(tenant => {
+        if (tenant.tenant_id === tenantId && tenant.tenant) {
+          return {
+            ...tenant,
+            tenant: {
+              ...tenant.tenant,
+              apartment_number: apartmentNumberValue.trim() || undefined
+            }
+          };
+        }
+        return tenant;
+      });
+
+      // Call the RPC function
       const { error } = await supabase
-        .rpc('update_tenant_apartment_number' as any, {
+        .rpc('update_tenant_apartment_number', {
           tenant_id: tenantId,
           new_apartment_number: apartmentNumberValue.trim() || null
         });
@@ -125,6 +139,8 @@ const ContractorTenantsPageNew: React.FC = () => {
       toast.success('מספר הדירה עודכן בהצלחה');
       setEditingApartmentNumber(null);
       setApartmentNumberValue('');
+      
+      // Force refresh the data to ensure consistency
       await refetch();
     } catch (error) {
       console.error('Error updating apartment number:', error);

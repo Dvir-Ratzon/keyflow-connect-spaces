@@ -41,7 +41,6 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
         }
 
         console.log('📋 Found project_tenants:', projectTenantsData.length);
-        console.log('📋 Sample project_tenant data:', projectTenantsData[0]);
 
         // Step 2: Get unique tenant IDs and fetch their profiles including apartment_number
         const tenantIds = [...new Set(projectTenantsData.map(pt => pt.tenant_id))];
@@ -79,12 +78,7 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
           if (functionError) {
             console.error('❌ Error from function:', functionError);
           } else {
-            // Add apartment_number field to function profiles since the RPC doesn't return it
-            const profilesWithApartment = functionProfiles?.map(profile => ({
-              ...profile,
-              apartment_number: undefined // Will be fetched separately if needed
-            }));
-            finalProfiles = profilesWithApartment;
+            finalProfiles = functionProfiles;
           }
         }
 
@@ -99,7 +93,6 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
         );
 
         console.log('🗺️ Profile map size:', profileMap.size);
-        console.log('🗺️ Profile map keys:', Array.from(profileMap.keys()));
 
         // Step 4: Combine data and log each tenant
         const result: TenantWithProjectData[] = projectTenantsData.map(pt => {
@@ -110,12 +103,6 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
               availableProfileIds: Array.from(profileMap.keys())
             });
           }
-          console.log(`👤 Processing tenant ${pt.tenant_id}:`, {
-            hasProfile: !!profileData,
-            profileFullName: profileData?.full_name,
-            profileEmail: profileData?.email,
-            apartmentNumber: profileData?.apartment_number
-          });
 
           return {
             id: pt.id,
@@ -129,7 +116,7 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
               email: profileData.email,
               phone: profileData.phone,
               created_at: profileData.created_at,
-              apartment_number: profileData.apartment_number, // Include apartment_number here
+              apartment_number: profileData.apartment_number,
             } : null,
             project: pt.projects ? {
               id: pt.projects.id,
@@ -142,7 +129,6 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
 
         console.log('✅ Final combined tenant data:', result.length, 'entries');
         console.log('✅ Sample result with tenant data:', result.find(r => r.tenant?.full_name));
-        console.log('✅ Results without tenant data:', result.filter(r => !r.tenant?.full_name).length);
         
         return result;
       } catch (error) {
@@ -151,8 +137,8 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
       }
     },
     enabled: !!contractorId && enabled,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 1 * 60 * 1000, // Reduced to 1 minute for faster updates
+    gcTime: 5 * 60 * 1000, // Reduced to 5 minutes
     retry: (failureCount, error) => {
       console.log('Retrying contractor tenants fetch, attempt:', failureCount + 1);
       return failureCount < 3;

@@ -1002,6 +1002,7 @@ export type Database = {
           phone: string
           created_at: string
           role: Database["public"]["Enums"]["user_role"]
+          apartment_number: string
         }[]
       }
       is_admin: {
