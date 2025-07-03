@@ -172,11 +172,23 @@ export const TenantTable: React.FC<TenantTableProps> = ({
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="flex-row-reverse gap-3 mt-8 w-full justify-center">
-                              <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-2 rounded-lg shadow transition-all duration-150">
-                                מחק דייר
+                              <AlertDialogAction
+                                asChild
+                              >
+                                <Button
+                                  variant="destructive"
+                                  className="font-bold px-8 py-2 rounded-lg shadow transition-all duration-150"
+                                >
+                                  מחק דייר
+                                </Button>
                               </AlertDialogAction>
-                              <AlertDialogCancel className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold px-8 py-2 rounded-lg transition-all duration-150">
-                                בטל
+                              <AlertDialogCancel asChild>
+                                <Button
+                                  variant="outline"
+                                  className="font-bold px-8 py-2 rounded-lg transition-all duration-150"
+                                >
+                                  בטל
+                                </Button>
                               </AlertDialogCancel>
                             </AlertDialogFooter>
                           </div>
