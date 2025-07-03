@@ -24,11 +24,13 @@ const TenantWelcomeHeader = () => {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         {/* Welcome Message - Right Side (now first) */}
         <div className="text-right order-2 lg:order-1 w-full lg:w-auto flex flex-col items-center lg:items-end">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-center lg:justify-end text-center lg:text-right">
-            <span>
-              שלום, {getDisplayName()}! 👋
-            </span>
-          </h1>
+          <div className="w-full flex justify-center lg:justify-end">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 text-center lg:text-right">
+              <span>
+                שלום, {getDisplayName()}! 👋
+              </span>
+            </h1>
+          </div>
           <p className="text-gray-600 mb-2 text-center lg:text-right">ברוך הבא לדשבורד הדיירים שלך</p>
         </div>
         {/* Company Info - Right: Logo, then left: Text */}
