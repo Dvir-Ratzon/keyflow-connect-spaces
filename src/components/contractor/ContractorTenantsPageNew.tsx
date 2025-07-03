@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -339,7 +338,7 @@ const ContractorTenantsPageNew: React.FC = () => {
       </div>
 
       {/* Improved Table for larger screens with proper Hebrew column order */}
-      <Card className="border-0 shadow-md mt-8">
+      <Card className="border-0 shadow-md mt-10">
         <div className="flex items-center justify-between px-6 pt-6">
           <h2 className="text-xl font-bold flex items-center gap-2">
             <Users className="h-5 w-5 text-blue-600" />
