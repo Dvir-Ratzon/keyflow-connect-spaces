@@ -44,11 +44,11 @@ const TenantStatsCards = () => {
         <Card key={index} className="border-0 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex flex-row-reverse items-center justify-between">
-              <div className="text-right">
+              <div className="text-right order-1">
                 <p className="text-sm text-gray-600 mb-1">{card.title}</p>
                 <p className="text-3xl font-bold text-gray-900">{card.value}</p>
               </div>
-              <div className={`${card.bgColor} p-3 rounded-lg`}>
+              <div className={`${card.bgColor} p-3 rounded-lg order-2 ml-3`}>
                 <card.icon className={`h-6 w-6 ${card.color}`} />
               </div>
             </div>
