@@ -346,8 +346,7 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Improved Table for larger screens with better column spacing */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-7 p-0 text-right">
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מס׳</div>
+          <div className="grid grid-cols-6 p-0 text-right">
             <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">שם מלא</div>
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מספר טלפון</div>
@@ -365,12 +364,7 @@ const ContractorTenantsPageNew: React.FC = () => {
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-7 hover:bg-gray-50 transition-colors items-center">
-                  <div className="flex items-center justify-center text-center px-4 py-2">
-                    <span className="text-sm font-medium text-gray-600">
-                      {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
-                    </span>
-                  </div>
+                <div key={tenant.id} className="grid grid-cols-6 hover:bg-gray-50 transition-colors items-center">
                   <div className="flex items-center text-right px-4 py-2">
                     <div className="w-full">
                       <p className="text-sm font-semibold text-gray-900 text-right truncate" title={displayName}>
