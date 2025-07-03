@@ -7,6 +7,8 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { LogOut, Menu, Home, Wrench, MessageSquare, Settings, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const TenantSidebar = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -55,6 +57,31 @@ const TenantSidebar = () => {
   const getDisplayName = () => {
     return profile?.full_name || 'דייר';
   };
+
+  // שליפת פרטי הקבלן של הדייר (הפרויקט הראשון)
+  const { data: contractorBranding } = useQuery({
+    queryKey: ['tenant-contractor-branding', profile?.id],
+    queryFn: async () => {
+      if (!profile?.id) return null;
+      const { data, error } = await supabase
+        .from('project_tenants')
+        .select(`
+          project:project_id (
+            id,
+            contractor:contractor_id (
+              company_name,
+              company_logo_url
+            )
+          )
+        `)
+        .eq('tenant_id', profile.id)
+        .limit(1)
+        .single();
+      if (error) return null;
+      return data?.project?.contractor || null;
+    },
+    enabled: !!profile?.id,
+  });
 
   // Sidebar content (links)
   const SidebarContent = () => (
@@ -111,21 +138,29 @@ const TenantSidebar = () => {
     </div>
   );
 
-  // Branded header (optional, can be expanded in the future)
+  // Branded header (מותאם לקבלן)
   const BrandedHeader = () => (
     <div className="flex flex-row-reverse items-center gap-2 min-w-0">
       <div className="flex flex-col text-right min-w-0">
         <span className="font-bold text-gray-900 truncate text-base lg:text-lg">
-          {getDisplayName()}
+          {contractorBranding?.company_name || getDisplayName()}
         </span>
         <span className="text-xs lg:text-sm text-gray-500">
-          {'דייר'}
+          {contractorBranding?.company_name ? 'חברת ניהול' : 'דייר'}
         </span>
       </div>
       <div className="rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0 h-9 w-9 lg:h-12 lg:w-12">
-        <div className="bg-blue-600 text-white text-xs lg:text-base h-full w-full flex items-center justify-center rounded-xl">
-          {getInitials(getDisplayName())}
-        </div>
+        {contractorBranding?.company_logo_url ? (
+          <img
+            src={contractorBranding.company_logo_url}
+            alt={contractorBranding.company_name || 'לוגו חברה'}
+            className="object-contain h-7 w-7 lg:h-10 lg:w-10"
+          />
+        ) : (
+          <div className="bg-blue-600 text-white text-xs lg:text-base h-full w-full flex items-center justify-center rounded-xl">
+            {getInitials(getDisplayName())}
+          </div>
+        )}
       </div>
     </div>
   );
