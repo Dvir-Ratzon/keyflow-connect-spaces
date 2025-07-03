@@ -26,7 +26,7 @@ const TenantImportantMessages = () => {
 
       const projectIds = projectTenants.map(pt => pt.project_id);
 
-      // Get recent unread announcements with explicit relationship naming
+      // Get recent unread announcements with proper relationship specification
       const { data: announcements } = await supabase
         .from('announcements')
         .select(`
@@ -35,7 +35,7 @@ const TenantImportantMessages = () => {
           content,
           created_at,
           priority,
-          contractor:contractor_id (
+          profiles!announcements_contractor_id_fkey (
             company_name,
             full_name
           )
@@ -110,7 +110,7 @@ const TenantImportantMessages = () => {
                 <div className="flex flex-row-reverse items-center justify-between text-xs text-gray-500">
                   <span>{formatMessageDate(message.created_at)}</span>
                   <span>
-                    מאת: {message.contractor?.company_name || message.contractor?.full_name || 'הקבלן'}
+                    מאת: {message.profiles?.company_name || message.profiles?.full_name || 'הקבלן'}
                   </span>
                 </div>
               </div>
