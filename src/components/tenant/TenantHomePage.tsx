@@ -149,7 +149,7 @@ const TenantHomePage = () => {
   }
 
   return (
-    <div className="p-2 sm:p-4 max-w-4xl mx-auto space-y-8" dir="rtl">
+    <div className="p-2 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-10" dir="rtl">
       {/* כותרת ממותגת */}
       <div className="flex flex-col items-center gap-2 mt-2 mb-2">
         {tenantProjects[0]?.contractor?.company_logo_url && (
