@@ -10,11 +10,11 @@ interface CreateAnnouncementFormProps {
     content: string;
   };
   onUpdate: (data: { title: string; content: string }) => void;
+  attachments: File[];
+  onAttachmentsChange: (files: File[]) => void;
 }
 
-const CreateAnnouncementForm = ({ formData, onUpdate }: CreateAnnouncementFormProps) => {
-  const [attachments, setAttachments] = useState<File[]>([]);
-
+const CreateAnnouncementForm = ({ formData, onUpdate, attachments, onAttachmentsChange }: CreateAnnouncementFormProps) => {
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onUpdate({ ...formData, title: e.target.value });
   };
@@ -26,13 +26,12 @@ const CreateAnnouncementForm = ({ formData, onUpdate }: CreateAnnouncementFormPr
   const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const filesArray = Array.from(e.target.files);
-      setAttachments(prev => [...prev, ...filesArray]);
-      // אפשר להוסיף כאן קריאה ל-onUpdate אם רוצים לשמור קבצים בטופס הראשי
+      onAttachmentsChange([...attachments, ...filesArray]);
     }
   };
 
   const handleRemoveFile = (index: number) => {
-    setAttachments(prev => prev.filter((_, i) => i !== index));
+    onAttachmentsChange(attachments.filter((_, i) => i !== index));
   };
 
   return (

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -32,6 +31,7 @@ const CreateAnnouncementDialog = ({
     recipient_type: 'all',
     selected_tenants: [] as string[],
   });
+  const [attachments, setAttachments] = useState<File[]>([]);
 
   const { createAnnouncement, loading } = useCreateAnnouncement();
   const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError } = useTenantsByProject(formData.project_id);
@@ -60,7 +60,7 @@ const CreateAnnouncementDialog = ({
       return;
     }
 
-    const success = await createAnnouncement(formData);
+    const success = await createAnnouncement(formData, attachments);
     
     if (success) {
       console.log('✅ Announcement created successfully');
@@ -71,6 +71,7 @@ const CreateAnnouncementDialog = ({
         recipient_type: 'all',
         selected_tenants: [] 
       });
+      setAttachments([]);
       onOpenChange(false);
       onAnnouncementCreated();
     }
@@ -160,6 +161,8 @@ const CreateAnnouncementDialog = ({
             <CreateAnnouncementForm
               formData={{ title: formData.title, content: formData.content }}
               onUpdate={handleFormUpdate}
+              attachments={attachments}
+              onAttachmentsChange={setAttachments}
             />
           </div>
 
