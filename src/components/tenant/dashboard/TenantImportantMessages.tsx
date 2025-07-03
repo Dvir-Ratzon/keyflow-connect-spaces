@@ -1,4 +1,3 @@
-
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -71,7 +70,7 @@ const TenantImportantMessages = () => {
   };
 
   return (
-    <Card className="h-fit">
+    <Card className="h-fit min-h-[220px]">
       <CardHeader className="pb-4">
         <CardTitle className="text-right text-lg">הודעות חשובות</CardTitle>
       </CardHeader>

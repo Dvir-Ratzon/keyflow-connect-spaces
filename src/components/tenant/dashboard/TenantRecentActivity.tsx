@@ -1,4 +1,3 @@
-
 import { useTenantActivity } from '@/hooks/useTenantActivity';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Wrench, MessageSquare, Clock } from 'lucide-react';
@@ -48,7 +47,7 @@ const TenantRecentActivity = () => {
   };
 
   return (
-    <Card className="h-fit">
+    <Card className="h-fit min-h-[220px]">
       <CardHeader className="pb-4">
         <CardTitle className="text-right text-lg">פעילות אחרונה</CardTitle>
       </CardHeader>
