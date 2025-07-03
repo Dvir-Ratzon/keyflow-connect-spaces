@@ -338,8 +338,8 @@ const ContractorTenantsPageNew: React.FC = () => {
       </div>
 
       {/* Improved Table for larger screens with proper Hebrew column order */}
-      <Card className="border-0 shadow-md mt-20">
-        <div className="flex items-center justify-between px-6 pt-6">
+      <Card className="border-0 shadow-md">
+        <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <h2 className="text-xl font-bold flex items-center gap-2">
             <Users className="h-5 w-5 text-blue-600" />
             רשימת הדיירים ({filteredTenants.length})
