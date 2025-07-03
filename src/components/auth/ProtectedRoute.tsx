@@ -39,12 +39,10 @@ export const ProtectedRoute = ({
     );
   }
 
-  // Redirect to login if not authenticated
-  if (!user || !profile) {
+  // Redirect to login if not authenticated (only after authChecked and loading=false)
+  if (authChecked && !loading && (!user || !profile)) {
     console.log('❌ ProtectedRoute: No authenticated user, redirecting...');
-    
     let redirectPath = fallbackPath;
-    
     if (!redirectPath) {
       if (location.pathname.includes('/contractor') || requiredRole === 'contractor') {
         redirectPath = '/login-contractor';
@@ -52,7 +50,6 @@ export const ProtectedRoute = ({
         redirectPath = '/auth';
       }
     }
-    
     console.log('🔄 ProtectedRoute: Redirecting to:', redirectPath);
     return <Navigate to={redirectPath} replace />;
   }

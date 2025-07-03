@@ -1,5 +1,3 @@
-
-
 import { createContext, useContext, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -105,9 +103,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const initializeAuth = async () => {
       try {
         console.log('🔍 useAuth - Checking for existing session...');
-        
         const { data: { session: currentSession }, error } = await supabase.auth.getSession();
-        
         if (error) {
           console.error('❌ useAuth - Error getting session:', error);
           if (mounted) {
@@ -115,15 +111,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           }
           return;
         }
-
         console.log('📋 useAuth - Initial session check:', {
           hasSession: !!currentSession,
           userId: currentSession?.user?.id
         });
-
         if (mounted) {
           updateAuthState(currentSession);
-
           if (currentSession?.user) {
             console.log('👤 useAuth - Session found, fetching profile...');
             try {
@@ -134,9 +127,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                   email: profileData.email
                 });
                 setProfile(profileData);
+              } else if (mounted) {
+                // Even if profile not found, mark loading complete
+                setInitialLoadingComplete();
               }
             } catch (error) {
               console.error('❌ useAuth - Error fetching profile:', error);
+              if (mounted) setInitialLoadingComplete();
             }
           } else {
             console.log('🔍 useAuth - No session found');
