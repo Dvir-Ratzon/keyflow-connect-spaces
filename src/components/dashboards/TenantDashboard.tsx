@@ -6,38 +6,14 @@ import TenantSettingsPage from '@/components/tenant/TenantSettingsPage';
 import TenantDocumentsPage from '@/components/tenant/TenantDocumentsPage';
 import TenantSidebar from '@/components/ui/TenantSidebar';
 import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPage';
-import BrandedHeader from '@/components/ui/BrandedHeader';
-import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 
 const TenantDashboard = () => {
-  const { profile } = useAuth();
-  const { data: tenantProjects = [] } = useQuery({
-    queryKey: ['tenant-projects', profile?.id],
-    queryFn: async () => {
-      if (!profile?.id) return [];
-      const { data, error } = await supabase
-        .from('project_tenants')
-        .select('project:project_id (contractor_id)')
-        .eq('tenant_id', profile.id);
-      if (error) throw error;
-      return data?.map(pt => pt.project?.contractor_id).filter(Boolean) || [];
-    },
-    enabled: !!profile?.id,
-  });
-
-  const contractorId = tenantProjects[0] || undefined;
-
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <TenantSidebar />
       
       {/* Main content with proper RTL padding for desktop sidebar */}
       <div className="md:pr-64">
-        <div className="p-4 md:p-8">
-          <BrandedHeader contractorId={contractorId} showFullBranding className="mb-6" />
-        </div>
         <main className="min-h-screen">
           <Routes>
             <Route index element={<TenantHomePage />} />

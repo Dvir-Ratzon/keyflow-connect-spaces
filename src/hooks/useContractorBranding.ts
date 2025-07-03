@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -15,31 +16,34 @@ export interface ContractorBranding {
   email?: string; // Add email field as fallback
 }
 
-export const useContractorBranding = (contractorId?: string) => {
+export const useContractorBranding = () => {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
 
-  const effectiveId = contractorId || (profile?.role === 'contractor' ? profile.id : undefined);
-
   const { data: branding, isLoading, error } = useQuery({
-    queryKey: ['contractor-branding', effectiveId],
+    queryKey: ['contractor-branding', profile?.id],
     queryFn: async (): Promise<ContractorBranding | null> => {
-      if (!effectiveId) return null;
+      if (!profile?.id || profile.role !== 'contractor') return null;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('id, email, company_name, company_logo_url, company_website, company_description, company_phone, company_address, company_email')
-        .eq('id', effectiveId)
+        .eq('id', profile.id)
         .single();
+
       if (error) {
         console.error('Error fetching contractor branding:', error);
         throw error;
       }
+
+      // If company_email is not set, use the user's email as fallback
       if (data && !data.company_email && data.email) {
         data.company_email = data.email;
       }
+
       return data;
     },
-    enabled: !!effectiveId,
+    enabled: !!profile?.id && profile.role === 'contractor',
   });
 
   const updateBranding = useMutation({
