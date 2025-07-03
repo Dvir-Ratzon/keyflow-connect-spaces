@@ -1,4 +1,3 @@
-
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useTokenManager } from './useTokenManager';
@@ -9,8 +8,6 @@ export const useAuthActions = () => {
   const signIn = useCallback(async (email: string, password: string) => {
     try {
       console.log('useAuthActions - signIn - Starting sign in process...');
-      clearAuthStorage();
-      
       try {
         await supabase.auth.signOut({ scope: 'global' });
       } catch (err) {
@@ -38,7 +35,7 @@ export const useAuthActions = () => {
       console.error('useAuthActions - signIn - Sign in failed:', error);
       return { error };
     }
-  }, [clearAuthStorage]);
+  }, []);
 
   const signUp = useCallback(async (
     email: string,
@@ -49,7 +46,6 @@ export const useAuthActions = () => {
   ) => {
     try {
       console.log('useAuthActions - signUp - Starting signup process...');
-      clearAuthStorage();
 
       const userData = {
         full_name: fullName,
@@ -79,7 +75,7 @@ export const useAuthActions = () => {
       console.error('useAuthActions - signUp - Signup failed:', error);
       return { error };
     }
-  }, [clearAuthStorage]);
+  }, []);
 
   const signOut = useCallback(async () => {
     try {
