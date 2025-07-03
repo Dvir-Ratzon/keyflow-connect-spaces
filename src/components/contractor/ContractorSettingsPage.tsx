@@ -70,7 +70,7 @@ const ContractorSettingsPage = () => {
               <p className="text-sm text-blue-700 mb-4">
                 צפה בפרטי המנוי, היסטוריית חיובים וסטטיסטיקות שימוש
               </p>
-              <Button asChild className="w-full bg-blue-700 hover:bg-blue-800 text-white">
+              <Button asChild variant="ghost" className="w-full bg-blue-700 hover:bg-blue-800 text-white">
                 <Link to="/contractor/subscription">
                   <CreditCard className="ml-2 h-4 w-4" />
                   נהל מנוי
