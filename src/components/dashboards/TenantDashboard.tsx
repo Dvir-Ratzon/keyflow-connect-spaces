@@ -27,6 +27,16 @@ const TenantDashboard = () => {
     enabled: !!profile?.id,
   });
 
+  // טיפול במצבי טעינה/שגיאה/אין פרויקטים
+  if (!profile?.id) {
+    return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl" dir="rtl">לא נמצא משתמש מחובר</div>;
+  }
+  if (tenantProjects === undefined) {
+    return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl" dir="rtl">טוען נתוני פרויקטים...</div>;
+  }
+  if (tenantProjects.length === 0) {
+    return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl" dir="rtl">לא נמצאו פרויקטים לדייר זה</div>;
+  }
   const contractorId = tenantProjects[0] || undefined;
 
   return (
@@ -36,7 +46,7 @@ const TenantDashboard = () => {
       {/* Main content with proper RTL padding for desktop sidebar */}
       <div className="md:pr-64">
         <div className="p-4 md:p-8">
-          <BrandedHeader contractorId={contractorId} showFullBranding className="mb-6" />
+          {contractorId && <BrandedHeader contractorId={contractorId} showFullBranding className="mb-6" />}
         </div>
         <main className="min-h-screen">
           <Routes>
