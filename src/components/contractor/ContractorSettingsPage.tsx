@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
@@ -66,7 +65,7 @@ const ContractorSettingsPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+            <div className="bg-gray-50 rounded-lg p-4 border">
               <h4 className="font-semibold text-blue-900 mb-2">מנוי ותשלומים</h4>
               <p className="text-sm text-blue-700 mb-4">
                 צפה בפרטי המנוי, היסטוריית חיובים וסטטיסטיקות שימוש
@@ -95,7 +94,7 @@ const ContractorSettingsPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="bg-teal-50 rounded-lg p-4 border border-teal-200">
+            <div className="bg-gray-50 rounded-lg p-4 border">
               <h4 className="font-semibold text-teal-900 mb-2">תמיכה ויצירת קשר</h4>
               <p className="text-sm text-teal-700 mb-4">
                 צפה בדרכי יצירת קשר עם צוות KeyFlow לקבלת תמיכה
@@ -144,7 +143,7 @@ const ContractorSettingsPage = () => {
               </Button>
             </div>
 
-            <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+            <div className="bg-gray-50 rounded-lg p-4 border">
               <div className="flex items-center gap-3 mb-3">
                 <div className="bg-red-200 p-2 rounded-lg">
                   <LogOut className="h-4 w-4 text-red-600" />
