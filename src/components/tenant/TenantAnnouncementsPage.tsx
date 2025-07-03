@@ -94,12 +94,12 @@ const TenantAnnouncementsPage = () => {
       {/* Header */}
       <div className="bg-gradient-to-l from-green-50 to-emerald-50 rounded-xl p-6 border border-green-100">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+          <div className="w-full lg:w-auto">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 text-center lg:text-right justify-center lg:justify-end">
               <MessageSquare className="h-8 w-8 text-green-600" />
               הודעות והכרזות
             </h1>
-            <p className="text-gray-600">הודעות והכרזות מהקבלן שלך</p>
+            <p className="text-gray-600 text-center lg:text-right">הודעות והכרזות מהקבלן שלך</p>
           </div>
         </div>
       </div>
