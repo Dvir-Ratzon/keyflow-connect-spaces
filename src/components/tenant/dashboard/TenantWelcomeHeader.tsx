@@ -36,8 +36,8 @@ const TenantWelcomeHeader = () => {
             <div className="h-2 w-2 bg-green-500 rounded-full"></div>
           </div>
         </div>
-        {/* Company Info - Left Side (now last) */}
-        <div className="flex flex-row-reverse items-center gap-4 order-1 lg:order-2">
+        {/* Company Info - Right: Logo, then left: Text */}
+        <div className="flex flex-row items-center gap-4 order-1 lg:order-2">
           <div className="h-12 w-12 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
             {project?.contractor?.company_logo_url ? (
               <img
@@ -53,7 +53,6 @@ const TenantWelcomeHeader = () => {
           </div>
           <div className="text-left">
             <h2 className="text-lg font-bold text-gray-900">{getCompanyName()}</h2>
-            <p className="text-sm text-gray-600">מנהל את הפרויקט שלך</p>
           </div>
         </div>
       </div>
