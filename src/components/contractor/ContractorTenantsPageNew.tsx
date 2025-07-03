@@ -346,10 +346,10 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Improved Table for larger screens with better column spacing */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[40px_140px_80px_140px_1.5fr_2fr_90px] p-0 text-right">
+          <div className="grid grid-cols-7 p-0 text-right">
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מס׳</div>
             <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">שם מלא</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2 min-w-[80px]">מס' דירה</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">פרויקט</div>
             <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">אימייל</div>
@@ -365,7 +365,7 @@ const ContractorTenantsPageNew: React.FC = () => {
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[40px_140px_80px_140px_1.5fr_2fr_90px] hover:bg-gray-50 transition-colors items-center">
+                <div key={tenant.id} className="grid grid-cols-7 hover:bg-gray-50 transition-colors items-center">
                   <div className="flex items-center justify-center text-center px-4 py-2">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
@@ -381,7 +381,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center justify-center min-w-[80px] px-4 py-2">
+                  <div className="flex items-center justify-center px-4 py-2">
                     {isEditing ? (
                       <div className="flex items-center gap-1 w-full">
                         <Input
