@@ -26,7 +26,7 @@ const TenantImportantMessages = () => {
 
       const projectIds = projectTenants.map(pt => pt.project_id);
 
-      // Get recent unread announcements
+      // Get recent unread announcements with explicit relationship naming
       const { data: announcements } = await supabase
         .from('announcements')
         .select(`
