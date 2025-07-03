@@ -16,7 +16,7 @@ const BrandedHeader = ({
   className = "" 
 }: BrandedHeaderProps) => {
   const { profile } = useAuth();
-  const { branding } = useContractorBranding(contractorId);
+  const { branding } = useContractorBranding();
 
   // Use contractor branding if available, otherwise use default
   const companyName = branding?.company_name || 'KeyFlow';
