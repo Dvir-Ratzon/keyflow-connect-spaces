@@ -351,7 +351,7 @@ const ContractorTenantsPageNew: React.FC = () => {
             <TableHeader>
               <TableRow className="bg-gray-50/50">
                 <TableHead className="text-center px-6 py-4">פעולות</TableHead>
-                <TableHead className="text-center px-6 py-4">סטטוס</TableHead>
+                <TableHead className="text-center px-6 py-4">אימייל</TableHead>
                 <TableHead className="text-center px-6 py-4">טלפון</TableHead>
                 <TableHead className="text-center px-6 py-4">מס' דירה</TableHead>
                 <TableHead className="text-right px-6 py-4">כתובת</TableHead>
@@ -395,12 +395,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                         </AlertDialog>
                       </div>
                     </TableCell>
-                    {/* סטטוס */}
+                    {/* אימייל */}
                     <TableCell className="text-center px-6 py-4">
-                      <Badge className={getStatusColorTenant(hasProfile) + ' border font-medium flex items-center gap-1 justify-center'}>
-                        {getStatusIconTenant(hasProfile)}
-                        {getStatusTextTenant(hasProfile)}
-                      </Badge>
+                      {tenant.tenant?.email || 'אין אימייל'}
                     </TableCell>
                     {/* טלפון */}
                     <TableCell className="text-center px-6 py-4">
