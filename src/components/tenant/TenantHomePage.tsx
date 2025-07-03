@@ -175,7 +175,7 @@ const TenantHomePage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="bg-gradient-to-br from-blue-100 to-blue-50 border-0 shadow-md">
           <CardContent className="p-4 flex flex-col items-center">
             <Wrench className="h-7 w-7 text-blue-600 mb-1" />
