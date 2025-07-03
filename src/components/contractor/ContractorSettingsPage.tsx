@@ -65,12 +65,12 @@ const ContractorSettingsPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="bg-blue-700 rounded-lg p-4 border border-blue-700">
-              <h4 className="font-semibold text-white mb-2">מנוי ותשלומים</h4>
-              <p className="text-sm text-white mb-4">
+            <div className="bg-gray-50 rounded-lg p-4 border">
+              <h4 className="font-semibold text-blue-900 mb-2">מנוי ותשלומים</h4>
+              <p className="text-sm text-blue-700 mb-4">
                 צפה בפרטי המנוי, היסטוריית חיובים וסטטיסטיקות שימוש
               </p>
-              <Button asChild variant="ghost" className="w-full text-white bg-blue-800 hover:bg-blue-900 border-none">
+              <Button asChild variant="ghost" className="w-full text-white bg-blue-700 hover:bg-blue-800 border-none">
                 <Link to="/contractor/subscription" className="no-underline">
                   <CreditCard className="ml-2 h-4 w-4" />
                   נהל מנוי
