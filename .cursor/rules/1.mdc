@@ -19,5 +19,4 @@ alwaysApply: true
 - Carefully review the current Supabase structure and determine if adjustments are needed to maintain consistency, functionality, and data integrity across the entire system.
 - Never proceed with code changes without first verifying if the Supabase backend must be updated as well.
 - If a backend change is needed, plan and implement it together with the code change, ensuring both sides remain fully synchronized.
-
-
+- Always apply logical and critical thinking before acting on any request. Carefully consider how each request or change aligns with the system’s overall purpose, goals, and intended user experience. Ensure that every action or implementation fits coherently within the broader context and vision of the system.
