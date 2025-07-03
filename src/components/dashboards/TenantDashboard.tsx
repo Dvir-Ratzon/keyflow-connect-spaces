@@ -13,7 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 const TenantDashboard = () => {
   const { profile } = useAuth();
-  const { data: tenantProjects = [] } = useQuery({
+  const { data: tenantProjects, isLoading, error } = useQuery({
     queryKey: ['tenant-projects', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
@@ -31,10 +31,13 @@ const TenantDashboard = () => {
   if (!profile?.id) {
     return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl" dir="rtl">לא נמצא משתמש מחובר</div>;
   }
-  if (tenantProjects === undefined) {
+  if (isLoading || tenantProjects === undefined) {
     return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl" dir="rtl">טוען נתוני פרויקטים...</div>;
   }
-  if (tenantProjects.length === 0) {
+  if (error) {
+    return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl text-red-600" dir="rtl">שגיאה בטעינת נתוני פרויקטים</div>;
+  }
+  if (!tenantProjects || tenantProjects.length === 0) {
     return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-xl" dir="rtl">לא נמצאו פרויקטים לדייר זה</div>;
   }
   const contractorId = tenantProjects[0] || undefined;
