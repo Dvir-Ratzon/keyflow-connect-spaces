@@ -350,13 +350,13 @@ const ContractorTenantsPageNew: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50/50">
-                <TableHead className="text-center px-6 py-4">פעולות</TableHead>
+                <TableHead className="text-right px-6 py-4">שם מלא</TableHead>
                 <TableHead className="text-center px-6 py-4">אימייל</TableHead>
                 <TableHead className="text-center px-6 py-4">טלפון</TableHead>
                 <TableHead className="text-center px-6 py-4">מס' דירה</TableHead>
                 <TableHead className="text-right px-6 py-4">כתובת</TableHead>
                 <TableHead className="text-right px-6 py-4">פרויקט</TableHead>
-                <TableHead className="text-right px-6 py-4">שם מלא</TableHead>
+                <TableHead className="text-center px-6 py-4">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -365,35 +365,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                 const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
                 return (
                   <TableRow key={tenant.id} className={`hover:bg-gray-50/50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'}`}> 
-                    {/* פעולות */}
-                    <TableCell className="text-center px-6 py-4">
-                      <div className="flex items-center justify-center gap-1">
-                        <Button size="sm" variant="ghost" title="ערוך מס' דירה" onClick={() => handleEditApartmentNumber(tenant.tenant_id, tenant.tenant?.apartment_number)} className="h-8 w-8 p-0 hover:bg-blue-100 text-blue-600">
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-                          <AlertDialogTrigger asChild>
-                            <Button size="sm" variant="ghost" title="מחק דייר" onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }} className="h-8 w-8 p-0 hover:bg-red-100 text-red-600">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
-                            <div className="flex flex-col items-center text-center">
-                              <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
-                              <AlertDialogHeader className="mb-2 text-right w-full">
-                                <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
-                                <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
-                                  האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
-                                <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
-                                <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
-                              </AlertDialogFooter>
-                            </div>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
+                    {/* שם מלא */}
+                    <TableCell className="text-right px-6 py-4 font-bold">
+                      {displayName}
                     </TableCell>
                     {/* אימייל */}
                     <TableCell className="text-center px-6 py-4">
@@ -427,9 +401,35 @@ const ContractorTenantsPageNew: React.FC = () => {
                     <TableCell className="text-right px-6 py-4 font-semibold">
                       {tenant.project?.name || 'לא ידוע'}
                     </TableCell>
-                    {/* שם מלא */}
-                    <TableCell className="text-right px-6 py-4 font-bold">
-                      {displayName}
+                    {/* פעולות */}
+                    <TableCell className="text-center px-6 py-4">
+                      <div className="flex items-center justify-center gap-1">
+                        <Button size="sm" variant="ghost" title="ערוך מס' דירה" onClick={() => handleEditApartmentNumber(tenant.tenant_id, tenant.tenant?.apartment_number)} className="h-8 w-8 p-0 hover:bg-blue-100 text-blue-600">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                          <AlertDialogTrigger asChild>
+                            <Button size="sm" variant="ghost" title="מחק דייר" onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }} className="h-8 w-8 p-0 hover:bg-red-100 text-red-600">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
+                            <div className="flex flex-col items-center text-center">
+                              <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
+                              <AlertDialogHeader className="mb-2 text-right w-full">
+                                <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
+                                <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
+                                  האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
+                                <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
+                                <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
+                              </AlertDialogFooter>
+                            </div>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </TableCell>
                   </TableRow>
                 );
