@@ -138,15 +138,12 @@ const TenantSidebar = () => {
     </div>
   );
 
-  // Branded header (מותאם לקבלן)
+  // Branded header (מותאם לקבלן, ללא תיאור נוסף)
   const BrandedHeader = () => (
     <div className="flex flex-row-reverse items-center gap-2 min-w-0">
       <div className="flex flex-col text-right min-w-0">
         <span className="font-bold text-gray-900 truncate text-base lg:text-lg">
           {contractorBranding?.company_name || getDisplayName()}
-        </span>
-        <span className="text-xs lg:text-sm text-gray-500">
-          {contractorBranding?.company_name ? 'חברת ניהול' : 'דייר'}
         </span>
       </div>
       <div className="rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0 h-9 w-9 lg:h-12 lg:w-12">
