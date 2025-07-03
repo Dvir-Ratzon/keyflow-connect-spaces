@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -183,8 +182,8 @@ export const TenantTable: React.FC<TenantTableProps> = ({
 
       {/* Delete Confirmation Dialog - Styled like Projects page */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent dir="rtl" className="rounded-2xl border-0 shadow-2xl max-w-md w-full">
-          <div className="flex flex-col items-center text-center p-6">
+        <AlertDialogContent dir="rtl" className="rounded-2xl border-0 shadow-2xl max-w-md w-full p-6">
+          <div className="flex flex-col items-center text-center">
             <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
               <AlertTriangle className="w-8 h-8 text-red-500" />
             </div>
