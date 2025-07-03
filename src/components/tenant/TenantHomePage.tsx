@@ -5,27 +5,35 @@ import TenantStatsCards from './dashboard/TenantStatsCards';
 import TenantRecentActivity from './dashboard/TenantRecentActivity';
 import TenantQuickActions from './dashboard/TenantQuickActions';
 import TenantImportantMessages from './dashboard/TenantImportantMessages';
+import TenantMainCTA from './dashboard/TenantMainCTA';
 
 const TenantHomePage = () => {
   return (
-    <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50 p-4" dir="rtl">
+      <div className="max-w-6xl mx-auto space-y-6">
         {/* Welcome Header */}
         <TenantWelcomeHeader />
 
-        {/* Stats Cards */}
+        {/* Main CTA Button */}
+        <TenantMainCTA />
+
+        {/* Stats Cards - Horizontal Layout */}
         <TenantStatsCards />
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Left Column */}
-          <div className="space-y-6">
+        {/* Content Sections - Compact Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Quick Actions - Takes 1 column */}
+          <div className="lg:col-span-1">
+            <TenantQuickActions />
+          </div>
+
+          {/* Recent Activity - Takes 1 column */}
+          <div className="lg:col-span-1">
             <TenantRecentActivity />
           </div>
 
-          {/* Right Column */}
-          <div className="space-y-6">
-            <TenantQuickActions />
+          {/* Important Messages - Takes 1 column */}
+          <div className="lg:col-span-1">
             <TenantImportantMessages />
           </div>
         </div>

@@ -22,82 +22,69 @@ const TenantRecentActivity = () => {
 
   const getActivityText = (activity: any) => {
     if (activity.type === 'service_request') {
-      return `פנייה: ${activity.title}`;
+      return activity.title;
     }
-    return `הודעה: ${activity.title}`;
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'ממתינה לטיפול';
-      case 'in_progress':
-        return 'בטיפול';
-      case 'completed':
-        return 'הושלמה';
-      case 'cancelled':
-        return 'בוטלה';
-      default:
-        return status;
-    }
+    return activity.title;
   };
 
   const formatActivityDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return formatDate(date, 'dd/MM/yyyy HH:mm', { locale: he });
+      return formatDate(date, 'dd/MM', { locale: he });
     } catch {
-      return 'תאריך לא זמין';
+      return '';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'text-green-600 bg-green-50';
+      case 'in_progress':
+        return 'text-blue-600 bg-blue-50';
+      default:
+        return 'text-orange-600 bg-orange-50';
     }
   };
 
   return (
-    <Card className="mb-6">
-      <CardHeader>
-        <CardTitle className="text-right flex flex-row-reverse items-center gap-2">
-          <Clock className="h-5 w-5" />
-          פעילות אחרונה
-        </CardTitle>
+    <Card className="h-fit">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-right text-lg">פעילות אחרונה</CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Spinner />
+          <div className="flex justify-center py-4">
+            <Spinner size="sm" />
           </div>
         ) : activities?.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
-            <Clock className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-            <p>אין פעילות אחרונה</p>
+          <div className="text-center py-6 text-gray-500">
+            <p className="text-sm">אין פעילות אחרונה</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {activities?.map((activity) => {
+          <div className="space-y-3">
+            {activities?.slice(0, 4).map((activity) => {
               const Icon = getActivityIcon(activity.type);
               return (
                 <div key={`${activity.type}-${activity.id}`} 
-                     className="flex flex-row-reverse items-center gap-4 p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors">
+                     className="flex flex-row-reverse items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
                   <div className="flex-shrink-0">
-                    <div className="bg-blue-100 p-2 rounded-lg">
-                      <Icon className="h-4 w-4 text-blue-600" />
+                    <div className="bg-gray-100 p-2 rounded-lg">
+                      <Icon className="h-3 w-3 text-gray-600" />
                     </div>
                   </div>
-                  <div className="flex-1 text-right">
-                    <p className="font-medium text-gray-900">
+                  <div className="flex-1 text-right min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">
                       {getActivityText(activity)}
                     </p>
-                    <div className="flex flex-row-reverse items-center gap-4 mt-1">
-                      <p className="text-sm text-gray-500">
+                    <div className="flex flex-row-reverse items-center gap-2 mt-1">
+                      <span className="text-xs text-gray-500">
                         {formatActivityDate(activity.date)}
-                      </p>
+                      </span>
                       {activity.type === 'service_request' && activity.status && (
-                        <span className={`text-xs px-2 py-1 rounded-full ${
-                          activity.status === 'completed' 
-                            ? 'bg-green-100 text-green-800'
-                            : activity.status === 'in_progress'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
-                          {getStatusText(activity.status)}
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(activity.status)}`}>
+                          {activity.status === 'completed' ? 'הושלמה' : 
+                           activity.status === 'in_progress' ? 'בטיפול' : 'ממתינה'}
                         </span>
                       )}
                     </div>

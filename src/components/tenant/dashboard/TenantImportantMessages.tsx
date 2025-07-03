@@ -43,7 +43,7 @@ const TenantImportantMessages = () => {
         .in('project_id', projectIds)
         .is('target_tenant_id', null) // Public announcements
         .order('created_at', { ascending: false })
-        .limit(5);
+        .limit(3);
 
       return announcements || [];
     },
@@ -54,57 +54,51 @@ const TenantImportantMessages = () => {
   const formatMessageDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return formatDate(date, 'dd/MM/yyyy HH:mm', { locale: he });
+      return formatDate(date, 'dd/MM', { locale: he });
     } catch {
-      return 'תאריך לא זמין';
+      return '';
     }
   };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high':
-        return 'border-r-red-500 bg-red-50';
       case 'urgent':
-        return 'border-r-red-600 bg-red-100';
+        return 'text-red-600';
       default:
-        return 'border-r-blue-500 bg-blue-50';
+        return 'text-blue-600';
     }
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-right flex flex-row-reverse items-center gap-2">
-          <MessageSquare className="h-5 w-5" />
-          הודעות חשובות
-        </CardTitle>
+    <Card className="h-fit">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-right text-lg">הודעות חשובות</CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Spinner />
+          <div className="flex justify-center py-4">
+            <Spinner size="sm" />
           </div>
         ) : messages?.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
-            <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-            <p>אין הודעות חדשות</p>
+          <div className="text-center py-6 text-gray-500">
+            <p className="text-sm">אין הודעות חדשות</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {messages?.map((message) => (
-              <div key={message.id} 
-                   className={`border-r-4 p-4 rounded-lg ${getPriorityColor(message.priority || 'normal')}`}>
+              <div key={message.id} className="p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors">
                 <div className="flex flex-row-reverse items-start justify-between mb-2">
-                  <div className="text-right flex-1">
-                    <h4 className="font-semibold text-gray-900 mb-1">
+                  <div className="text-right flex-1 min-w-0">
+                    <h4 className="text-sm font-medium text-gray-900 mb-1 truncate">
                       {message.title}
                     </h4>
-                    <p className="text-sm text-gray-600 mb-2 line-clamp-2">
+                    <p className="text-xs text-gray-600 line-clamp-2 mb-2">
                       {message.content}
                     </p>
                   </div>
                   {(message.priority === 'high' || message.priority === 'urgent') && (
-                    <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mr-2" />
+                    <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mr-2" />
                   )}
                 </div>
                 <div className="flex flex-row-reverse items-center justify-between text-xs text-gray-500">
