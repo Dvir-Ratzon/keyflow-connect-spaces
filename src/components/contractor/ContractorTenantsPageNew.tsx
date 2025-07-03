@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -331,9 +330,9 @@ const ContractorTenantsPageNew: React.FC = () => {
       </div>
 
       {/* Improved Table for larger screens with proper Hebrew column order */}
-      <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-6 p-0 text-right">
+      <div className="overflow-x-auto">
+        <div className="min-w-[900px]">
+          <div className="grid grid-cols-6 bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
             <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">שם מלא</div>
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מספר טלפון</div>
@@ -341,153 +340,125 @@ const ContractorTenantsPageNew: React.FC = () => {
             <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">אימייל</div>
             <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">פעולות</div>
           </div>
-        </div>
-
-        <div className="divide-y divide-gray-100">
-          {currentTenants.length > 0 ? (
-            currentTenants.map((tenant) => {
-              const hasProfile = !!tenant.tenant?.full_name;
-              const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
-              const isEditing = editingApartmentNumber === tenant.tenant_id;
-              
-              return (
-                <div key={tenant.id} className="grid grid-cols-6 hover:bg-gray-50 transition-colors items-center py-3">
-                  {/* שם מלא */}
-                  <div className="flex items-center text-right px-4">
-                    <div className="w-full">
-                      <p className="text-sm font-semibold text-gray-900 text-right truncate" title={displayName}>
+          <div className="divide-y divide-gray-100">
+            {currentTenants.length > 0 ? (
+              currentTenants.map((tenant) => {
+                const hasProfile = !!tenant.tenant?.full_name;
+                const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+                const isEditing = editingApartmentNumber === tenant.tenant_id;
+                return (
+                  <div key={tenant.id} className="grid grid-cols-6 items-center hover:bg-gray-50 transition-colors py-3">
+                    {/* שם מלא */}
+                    <div className="text-right px-4">
+                      <span className="text-sm font-semibold text-gray-900 truncate" title={displayName}>
                         {displayName}
-                      </p>
-                      {!hasProfile && (
-                        <p className="text-xs text-orange-600 text-right mt-1 truncate">מזהה: {tenant.tenant_id.slice(0, 8)}...</p>
-                      )}
+                      </span>
                     </div>
-                  </div>
-
-                  {/* מס' דירה */}
-                  <div className="flex items-center justify-center px-4">
-                    {isEditing ? (
-                      <div className="flex items-center gap-1 w-full">
-                        <Input
-                          value={apartmentNumberValue}
-                          onChange={(e) => setApartmentNumberValue(e.target.value)}
-                          className="h-8 text-center text-sm"
-                          placeholder="מס' דירה"
-                          disabled={isSaving}
-                        />
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleSaveApartmentNumber(tenant.tenant_id)}
-                          className="h-8 w-8 p-0 hover:bg-green-100 text-green-600"
-                          disabled={isSaving}
-                        >
-                          {isSaving ? <Spinner /> : <Save className="w-3 h-3" />}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={handleCancelEdit}
-                          className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
-                          disabled={isSaving}
-                        >
-                          <X className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 justify-center">
+                    {/* מס' דירה */}
+                    <div className="text-center px-4">
+                      {isEditing ? (
+                        <div className="flex items-center gap-1 w-full justify-center">
+                          <Input
+                            value={apartmentNumberValue}
+                            onChange={(e) => setApartmentNumberValue(e.target.value)}
+                            className="h-8 text-center text-sm"
+                            placeholder="מס' דירה"
+                            disabled={isSaving}
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleSaveApartmentNumber(tenant.tenant_id)}
+                            className="h-8 w-8 p-0 hover:bg-green-100 text-green-600"
+                            disabled={isSaving}
+                          >
+                            {isSaving ? <Spinner /> : <Save className="w-3 h-3" />}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleCancelEdit}
+                            className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
+                            disabled={isSaving}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ) : (
                         <span className="text-sm text-gray-700 font-medium">
                           {tenant.tenant?.apartment_number || 'לא הוזן'}
                         </span>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleEditApartmentNumber(tenant.tenant_id, tenant.tenant?.apartment_number)}
-                          className="h-6 w-6 p-0 hover:bg-blue-100 text-blue-600"
-                          title="ערוך מספר דירה"
-                        >
-                          <Pencil className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* מספר טלפון */}
-                  <div className="flex items-center justify-center px-4">
-                    <span className="text-sm text-gray-900">
-                      {tenant.tenant?.phone || 'אין מספר טלפון'}
-                    </span>
-                  </div>
-
-                  {/* פרויקט */}
-                  <div className="flex items-center text-right px-4">
-                    <div className="truncate">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                      )}
+                    </div>
+                    {/* מספר טלפון */}
+                    <div className="text-center px-4">
+                      <span className="text-sm text-gray-900">
+                        {tenant.tenant?.phone || 'אין מספר טלפון'}
+                      </span>
+                    </div>
+                    {/* פרויקט */}
+                    <div className="text-right px-4">
+                      <span className="text-sm font-medium text-gray-900 truncate" title={tenant.project?.name || ''}>
                         {tenant.project?.name || 'לא ידוע'}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate">
+                      </span>
+                      <span className="block text-xs text-gray-500 truncate" title={tenant.project?.address || ''}>
                         {tenant.project?.address || ''}
-                      </p>
+                      </span>
                     </div>
-                  </div>
-
-                  {/* אימייל */}
-                  <div className="flex items-center text-right px-4">
-                    <div className="w-full truncate">
-                      <p className="text-sm text-gray-900 text-right truncate" 
-                         title={tenant.tenant?.email || 'אין אימייל'}>
+                    {/* אימייל */}
+                    <div className="text-right px-4">
+                      <span className="text-sm text-gray-900 truncate" title={tenant.tenant?.email || 'אין אימייל'}>
                         {tenant.tenant?.email || 'אין אימייל'}
-                      </p>
+                      </span>
+                    </div>
+                    {/* פעולות */}
+                    <div className="flex items-center justify-center gap-1 px-4">
+                      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200 h-8 px-2"
+                            onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            מחק
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
+                          <div className="flex flex-col items-center text-center">
+                            <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
+                            <AlertDialogHeader className="mb-2 text-right w-full">
+                              <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
+                              <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
+                                האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
+                              <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
+                              <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
+                            </AlertDialogFooter>
+                          </div>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
-
-                  {/* פעולות */}
-                  <div className="flex items-center justify-center gap-1 px-4">
-                    <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1 bg-white border-gray-200 text-red-600 hover:bg-red-50 hover:border-red-300 shadow-sm transition-all duration-200 h-8 px-2"
-                          onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                          מחק
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
-                        <div className="flex flex-col items-center text-center">
-                          <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
-                          <AlertDialogHeader className="mb-2 text-right w-full">
-                            <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
-                            <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
-                              האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
-                            <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
-                            <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
-                          </AlertDialogFooter>
-                        </div>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                );
+              })
+            ) : (
+              <div className="p-12 text-center col-span-full">
+                <div className="flex flex-col items-center gap-4">
+                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                    <Users className="w-8 h-8 text-gray-400" />
                   </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="p-12 text-center">
-              <div className="flex flex-col items-center gap-4">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-                  <Users className="w-8 h-8 text-gray-400" />
-                </div>
-                <div className="text-center">
-                  <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו דיירים</p>
-                  <p className="text-sm text-gray-500">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
+                  <div className="text-center">
+                    <p className="text-lg font-medium text-gray-900 mb-1">לא נמצאו דיירים</p>
+                    <p className="text-sm text-gray-500">לא נמצאו דיירים התואמים את החיפוש או הסינון שלך</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
