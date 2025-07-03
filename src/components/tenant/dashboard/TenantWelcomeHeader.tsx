@@ -28,13 +28,8 @@ const TenantWelcomeHeader = () => {
             <span>
               שלום, {getDisplayName()}! 👋
             </span>
-            <Wrench className="h-8 w-8 text-blue-600" />
           </h1>
           <p className="text-gray-600 mb-2">ברוך הבא לדשבורד הדיירים שלך</p>
-          <div className="flex items-center gap-2 text-gray-600 justify-end">
-            <span className="text-sm font-medium">הכל מסודר ומעודכן עבורך</span>
-            <div className="h-2 w-2 bg-green-500 rounded-full"></div>
-          </div>
         </div>
         {/* Company Info - Right: Logo, then left: Text */}
         <div className="flex flex-row items-center gap-4 order-1 lg:order-2">
