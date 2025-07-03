@@ -28,7 +28,7 @@ const TenantQuickActions = () => {
   ];
 
   return (
-    <Card className="h-fit min-h-[220px]">
+    <Card className="h-full min-h-[220px]">
       <CardHeader className="pb-4">
         <CardTitle className="text-right text-lg">פעולות מהירות</CardTitle>
       </CardHeader>

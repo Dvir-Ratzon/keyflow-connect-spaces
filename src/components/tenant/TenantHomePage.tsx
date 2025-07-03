@@ -1,4 +1,3 @@
-
 import React from 'react';
 import TenantWelcomeHeader from './dashboard/TenantWelcomeHeader';
 import TenantStatsCards from './dashboard/TenantStatsCards';
@@ -21,19 +20,19 @@ const TenantHomePage = () => {
         <TenantStatsCards />
 
         {/* Content Sections - Compact Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {/* Quick Actions - Takes 1 column */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 h-full">
             <TenantQuickActions />
           </div>
 
           {/* Recent Activity - Takes 1 column */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 h-full">
             <TenantRecentActivity />
           </div>
 
           {/* Important Messages - Takes 1 column */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 h-full">
             <TenantImportantMessages />
           </div>
         </div>
