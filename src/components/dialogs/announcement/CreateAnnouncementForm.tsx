@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,6 +42,16 @@ const CreateAnnouncementForm = ({ formData, onUpdate }: CreateAnnouncementFormPr
           placeholder="הזן את תוכן ההודעה..."
           className="min-h-[100px]"
           required
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="attachments">העלאת קבצים (מסמכים או תמונות)</Label>
+        <Input
+          id="attachments"
+          type="file"
+          multiple
+          accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip,application/vnd.rar,application/x-7z-compressed,application/x-rar-compressed,application/x-zip-compressed"
         />
       </div>
     </>
