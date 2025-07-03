@@ -174,43 +174,45 @@ const TenantHomePage = () => {
       </div>
 
       {/* סטטיסטיקות בסגנון קבלנים */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl">
-          <CardContent className="p-6 flex items-center justify-between">
-            <div className="text-right">
-              <p className="text-sm font-medium text-blue-700 mb-1">סה"כ פניות</p>
-              <p className="text-2xl font-bold text-blue-900">{tenantStats.totalRequests}</p>
-            </div>
-            <span className="text-blue-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13h6M9 17h6M9 9h.01M12 3v1m0 16v1m8.485-8.485l-1.414 1.414M4.929 19.071l-1.414-1.414M21 12h-1M4 12H3m2.343-7.071l1.414 1.414" /></svg></span>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-2xl">
-          <CardContent className="p-6 flex items-center justify-between">
-            <div className="text-right">
-              <p className="text-sm font-medium text-orange-700 mb-1">פניות ממתינות</p>
-              <p className="text-2xl font-bold text-orange-900">{tenantStats.pendingRequests}</p>
-            </div>
-            <span className="text-orange-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3" /></svg></span>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl">
-          <CardContent className="p-6 flex items-center justify-between">
-            <div className="text-right">
-              <p className="text-sm font-medium text-green-700 mb-1">הושלמו</p>
-              <p className="text-2xl font-bold text-green-900">{tenantStats.completedRequests}</p>
-            </div>
-            <span className="text-green-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" /></svg></span>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl">
-          <CardContent className="p-6 flex items-center justify-between">
-            <div className="text-right">
-              <p className="text-sm font-medium text-purple-700 mb-1">הודעות חדשות</p>
-              <p className="text-2xl font-bold text-purple-900">{tenantStats.unreadAnnouncements}</p>
-            </div>
-            <span className="text-purple-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg></span>
-          </CardContent>
-        </Card>
+      <div className="w-full overflow-x-auto">
+        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 min-w-[600px] md:min-w-0">
+          <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl min-w-[250px]">
+            <CardContent className="p-6 flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-blue-700 mb-1">סה"כ פניות</p>
+                <p className="text-2xl font-bold text-blue-900">{tenantStats.totalRequests}</p>
+              </div>
+              <div className="text-blue-700 flex items-center justify-center"><FileText className="h-8 w-8" /></div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-2xl min-w-[250px]">
+            <CardContent className="p-6 flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-orange-700 mb-1">פניות ממתינות</p>
+                <p className="text-2xl font-bold text-orange-900">{tenantStats.pendingRequests}</p>
+              </div>
+              <div className="text-orange-700 flex items-center justify-center"><Clock className="h-8 w-8" /></div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl min-w-[250px]">
+            <CardContent className="p-6 flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-green-700 mb-1">הושלמו</p>
+                <p className="text-2xl font-bold text-green-900">{tenantStats.completedRequests}</p>
+              </div>
+              <div className="text-green-700 flex items-center justify-center"><CheckCircle className="h-8 w-8" /></div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl min-w-[250px]">
+            <CardContent className="p-6 flex items-center justify-between">
+              <div className="text-right">
+                <p className="text-sm font-medium text-purple-700 mb-1">הודעות חדשות</p>
+                <p className="text-2xl font-bold text-purple-900">{tenantStats.unreadAnnouncements}</p>
+              </div>
+              <div className="text-purple-700 flex items-center justify-center"><Bell className="h-8 w-8" /></div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* פעולות מהירות */}
