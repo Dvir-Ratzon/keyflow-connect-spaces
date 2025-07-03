@@ -41,7 +41,7 @@ const TenantSidebar = () => {
       icon: <MessageSquare className="h-5 w-5" />,
     },
     {
-      label: "מסמכים שלי",
+      label: "המסמכים שלי",
       href: "/tenant/documents",
       icon: <FileText className="h-5 w-5" />,
     },
