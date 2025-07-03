@@ -346,14 +346,14 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Improved Table for larger screens with better column spacing */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[50px_1.5fr_1fr_1.2fr_1.5fr_2.5fr_100px] p-4 text-right">
-            <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
-            <div className="text-sm font-bold text-gray-900 text-right pr-2">שם מלא</div>
-            <div className="text-sm font-bold text-gray-900 text-center min-w-[60px]">מס' דירה</div>
-            <div className="text-sm font-bold text-gray-900 text-center">מספר טלפון</div>
-            <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
-            <div className="text-sm font-bold text-gray-900 text-center pr-6">אימייל</div>
-            <div className="text-sm font-bold text-gray-900 text-center">פעולות</div>
+          <div className="grid grid-cols-[40px_140px_80px_140px_1.5fr_2fr_90px] p-0 text-right">
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מס׳</div>
+            <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">שם מלא</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2 min-w-[80px]">מס' דירה</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מספר טלפון</div>
+            <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">פרויקט</div>
+            <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">אימייל</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">פעולות</div>
           </div>
         </div>
 
@@ -365,23 +365,23 @@ const ContractorTenantsPageNew: React.FC = () => {
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[50px_1.5fr_1fr_1.2fr_1.5fr_2.5fr_100px] p-4 hover:bg-gray-50 transition-colors items-center">
-                  <div className="flex items-center justify-center text-center px-2">
+                <div key={tenant.id} className="grid grid-cols-[40px_140px_80px_140px_1.5fr_2fr_90px] hover:bg-gray-50 transition-colors items-center">
+                  <div className="flex items-center justify-center text-center px-4 py-2">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
                     </span>
                   </div>
-                  <div className="flex items-center text-right pr-2 px-2">
+                  <div className="flex items-center text-right px-4 py-2">
                     <div className="w-full">
-                      <p className="text-sm font-semibold text-gray-900 text-right">
+                      <p className="text-sm font-semibold text-gray-900 text-right truncate" title={displayName}>
                         {displayName}
                       </p>
                       {!hasProfile && (
-                        <p className="text-xs text-orange-600 text-right mt-1">מזהה: {tenant.tenant_id.slice(0, 8)}...</p>
+                        <p className="text-xs text-orange-600 text-right mt-1 truncate">מזהה: {tenant.tenant_id.slice(0, 8)}...</p>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center justify-center min-w-[60px] px-2">
+                  <div className="flex items-center justify-center min-w-[80px] px-4 py-2">
                     {isEditing ? (
                       <div className="flex items-center gap-1 w-full">
                         <Input
@@ -427,8 +427,8 @@ const ContractorTenantsPageNew: React.FC = () => {
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-center px-2">
-                    <div className="text-center">
+                  <div className="flex items-center justify-center px-4 py-2">
+                    <div className="text-center truncate" title={tenant.tenant?.phone || 'אין מספר טלפון'}>
                       {tenant.tenant?.phone ? (
                         <p className="text-sm text-gray-900">{tenant.tenant.phone}</p>
                       ) : (
@@ -436,26 +436,26 @@ const ContractorTenantsPageNew: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center justify-center px-2">
-                    <div className="text-center">
-                      <p className="text-sm font-medium text-gray-900">
+                  <div className="flex items-center text-right px-4 py-2">
+                    <div className="truncate" title={tenant.project?.name || 'לא ידוע'}>
+                      <p className="text-sm font-medium text-gray-900 truncate">
                         {tenant.project?.name || 'לא ידוע'}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 truncate">
                         {tenant.project?.address || ''}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center pr-6 px-2">
-                    <div className="text-center w-full px-2">
-                      <p className="text-sm text-gray-900 text-center break-words" 
+                  <div className="flex items-center text-right px-4 py-2">
+                    <div className="w-full px-2 truncate" title={tenant.tenant?.email || 'אין אימייל'}>
+                      <p className="text-sm text-gray-900 text-right break-words truncate" 
                          style={{ wordBreak: 'break-all', lineHeight: '1.3' }}
-                         title={tenant.tenant?.email || 'אין אימייל'}>
+                         >
                         {tenant.tenant?.email || 'אין אימייל'}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center gap-1 px-2">
+                  <div className="flex items-center justify-center gap-1 px-4 py-2">
                     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                       <AlertDialogTrigger asChild>
                         <Button
