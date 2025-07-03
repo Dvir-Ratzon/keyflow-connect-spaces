@@ -150,57 +150,71 @@ const TenantHomePage = () => {
 
   return (
     <div className="p-2 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-10" dir="rtl">
-      {/* כותרת ממותגת */}
-      <div className="flex flex-col items-center gap-2 mt-2 mb-2">
-        {tenantProjects[0]?.contractor?.company_logo_url && (
-          <img
-            src={tenantProjects[0].contractor.company_logo_url}
-            alt="לוגו קבלן"
-            className="h-14 w-14 object-contain rounded-xl border shadow bg-white"
-          />
-        )}
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 text-center">
-          שלום, {profile?.full_name || 'דייר'}
-        </h1>
-        <p className="text-gray-600 text-sm md:text-base text-center">
-          {tenantProjects[0]?.contractor?.company_name ? `חברת ${tenantProjects[0].contractor.company_name}` : 'החברה שלך'}
-        </p>
+      {/* כותרת ממותגת בסגנון קבלנים */}
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100 mb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+              {tenantProjects[0]?.contractor?.company_logo_url && (
+                <img
+                  src={tenantProjects[0].contractor.company_logo_url}
+                  alt="לוגו קבלן"
+                  className="h-10 w-10 object-contain rounded-xl border shadow bg-white"
+                />
+              )}
+              שלום, {profile?.full_name || 'דייר'}
+            </h1>
+            <p className="text-gray-600 mb-2">{tenantProjects[0]?.contractor?.company_name ? `חברת ${tenantProjects[0].contractor.company_name}` : 'החברה שלך'}</p>
+            <div className="flex items-center gap-2 text-gray-600">
+              <span className="inline-block bg-blue-100 p-2 rounded-xl"><svg className="h-5 w-5 text-blue-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3" /></svg></span>
+              <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* סטטיסטיקות */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mt-4">
-        <Card className="bg-blue-100/30 border-0 shadow-none p-0">
-          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
-            <Wrench className="h-7 w-7 md:h-9 md:w-9 text-blue-600 mb-2" />
-            <span className="text-xs md:text-base text-gray-700 font-medium">סה"כ פניות</span>
-            <span className="text-xl md:text-3xl font-bold text-blue-900 mt-1">{tenantStats.totalRequests}</span>
+      {/* סטטיסטיקות בסגנון קבלנים */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm font-medium text-blue-700 mb-1">סה"כ פניות</p>
+              <p className="text-2xl font-bold text-blue-900">{tenantStats.totalRequests}</p>
+            </div>
+            <span className="text-blue-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13h6M9 17h6M9 9h.01M12 3v1m0 16v1m8.485-8.485l-1.414 1.414M4.929 19.071l-1.414-1.414M21 12h-1M4 12H3m2.343-7.071l1.414 1.414" /></svg></span>
           </CardContent>
         </Card>
-        <Card className="bg-orange-100/30 border-0 shadow-none p-0">
-          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
-            <Clock className="h-7 w-7 md:h-9 md:w-9 text-orange-500 mb-2" />
-            <span className="text-xs md:text-base text-gray-700 font-medium">פניות ממתינות</span>
-            <span className="text-xl md:text-3xl font-bold text-orange-600 mt-1">{tenantStats.pendingRequests}</span>
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-2xl">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm font-medium text-orange-700 mb-1">פניות ממתינות</p>
+              <p className="text-2xl font-bold text-orange-900">{tenantStats.pendingRequests}</p>
+            </div>
+            <span className="text-orange-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3" /></svg></span>
           </CardContent>
         </Card>
-        <Card className="bg-green-100/30 border-0 shadow-none p-0">
-          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
-            <CheckCircle className="h-7 w-7 md:h-9 md:w-9 text-green-600 mb-2" />
-            <span className="text-xs md:text-base text-gray-700 font-medium">הושלמו</span>
-            <span className="text-xl md:text-3xl font-bold text-green-700 mt-1">{tenantStats.completedRequests}</span>
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm font-medium text-green-700 mb-1">הושלמו</p>
+              <p className="text-2xl font-bold text-green-900">{tenantStats.completedRequests}</p>
+            </div>
+            <span className="text-green-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" /></svg></span>
           </CardContent>
         </Card>
-        <Card className="bg-purple-100/30 border-0 shadow-none p-0">
-          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
-            <Bell className="h-7 w-7 md:h-9 md:w-9 text-purple-600 mb-2" />
-            <span className="text-xs md:text-base text-gray-700 font-medium">הודעות חדשות</span>
-            <span className="text-xl md:text-3xl font-bold text-purple-700 mt-1">{tenantStats.unreadAnnouncements}</span>
+        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200 bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="text-right">
+              <p className="text-sm font-medium text-purple-700 mb-1">הודעות חדשות</p>
+              <p className="text-2xl font-bold text-purple-900">{tenantStats.unreadAnnouncements}</p>
+            </div>
+            <span className="text-purple-700"><svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg></span>
           </CardContent>
         </Card>
       </div>
 
       {/* פעולות מהירות */}
-      <div className="flex flex-row gap-4 justify-center mt-6 mb-2 w-full max-w-2xl mx-auto">
+      <div className="flex flex-row gap-4 justify-center mt-8 mb-4 w-full max-w-2xl mx-auto">
         <Button className="flex-1 h-12 text-base md:text-lg rounded-xl bg-blue-600 text-white font-bold shadow-md" onClick={() => setShowCreateRequest(true)}>
           <Plus className="h-5 w-5 ml-2" /> פנייה חדשה
         </Button>
