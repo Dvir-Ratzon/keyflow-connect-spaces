@@ -197,14 +197,6 @@ const TenantSettingsPage = () => {
             </h1>
             <p className="text-gray-600">נהל את הפרופיל שלך</p>
           </div>
-          <Button 
-            onClick={handleManualRefresh}
-            variant="outline"
-            className="gap-2"
-          >
-            <RefreshCw className="h-4 w-4" />
-            רענן נתונים
-          </Button>
         </div>
       </div>
 
