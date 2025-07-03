@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -189,7 +190,7 @@ const ContractorTenantsPageNew: React.FC = () => {
     }).format(date);
   };
 
-  function handleDeleteTenant(tenant) {
+  function handleDeleteTenant(tenant: any) {
     // כאן יש לממש מחיקת דייר בשרת
     setIsDeleteDialogOpen(false);
   }
