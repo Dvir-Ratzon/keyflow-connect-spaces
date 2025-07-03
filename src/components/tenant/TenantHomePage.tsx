@@ -12,6 +12,7 @@ import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceReques
 import { ViewServiceRequestsDialog } from '@/components/dialogs/ViewServiceRequestsDialog';
 import { Spinner } from '@/components/ui/spinner';
 import { getStatusInfo, getPriorityColor, getPriorityName, formatDateTime } from '@/lib/serviceRequestUtils';
+import BrandedHeader from '@/components/ui/BrandedHeader';
 
 // Helper function to get category display name
 const getCategoryDisplayName = (category: string) => {
@@ -151,28 +152,9 @@ const TenantHomePage = () => {
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8" dir="rtl">
       {/* Branded Header */}
-      <div className="bg-gradient-to-l from-blue-100 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2 flex items-center gap-3">
-            <Building className="h-9 w-9 text-blue-600" />
-            שלום, {profile?.full_name || 'דייר'}!
-          </h1>
-          <p className="text-gray-700 mb-2 text-lg">
-            ברוך הבא למערכת השירות של {tenantProjects[0]?.contractor?.company_name ? tenantProjects[0].contractor.company_name : 'החברה שלך'} — כל מה שתצטרך במקום אחד.
-          </p>
-          <div className="flex items-center gap-2 text-gray-600">
-            <Clock className="h-5 w-5 text-blue-500" />
-            <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
-          </div>
-        </div>
-        {tenantProjects[0]?.contractor?.company_logo_url && (
-          <img
-            src={tenantProjects[0].contractor.company_logo_url}
-            alt="לוגו קבלן"
-            className="h-20 w-20 object-contain rounded-xl border shadow bg-white mx-auto md:mx-0"
-          />
-        )}
-      </div>
+      {tenantProjects[0]?.contractor?.id && (
+        <BrandedHeader contractorId={tenantProjects[0].contractor.id} showFullBranding className="mb-6" />
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
