@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { LogOut, Menu, Home, Wrench, MessageSquare, Settings, User } from 'lucide-react';
+import { LogOut, Menu, Home, Wrench, MessageSquare, Settings, User, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,6 +39,11 @@ const TenantSidebar = () => {
       label: "הודעות מהקבלן",
       href: "/tenant/announcements",
       icon: <MessageSquare className="h-5 w-5" />,
+    },
+    {
+      label: "מסמכים שלי",
+      href: "/tenant/documents",
+      icon: <FileText className="h-5 w-5" />,
     },
     {
       label: "הגדרות פרופיל",
