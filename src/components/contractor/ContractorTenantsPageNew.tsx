@@ -330,18 +330,19 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
-      {/* Improved Table for larger screens with proper Hebrew column order */}
-      <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-6 p-0 text-right">
-            <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">שם מלא</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מס' דירה</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מספר טלפון</div>
-            <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">פרויקט</div>
-            <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">אימייל</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">פעולות</div>
-          </div>
-        </div>
+      {/* טבלה מסודרת עם רוחבים מותאמים לעברית (RTL) */}
+<div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+  <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
+    <div className="grid grid-cols-[1.1fr_0.8fr_1fr_1.2fr_1.5fr_0.6fr] p-0 text-right">
+      <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">שם מלא</div>
+      <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מס' דירה</div>
+      <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מספר טלפון</div>
+      <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">פרויקט</div>
+      <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">אימייל</div>
+      <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">פעולות</div>
+    </div>
+  </div>
+</div>
 
         <div className="divide-y divide-gray-100">
           {currentTenants.length > 0 ? (
