@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -160,18 +159,25 @@ export const TenantTable: React.FC<TenantTableProps> = ({
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </AlertDialogTrigger>
-                        <AlertDialogContent dir="rtl" className="rounded-xl p-8 bg-white shadow-xl max-w-md w-full text-right">
+                        <AlertDialogContent dir="rtl" className="rounded-2xl p-8 bg-white shadow-2xl max-w-md w-full text-right">
                           <div className="flex flex-col items-center text-center">
-                            <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
+                            <AlertTriangle className="w-14 h-14 text-red-500 mb-4 animate-pulse" />
                             <AlertDialogHeader className="mb-2 text-right w-full">
-                              <AlertDialogTitle className="text-xl font-bold text-red-700 text-right w-full">האם אתה בטוח?</AlertDialogTitle>
-                              <AlertDialogDescription className="text-red-500 text-base mt-2 text-right w-full">
-                                האם אתה בטוח שברצונך להסיר את החשבון של הדייר הזה? <br /> פעולה זו אינה הפיכה.
+                              <AlertDialogTitle className="text-2xl font-bold text-red-700 text-right w-full">
+                                מחיקת דייר
+                              </AlertDialogTitle>
+                              <AlertDialogDescription className="text-gray-700 text-base mt-2 text-right w-full">
+                                האם אתה בטוח שברצונך למחוק את הדייר <span className="font-bold text-red-600">{tenant.tenant?.full_name || 'הזה'}</span>?<br />
+                                פעולה זו אינה הפיכה וכל המידע הקשור לדייר יימחק לצמיתות.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
-                            <AlertDialogFooter className="flex-row-reverse gap-2 mt-6 w-full justify-center">
-                              <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-lg">מחק</AlertDialogAction>
-                              <AlertDialogCancel className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-6 py-2 rounded-lg">בטל</AlertDialogCancel>
+                            <AlertDialogFooter className="flex-row-reverse gap-3 mt-8 w-full justify-center">
+                              <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-2 rounded-lg shadow transition-all duration-150">
+                                מחק דייר
+                              </AlertDialogAction>
+                              <AlertDialogCancel className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold px-8 py-2 rounded-lg transition-all duration-150">
+                                בטל
+                              </AlertDialogCancel>
                             </AlertDialogFooter>
                           </div>
                         </AlertDialogContent>
