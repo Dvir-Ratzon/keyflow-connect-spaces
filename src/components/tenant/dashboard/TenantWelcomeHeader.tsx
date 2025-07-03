@@ -66,13 +66,15 @@ const TenantWelcomeHeader = () => {
           </div>
         </div>
         {/* Welcome Message - ברכה - דסקטופ בלבד */}
-        <div className="hidden lg:flex flex-col items-end order-2 lg:order-1 w-auto">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-end text-right">
-            <span>
-              שלום, {getDisplayName()}! <span className="hidden lg:inline">👋</span>
-            </span>
-          </h1>
-          <p className="text-gray-600 mb-2 text-right">ברוך הבא לדשבורד הדיירים שלך</p>
+        <div className="hidden lg:block order-2 lg:order-1 w-auto">
+          <div className="text-right">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 text-right">
+              <span>
+                שלום, {getDisplayName()}! <span className="hidden lg:inline">👋</span>
+              </span>
+            </h1>
+            <p className="text-gray-600 mb-2 text-right">ברוך הבא לדשבורד הדיירים שלך</p>
+          </div>
         </div>
         {/* Welcome Message - ברוך הבא - מובייל בלבד */}
         <div className="flex flex-col items-center w-full lg:hidden order-2">
