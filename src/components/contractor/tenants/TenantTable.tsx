@@ -183,15 +183,15 @@ export const TenantTable: React.FC<TenantTableProps> = ({
       {/* Delete Confirmation Dialog - Styled like Projects page */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent dir="rtl" className="rounded-2xl border-0 shadow-2xl max-w-md w-full p-6">
-          <div className="flex flex-col items-center text-center">
+          <div className="flex flex-col items-center">
             <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
               <AlertTriangle className="w-8 h-8 text-red-500" />
             </div>
-            <AlertDialogHeader className="text-center space-y-2">
-              <AlertDialogTitle className="text-2xl font-bold text-gray-900">
+            <AlertDialogHeader className="text-right space-y-2">
+              <AlertDialogTitle className="text-2xl font-bold text-gray-900 text-right">
                 מחיקת דייר
               </AlertDialogTitle>
-              <AlertDialogDescription className="text-gray-600 text-base leading-relaxed">
+              <AlertDialogDescription className="text-gray-600 text-base leading-relaxed text-right">
                 האם אתה בטוח שברצונך למחוק את הדייר{' '}
                 <span className="font-semibold text-gray-900">
                   {selectedTenant?.tenant?.full_name || 'הזה'}
