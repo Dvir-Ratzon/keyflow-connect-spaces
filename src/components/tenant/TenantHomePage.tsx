@@ -168,46 +168,46 @@ const TenantHomePage = () => {
       </div>
 
       {/* סטטיסטיקות */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-        <Card className="bg-blue-50 border-0 shadow-sm p-0">
-          <CardContent className="flex flex-col items-center py-3 px-1 md:py-5 md:px-2">
-            <Wrench className="h-6 w-6 md:h-8 md:w-8 text-blue-600 mb-1" />
-            <span className="text-xs md:text-sm text-gray-600">סה"כ פניות</span>
-            <span className="text-lg md:text-2xl font-bold text-blue-900">{tenantStats.totalRequests}</span>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mt-4">
+        <Card className="bg-blue-100/30 border-0 shadow-none p-0">
+          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
+            <Wrench className="h-7 w-7 md:h-9 md:w-9 text-blue-600 mb-2" />
+            <span className="text-xs md:text-base text-gray-700 font-medium">סה"כ פניות</span>
+            <span className="text-xl md:text-3xl font-bold text-blue-900 mt-1">{tenantStats.totalRequests}</span>
           </CardContent>
         </Card>
-        <Card className="bg-orange-50 border-0 shadow-sm p-0">
-          <CardContent className="flex flex-col items-center py-3 px-1 md:py-5 md:px-2">
-            <Clock className="h-6 w-6 md:h-8 md:w-8 text-orange-600 mb-1" />
-            <span className="text-xs md:text-sm text-gray-600">פניות ממתינות</span>
-            <span className="text-lg md:text-2xl font-bold text-orange-700">{tenantStats.pendingRequests}</span>
+        <Card className="bg-orange-100/30 border-0 shadow-none p-0">
+          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
+            <Clock className="h-7 w-7 md:h-9 md:w-9 text-orange-500 mb-2" />
+            <span className="text-xs md:text-base text-gray-700 font-medium">פניות ממתינות</span>
+            <span className="text-xl md:text-3xl font-bold text-orange-600 mt-1">{tenantStats.pendingRequests}</span>
           </CardContent>
         </Card>
-        <Card className="bg-green-50 border-0 shadow-sm p-0">
-          <CardContent className="flex flex-col items-center py-3 px-1 md:py-5 md:px-2">
-            <CheckCircle className="h-6 w-6 md:h-8 md:w-8 text-green-600 mb-1" />
-            <span className="text-xs md:text-sm text-gray-600">הושלמו</span>
-            <span className="text-lg md:text-2xl font-bold text-green-700">{tenantStats.completedRequests}</span>
+        <Card className="bg-green-100/30 border-0 shadow-none p-0">
+          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
+            <CheckCircle className="h-7 w-7 md:h-9 md:w-9 text-green-600 mb-2" />
+            <span className="text-xs md:text-base text-gray-700 font-medium">הושלמו</span>
+            <span className="text-xl md:text-3xl font-bold text-green-700 mt-1">{tenantStats.completedRequests}</span>
           </CardContent>
         </Card>
-        <Card className="bg-purple-50 border-0 shadow-sm p-0">
-          <CardContent className="flex flex-col items-center py-3 px-1 md:py-5 md:px-2">
-            <Bell className="h-6 w-6 md:h-8 md:w-8 text-purple-600 mb-1" />
-            <span className="text-xs md:text-sm text-gray-600">הודעות חדשות</span>
-            <span className="text-lg md:text-2xl font-bold text-purple-700">{tenantStats.unreadAnnouncements}</span>
+        <Card className="bg-purple-100/30 border-0 shadow-none p-0">
+          <CardContent className="flex flex-col items-center py-4 px-2 md:py-6 md:px-3">
+            <Bell className="h-7 w-7 md:h-9 md:w-9 text-purple-600 mb-2" />
+            <span className="text-xs md:text-base text-gray-700 font-medium">הודעות חדשות</span>
+            <span className="text-xl md:text-3xl font-bold text-purple-700 mt-1">{tenantStats.unreadAnnouncements}</span>
           </CardContent>
         </Card>
       </div>
 
       {/* פעולות מהירות */}
-      <div className="flex flex-col md:flex-row gap-2 md:gap-4 justify-center mt-2">
-        <Button className="flex-1 min-w-[120px] max-w-[220px] h-12 text-base md:text-lg rounded-xl bg-blue-600 text-white" onClick={() => setShowCreateRequest(true)}>
+      <div className="flex flex-row gap-4 justify-center mt-6 mb-2 w-full max-w-2xl mx-auto">
+        <Button className="flex-1 h-12 text-base md:text-lg rounded-xl bg-blue-600 text-white font-bold shadow-md" onClick={() => setShowCreateRequest(true)}>
           <Plus className="h-5 w-5 ml-2" /> פנייה חדשה
         </Button>
-        <Button className="flex-1 min-w-[120px] max-w-[220px] h-12 text-base md:text-lg rounded-xl bg-white border border-blue-200 text-blue-700" variant="outline" onClick={handleNavigateToAnnouncements}>
+        <Button className="flex-1 h-12 text-base md:text-lg rounded-xl bg-white border border-blue-200 text-blue-700 font-bold shadow-sm" variant="outline" onClick={handleNavigateToAnnouncements}>
           <MessageSquare className="h-5 w-5 ml-2" /> הודעות
         </Button>
-        <Button className="flex-1 min-w-[120px] max-w-[220px] h-12 text-base md:text-lg rounded-xl bg-white border border-blue-200 text-blue-700" variant="outline" onClick={() => navigate('/tenant/documents')}>
+        <Button className="flex-1 h-12 text-base md:text-lg rounded-xl bg-white border border-blue-200 text-blue-700 font-bold shadow-sm" variant="outline" onClick={() => navigate('/tenant/documents')}>
           <FileText className="h-5 w-5 ml-2" /> המסמכים שלי
         </Button>
       </div>
