@@ -75,8 +75,8 @@ const TenantWelcomeHeader = () => {
           <p className="text-gray-600 mb-2 text-right">ברוך הבא לדשבורד הדיירים שלך</p>
         </div>
         {/* Welcome Message - ברוך הבא - מובייל בלבד */}
-        <div className="flex flex-col items-center w-full lg:hidden order-2">
-          <p className="text-gray-600 mb-2 text-center lg:text-left">ברוך הבא לדשבורד הדיירים שלך</p>
+        <div className="hidden lg:flex w-full justify-end order-2">
+          <p className="text-gray-600 mb-2 text-right">ברוך הבא לדשבורד הדיירים שלך</p>
         </div>
       </div>
     </div>
