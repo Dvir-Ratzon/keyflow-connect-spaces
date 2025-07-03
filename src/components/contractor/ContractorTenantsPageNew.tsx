@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -109,20 +110,6 @@ const ContractorTenantsPageNew: React.FC = () => {
     try {
       console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
       
-      // Optimistic update - update local state immediately
-      const optimisticUpdate = tenants.map(tenant => {
-        if (tenant.tenant_id === tenantId && tenant.tenant) {
-          return {
-            ...tenant,
-            tenant: {
-              ...tenant.tenant,
-              apartment_number: apartmentNumberValue.trim() || undefined
-            }
-          };
-        }
-        return tenant;
-      });
-
       // Call the RPC function
       const { error } = await supabase
         .rpc('update_tenant_apartment_number', {
@@ -343,29 +330,30 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
-      {/* Improved Table for larger screens with better column spacing */}
+      {/* Improved Table for larger screens with proper Hebrew column order */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
           <div className="grid grid-cols-6 p-0 text-right">
-            <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">שם מלא</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מס' דירה</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">מספר טלפון</div>
-            <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">פרויקט</div>
-            <div className="text-sm font-bold text-gray-900 text-right px-4 py-2">אימייל</div>
-            <div className="text-sm font-bold text-gray-900 text-center px-4 py-2">פעולות</div>
+            <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">שם מלא</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מס' דירה</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">מספר טלפון</div>
+            <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">פרויקט</div>
+            <div className="text-sm font-bold text-gray-900 text-right px-4 py-3">אימייל</div>
+            <div className="text-sm font-bold text-gray-900 text-center px-4 py-3">פעולות</div>
           </div>
         </div>
 
         <div className="divide-y divide-gray-100">
           {currentTenants.length > 0 ? (
-            currentTenants.map((tenant, index) => {
+            currentTenants.map((tenant) => {
               const hasProfile = !!tenant.tenant?.full_name;
               const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-6 hover:bg-gray-50 transition-colors items-center">
-                  <div className="flex items-center text-right px-4 py-2">
+                <div key={tenant.id} className="grid grid-cols-6 hover:bg-gray-50 transition-colors items-center py-3">
+                  {/* שם מלא */}
+                  <div className="flex items-center text-right px-4">
                     <div className="w-full">
                       <p className="text-sm font-semibold text-gray-900 text-right truncate" title={displayName}>
                         {displayName}
@@ -375,7 +363,9 @@ const ContractorTenantsPageNew: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center justify-center px-4 py-2">
+
+                  {/* מס' דירה */}
+                  <div className="flex items-center justify-center px-4">
                     {isEditing ? (
                       <div className="flex items-center gap-1 w-full">
                         <Input
@@ -405,8 +395,8 @@ const ContractorTenantsPageNew: React.FC = () => {
                         </Button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 w-full justify-center">
-                        <span className="text-sm text-gray-700 min-w-[50px] text-center">
+                      <div className="flex items-center gap-2 justify-center">
+                        <span className="text-sm text-gray-700 font-medium">
                           {tenant.tenant?.apartment_number || 'לא הוזן'}
                         </span>
                         <Button
@@ -421,17 +411,17 @@ const ContractorTenantsPageNew: React.FC = () => {
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-center px-4 py-2">
-                    <div className="text-center truncate" title={tenant.tenant?.phone || 'אין מספר טלפון'}>
-                      {tenant.tenant?.phone ? (
-                        <p className="text-sm text-gray-900">{tenant.tenant.phone}</p>
-                      ) : (
-                        <p className="text-sm text-gray-500">אין מספר טלפון</p>
-                      )}
-                    </div>
+
+                  {/* מספר טלפון */}
+                  <div className="flex items-center justify-center px-4">
+                    <span className="text-sm text-gray-900">
+                      {tenant.tenant?.phone || 'אין מספר טלפון'}
+                    </span>
                   </div>
-                  <div className="flex items-center text-right px-4 py-2">
-                    <div className="truncate" title={tenant.project?.name || 'לא ידוע'}>
+
+                  {/* פרויקט */}
+                  <div className="flex items-center text-right px-4">
+                    <div className="truncate">
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {tenant.project?.name || 'לא ידוע'}
                       </p>
@@ -440,16 +430,19 @@ const ContractorTenantsPageNew: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center text-right px-4 py-2">
-                    <div className="w-full px-2 truncate" title={tenant.tenant?.email || 'אין אימייל'}>
-                      <p className="text-sm text-gray-900 text-right break-words truncate" 
-                         style={{ wordBreak: 'break-all', lineHeight: '1.3' }}
-                         >
+
+                  {/* אימייל */}
+                  <div className="flex items-center text-right px-4">
+                    <div className="w-full truncate">
+                      <p className="text-sm text-gray-900 text-right truncate" 
+                         title={tenant.tenant?.email || 'אין אימייל'}>
                         {tenant.tenant?.email || 'אין אימייל'}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center gap-1 px-4 py-2">
+
+                  {/* פעולות */}
+                  <div className="flex items-center justify-center gap-1 px-4">
                     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                       <AlertDialogTrigger asChild>
                         <Button
@@ -498,7 +491,7 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
-      {/* Cards for mobile screens - similar updates */}
+      {/* Cards for mobile screens */}
       <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
         {currentTenants.length > 0 ? (
           currentTenants.map((tenant) => {
