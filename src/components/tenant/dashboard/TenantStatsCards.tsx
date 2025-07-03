@@ -1,4 +1,3 @@
-
 import { useTenantStats } from '@/hooks/useTenantStats';
 import { Card, CardContent } from '@/components/ui/card';
 import { Clock, CheckCircle, Wrench } from 'lucide-react';
@@ -40,7 +39,7 @@ const TenantStatsCards = () => {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4" dir="rtl">
       {cards.map((card, index) => (
         <Card key={index} className="border-0 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
