@@ -88,14 +88,14 @@ const TenantDocumentsPage = () => {
     <div className="p-8" dir="rtl">
       {/* Header */}
       <div className="mb-8">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-3xl font-bold">מסמכים</h1>
-          <Button onClick={() => setShowUploadModal(true)}>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-2">
+          <h1 className="text-3xl font-bold text-center sm:text-right w-full sm:w-auto">מסמכים</h1>
+          <Button onClick={() => setShowUploadModal(true)} className="mx-auto sm:mx-0">
             <Upload className="h-4 w-4 ml-2" />
             העלה מסמך
           </Button>
         </div>
-        <p className="text-gray-600">נהל את המסמכים האישיים שלך</p>
+        <p className="text-gray-600 text-center sm:text-right">נהל את המסמכים האישיים שלך</p>
       </div>
 
       {/* Documents List */}
