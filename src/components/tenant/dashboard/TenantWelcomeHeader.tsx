@@ -23,17 +23,17 @@ const TenantWelcomeHeader = () => {
     <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         {/* Welcome Message - Right Side (now first) */}
-        <div className="text-right order-2 lg:order-1">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-end">
+        <div className="text-right order-2 lg:order-1 w-full lg:w-auto flex flex-col items-center lg:items-end">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-center lg:justify-end">
             <span>
               שלום, {getDisplayName()}! 👋
             </span>
           </h1>
-          <p className="text-gray-600 mb-2">ברוך הבא לדשבורד הדיירים שלך</p>
+          <p className="text-gray-600 mb-2 text-center lg:text-right">ברוך הבא לדשבורד הדיירים שלך</p>
         </div>
         {/* Company Info - Right: Logo, then left: Text */}
-        <div className="flex flex-row items-center gap-4 order-1 lg:order-2">
-          <div className="h-12 w-12 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
+        <div className="flex flex-col items-center lg:flex-row lg:items-center gap-2 order-1 lg:order-2 w-full lg:w-auto">
+          <div className="h-12 w-12 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden mx-auto lg:mx-0">
             {project?.contractor?.company_logo_url ? (
               <img
                 src={project.contractor.company_logo_url}
@@ -46,7 +46,7 @@ const TenantWelcomeHeader = () => {
               </div>
             )}
           </div>
-          <div className="text-left">
+          <div className="text-center lg:text-left">
             <h2 className="text-lg font-bold text-gray-900">{getCompanyName()}</h2>
           </div>
         </div>
