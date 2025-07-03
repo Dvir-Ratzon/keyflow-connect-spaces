@@ -7,16 +7,17 @@ import TenantDocumentsPage from '@/components/tenant/TenantDocumentsPage';
 import TenantSidebar from '@/components/ui/TenantSidebar';
 import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPage';
 import BrandedHeader from '@/components/ui/BrandedHeader';
+import { useAuth } from '@/hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const TenantDashboard = () => {
-  // Get contractorId from the first project of the tenant
-  // We'll use a query to get the project_tenants for the current user
-  const { profile } = require('@/hooks/useAuth').useAuth();
-  const { data: tenantProjects = [] } = require('@tanstack/react-query').useQuery({
+  const { profile } = useAuth();
+  const { data: tenantProjects = [] } = useQuery({
     queryKey: ['tenant-projects', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
-      const { data, error } = await require('@/integrations/supabase/client').supabase
+      const { data, error } = await supabase
         .from('project_tenants')
         .select('project:project_id (contractor_id)')
         .eq('tenant_id', profile.id);
