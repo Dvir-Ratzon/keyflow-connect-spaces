@@ -24,7 +24,7 @@ const TenantWelcomeHeader = () => {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         {/* Welcome Message - Right Side (now first) */}
         <div className="text-right order-2 lg:order-1 w-full lg:w-auto flex flex-col items-center lg:items-end">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-center lg:justify-end">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 justify-center lg:justify-end text-center lg:text-right">
             <span>
               שלום, {getDisplayName()}! 👋
             </span>
