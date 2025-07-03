@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -31,7 +32,6 @@ import {
   ChevronLeft,
   ChevronRight,
   User,
-  Hash,
   CalendarDays,
   Building,
   Mail,
@@ -337,8 +337,8 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
-      {/* Improved Table for larger screens with proper Hebrew column order */}
-      <Card className="border-0 shadow-md">
+      {/* Improved Table for larger screens ONLY - hidden on mobile */}
+      <Card className="hidden md:block border-0 shadow-md">
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <h2 className="text-xl font-bold flex items-center gap-2">
             <Users className="h-5 w-5 text-blue-600" />
@@ -390,7 +390,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-sm text-gray-700 font-medium">{tenant.tenant?.apartment_number || 'לא הוזן'}</span>
+                        <span className="text-sm text-gray-700 font-medium">{tenant.tenant?.apartment_number || 'لא הוזן'}</span>
                       )}
                     </TableCell>
                     {/* כתובת */}
@@ -439,12 +439,12 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </Card>
 
-      {/* Cards for mobile screens */}
+      {/* Cards for mobile screens ONLY */}
       <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
         {currentTenants.length > 0 ? (
           currentTenants.map((tenant) => {
             const hasProfile = !!tenant.tenant?.full_name;
-            const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+            const displayName = hasProfile ? tenant.tenant.full_name : 'ית_ייר לא השלים רישום';
             const isEditing = editingApartmentNumber === tenant.tenant_id;
             
             return (
@@ -454,7 +454,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Hash className="w-4 h-4" />
+                    <span className="font-medium">מספר דירה:</span>
                     {isEditing ? (
                       <div className="flex items-center gap-1 flex-1">
                         <Input
