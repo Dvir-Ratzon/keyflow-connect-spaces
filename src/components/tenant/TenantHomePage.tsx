@@ -197,13 +197,6 @@ const TenantHomePage = () => {
             <span className="text-2xl font-bold text-green-700">{tenantStats.completedRequests}</span>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-red-100 to-red-50 border-0 shadow-md">
-          <CardContent className="p-4 flex flex-col items-center">
-            <AlertTriangle className="h-7 w-7 text-red-600 mb-1" />
-            <span className="text-xs text-gray-600">פניות דחופות</span>
-            <span className="text-2xl font-bold text-red-700">{tenantStats.urgentRequests}</span>
-          </CardContent>
-        </Card>
         <Card className="bg-gradient-to-br from-purple-100 to-purple-50 border-0 shadow-md">
           <CardContent className="p-4 flex flex-col items-center">
             <Bell className="h-7 w-7 text-purple-600 mb-1" />
