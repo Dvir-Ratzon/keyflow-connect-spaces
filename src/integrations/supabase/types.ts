@@ -63,6 +63,54 @@ export type Database = {
           },
         ]
       }
+      announcement_files: {
+        Row: {
+          announcement_id: string | null
+          file_name: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          uploaded_at: string | null
+          uploaded_by: string | null
+        }
+        Insert: {
+          announcement_id?: string | null
+          file_name: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          uploaded_at?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          announcement_id?: string | null
+          file_name?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          uploaded_at?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_files_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_files_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           attachment_url: string | null
@@ -129,54 +177,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      announcement_files: {
-        Row: {
-          id: string;
-          announcement_id: string;
-          file_url: string;
-          file_name: string;
-          file_type: string;
-          file_size: number;
-          uploaded_by: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          announcement_id: string;
-          file_url: string;
-          file_name: string;
-          file_type: string;
-          file_size: number;
-          uploaded_by: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          announcement_id?: string;
-          file_url?: string;
-          file_name?: string;
-          file_type?: string;
-          file_size?: number;
-          uploaded_by?: string;
-          created_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "announcement_files_announcement_id_fkey",
-            columns: ["announcement_id"],
-            isOneToOne: false,
-            referencedRelation: "announcements",
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "announcement_files_uploaded_by_fkey",
-            columns: ["uploaded_by"],
-            isOneToOne: false,
-            referencedRelation: "profiles",
-            referencedColumns: ["id"]
-          }
-        ];
       }
       contractor_activities: {
         Row: {
