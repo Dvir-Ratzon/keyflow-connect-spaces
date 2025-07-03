@@ -346,10 +346,10 @@ const ContractorTenantsPageNew: React.FC = () => {
       {/* Improved Table for larger screens with better column spacing */}
       <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-l from-gray-50 to-blue-50 border-b border-gray-100">
-          <div className="grid grid-cols-[50px_2.2fr_1.3fr_1.4fr_1.4fr_3.8fr_100px] gap-4 p-4 text-right">
+          <div className="grid grid-cols-[50px_1.5fr_1fr_1.2fr_1.5fr_2.5fr_100px] p-4 text-right">
             <div className="text-sm font-bold text-gray-900 text-center">מס׳</div>
             <div className="text-sm font-bold text-gray-900 text-right pr-2">שם מלא</div>
-            <div className="text-sm font-bold text-gray-900 text-center pr-4">מס' דירה</div>
+            <div className="text-sm font-bold text-gray-900 text-center min-w-[60px]">מס' דירה</div>
             <div className="text-sm font-bold text-gray-900 text-center">מספר טלפון</div>
             <div className="text-sm font-bold text-gray-900 text-center">פרויקט</div>
             <div className="text-sm font-bold text-gray-900 text-center pr-6">אימייל</div>
@@ -365,14 +365,13 @@ const ContractorTenantsPageNew: React.FC = () => {
               const isEditing = editingApartmentNumber === tenant.tenant_id;
               
               return (
-                <div key={tenant.id} className="grid grid-cols-[50px_2.2fr_1.3fr_1.4fr_1.4fr_3.8fr_100px] gap-4 p-4 hover:bg-gray-50 transition-colors items-center">
-                  <div className="flex items-center justify-center">
+                <div key={tenant.id} className="grid grid-cols-[50px_1.5fr_1fr_1.2fr_1.5fr_2.5fr_100px] p-4 hover:bg-gray-50 transition-colors items-center">
+                  <div className="flex items-center justify-center text-center px-2">
                     <span className="text-sm font-medium text-gray-600">
                       {(tenantCurrentPage - 1) * tenantsPerPage + index + 1}
                     </span>
                   </div>
-
-                  <div className="flex items-center text-right pr-2">
+                  <div className="flex items-center text-right pr-2 px-2">
                     <div className="w-full">
                       <p className="text-sm font-semibold text-gray-900 text-right">
                         {displayName}
@@ -382,8 +381,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                       )}
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-center pr-4">
+                  <div className="flex items-center justify-center min-w-[60px] px-2">
                     {isEditing ? (
                       <div className="flex items-center gap-1 w-full">
                         <Input
@@ -413,7 +411,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                         </Button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 w-full justify-center">
                         <span className="text-sm text-gray-700 min-w-[50px] text-center">
                           {tenant.tenant?.apartment_number || 'לא הוזן'}
                         </span>
@@ -429,8 +427,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                       </div>
                     )}
                   </div>
-
-                  <div className="flex items-center justify-center">
+                  <div className="flex items-center justify-center px-2">
                     <div className="text-center">
                       {tenant.tenant?.phone ? (
                         <p className="text-sm text-gray-900">{tenant.tenant.phone}</p>
@@ -439,8 +436,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                       )}
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-center">
+                  <div className="flex items-center justify-center px-2">
                     <div className="text-center">
                       <p className="text-sm font-medium text-gray-900">
                         {tenant.project?.name || 'לא ידוע'}
@@ -450,8 +446,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                       </p>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-center pr-6">
+                  <div className="flex items-center justify-center pr-6 px-2">
                     <div className="text-center w-full px-2">
                       <p className="text-sm text-gray-900 text-center break-words" 
                          style={{ wordBreak: 'break-all', lineHeight: '1.3' }}
@@ -460,8 +455,7 @@ const ContractorTenantsPageNew: React.FC = () => {
                       </p>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-center gap-1">
+                  <div className="flex items-center justify-center gap-1 px-2">
                     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                       <AlertDialogTrigger asChild>
                         <Button
