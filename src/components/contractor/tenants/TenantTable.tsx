@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,21 @@ export const TenantTable: React.FC<TenantTableProps> = ({
   setApartmentNumberValue,
   setDeleteTenant,
 }) => {
+  const [selectedTenant, setSelectedTenant] = React.useState<any>(null);
+
+  const handleDeleteClick = (tenant: any) => {
+    setSelectedTenant(tenant);
+    setDeleteTenant(tenant);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (selectedTenant) {
+      onDeleteTenant(selectedTenant);
+      setSelectedTenant(null);
+    }
+  };
+
   return (
     <Card className="hidden md:block border-0 shadow-md">
       <div className="flex items-center justify-between px-6 pt-6 pb-4">
@@ -147,53 +163,15 @@ export const TenantTable: React.FC<TenantTableProps> = ({
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-                        <AlertDialogTrigger asChild>
-                          <Button 
-                            size="sm" 
-                            variant="ghost" 
-                            title="מחק דייר" 
-                            onClick={() => { setDeleteTenant(tenant); setIsDeleteDialogOpen(true); }} 
-                            className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent dir="rtl" className="rounded-2xl p-8 bg-white shadow-2xl max-w-md w-full text-right">
-                          <div className="flex flex-col items-center text-center">
-                            <AlertTriangle className="w-14 h-14 text-red-500 mb-4 animate-pulse" />
-                            <AlertDialogHeader className="mb-2 text-right w-full">
-                              <AlertDialogTitle className="text-2xl font-bold text-red-700 text-right w-full">
-                                מחיקת דייר
-                              </AlertDialogTitle>
-                              <AlertDialogDescription className="text-gray-700 text-base mt-2 text-right w-full">
-                                האם אתה בטוח שברצונך למחוק את הדייר <span className="font-bold text-red-600">{tenant.tenant?.full_name || 'הזה'}</span>?<br />
-                                פעולה זו אינה הפיכה וכל המידע הקשור לדייר יימחק לצמיתות.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter className="flex-row-reverse gap-3 mt-8 w-full justify-center">
-                              <AlertDialogAction
-                                asChild
-                              >
-                                <Button
-                                  variant="destructive"
-                                  className="font-bold px-8 py-2 rounded-lg shadow transition-all duration-150"
-                                >
-                                  מחק דייר
-                                </Button>
-                              </AlertDialogAction>
-                              <AlertDialogCancel asChild>
-                                <Button
-                                  variant="outline"
-                                  className="font-bold px-8 py-2 rounded-lg transition-all duration-150"
-                                >
-                                  בטל
-                                </Button>
-                              </AlertDialogCancel>
-                            </AlertDialogFooter>
-                          </div>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        title="מחק דייר" 
+                        onClick={() => handleDeleteClick(tenant)} 
+                        className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -202,6 +180,49 @@ export const TenantTable: React.FC<TenantTableProps> = ({
           </TableBody>
         </Table>
       </div>
+
+      {/* Delete Confirmation Dialog - Styled like Projects page */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent dir="rtl" className="rounded-2xl border-0 shadow-2xl max-w-md w-full">
+          <div className="flex flex-col items-center text-center p-6">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+            </div>
+            <AlertDialogHeader className="text-center space-y-2">
+              <AlertDialogTitle className="text-2xl font-bold text-gray-900">
+                מחיקת דייר
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-gray-600 text-base leading-relaxed">
+                האם אתה בטוח שברצונך למחוק את הדייר{' '}
+                <span className="font-semibold text-gray-900">
+                  {selectedTenant?.tenant?.full_name || 'הזה'}
+                </span>
+                ?<br />
+                פעולה זו אינה הפיכה וכל המידע הקשור לדייר יימחק לצמיתות.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex gap-3 mt-6 w-full">
+              <AlertDialogCancel asChild>
+                <Button
+                  variant="outline"
+                  className="flex-1 font-medium border-gray-200 hover:bg-gray-50"
+                >
+                  ביטול
+                </Button>
+              </AlertDialogCancel>
+              <AlertDialogAction asChild>
+                <Button
+                  variant="destructive"
+                  onClick={handleConfirmDelete}
+                  className="flex-1 font-medium bg-red-600 hover:bg-red-700"
+                >
+                  מחק דייר
+                </Button>
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };
