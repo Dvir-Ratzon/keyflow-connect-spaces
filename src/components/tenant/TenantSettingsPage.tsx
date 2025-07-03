@@ -125,14 +125,33 @@ const TenantSettingsPage = () => {
       console.log('Fetching tenant projects for user:', profile.id);
       const { data, error } = await supabase
         .from('project_tenants')
-        .select(`project:project_id (id, name)`)
+        .select(`
+          unit_number,
+          joined_at,
+          project:project_id (
+            id,
+            name,
+            address,
+            description,
+            status,
+            profiles:contractor_id (
+              full_name,
+              company_name,
+              company_logo_url
+            )
+          )
+        `)
         .eq('tenant_id', profile.id);
       if (error) {
         console.error('Projects fetch error:', error);
         throw error;
       }
-      console.log('Tenant projects data:', data);
-      return data || [];
+      return data?.map((pt: any) => ({
+        ...pt.project,
+        unit_number: pt.unit_number,
+        joined_at: pt.joined_at,
+        contractor: pt.project?.profiles
+      })).filter(Boolean) || [];
     },
     enabled: !!profile?.id,
     staleTime: 0,
@@ -140,7 +159,7 @@ const TenantSettingsPage = () => {
     refetchOnMount: true,
   });
   
-  const projectName = tenantProjects[0]?.project?.name || 'לא משויך';
+  const projectName = tenantProjects[0]?.name || 'לא משויך';
 
   // Update form data when displayProfile changes
   useEffect(() => {
