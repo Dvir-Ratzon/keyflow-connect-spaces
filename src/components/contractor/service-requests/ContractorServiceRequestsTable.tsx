@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -6,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2 } from 'lucide-react';
+import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2, Trash } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import DeleteServiceRequestDialog from './DeleteServiceRequestDialog';
 
 interface ServiceRequestFile {
   id: string;
@@ -53,6 +53,12 @@ const ContractorServiceRequestsTable = ({
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [editingPriority, setEditingPriority] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; requestId: string; requestTitle: string }>({
+    open: false,
+    requestId: '',
+    requestTitle: ''
+  });
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const getStatusInfo = (status: string) => {
     const statusConfig = {
@@ -121,6 +127,39 @@ const ContractorServiceRequestsTable = ({
     } finally {
       setUpdating(false);
     }
+  };
+
+  const handleDeleteRequest = async () => {
+    if (!deleteDialog.requestId) return;
+    
+    try {
+      setIsDeleting(true);
+      
+      // Delete the service request - this will cascade to files and responses
+      const { error } = await supabase
+        .from('service_requests')
+        .delete()
+        .eq('id', deleteDialog.requestId);
+
+      if (error) throw error;
+
+      toast.success('בקשת השירות נמחקה בהצלחה');
+      setDeleteDialog({ open: false, requestId: '', requestTitle: '' });
+      onRequestUpdate();
+    } catch (error) {
+      console.error('Error deleting service request:', error);
+      toast.error('שגיאה במחיקת בקשת השירות');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const openDeleteDialog = (requestId: string, requestTitle: string) => {
+    setDeleteDialog({ open: true, requestId, requestTitle });
+  };
+
+  const closeDeleteDialog = () => {
+    setDeleteDialog({ open: false, requestId: '', requestTitle: '' });
   };
 
   const getFileIcon = (fileType: string | null, fileName: string) => {
@@ -330,11 +369,11 @@ const ContractorServiceRequestsTable = ({
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 px-2 flex flex-col items-center gap-1"
+                              className="h-8 px-2 flex items-center gap-2"
                               onClick={() => handleFilesClick(files)}
                             >
                               <Paperclip className="h-4 w-4 text-blue-600" />
-                              <span className="text-xs text-gray-500">{files.length} קבצים</span>
+                              <span className="text-sm font-medium">{files.length} קבצים</span>
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent side="top">
@@ -347,7 +386,7 @@ const ContractorServiceRequestsTable = ({
                           </TooltipContent>
                         </Tooltip>
                       ) : (
-                        <span className="text-gray-400">אין קבצים</span>
+                        <span className="text-gray-400 text-sm">אין קבצים</span>
                       )}
                     </TableCell>
 
@@ -366,6 +405,14 @@ const ContractorServiceRequestsTable = ({
                           className="h-8 px-2"
                         >
                           <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openDeleteDialog(request.id, request.title)}
+                          className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </div>
                     </TableCell>
@@ -423,6 +470,15 @@ const ContractorServiceRequestsTable = ({
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteServiceRequestDialog
+        open={deleteDialog.open}
+        onOpenChange={(open) => !open && closeDeleteDialog()}
+        onConfirm={handleDeleteRequest}
+        requestTitle={deleteDialog.requestTitle}
+        isDeleting={isDeleting}
+      />
     </TooltipProvider>
   );
 };

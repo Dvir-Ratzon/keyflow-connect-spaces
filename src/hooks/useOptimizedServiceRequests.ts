@@ -87,18 +87,20 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     };
   }, [projectTenants]);
 
-  // Memoized tenant name lookup
+  // Fixed tenant name lookup - now correctly uses the joined data
   const getTenantName = useMemo(() => {
     return (tenantId: string) => {
-      // First try to find in the service requests data (which includes tenant info)
+      // Find the service request that contains this tenant's info
       const serviceRequest = serviceRequests.find(sr => sr.tenant_id === tenantId);
+      
       if (serviceRequest?.tenant) {
-        const tenant = serviceRequest.tenant;
-        if (tenant.full_name?.trim()) {
-          return tenant.full_name.trim();
+        // Check if full_name exists and is not empty
+        if (serviceRequest.tenant.full_name?.trim()) {
+          return serviceRequest.tenant.full_name.trim();
         }
-        if (tenant.email) {
-          return tenant.email.split('@')[0];
+        // Fall back to email if full_name is empty
+        if (serviceRequest.tenant.email?.trim()) {
+          return serviceRequest.tenant.email.split('@')[0];
         }
       }
       
