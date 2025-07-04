@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2, Trash2 } from 'lucide-react';
+import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -204,7 +204,6 @@ const ContractorServiceRequestsTable = ({
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
-                <TableHead className="text-right font-semibold">#</TableHead>
                 <TableHead className="text-right font-semibold">דייר</TableHead>
                 <TableHead className="text-right font-semibold">כותרת</TableHead>
                 <TableHead className="text-right font-semibold">תיאור</TableHead>
@@ -217,7 +216,7 @@ const ContractorServiceRequestsTable = ({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {requests.map((request, index) => {
+              {requests.map((request) => {
                 const statusInfo = getStatusInfo(request.status);
                 const priorityInfo = getPriorityInfo(request.priority);
                 const tenantName = getTenantName(request.tenant_id);
@@ -226,8 +225,6 @@ const ContractorServiceRequestsTable = ({
 
                 return (
                   <TableRow key={request.id} className="hover:bg-gray-50">
-                    <TableCell>{index + 1}</TableCell>
-                    
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <User className="h-4 w-4 text-gray-500" />
@@ -333,11 +330,11 @@ const ContractorServiceRequestsTable = ({
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 px-2"
+                              className="h-8 px-2 flex flex-col items-center gap-1"
                               onClick={() => handleFilesClick(files)}
                             >
                               <Paperclip className="h-4 w-4 text-blue-600" />
-                              <span className="mr-1">{files.length}</span>
+                              <span className="text-xs text-gray-500">{files.length} קבצים</span>
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent side="top">
@@ -350,7 +347,7 @@ const ContractorServiceRequestsTable = ({
                           </TooltipContent>
                         </Tooltip>
                       ) : (
-                        <span className="text-gray-400">-</span>
+                        <span className="text-gray-400">אין קבצים</span>
                       )}
                     </TableCell>
 

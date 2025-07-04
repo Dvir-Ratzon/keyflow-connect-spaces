@@ -5,9 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useContractorProjects } from './useContractorProjects';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
-  // Get service requests with files
+  // Get service requests with files and tenant profiles
   const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
-    queryKey: ["service-requests-with-files", contractorId],
+    queryKey: ["service-requests-with-files-and-tenants", contractorId],
     queryFn: async () => {
       if (!contractorId) return [];
 
@@ -21,6 +21,15 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
             file_url,
             file_type,
             file_size
+          ),
+          tenant:profiles!service_requests_tenant_id_fkey (
+            id,
+            full_name,
+            email
+          ),
+          project:projects!service_requests_project_id_fkey (
+            id,
+            name
           )
         `)
         .eq('contractor_id', contractorId)
@@ -41,25 +50,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
   // Get projects
   const { data: projects = [], isLoading: projectsLoading, refetch: refetchProjects } = useContractorProjects(contractorId);
   
-  // Get tenant profiles with proper names
-  const { data: tenantProfiles = [], refetch: refetchTenants } = useQuery({
-    queryKey: ['tenant-profiles-with-details'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .eq('role', 'tenant');
-      
-      if (error) {
-        console.error('Error fetching tenant profiles:', error);
-        throw error;
-      }
-      return data || [];
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
   // Get project_tenants for apartment info
   const { data: projectTenants = [], refetch: refetchProjectTenants } = useQuery({
     queryKey: ['project-tenants'],
@@ -83,7 +73,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     await Promise.all([
       refetchRequests(),
       refetchProjects(),
-      refetchTenants(),
       refetchProjectTenants()
     ]);
   };
@@ -98,31 +87,24 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     };
   }, [projectTenants]);
 
-  // Memoized tenant name lookup with better fallback
+  // Memoized tenant name lookup
   const getTenantName = useMemo(() => {
-    const tenantMap = new Map();
-    
-    tenantProfiles.forEach(tenant => {
-      const displayName = tenant.full_name?.trim() || 
-                         tenant.email?.split('@')[0] || 
-                         'דייר לא ידוע';
-      tenantMap.set(tenant.id, displayName);
-    });
-    
     return (tenantId: string) => {
-      const name = tenantMap.get(tenantId);
-      if (name && name !== 'דייר לא ידוע') {
-        return name;
+      // First try to find in the service requests data (which includes tenant info)
+      const serviceRequest = serviceRequests.find(sr => sr.tenant_id === tenantId);
+      if (serviceRequest?.tenant) {
+        const tenant = serviceRequest.tenant;
+        if (tenant.full_name?.trim()) {
+          return tenant.full_name.trim();
+        }
+        if (tenant.email) {
+          return tenant.email.split('@')[0];
+        }
       }
       
-      const projectTenant = projectTenants.find(pt => pt.tenant_id === tenantId);
-      if (projectTenant && projectTenant.unit_number) {
-        return tenantMap.get(tenantId) || `דייר דירה ${projectTenant.unit_number}`;
-      }
-      
-      return tenantMap.get(tenantId) || 'דייר לא ידוע';
+      return 'דייר לא ידוע';
     };
-  }, [tenantProfiles, projectTenants]);
+  }, [serviceRequests]);
 
   // Memoized filtered requests
   const filteredRequests = useMemo(() => {
