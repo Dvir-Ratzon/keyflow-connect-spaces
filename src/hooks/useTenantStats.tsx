@@ -22,6 +22,10 @@ export const useTenantStats = () => {
         throw error;
       }
 
+      const pendingRequests = serviceRequests?.filter(
+        req => req.status === 'pending'
+      ).length || 0;
+
       const activeRequests = serviceRequests?.filter(
         req => req.status === 'pending' || req.status === 'in_progress'
       ).length || 0;
@@ -31,6 +35,7 @@ export const useTenantStats = () => {
       ).length || 0;
 
       return {
+        pendingRequests,
         activeRequests,
         completedRequests,
         totalRequests: serviceRequests?.length || 0

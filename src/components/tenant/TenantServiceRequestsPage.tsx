@@ -95,7 +95,12 @@ const TenantServiceRequestsPage = () => {
     pending: serviceRequests.filter(r => r.status === 'pending').length,
     inProgress: serviceRequests.filter(r => r.status === 'in_progress').length,
     completed: serviceRequests.filter(r => r.status === 'completed').length,
-    highPriority: serviceRequests.filter(r => r.priority === 'high').length
+    highPriority: serviceRequests.filter(r => r.priority === 'high' || r.priority === 'urgent').length
+  };
+
+  const handleRequestCreated = () => {
+    queryClient.invalidateQueries({ queryKey: ['tenant-service-requests'] });
+    toast.success('בקשת השירות נוצרה בהצלחה');
   };
 
   if (projectsLoading || requestsLoading) {
@@ -141,6 +146,7 @@ const TenantServiceRequestsPage = () => {
       <MessageToContractorDialog
         open={showMessageDialog}
         onOpenChange={setShowMessageDialog}
+        onRequestCreated={handleRequestCreated}
       />
     </div>
   );
