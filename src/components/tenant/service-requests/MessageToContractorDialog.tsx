@@ -24,16 +24,14 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('other');
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'urgent'>('medium');
-  const [selectedProjectId, setSelectedProjectId] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [isSending, setIsSending] = useState(false);
 
-  // Get tenant's projects
-  const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
-    queryKey: ['tenant-projects', profile?.id],
+  // Get tenant's project (should be only one)
+  const { data: tenantProject, isLoading: projectLoading } = useQuery({
+    queryKey: ['tenant-single-project', profile?.id],
     queryFn: async () => {
-      if (!profile?.id) return [];
+      if (!profile?.id) return null;
 
       const { data, error } = await supabase
         .from('project_tenants')
@@ -49,14 +47,20 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
             contractor_id
           )
         `)
-        .eq('tenant_id', profile.id);
+        .eq('tenant_id', profile.id)
+        .limit(1)
+        .single();
 
-      if (error) throw error;
-      return data?.map((pt: any) => ({
-        ...pt.project,
-        unit_number: pt.unit_number,
-        joined_at: pt.joined_at
-      })).filter(Boolean) || [];
+      if (error) {
+        console.error('Error fetching tenant project:', error);
+        return null;
+      }
+      
+      return data?.project ? {
+        ...data.project,
+        unit_number: data.unit_number,
+        joined_at: data.joined_at
+      } : null;
     },
     enabled: !!profile?.id,
   });
@@ -71,7 +75,7 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
   };
 
   const handleSend = async () => {
-    if (!profile?.id || !selectedProjectId || !title.trim() || !description.trim()) {
+    if (!profile?.id || !tenantProject?.id || !title.trim() || !description.trim()) {
       toast.error('נא למלא את כל השדות הנדרשים');
       return;
     }
@@ -79,23 +83,17 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
     setIsSending(true);
     
     try {
-      // Get contractor ID from selected project
-      const selectedProject = tenantProjects.find(p => p.id === selectedProjectId);
-      if (!selectedProject?.contractor_id) {
-        throw new Error('לא ניתן למצוא את הקבלן עבור הפרויקט הנבחר');
-      }
-
-      // Create service request
+      // Create service request with automatic priority set to 'medium'
       const { data: serviceRequest, error: requestError } = await supabase
         .from('service_requests')
         .insert({
           tenant_id: profile.id,
-          contractor_id: selectedProject.contractor_id,
-          project_id: selectedProjectId,
+          contractor_id: tenantProject.contractor_id,
+          project_id: tenantProject.id,
           title: title.trim(),
           description: description.trim(),
           category,
-          priority,
+          priority: 'medium', // Always set to medium - contractor can change later
           status: 'pending'
         })
         .select()
@@ -141,8 +139,6 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
       setTitle('');
       setDescription('');
       setCategory('other');
-      setPriority('medium');
-      setSelectedProjectId('');
       setFiles([]);
       
       onOpenChange(false);
@@ -168,22 +164,6 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
         </DialogHeader>
         
         <div className="space-y-4 mt-2">
-          <div>
-            <Label htmlFor="project">פרויקט</Label>
-            <Select value={selectedProjectId} onValueChange={setSelectedProjectId} disabled={projectsLoading}>
-              <SelectTrigger className="text-right">
-                <SelectValue placeholder={projectsLoading ? "טוען פרויקטים..." : "בחר פרויקט"} />
-              </SelectTrigger>
-              <SelectContent>
-                {tenantProjects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
-                    {project.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
           <div>
             <Label htmlFor="title">כותרת הבקשה</Label>
             <Input
@@ -213,21 +193,6 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
                 <SelectItem value="cleaning">ניקיון</SelectItem>
                 <SelectItem value="painting">צביעה</SelectItem>
                 <SelectItem value="other">אחר</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="priority">עדיפות</Label>
-            <Select value={priority} onValueChange={(value: any) => setPriority(value)}>
-              <SelectTrigger className="text-right">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="low">נמוכה</SelectItem>
-                <SelectItem value="medium">בינונית</SelectItem>
-                <SelectItem value="high">גבוהה</SelectItem>
-                <SelectItem value="urgent">דחופה</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -285,7 +250,7 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
         <DialogFooter className="mt-4">
           <Button 
             onClick={handleSend} 
-            disabled={isSending || !selectedProjectId || !title.trim() || !description.trim()} 
+            disabled={isSending || !title.trim() || !description.trim() || projectLoading || !tenantProject} 
             className="bg-blue-600 hover:bg-blue-700 text-white min-w-[120px] flex items-center justify-center gap-2"
           >
             {isSending ? <Spinner className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
