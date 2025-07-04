@@ -31,6 +31,11 @@ interface ServiceRequest {
   tenant_id: string;
   project_id: string;
   service_request_files?: ServiceRequestFile[];
+  tenant?: {
+    id: string;
+    full_name: string;
+    email: string;
+  };
 }
 
 interface ContractorServiceRequestsTableProps {
