@@ -68,12 +68,23 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
           throw requestsError;
         }
 
-        // TODO: Get unread messages count when the table is created
-        // let messagesQuery = supabase
-        //   .from('tenant_contractor_messages')
-        //   .select('id', { count: 'exact', head: true })
-        //   .eq('contractor_id', userId)
-        //   .eq('is_read', false);
+        // Get unread messages count
+        let messagesQuery = supabase
+          .from('tenant_contractor_messages')
+          .select('id', { count: 'exact', head: true })
+          .eq('contractor_id', userId)
+          .eq('is_read', false);
+
+        if (selectedProjectId !== 'all') {
+          messagesQuery = messagesQuery.eq('project_id', selectedProjectId);
+        }
+
+        const { count: unreadMessagesCount, error: messagesError } = await messagesQuery;
+
+        // Don't throw error for messages, just log it
+        if (messagesError) {
+          console.error('Error fetching messages count:', messagesError);
+        }
 
         const completedRequestsCount = serviceRequests?.filter(req => req.status === 'completed').length || 0;
         const pendingRequestsCount = serviceRequests?.filter(req => req.status === 'pending' || req.status === 'in_progress').length || 0;
@@ -84,7 +95,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
           completedRequestsCount,
           pendingRequestsCount,
           highPriorityRequestsCount,
-          unreadMessagesCount: 0 // Will be implemented when messages table is created
+          unreadMessagesCount: unreadMessagesCount || 0
         };
 
         console.log('Successfully fetched contractor stats:', stats);

@@ -63,21 +63,41 @@ export const useTenantMessages = () => {
         throw new Error('Missing required data');
       }
 
-      // TODO: Implement actual message sending when tables are created
-      // For now, just simulate success
-      console.log('Simulating message send:', {
-        tenant_id: profile.id,
-        contractor_id: project.contractor.id,
-        project_id: project.id,
-        subject: data.subject,
-        message: data.message,
-        attachments: data.attachments.length
-      });
+      // First, create the message
+      const { data: message, error: messageError } = await supabase
+        .from('tenant_contractor_messages')
+        .insert({
+          tenant_id: profile.id,
+          contractor_id: project.contractor.id,
+          project_id: project.id,
+          subject: data.subject,
+          message: data.message
+        })
+        .select()
+        .single();
 
-      // Simulate async operation
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (messageError) throw messageError;
 
-      return { id: 'temp-message-id', success: true };
+      // Upload attachments if any
+      if (data.attachments.length > 0) {
+        const attachmentPromises = data.attachments.map(async (attachment) => {
+          const fileUrl = await uploadFile(attachment.file, message.id);
+          
+          return supabase
+            .from('message_attachments')
+            .insert({
+              message_id: message.id,
+              file_name: attachment.file.name,
+              file_url: fileUrl,
+              file_size: attachment.file.size,
+              file_type: attachment.file.type
+            });
+        });
+
+        await Promise.all(attachmentPromises);
+      }
+
+      return message;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tenant-stats'] });
