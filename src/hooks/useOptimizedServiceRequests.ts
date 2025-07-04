@@ -47,11 +47,13 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
 
   // Get all unique tenant IDs from service requests
   const tenantIds = useMemo(() => {
-    return [...new Set(serviceRequests.map(req => req.tenant_id).filter(Boolean))];
+    const ids = [...new Set(serviceRequests.map(req => req.tenant_id).filter(Boolean))];
+    console.log('Extracted tenant IDs:', ids);
+    return ids;
   }, [serviceRequests]);
 
   // Fetch tenant profiles separately
-  const { data: tenantProfiles = [], refetch: refetchProfiles } = useQuery({
+  const { data: tenantProfiles = [], isLoading: profilesLoading, refetch: refetchProfiles } = useQuery({
     queryKey: ['tenant-profiles', tenantIds],
     queryFn: async () => {
       if (tenantIds.length === 0) return [];
@@ -118,15 +120,22 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     };
   }, [projectTenants]);
 
-  // Enhanced tenant name lookup using separate profiles data
+  // Enhanced tenant name lookup - FIXED dependency array and loading state
   const getTenantName = useMemo(() => {
     return (tenantId: string) => {
       console.log('Getting tenant name for ID:', tenantId);
       console.log('Available tenant profiles:', tenantProfiles);
+      console.log('Profiles loading:', profilesLoading);
       
       if (!tenantId) {
         console.log('No tenant ID provided');
         return 'דייר לא ידוע';
+      }
+      
+      // If profiles are still loading, show loading indicator
+      if (profilesLoading && tenantIds.includes(tenantId)) {
+        console.log('Profiles still loading for tenant:', tenantId);
+        return 'טוען...';
       }
       
       // Find the tenant profile by ID
@@ -152,7 +161,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
       console.log('No tenant profile found, returning default');
       return 'דייר לא ידוע';
     };
-  }, [tenantProfiles]);
+  }, [tenantProfiles, profilesLoading, tenantIds]); // FIXED: Added profilesLoading and tenantIds to deps
 
   // Memoized filtered requests
   const filteredRequests = useMemo(() => {
@@ -172,7 +181,8 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     return { total, pending, in_progress, completed };
   }, [filteredRequests]);
 
-  const isLoading = requestsLoading || projectsLoading;
+  // FIXED: Include both requests and profiles loading states
+  const isLoading = requestsLoading || projectsLoading || (tenantIds.length > 0 && profilesLoading);
 
   return {
     serviceRequests: filteredRequests,
@@ -181,6 +191,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     getUnitNumber,
     stats,
     isLoading,
-    refetch
+    refetch,
+    profilesLoading // Added this so components can check if profiles are still loading
   };
 };

@@ -20,7 +20,7 @@ const ContractorServiceRequestsPage = () => {
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
-  const requestsPerPage = 10; // Changed back to 10 for table view
+  const requestsPerPage = 10;
 
   const { 
     serviceRequests, 
@@ -29,7 +29,8 @@ const ContractorServiceRequestsPage = () => {
     getUnitNumber, 
     stats,
     isLoading,
-    refetch 
+    refetch,
+    profilesLoading // Get profiles loading state
   } = useOptimizedServiceRequests(user?.id, selectedProject);
 
   const projectsWithAll = useMemo(() => [
@@ -94,13 +95,14 @@ const ContractorServiceRequestsPage = () => {
     setSelectedRequestId(null);
   };
 
+  // FIXED: Show loading state while any data is loading
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6" dir="rtl">
         <div className="flex justify-center items-center h-64">
           <div className="text-center">
             <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-gray-600">טוען בקשות שירות...</p>
+            <p className="text-gray-600">טוען בקשות שירות ופרטי דיירים...</p>
           </div>
         </div>
       </div>
@@ -152,6 +154,16 @@ const ContractorServiceRequestsPage = () => {
 
       {/* Service Requests Table */}
       <div className="mt-6">
+        {/* Show loading indicator if profiles are still loading */}
+        {profilesLoading && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+            <div className="flex items-center">
+              <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin ml-2"></div>
+              <span className="text-blue-800 text-sm">טוען פרטי דיירים...</span>
+            </div>
+          </div>
+        )}
+        
         <ContractorServiceRequestsTable
           requests={currentRequests}
           getTenantName={getTenantName}
