@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDeleteServiceRequest } from '@/hooks/useDeleteServiceRequest';
 import DeleteServiceRequestDialog from './DeleteServiceRequestDialog';
+import { getCategoryName } from '@/lib/serviceRequestUtils';
 
 interface ServiceRequestFile {
   id: string;
@@ -303,7 +304,7 @@ const ContractorServiceRequestsTable = ({
 
                     <TableCell>
                       <span className="text-sm bg-gray-100 px-2 py-1 rounded">
-                        {request.category}
+                        {getCategoryName(request.category)}
                       </span>
                     </TableCell>
 
@@ -318,11 +319,10 @@ const ContractorServiceRequestsTable = ({
                           <SelectTrigger className="w-32 h-8">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent side="bottom">
                             <SelectItem value="pending">ממתין</SelectItem>
                             <SelectItem value="in_progress">בטיפול</SelectItem>
                             <SelectItem value="completed">הושלם</SelectItem>
-                            <SelectItem value="cancelled">בוטל</SelectItem>
                           </SelectContent>
                         </Select>
                       ) : (
@@ -355,8 +355,7 @@ const ContractorServiceRequestsTable = ({
                           <SelectTrigger className="w-32 h-8">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="urgent">דחופה</SelectItem>
+                          <SelectContent side="bottom">
                             <SelectItem value="high">גבוהה</SelectItem>
                             <SelectItem value="medium">בינונית</SelectItem>
                             <SelectItem value="low">נמוכה</SelectItem>
