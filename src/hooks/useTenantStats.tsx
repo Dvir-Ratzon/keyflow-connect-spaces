@@ -22,16 +22,11 @@ export const useTenantStats = () => {
         throw srError;
       }
 
-      // Get tenant's messages count
-      const { data: messages, error: msgError } = await supabase
-        .from('tenant_contractor_messages')
-        .select('id')
-        .eq('tenant_id', profile.id);
-
-      if (msgError) {
-        console.error('Error fetching tenant messages:', msgError);
-        // Don't throw error, just continue without messages count
-      }
+      // TODO: Get tenant's messages count when the table is created
+      // const { data: messages, error: msgError } = await supabase
+      //   .from('tenant_contractor_messages')
+      //   .select('id')
+      //   .eq('tenant_id', profile.id);
 
       const activeRequests = serviceRequests?.filter(
         req => req.status === 'pending' || req.status === 'in_progress'
@@ -45,7 +40,7 @@ export const useTenantStats = () => {
         activeRequests,
         completedRequests,
         totalRequests: serviceRequests?.length || 0,
-        messagesSent: messages?.length || 0
+        messagesSent: 0 // Will be implemented when messages table is created
       };
     },
     enabled: !!profile?.id,
