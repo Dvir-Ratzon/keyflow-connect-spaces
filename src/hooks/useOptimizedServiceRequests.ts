@@ -5,9 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useContractorProjects } from './useContractorProjects';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
-  // Get service requests with files and tenant profiles
+  // Get service requests with files only (no tenant join)
   const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
-    queryKey: ["service-requests-with-files-and-tenants", contractorId],
+    queryKey: ["service-requests-with-files", contractorId],
     queryFn: async () => {
       if (!contractorId) return [];
 
@@ -24,11 +24,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
             file_type,
             file_size
           ),
-          tenant:profiles!service_requests_tenant_id_fkey (
-            id,
-            full_name,
-            email
-          ),
           project:projects!service_requests_project_id_fkey (
             id,
             name
@@ -42,17 +37,41 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
         throw error;
       }
 
-      console.log('Raw service requests data:', data);
-      
-      // Log the first request to see the structure
-      if (data && data.length > 0) {
-        console.log('First service request structure:', data[0]);
-        console.log('Tenant data in first request:', data[0].tenant);
-      }
-
+      console.log('Service requests fetched:', data?.length || 0);
       return data || [];
     },
     enabled: !!contractorId,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  // Get all unique tenant IDs from service requests
+  const tenantIds = useMemo(() => {
+    return [...new Set(serviceRequests.map(req => req.tenant_id).filter(Boolean))];
+  }, [serviceRequests]);
+
+  // Fetch tenant profiles separately
+  const { data: tenantProfiles = [], refetch: refetchProfiles } = useQuery({
+    queryKey: ['tenant-profiles', tenantIds],
+    queryFn: async () => {
+      if (tenantIds.length === 0) return [];
+
+      console.log('Fetching tenant profiles for IDs:', tenantIds);
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', tenantIds);
+
+      if (error) {
+        console.error('Error fetching tenant profiles:', error);
+        throw error;
+      }
+
+      console.log('Tenant profiles fetched:', data?.length || 0, data);
+      return data || [];
+    },
+    enabled: tenantIds.length > 0,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });
@@ -83,6 +102,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     console.log('Refetching all service request data...');
     await Promise.all([
       refetchRequests(),
+      refetchProfiles(),
       refetchProjects(),
       refetchProjectTenants()
     ]);
@@ -98,37 +118,41 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     };
   }, [projectTenants]);
 
-  // Fixed tenant name lookup - now correctly uses the joined data
+  // Enhanced tenant name lookup using separate profiles data
   const getTenantName = useMemo(() => {
     return (tenantId: string) => {
       console.log('Getting tenant name for ID:', tenantId);
+      console.log('Available tenant profiles:', tenantProfiles);
       
-      // Find the service request that contains this tenant's info
-      const serviceRequest = serviceRequests.find(sr => sr.tenant_id === tenantId);
+      if (!tenantId) {
+        console.log('No tenant ID provided');
+        return 'דייר לא ידוע';
+      }
       
-      console.log('Found service request for tenant:', serviceRequest);
+      // Find the tenant profile by ID
+      const tenantProfile = tenantProfiles.find(profile => profile.id === tenantId);
       
-      if (serviceRequest?.tenant) {
-        console.log('Tenant data found:', serviceRequest.tenant);
-        
+      console.log('Found tenant profile:', tenantProfile);
+      
+      if (tenantProfile) {
         // Check if full_name exists and is not empty
-        if (serviceRequest.tenant.full_name && serviceRequest.tenant.full_name.trim()) {
-          console.log('Using full_name:', serviceRequest.tenant.full_name);
-          return serviceRequest.tenant.full_name.trim();
+        if (tenantProfile.full_name && tenantProfile.full_name.trim()) {
+          console.log('Using full_name:', tenantProfile.full_name);
+          return tenantProfile.full_name.trim();
         }
         
         // Fall back to email if full_name is empty
-        if (serviceRequest.tenant.email && serviceRequest.tenant.email.trim()) {
-          const emailName = serviceRequest.tenant.email.split('@')[0];
+        if (tenantProfile.email && tenantProfile.email.trim()) {
+          const emailName = tenantProfile.email.split('@')[0];
           console.log('Using email name:', emailName);
           return emailName;
         }
       }
       
-      console.log('No tenant data found, returning default');
+      console.log('No tenant profile found, returning default');
       return 'דייר לא ידוע';
     };
-  }, [serviceRequests]);
+  }, [tenantProfiles]);
 
   // Memoized filtered requests
   const filteredRequests = useMemo(() => {
@@ -148,13 +172,15 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     return { total, pending, in_progress, completed };
   }, [filteredRequests]);
 
+  const isLoading = requestsLoading || projectsLoading;
+
   return {
     serviceRequests: filteredRequests,
     projects,
     getTenantName,
     getUnitNumber,
     stats,
-    isLoading: requestsLoading || projectsLoading,
+    isLoading,
     refetch
   };
 };

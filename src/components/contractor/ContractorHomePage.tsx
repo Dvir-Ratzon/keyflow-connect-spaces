@@ -36,9 +36,12 @@ const ContractorHomePage = () => {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (!document.hidden) {
-        console.log('Page became visible, refreshing stats...');
+        console.log('Page became visible, refreshing all data...');
+        // Invalidate all service request related queries
         queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
         queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['service-requests-with-files'] });
+        queryClient.invalidateQueries({ queryKey: ['tenant-profiles'] });
       }
     };
 
@@ -49,11 +52,16 @@ const ContractorHomePage = () => {
     };
   }, [queryClient]);
 
-  // Refresh stats when returning to this page
+  // Refresh stats when returning to this page - with more aggressive cache invalidation
   useEffect(() => {
     console.log('ContractorHomePage mounted, ensuring fresh data...');
+    // Force refresh all relevant caches
+    queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
+    queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
+    queryClient.invalidateQueries({ queryKey: ['service-requests-with-files'] });
+    queryClient.invalidateQueries({ queryKey: ['tenant-profiles'] });
     refetchStats();
-  }, [refetchStats]);
+  }, [refetchStats, queryClient]);
 
   const handleNewMessage = () => {
     navigate('/contractor/announcements');

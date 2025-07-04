@@ -251,7 +251,7 @@ const ContractorServiceRequestsTable = ({
                 const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
                 const files = request.service_request_files || [];
 
-                console.log('Rendering request:', request.id, 'Tenant name:', tenantName);
+                console.log('Rendering request:', request.id, 'Tenant ID:', request.tenant_id, 'Tenant name:', tenantName);
 
                 return (
                   <TableRow key={request.id} className="hover:bg-gray-50">

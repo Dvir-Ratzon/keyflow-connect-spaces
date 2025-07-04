@@ -27,7 +27,11 @@ export const useDeleteServiceRequest = () => {
       console.log('Invalidating queries after deletion...');
       
       // Service requests queries
+      queryClient.invalidateQueries({ queryKey: ['service-requests-with-files'] });
       queryClient.invalidateQueries({ queryKey: ['service-requests-with-files-and-tenants'] });
+      
+      // Tenant profiles queries
+      queryClient.invalidateQueries({ queryKey: ['tenant-profiles'] });
       
       // Dashboard stats queries  
       queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
