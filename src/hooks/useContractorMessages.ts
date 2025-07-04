@@ -46,14 +46,6 @@ export const useContractorMessages = (projectId?: string) => {
         .from('tenant_contractor_messages')
         .select(`
           *,
-          tenant:tenant_id (
-            full_name,
-            email,
-            phone
-          ),
-          project:project_id (
-            name
-          ),
           attachments:message_attachments (
             id,
             file_name,
@@ -69,14 +61,46 @@ export const useContractorMessages = (projectId?: string) => {
         query = query.eq('project_id', projectId);
       }
 
-      const { data, error } = await query;
+      const { data: messages, error } = await query;
 
       if (error) {
         console.error('Error fetching contractor messages:', error);
         throw error;
       }
 
-      return data || [];
+      if (!messages) return [];
+
+      // Fetch tenant and project data separately to avoid relationship conflicts
+      const tenantIds = Array.from(new Set(messages.map(m => m.tenant_id)));
+      const projectIds = Array.from(new Set(messages.map(m => m.project_id)));
+
+      const [tenantsData, projectsData] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, full_name, email, phone')
+          .in('id', tenantIds),
+        supabase
+          .from('projects')
+          .select('id, name')
+          .in('id', projectIds)
+      ]);
+
+      if (tenantsData.error) {
+        console.error('Error fetching tenants:', tenantsData.error);
+      }
+      if (projectsData.error) {
+        console.error('Error fetching projects:', projectsData.error);
+      }
+
+      // Map the data together
+      const tenantsMap = new Map(tenantsData.data?.map(t => [t.id, t]) || []);
+      const projectsMap = new Map(projectsData.data?.map(p => [p.id, p]) || []);
+
+      return messages.map(message => ({
+        ...message,
+        tenant: tenantsMap.get(message.tenant_id),
+        project: projectsMap.get(message.project_id)
+      }));
     },
     enabled: !!profile?.id,
     staleTime: 1 * 60 * 1000, // 1 minute
