@@ -1,9 +1,10 @@
+
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
 import ServiceRequestStats from './service-requests/ServiceRequestStats';
 import ServiceRequestFilters from './service-requests/ServiceRequestFilters';
-import ServiceRequestsTable from './service-requests/ServiceRequestsTable';
+import ContractorServiceRequestsList from './service-requests/ContractorServiceRequestsList';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
 import ServiceRequestsPageHeader from './service-requests/ServiceRequestsPageHeader';
 import ServiceRequestsModalManager from './service-requests/ServiceRequestsModalManager';
@@ -19,9 +20,8 @@ const ContractorServiceRequestsPage = () => {
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
-  const requestsPerPage = 10;
+  const requestsPerPage = 9; // Changed to 9 for better card layout
 
-  // Get data from hooks
   const { 
     serviceRequests, 
     projects, 
@@ -32,7 +32,6 @@ const ContractorServiceRequestsPage = () => {
     refetch 
   } = useOptimizedServiceRequests(user?.id, selectedProject);
 
-  // Add "all projects" option to the projects list for the dropdown
   const projectsWithAll = useMemo(() => [
     { id: 'all', name: 'כל הפרוייקטים' },
     ...projects
@@ -41,13 +40,9 @@ const ContractorServiceRequestsPage = () => {
   // Filter and sort requests
   const filteredAndSortedRequests = useMemo(() => {
     const filtered = serviceRequests.filter(request => {
-      // Status filter
       if (statusFilter !== 'all' && request.status !== statusFilter) return false;
-      
-      // Priority filter - updated to exclude urgent priorities
       if (priorityFilter !== 'all' && request.priority !== priorityFilter) return false;
       
-      // Search term
       if (searchTerm) {
         const searchLower = searchTerm.toLowerCase();
         const tenantName = getTenantName(request.tenant_id);
@@ -70,7 +65,6 @@ const ContractorServiceRequestsPage = () => {
       return true;
     });
 
-    // Sort requests - updated priority sorting to exclude urgent
     return filtered.sort((a, b) => {
       switch (sortOrder) {
         case 'newest':
@@ -78,7 +72,7 @@ const ContractorServiceRequestsPage = () => {
         case 'oldest':
           return new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime();
         case 'priority': {
-          const priorityOrder = { high: 3, medium: 2, low: 1 };
+          const priorityOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
           return (priorityOrder[b.priority as keyof typeof priorityOrder] || 0) - 
                  (priorityOrder[a.priority as keyof typeof priorityOrder] || 0);
         }
@@ -115,24 +109,12 @@ const ContractorServiceRequestsPage = () => {
 
   const contractorName = profile?.full_name || profile?.company_name || profile?.email?.split('@')[0] || 'קבלן';
 
-  // Pagination - moved before tableRequests
+  // Pagination
   const totalPages = Math.ceil(filteredAndSortedRequests.length / requestsPerPage);
   const currentRequests = filteredAndSortedRequests.slice(
     (currentPage - 1) * requestsPerPage,
     currentPage * requestsPerPage
   );
-
-  // Convert requests to table format with proper type handling
-  const tableRequests = currentRequests.map(request => ({
-    id: request.id,
-    tenant: getTenantName(request.tenant_id),
-    apartment: getUnitNumber(request.tenant_id, request.project_id),
-    subject: request.title,
-    description: request.description || '',
-    date: request.created_at || new Date().toISOString(),
-    status: request.status,
-    priority: request.priority || 'medium'
-  }));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6" dir="rtl">
@@ -168,18 +150,14 @@ const ContractorServiceRequestsPage = () => {
         setSortOrder={setSortOrder}
       />
 
-      {/* Service Requests Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-        <ServiceRequestsTable
-          requests={tableRequests}
-          currentPage={currentPage}
-          requestsPerPage={requestsPerPage}
-          onViewRequest={({ id }) => handleViewRequest(id)}
-          onDeleteRequest={(requestId) => {
-            console.log('Delete request:', requestId);
-            refetch();
-          }}
-          onRequestsUpdate={refetch}
+      {/* Service Requests List */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <ContractorServiceRequestsList
+          requests={currentRequests}
+          getTenantName={getTenantName}
+          getUnitNumber={getUnitNumber}
+          onRequestUpdate={refetch}
+          onViewDetails={handleViewRequest}
         />
       </div>
 

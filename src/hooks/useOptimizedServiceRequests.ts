@@ -5,15 +5,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { useContractorProjects } from './useContractorProjects';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
-  // Get service requests without category information since we removed the table
+  // Get service requests with files
   const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
-    queryKey: ["service-requests", contractorId],
+    queryKey: ["service-requests-with-files", contractorId],
     queryFn: async () => {
       if (!contractorId) return [];
 
       const { data, error } = await supabase
         .from('service_requests')
-        .select('*')
+        .select(`
+          *,
+          service_request_files (
+            id,
+            file_name,
+            file_url,
+            file_type,
+            file_size
+          )
+        `)
         .eq('contractor_id', contractorId)
         .order('created_at', { ascending: false });
 
@@ -47,8 +56,8 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
       }
       return data || [];
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 
   // Get project_tenants for apartment info
@@ -65,8 +74,8 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
       }
       return data || [];
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 
   // Combined refetch function
@@ -94,7 +103,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     const tenantMap = new Map();
     
     tenantProfiles.forEach(tenant => {
-      // Prefer full_name, fallback to email username, then to unknown
       const displayName = tenant.full_name?.trim() || 
                          tenant.email?.split('@')[0] || 
                          'דייר לא ידוע';
@@ -107,7 +115,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
         return name;
       }
       
-      // Try to find tenant in project_tenants and get more info
       const projectTenant = projectTenants.find(pt => pt.tenant_id === tenantId);
       if (projectTenant && projectTenant.unit_number) {
         return tenantMap.get(tenantId) || `דייר דירה ${projectTenant.unit_number}`;
