@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
 import ServiceRequestStats from './service-requests/ServiceRequestStats';
 import ServiceRequestFilters from './service-requests/ServiceRequestFilters';
-import ContractorServiceRequestsList from './service-requests/ContractorServiceRequestsList';
+import ContractorServiceRequestsTable from './service-requests/ContractorServiceRequestsTable';
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
 import ServiceRequestsPageHeader from './service-requests/ServiceRequestsPageHeader';
 import ServiceRequestsModalManager from './service-requests/ServiceRequestsModalManager';
@@ -20,7 +20,7 @@ const ContractorServiceRequestsPage = () => {
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
-  const requestsPerPage = 9; // Changed to 9 for better card layout
+  const requestsPerPage = 10; // Changed back to 10 for table view
 
   const { 
     serviceRequests, 
@@ -150,9 +150,9 @@ const ContractorServiceRequestsPage = () => {
         setSortOrder={setSortOrder}
       />
 
-      {/* Service Requests List */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <ContractorServiceRequestsList
+      {/* Service Requests Table */}
+      <div className="mt-6">
+        <ContractorServiceRequestsTable
           requests={currentRequests}
           getTenantName={getTenantName}
           getUnitNumber={getUnitNumber}
