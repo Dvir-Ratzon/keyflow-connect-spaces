@@ -1,14 +1,17 @@
+
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useContractorProjects } from './useContractorProjects';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
-  // Get service requests with files and tenant join
+  // Get service requests with files only (no tenant join)
   const { data: serviceRequests = [], isLoading: requestsLoading, refetch: refetchRequests } = useQuery({
-    queryKey: ["service-requests-with-files-and-tenants", contractorId],
+    queryKey: ["service-requests-with-files", contractorId],
     queryFn: async () => {
       if (!contractorId) return [];
+
+      console.log('Fetching service requests for contractor:', contractorId);
 
       const { data, error } = await supabase
         .from('service_requests')
@@ -20,11 +23,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
             file_url,
             file_type,
             file_size
-          ),
-          tenant:profiles!service_requests_tenant_id_fkey (
-            id,
-            full_name,
-            email
           ),
           project:projects!service_requests_project_id_fkey (
             id,
@@ -38,6 +36,8 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
         console.error('Error fetching service requests:', error);
         throw error;
       }
+
+      console.log('Service requests fetched:', data?.length || 0);
       return data || [];
     },
     enabled: !!contractorId,
@@ -45,6 +45,39 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     gcTime: 10 * 60 * 1000,
   });
 
+  // Get all unique tenant IDs from service requests
+  const tenantIds = useMemo(() => {
+    const ids = [...new Set(serviceRequests.map(req => req.tenant_id).filter(Boolean))];
+    console.log('Extracted tenant IDs:', ids);
+    return ids;
+  }, [serviceRequests]);
+
+  // Fetch tenant profiles separately
+  const { data: tenantProfiles = [], isLoading: profilesLoading, refetch: refetchProfiles } = useQuery({
+    queryKey: ['tenant-profiles', tenantIds],
+    queryFn: async () => {
+      if (tenantIds.length === 0) return [];
+
+      console.log('Fetching tenant profiles for IDs:', tenantIds);
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', tenantIds);
+
+      if (error) {
+        console.error('Error fetching tenant profiles:', error);
+        throw error;
+      }
+
+      console.log('Tenant profiles fetched:', data?.length || 0, data);
+      return data || [];
+    },
+    enabled: tenantIds.length > 0,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+  
   // Get projects
   const { data: projects = [], isLoading: projectsLoading, refetch: refetchProjects } = useContractorProjects(contractorId);
   
@@ -68,8 +101,10 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
 
   // Combined refetch function
   const refetch = async () => {
+    console.log('Refetching all service request data...');
     await Promise.all([
       refetchRequests(),
+      refetchProfiles(),
       refetchProjects(),
       refetchProjectTenants()
     ]);
@@ -85,21 +120,48 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     };
   }, [projectTenants]);
 
-  // Tenant name lookup using joined tenant data
+  // Enhanced tenant name lookup - FIXED dependency array and loading state
   const getTenantName = useMemo(() => {
     return (tenantId: string) => {
-      const serviceRequest = serviceRequests.find(sr => sr.tenant_id === tenantId);
-      if (serviceRequest?.tenant) {
-        if (serviceRequest.tenant.full_name && serviceRequest.tenant.full_name.trim()) {
-          return serviceRequest.tenant.full_name.trim();
+      console.log('Getting tenant name for ID:', tenantId);
+      console.log('Available tenant profiles:', tenantProfiles);
+      console.log('Profiles loading:', profilesLoading);
+      
+      if (!tenantId) {
+        console.log('No tenant ID provided');
+        return 'דייר לא ידוע';
+      }
+      
+      // If profiles are still loading, show loading indicator
+      if (profilesLoading && tenantIds.includes(tenantId)) {
+        console.log('Profiles still loading for tenant:', tenantId);
+        return 'טוען...';
+      }
+      
+      // Find the tenant profile by ID
+      const tenantProfile = tenantProfiles.find(profile => profile.id === tenantId);
+      
+      console.log('Found tenant profile:', tenantProfile);
+      
+      if (tenantProfile) {
+        // Check if full_name exists and is not empty
+        if (tenantProfile.full_name && tenantProfile.full_name.trim()) {
+          console.log('Using full_name:', tenantProfile.full_name);
+          return tenantProfile.full_name.trim();
         }
-        if (serviceRequest.tenant.email && serviceRequest.tenant.email.trim()) {
-          return serviceRequest.tenant.email.split('@')[0];
+        
+        // Fall back to email if full_name is empty
+        if (tenantProfile.email && tenantProfile.email.trim()) {
+          const emailName = tenantProfile.email.split('@')[0];
+          console.log('Using email name:', emailName);
+          return emailName;
         }
       }
+      
+      console.log('No tenant profile found, returning default');
       return 'דייר לא ידוע';
     };
-  }, [serviceRequests]);
+  }, [tenantProfiles, profilesLoading, tenantIds]); // FIXED: Added profilesLoading and tenantIds to deps
 
   // Memoized filtered requests
   const filteredRequests = useMemo(() => {
@@ -119,8 +181,8 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     return { total, pending, in_progress, completed };
   }, [filteredRequests]);
 
-  // FIXED: Include both requests and projects loading states
-  const isLoading = requestsLoading || projectsLoading;
+  // FIXED: Include both requests and profiles loading states
+  const isLoading = requestsLoading || projectsLoading || (tenantIds.length > 0 && profilesLoading);
 
   return {
     serviceRequests: filteredRequests,
@@ -130,6 +192,6 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     stats,
     isLoading,
     refetch,
-    profilesLoading: false // No longer relevant
+    profilesLoading // Added this so components can check if profiles are still loading
   };
 };
