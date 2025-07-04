@@ -57,7 +57,7 @@ const TenantServiceRequestsPage = () => {
     enabled: !!profile?.id,
   });
 
-  // Get service requests
+  // Get service requests with files
   const { data: serviceRequests = [], isLoading: requestsLoading } = useQuery({
     queryKey: ['tenant-service-requests', profile?.id],
     queryFn: async () => {
@@ -69,6 +69,13 @@ const TenantServiceRequestsPage = () => {
           *,
           project:project_id (
             name
+          ),
+          service_request_files (
+            id,
+            file_name,
+            file_url,
+            file_type,
+            file_size
           )
         `)
         .eq('tenant_id', profile.id)

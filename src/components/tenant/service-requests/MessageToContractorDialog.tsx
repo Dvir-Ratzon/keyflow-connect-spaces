@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -103,9 +102,10 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
 
       // Upload files if any
       if (files.length > 0) {
-        const uploadPromises = files.map(async (file, index) => {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
           const fileExt = file.name.split('.').pop();
-          const fileName = `${serviceRequest.id}_${index}.${fileExt}`;
+          const fileName = `${serviceRequest.id}_${Date.now()}_${i}.${fileExt}`;
           const filePath = `${serviceRequest.id}/${fileName}`;
 
           const { error: uploadError } = await supabase.storage
@@ -119,17 +119,26 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
             .from('service-request-images')
             .getPublicUrl(filePath);
 
-          return urlData.publicUrl;
-        });
+          // Save file record in service_request_files table
+          const { error: fileRecordError } = await supabase
+            .from('service_request_files')
+            .insert({
+              service_request_id: serviceRequest.id,
+              file_name: file.name,
+              file_url: urlData.publicUrl,
+              file_type: file.type,
+              file_size: file.size
+            });
 
-        const uploadedUrls = await Promise.all(uploadPromises);
+          if (fileRecordError) throw fileRecordError;
 
-        // Update service request with first image URL (for backward compatibility)
-        if (uploadedUrls[0]) {
-          await supabase
-            .from('service_requests')
-            .update({ image_url: uploadedUrls[0] })
-            .eq('id', serviceRequest.id);
+          // Keep first image URL for backward compatibility
+          if (i === 0) {
+            await supabase
+              .from('service_requests')
+              .update({ image_url: urlData.publicUrl })
+              .eq('id', serviceRequest.id);
+          }
         }
       }
 
