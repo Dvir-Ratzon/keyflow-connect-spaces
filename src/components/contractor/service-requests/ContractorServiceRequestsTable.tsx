@@ -31,6 +31,11 @@ interface ServiceRequest {
   tenant_id: string;
   project_id: string;
   service_request_files?: ServiceRequestFile[];
+  tenant?: {
+    id: string;
+    full_name: string;
+    email: string;
+  };
 }
 
 interface ContractorServiceRequestsTableProps {
@@ -247,7 +252,14 @@ const ContractorServiceRequestsTable = ({
               {requests.map((request) => {
                 const statusInfo = getStatusInfo(request.status);
                 const priorityInfo = getPriorityInfo(request.priority);
-                const tenantName = getTenantName(request.tenant_id);
+                let tenantName = 'דייר לא ידוע';
+                if (request.tenant && request.tenant.full_name && request.tenant.full_name.trim()) {
+                  tenantName = request.tenant.full_name.trim();
+                } else if (request.tenant && request.tenant.email && request.tenant.email.trim()) {
+                  tenantName = request.tenant.email.split('@')[0];
+                } else {
+                  tenantName = getTenantName(request.tenant_id);
+                }
                 const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
                 const files = request.service_request_files || [];
 
