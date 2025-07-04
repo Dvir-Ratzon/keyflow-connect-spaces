@@ -12,14 +12,25 @@ export const useTenantStats = () => {
       if (!profile?.id) return null;
 
       // Get tenant's service requests statistics
-      const { data: serviceRequests, error } = await supabase
+      const { data: serviceRequests, error: srError } = await supabase
         .from('service_requests')
         .select('status')
         .eq('tenant_id', profile.id);
 
-      if (error) {
-        console.error('Error fetching tenant stats:', error);
-        throw error;
+      if (srError) {
+        console.error('Error fetching tenant stats:', srError);
+        throw srError;
+      }
+
+      // Get tenant's messages count
+      const { data: messages, error: msgError } = await supabase
+        .from('tenant_contractor_messages')
+        .select('id')
+        .eq('tenant_id', profile.id);
+
+      if (msgError) {
+        console.error('Error fetching tenant messages:', msgError);
+        // Don't throw error, just continue without messages count
       }
 
       const activeRequests = serviceRequests?.filter(
@@ -33,7 +44,8 @@ export const useTenantStats = () => {
       return {
         activeRequests,
         completedRequests,
-        totalRequests: serviceRequests?.length || 0
+        totalRequests: serviceRequests?.length || 0,
+        messagesSent: messages?.length || 0
       };
     },
     enabled: !!profile?.id,
