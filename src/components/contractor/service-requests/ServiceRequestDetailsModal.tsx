@@ -133,13 +133,10 @@ const ServiceRequestDetailsModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-lg border border-gray-200 p-6" dir="rtl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-lg border border-gray-200 p-6" dir="rtl" hideCloseButton>
         <DialogHeader className="text-right border-b border-gray-100 pb-4 mb-4">
-          <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-3 justify-end">
-            <span>פרטי בקשת שירות</span>
-            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center">
-              <i className="fas fa-clipboard-list text-white text-lg"></i>
-            </div>
+          <DialogTitle className="text-2xl font-bold text-gray-900 text-right">
+            פרטי בקשת שירות
           </DialogTitle>
         </DialogHeader>
 
