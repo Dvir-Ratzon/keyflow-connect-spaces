@@ -11,6 +11,8 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     queryFn: async () => {
       if (!contractorId) return [];
 
+      console.log('Fetching service requests for contractor:', contractorId);
+
       const { data, error } = await supabase
         .from('service_requests')
         .select(`
@@ -38,6 +40,14 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
       if (error) {
         console.error('Error fetching service requests:', error);
         throw error;
+      }
+
+      console.log('Raw service requests data:', data);
+      
+      // Log the first request to see the structure
+      if (data && data.length > 0) {
+        console.log('First service request structure:', data[0]);
+        console.log('Tenant data in first request:', data[0].tenant);
       }
 
       return data || [];
@@ -70,6 +80,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
 
   // Combined refetch function
   const refetch = async () => {
+    console.log('Refetching all service request data...');
     await Promise.all([
       refetchRequests(),
       refetchProjects(),
@@ -90,20 +101,31 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
   // Fixed tenant name lookup - now correctly uses the joined data
   const getTenantName = useMemo(() => {
     return (tenantId: string) => {
+      console.log('Getting tenant name for ID:', tenantId);
+      
       // Find the service request that contains this tenant's info
       const serviceRequest = serviceRequests.find(sr => sr.tenant_id === tenantId);
       
+      console.log('Found service request for tenant:', serviceRequest);
+      
       if (serviceRequest?.tenant) {
+        console.log('Tenant data found:', serviceRequest.tenant);
+        
         // Check if full_name exists and is not empty
-        if (serviceRequest.tenant.full_name?.trim()) {
+        if (serviceRequest.tenant.full_name && serviceRequest.tenant.full_name.trim()) {
+          console.log('Using full_name:', serviceRequest.tenant.full_name);
           return serviceRequest.tenant.full_name.trim();
         }
+        
         // Fall back to email if full_name is empty
-        if (serviceRequest.tenant.email?.trim()) {
-          return serviceRequest.tenant.email.split('@')[0];
+        if (serviceRequest.tenant.email && serviceRequest.tenant.email.trim()) {
+          const emailName = serviceRequest.tenant.email.split('@')[0];
+          console.log('Using email name:', emailName);
+          return emailName;
         }
       }
       
+      console.log('No tenant data found, returning default');
       return 'דייר לא ידוע';
     };
   }, [serviceRequests]);

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { useNavigate } from 'react-router-dom';
@@ -14,20 +15,45 @@ import RecentActivitySection from '@/components/contractor/dashboard/RecentActiv
 import StatisticsTable from '@/components/contractor/dashboard/StatisticsTable';
 import WelcomeHeader from '@/components/contractor/dashboard/WelcomeHeader';
 import TaskManager from '@/components/contractor/dashboard/TaskManager';
+import { useQueryClient } from '@tanstack/react-query';
 
 const ContractorHomePage = () => {
   const { profile, user } = useAuth();
   const [selectedProjectId, setSelectedProjectId] = useState<string>('all');
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // Fetch contractor's projects
   const { data: projects = [], isLoading: projectsLoading } = useContractorProjects(user?.id);
 
   // Fetch dashboard statistics
-  const { data: stats, isLoading: statsLoading } = useContractorStats(user?.id, selectedProjectId, projects);
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useContractorStats(user?.id, selectedProjectId, projects);
 
   // Fetch recent activity with mark-as-read support
   const { data: recentActivity = [], isLoading: activityLoading, markActivityAsRead } = useContractorActivity(user?.id);
+
+  // Listen for changes in service requests and refresh stats
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('Page became visible, refreshing stats...');
+        queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [queryClient]);
+
+  // Refresh stats when returning to this page
+  useEffect(() => {
+    console.log('ContractorHomePage mounted, ensuring fresh data...');
+    refetchStats();
+  }, [refetchStats]);
 
   const handleNewMessage = () => {
     navigate('/contractor/announcements');

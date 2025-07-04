@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2, Trash } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useDeleteServiceRequest } from '@/hooks/useDeleteServiceRequest';
 import DeleteServiceRequestDialog from './DeleteServiceRequestDialog';
 
 interface ServiceRequestFile {
@@ -58,7 +59,8 @@ const ContractorServiceRequestsTable = ({
     requestId: '',
     requestTitle: ''
   });
-  const [isDeleting, setIsDeleting] = useState(false);
+
+  const deleteServiceRequestMutation = useDeleteServiceRequest();
 
   const getStatusInfo = (status: string) => {
     const statusConfig = {
@@ -133,24 +135,11 @@ const ContractorServiceRequestsTable = ({
     if (!deleteDialog.requestId) return;
     
     try {
-      setIsDeleting(true);
-      
-      // Delete the service request - this will cascade to files and responses
-      const { error } = await supabase
-        .from('service_requests')
-        .delete()
-        .eq('id', deleteDialog.requestId);
-
-      if (error) throw error;
-
-      toast.success('בקשת השירות נמחקה בהצלחה');
+      await deleteServiceRequestMutation.mutateAsync(deleteDialog.requestId);
       setDeleteDialog({ open: false, requestId: '', requestTitle: '' });
       onRequestUpdate();
     } catch (error) {
-      console.error('Error deleting service request:', error);
-      toast.error('שגיאה במחיקת בקשת השירות');
-    } finally {
-      setIsDeleting(false);
+      console.error('Delete failed:', error);
     }
   };
 
@@ -262,6 +251,8 @@ const ContractorServiceRequestsTable = ({
                 const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
                 const files = request.service_request_files || [];
 
+                console.log('Rendering request:', request.id, 'Tenant name:', tenantName);
+
                 return (
                   <TableRow key={request.id} className="hover:bg-gray-50">
                     <TableCell>
@@ -287,8 +278,8 @@ const ContractorServiceRequestsTable = ({
 
                     <TableCell>
                       <Tooltip>
-                        <TooltipTrigger>
-                          <div className="max-w-64 truncate text-gray-600">
+                        <TooltipTrigger asChild>
+                          <div className="max-w-64 truncate text-gray-600 cursor-pointer">
                             {request.description}
                           </div>
                         </TooltipTrigger>
@@ -323,13 +314,21 @@ const ContractorServiceRequestsTable = ({
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Badge 
-                          className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
-                          onClick={() => setEditingStatus(request.id)}
-                        >
-                          {statusInfo.label}
-                          <Edit className="h-3 w-3 mr-1" />
-                        </Badge>
+                        <div className="flex items-center gap-1">
+                          <Badge 
+                            className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
+                          >
+                            {statusInfo.label}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => setEditingStatus(request.id)}
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                        </div>
                       )}
                     </TableCell>
 
@@ -352,20 +351,28 @@ const ContractorServiceRequestsTable = ({
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Badge 
-                          className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
-                          onClick={() => setEditingPriority(request.id)}
-                        >
-                          {priorityInfo.label}
-                          <Edit className="h-3 w-3 mr-1" />
-                        </Badge>
+                        <div className="flex items-center gap-1">
+                          <Badge 
+                            className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
+                          >
+                            {priorityInfo.label}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => setEditingPriority(request.id)}
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                        </div>
                       )}
                     </TableCell>
 
                     <TableCell>
                       {files.length > 0 ? (
                         <Tooltip>
-                          <TooltipTrigger>
+                          <TooltipTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
@@ -477,7 +484,7 @@ const ContractorServiceRequestsTable = ({
         onOpenChange={(open) => !open && closeDeleteDialog()}
         onConfirm={handleDeleteRequest}
         requestTitle={deleteDialog.requestTitle}
-        isDeleting={isDeleting}
+        isDeleting={deleteServiceRequestMutation.isPending}
       />
     </TooltipProvider>
   );
