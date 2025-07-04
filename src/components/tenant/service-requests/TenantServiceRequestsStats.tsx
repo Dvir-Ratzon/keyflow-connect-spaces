@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Wrench, AlertTriangle, CheckCircle, MessageSquare } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface ServiceRequestStats {
   total: number;
@@ -9,7 +9,6 @@ interface ServiceRequestStats {
   inProgress: number;
   completed: number;
   highPriority: number;
-  messagesSent?: number;
 }
 
 interface TenantServiceRequestsStatsProps {
@@ -18,12 +17,12 @@ interface TenantServiceRequestsStatsProps {
 
 const TenantServiceRequestsStats = ({ stats }: TenantServiceRequestsStatsProps) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <Card className="bg-white shadow-sm border border-gray-100">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">סה"כ פניות</p>
+              <p className="text-sm font-medium text-gray-600">סה"כ</p>
               <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
             </div>
             <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -60,22 +59,6 @@ const TenantServiceRequestsStats = ({ stats }: TenantServiceRequestsStatsProps) 
           </div>
         </CardContent>
       </Card>
-
-      {stats.messagesSent !== undefined && (
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">הודעות נשלחו</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.messagesSent}</p>
-              </div>
-              <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <MessageSquare className="h-5 w-5 text-purple-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 };

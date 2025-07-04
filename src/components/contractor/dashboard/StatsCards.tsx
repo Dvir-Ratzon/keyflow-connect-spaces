@@ -1,111 +1,66 @@
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, CheckCircle, Clock, AlertTriangle, MessageSquare } from 'lucide-react';
-
-interface StatsData {
-  activeTenantsCount: number;
-  completedRequestsCount: number;
-  pendingRequestsCount: number;
-  highPriorityRequestsCount: number;
-  unreadMessagesCount?: number;
-}
+import { Card, CardContent } from '@/components/ui/card';
+import { Users, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 
 interface StatsCardsProps {
-  stats: StatsData;
-  isLoading?: boolean;
+  stats: {
+    activeTenantsCount: number;
+    completedRequestsCount: number;
+    pendingRequestsCount: number;
+    highPriorityRequestsCount: number;
+  };
 }
 
-const StatsCards = ({ stats, isLoading }: StatsCardsProps) => {
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-        {[...Array(5)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <div className="h-4 bg-gray-200 rounded w-20"></div>
-              <div className="h-4 w-4 bg-gray-200 rounded"></div>
-            </CardHeader>
-            <CardContent>
-              <div className="h-8 bg-gray-200 rounded w-12 mb-1"></div>
-              <div className="h-3 bg-gray-200 rounded w-16"></div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
-
-  const statsConfig = [
+const StatsCards = ({ stats }: StatsCardsProps) => {
+  const cards = [
     {
       title: 'דיירים פעילים',
       value: stats.activeTenantsCount,
-      icon: Users,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-      description: 'סה"כ דיירים במערכת'
+      icon: <Users className="h-8 w-8" />,
+      color: 'text-purple-700',
+      bgColor: 'bg-gradient-to-br from-purple-50 to-violet-50'
     },
     {
-      title: 'פניות הושלמו',
+      title: 'בקשות שהושלמו',
       value: stats.completedRequestsCount,
-      icon: CheckCircle,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
-      description: 'פניות שהושלמו השבוע'
+      icon: <CheckCircle className="h-8 w-8" />,
+      color: 'text-green-700',
+      bgColor: 'bg-gradient-to-br from-green-50 to-emerald-50'
     },
     {
-      title: 'פניות ממתינות',
+      title: 'בקשות ממתינות',
       value: stats.pendingRequestsCount,
-      icon: Clock,
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
-      description: 'פניות בטיפול או ממתינות'
+      icon: <Clock className="h-8 w-8" />,
+      color: 'text-blue-700',
+      bgColor: 'bg-gradient-to-br from-blue-50 to-cyan-50'
     },
     {
-      title: 'פניות דחופות',
+      title: 'בעדיפות גבוהה',
       value: stats.highPriorityRequestsCount,
-      icon: AlertTriangle,
-      color: 'text-red-600',
-      bgColor: 'bg-red-50',
-      description: 'פניות בעדיפות גבוהה'
+      icon: <AlertTriangle className="h-8 w-8" />,
+      color: 'text-red-700',
+      bgColor: 'bg-gradient-to-br from-red-50 to-pink-50'
     }
   ];
 
-  // Add messages stat if available
-  if (stats.unreadMessagesCount !== undefined) {
-    statsConfig.push({
-      title: 'הודעות חדשות',
-      value: stats.unreadMessagesCount,
-      icon: MessageSquare,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-      description: 'הודעות שלא נקראו מדיירים'
-    });
-  }
-
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-      {statsConfig.map((stat, index) => (
-        <Card key={index} className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
-              {stat.title}
-            </CardTitle>
-            <div className={`${stat.bgColor} p-2 rounded-lg`}>
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
+    <>
+      {cards.map((card, index) => (
+        <Card key={index} className="border-0 shadow-md hover:shadow-lg transition-shadow duration-200" style={{ background: card.bgColor }}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <p className={`text-sm font-medium ${card.color} mb-1`}>{card.title}</p>
+                <p className={`text-2xl font-bold ${card.color.replace('700', '900')}`}>{card.value.toLocaleString()}</p>
+              </div>
+              <div className={card.color}>
+                {card.icon}
+              </div>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-gray-900 mb-1">
-              {stat.value}
-            </div>
-            <p className="text-xs text-gray-500">
-              {stat.description}
-            </p>
           </CardContent>
         </Card>
       ))}
-    </div>
+    </>
   );
 };
 

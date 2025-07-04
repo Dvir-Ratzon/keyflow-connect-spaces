@@ -1,4 +1,3 @@
-
 import { Routes, Route } from 'react-router-dom';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
@@ -23,7 +22,6 @@ const ContractorDashboard = () => {
             <Route index element={<ContractorHomePage />} />
             <Route path="projects" element={<ContractorProjectsPage />} />
             <Route path="service-requests" element={<ContractorServiceRequestsPage />} />
-            <Route path="messages" element={<ContractorMessagesPage />} />
             <Route path="announcements" element={<ContractorMessagesPage />} />
             <Route path="settings" element={<ContractorSettingsPage />} />
             <Route path="branding" element={<ContractorBrandingSettings />} />

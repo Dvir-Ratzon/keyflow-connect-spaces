@@ -11,7 +11,6 @@ import TenantServiceRequestsStats from './service-requests/TenantServiceRequests
 import TenantServiceRequestsFilters from './service-requests/TenantServiceRequestsFilters';
 import ServiceRequestsList from './service-requests/ServiceRequestsList';
 import MessageToContractorDialog from './service-requests/MessageToContractorDialog';
-import { useTenantStats } from '@/hooks/useTenantStats';
 
 const TenantServiceRequestsPage = () => {
   const { profile } = useAuth();
@@ -20,9 +19,6 @@ const TenantServiceRequestsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showMessageDialog, setShowMessageDialog] = useState(false);
-
-  // Get tenant stats including messages
-  const { data: tenantStats } = useTenantStats();
 
   // Get tenant's projects
   const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
@@ -93,15 +89,8 @@ const TenantServiceRequestsPage = () => {
     return matchesSearch && matchesStatus;
   });
 
-  // Calculate statistics - use tenantStats if available, otherwise calculate from serviceRequests
-  const stats = tenantStats ? {
-    total: tenantStats.totalRequests,
-    pending: serviceRequests.filter(r => r.status === 'pending').length,
-    inProgress: tenantStats.activeRequests - serviceRequests.filter(r => r.status === 'pending').length,
-    completed: tenantStats.completedRequests,
-    highPriority: serviceRequests.filter(r => r.priority === 'high').length,
-    messagesSent: tenantStats.messagesSent
-  } : {
+  // Calculate statistics
+  const stats = {
     total: serviceRequests.length,
     pending: serviceRequests.filter(r => r.status === 'pending').length,
     inProgress: serviceRequests.filter(r => r.status === 'in_progress').length,

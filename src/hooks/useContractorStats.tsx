@@ -7,7 +7,6 @@ interface StatsData {
   completedRequestsCount: number;
   pendingRequestsCount: number;
   highPriorityRequestsCount: number;
-  unreadMessagesCount?: number;
 }
 
 export const useContractorStats = (userId?: string, selectedProjectId: string = 'all', projects: any[] = []) => {
@@ -20,8 +19,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
           activeTenantsCount: 0,
           completedRequestsCount: 0,
           pendingRequestsCount: 0,
-          highPriorityRequestsCount: 0,
-          unreadMessagesCount: 0
+          highPriorityRequestsCount: 0
         };
       }
 
@@ -68,24 +66,6 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
           throw requestsError;
         }
 
-        // Get unread messages count
-        let messagesQuery = supabase
-          .from('tenant_contractor_messages')
-          .select('id', { count: 'exact', head: true })
-          .eq('contractor_id', userId)
-          .eq('is_read', false);
-
-        if (selectedProjectId !== 'all') {
-          messagesQuery = messagesQuery.eq('project_id', selectedProjectId);
-        }
-
-        const { count: unreadMessagesCount, error: messagesError } = await messagesQuery;
-
-        // Don't throw error for messages, just log it
-        if (messagesError) {
-          console.error('Error fetching messages count:', messagesError);
-        }
-
         const completedRequestsCount = serviceRequests?.filter(req => req.status === 'completed').length || 0;
         const pendingRequestsCount = serviceRequests?.filter(req => req.status === 'pending' || req.status === 'in_progress').length || 0;
         const highPriorityRequestsCount = serviceRequests?.filter(req => req.priority === 'high' || req.priority === 'urgent').length || 0;
@@ -94,8 +74,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
           activeTenantsCount: activeTenantsCount || 0,
           completedRequestsCount,
           pendingRequestsCount,
-          highPriorityRequestsCount,
-          unreadMessagesCount: unreadMessagesCount || 0
+          highPriorityRequestsCount
         };
 
         console.log('Successfully fetched contractor stats:', stats);
