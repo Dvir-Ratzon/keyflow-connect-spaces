@@ -133,21 +133,21 @@ const ServiceRequestDetailsModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
-        <DialogHeader className="text-right">
-          <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2 justify-end">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-lg border border-gray-200 p-6" dir="rtl">
+        <DialogHeader className="text-right border-b border-gray-100 pb-4 mb-4">
+          <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-3 justify-end">
             <span>פרטי בקשת שירות</span>
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <i className="fas fa-clipboard-list text-white text-sm"></i>
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center">
+              <i className="fas fa-clipboard-list text-white text-lg"></i>
             </div>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 mt-6">
+        <div className="space-y-7">
           {/* Status and Priority Controls */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס</label>
+              <label className="text-sm font-semibold text-gray-700 block mb-2">סטטוס</label>
               <Select
                 value={request.status || 'pending'}
                 onValueChange={handleStatusChange}
@@ -157,7 +157,7 @@ const ServiceRequestDetailsModal = ({
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent side="bottom">
                   <SelectItem value="pending">ממתין</SelectItem>
                   <SelectItem value="in_progress">בטיפול</SelectItem>
                   <SelectItem value="completed">הושלם</SelectItem>
@@ -166,7 +166,7 @@ const ServiceRequestDetailsModal = ({
               </Select>
             </div>
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות</label>
+              <label className="text-sm font-semibold text-gray-700 block mb-2">עדיפות</label>
               <Select
                 value={request.priority || 'medium'}
                 onValueChange={handlePriorityChange}
@@ -176,7 +176,7 @@ const ServiceRequestDetailsModal = ({
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent side="bottom">
                   <SelectItem value="urgent">דחוף</SelectItem>
                   <SelectItem value="high">גבוה</SelectItem>
                   <SelectItem value="medium">בינוני</SelectItem>
@@ -187,32 +187,30 @@ const ServiceRequestDetailsModal = ({
           </div>
 
           {/* Status and Priority Display */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">סטטוס נוכחי</label>
-              <Badge className={`${getStatusColor(request.status || 'pending')} border font-medium px-3 py-1 text-sm`}>
-                {getStatusText(request.status || 'pending')}
-              </Badge>
+              <label className="text-xs font-medium text-gray-500 block mb-1">סטטוס נוכחי</label>
+              <Badge className={`${getStatusColor(request.status || 'pending')} border font-semibold px-3 py-1 text-sm`}>{getStatusText(request.status || 'pending')}</Badge>
             </div>
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">עדיפות נוכחית</label>
-              <Badge className={`${getPriorityColor(request.priority || 'medium')} border font-medium px-3 py-1 text-sm`}>
-                {getPriorityText(request.priority || 'medium')}
-              </Badge>
+              <label className="text-xs font-medium text-gray-500 block mb-1">עדיפות נוכחית</label>
+              <Badge className={`${getPriorityColor(request.priority || 'medium')} border font-semibold px-3 py-1 text-sm`}>{getPriorityText(request.priority || 'medium')}</Badge>
             </div>
           </div>
 
+          <hr className="my-2 border-gray-200" />
+
           {/* Tenant and Project Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-gray-50 p-4 rounded-lg text-right">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-gray-50 p-4 rounded-lg text-right border border-gray-100">
               <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 justify-end">
                 <span>פרטי דייר</span>
                 <i className="fas fa-user text-gray-600"></i>
               </h3>
               <p className="text-gray-800 font-medium">{tenantName}</p>
-              <p className="text-sm text-gray-600">דירה {unitNumber || 'לא צוין'}</p>
+              <p className="text-xs text-gray-500">דירה {unitNumber || 'לא צוין'}</p>
             </div>
-            <div className="bg-gray-50 p-4 rounded-lg text-right">
+            <div className="bg-gray-50 p-4 rounded-lg text-right border border-gray-100">
               <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 justify-end">
                 <span>פרויקט</span>
                 <i className="fas fa-building text-gray-600"></i>
@@ -221,24 +219,24 @@ const ServiceRequestDetailsModal = ({
             </div>
           </div>
 
+          <hr className="my-2 border-gray-200" />
+
           {/* Request Details */}
           <div className="space-y-4">
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">נושא הבקשה</label>
+              <label className="text-sm font-semibold text-gray-700 block mb-2">נושא הבקשה</label>
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <p className="text-gray-900 font-medium">{request.title}</p>
               </div>
             </div>
-            
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">קטגוריה</label>
+              <label className="text-sm font-semibold text-gray-700 block mb-2">קטגוריה</label>
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <p className="text-gray-900 font-medium">{getCategoryDisplayName(request.category)}</p>
               </div>
             </div>
-            
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">תיאור מפורט</label>
+              <label className="text-sm font-semibold text-gray-700 block mb-2">תיאור מפורט</label>
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <p className="text-gray-900 leading-relaxed">{request.description || 'לא צוין תיאור'}</p>
               </div>
@@ -248,7 +246,7 @@ const ServiceRequestDetailsModal = ({
           {/* Image if available */}
           {request.image_url && (
             <div className="text-right">
-              <label className="text-sm font-medium text-gray-600 block mb-2">תמונה מצורפת</label>
+              <label className="text-sm font-semibold text-gray-700 block mb-2">תמונה מצורפת</label>
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <img 
                   src={request.image_url} 
@@ -260,7 +258,7 @@ const ServiceRequestDetailsModal = ({
           )}
 
           {/* Date Information */}
-          <div className="bg-blue-50 p-4 rounded-lg text-right">
+          <div className="bg-blue-50 p-4 rounded-lg text-right border border-blue-100">
             <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 justify-end">
               <span>תאריך יצירה</span>
               <i className="fas fa-calendar text-blue-600"></i>
@@ -281,7 +279,7 @@ const ServiceRequestDetailsModal = ({
             <Button
               onClick={onClose}
               variant="outline"
-              className="border-gray-300 hover:bg-gray-50"
+              className="border-gray-300 hover:bg-gray-50 font-semibold"
             >
               <i className="fas fa-times ml-2"></i>
               סגור
