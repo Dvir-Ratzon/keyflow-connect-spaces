@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -126,7 +125,7 @@ const ServiceRequestCard = ({ request }: ServiceRequestCardProps) => {
             {request.updated_at !== request.created_at && (
               <div className="flex items-center gap-1">
                 <Clock className="h-4 w-4" />
-                <span>עודכن: {formatDateTime(request.updated_at)}</span>
+                <span>עודכן: {formatDateTime(request.updated_at)}</span>
               </div>
             )}
           </div>
