@@ -187,17 +187,17 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
 
           <div>
             <Label htmlFor="category">קטגוריה</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="text-right">
-                <SelectValue />
+            <Select value={category} onValueChange={setCategory} dir="rtl">
+              <SelectTrigger className="text-right" dir="rtl">
+                <SelectValue className="text-right" dir="rtl" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="electricity">חשמל</SelectItem>
-                <SelectItem value="plumbing">אינסטלציה</SelectItem>
-                <SelectItem value="windows">חלונות</SelectItem>
-                <SelectItem value="doors">דלתות</SelectItem>
-                <SelectItem value="painting">צביעה</SelectItem>
-                <SelectItem value="other">אחר</SelectItem>
+              <SelectContent className="text-right" dir="rtl">
+                <SelectItem value="electricity" className="text-right" dir="rtl">חשמל</SelectItem>
+                <SelectItem value="plumbing" className="text-right" dir="rtl">אינסטלציה</SelectItem>
+                <SelectItem value="windows" className="text-right" dir="rtl">חלונות</SelectItem>
+                <SelectItem value="doors" className="text-right" dir="rtl">דלתות</SelectItem>
+                <SelectItem value="painting" className="text-right" dir="rtl">צביעה</SelectItem>
+                <SelectItem value="other" className="text-right" dir="rtl">אחר</SelectItem>
               </SelectContent>
             </Select>
           </div>
