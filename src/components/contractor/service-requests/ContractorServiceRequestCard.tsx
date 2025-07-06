@@ -284,10 +284,20 @@ const ContractorServiceRequestCard = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="urgent">דחופה</SelectItem>
-                    <SelectItem value="high">גבוהה</SelectItem>
-                    <SelectItem value="medium">בינונית</SelectItem>
-                    <SelectItem value="low">נמוכה</SelectItem>
+                    {/* Only show appropriate priority options based on status */}
+                    {request.status === 'completed' ? (
+                      <>
+                        <SelectItem value="low">נמוכה</SelectItem>
+                        <SelectItem value="medium">בינונית</SelectItem>
+                      </>
+                    ) : (
+                      <>
+                        <SelectItem value="urgent">דחופה</SelectItem>
+                        <SelectItem value="high">גבוהה</SelectItem>
+                        <SelectItem value="medium">בינונית</SelectItem>
+                        <SelectItem value="low">נמוכה</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               ) : (

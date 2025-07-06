@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -89,18 +88,33 @@ const ContractorServiceRequestsTable = ({
   const handleStatusUpdate = async (requestId: string, newStatus: string) => {
     try {
       setUpdating(true);
+      
+      // Prepare update object with status and other fields
+      const updateData: any = {
+        status: newStatus as 'pending' | 'in_progress' | 'completed' | 'cancelled',
+        updated_at: new Date().toISOString(),
+        completed_at: newStatus === 'completed' ? new Date().toISOString() : null
+      };
+      
+      // If status is completed, also set priority to low
+      if (newStatus === 'completed') {
+        updateData.priority = 'low';
+      }
+
       const { error } = await supabase
         .from('service_requests')
-        .update({ 
-          status: newStatus as 'pending' | 'in_progress' | 'completed' | 'cancelled',
-          updated_at: new Date().toISOString(),
-          completed_at: newStatus === 'completed' ? new Date().toISOString() : null
-        })
+        .update(updateData)
         .eq('id', requestId);
 
       if (error) throw error;
 
-      toast.success('הסטטוס עודכן בהצלחה');
+      // Show appropriate success message
+      if (newStatus === 'completed') {
+        toast.success('הפנייה הושלמה והעדיפות עודכנה לנמוכה');
+      } else {
+        toast.success('הסטטוס עודכן בהצלחה');
+      }
+      
       setEditingStatus(null);
       onRequestUpdate();
     } catch (error) {
@@ -287,9 +301,20 @@ const ContractorServiceRequestsTable = ({
                           <SelectValue className="text-right" dir="rtl" />
                         </SelectTrigger>
                         <SelectContent side="bottom" className="text-right" dir="rtl">
-                          <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
-                          <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
-                          <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
+                          {/* Only show appropriate priority options based on status */}
+                          {request.status === 'completed' ? (
+                            <>
+                              <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
+                              <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
+                            </>
+                          ) : (
+                            <>
+                              <SelectItem value="urgent" className="text-right" dir="rtl">דחופה</SelectItem>
+                              <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
+                              <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
+                              <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
+                            </>
+                          )}
                         </SelectContent>
                       </Select>
                     ) : (
