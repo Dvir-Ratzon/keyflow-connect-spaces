@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -190,12 +191,12 @@ const ContractorServiceRequestsTable = ({
         <Table>
           <TableHeader>
             <TableRow className="bg-gray-50">
-              <TableHead className="text-right font-semibold">דייר</TableHead>
+              <TableHead className="text-center font-semibold">דייר</TableHead>
               <TableHead className="text-right font-semibold">כותרת</TableHead>
               <TableHead className="text-right font-semibold">סטטוס</TableHead>
               <TableHead className="text-right font-semibold">עדיפות</TableHead>
               <TableHead className="text-right font-semibold">נוצר</TableHead>
-              <TableHead className="text-right font-semibold">פעולות</TableHead>
+              <TableHead className="text-center font-semibold">פעולות</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
