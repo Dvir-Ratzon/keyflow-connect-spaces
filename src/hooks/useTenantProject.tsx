@@ -1,15 +1,15 @@
 
-import { useQuery } from '@tanstack/react-query';
+import { useOptimizedQuery } from '@/hooks/useOptimizedQuery';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useOptimizedAuth } from '@/hooks/useOptimizedAuth';
 
 export const useTenantProject = () => {
-  const { profile } = useAuth();
+  const { userId } = useOptimizedAuth();
 
-  return useQuery({
-    queryKey: ['tenant-project', profile?.id],
+  return useOptimizedQuery({
+    queryKey: ['tenant-project', userId],
     queryFn: async () => {
-      if (!profile?.id) return null;
+      if (!userId) return null;
 
       const { data: projectTenant, error } = await supabase
         .from('project_tenants')
@@ -26,7 +26,7 @@ export const useTenantProject = () => {
             )
           )
         `)
-        .eq('tenant_id', profile.id)
+        .eq('tenant_id', userId)
         .limit(1)
         .single();
 
@@ -37,7 +37,7 @@ export const useTenantProject = () => {
 
       return projectTenant?.project || null;
     },
-    enabled: !!profile?.id,
-    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!userId,
+    optimistic: true, // Project data doesn't change frequently
   });
 };

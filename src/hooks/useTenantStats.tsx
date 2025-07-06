@@ -1,21 +1,21 @@
 
-import { useQuery } from '@tanstack/react-query';
+import { useOptimizedQuery } from '@/hooks/useOptimizedQuery';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useOptimizedAuth } from '@/hooks/useOptimizedAuth';
 
 export const useTenantStats = () => {
-  const { profile } = useAuth();
+  const { userId } = useOptimizedAuth();
 
-  return useQuery({
-    queryKey: ['tenant-stats', profile?.id],
+  return useOptimizedQuery({
+    queryKey: ['tenant-stats', userId],
     queryFn: async () => {
-      if (!profile?.id) return null;
+      if (!userId) return null;
 
       // Get tenant's service requests statistics
       const { data: serviceRequests, error } = await supabase
         .from('service_requests')
         .select('status')
-        .eq('tenant_id', profile.id);
+        .eq('tenant_id', userId);
 
       if (error) {
         console.error('Error fetching tenant stats:', error);
@@ -41,7 +41,8 @@ export const useTenantStats = () => {
         totalRequests: serviceRequests?.length || 0
       };
     },
-    enabled: !!profile?.id,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!userId,
+    optimistic: true, // These stats don't change very frequently
+    select: (data) => data, // Memoize the result
   });
 };
