@@ -23,18 +23,18 @@ const TenantStatsCards = () => {
       bgColor: 'bg-blue-50'
     },
     {
-      title: 'פניות שהושלמו',
-      value: stats?.completedRequests || 0,
-      icon: CheckCircle,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50'
-    },
-    {
       title: 'פניות פעילות',
       value: stats?.activeRequests || 0,
       icon: Clock,
       color: 'text-orange-600',
       bgColor: 'bg-orange-50'
+    },
+    {
+      title: 'פניות שהושלמו',
+      value: stats?.completedRequests || 0,
+      icon: CheckCircle,
+      color: 'text-green-600',
+      bgColor: 'bg-green-50'
     }
   ];
 

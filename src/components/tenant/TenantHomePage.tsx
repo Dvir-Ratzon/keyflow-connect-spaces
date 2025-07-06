@@ -26,14 +26,14 @@ const TenantHomePage = () => {
             <TenantQuickActions />
           </div>
 
-          {/* Recent Activity - Takes 1 column */}
-          <div className="lg:col-span-1 h-full">
-            <TenantRecentActivity />
-          </div>
-
           {/* Important Messages - Takes 1 column */}
           <div className="lg:col-span-1 h-full">
             <TenantImportantMessages />
+          </div>
+
+          {/* Recent Activity - Takes 1 column */}
+          <div className="lg:col-span-1 h-full">
+            <TenantRecentActivity />
           </div>
         </div>
       </div>
