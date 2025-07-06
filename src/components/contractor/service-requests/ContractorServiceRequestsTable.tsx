@@ -242,7 +242,6 @@ const ContractorServiceRequestsTable = ({
               <TableRow className="bg-gray-50">
                 <TableHead className="text-right font-semibold">דייר</TableHead>
                 <TableHead className="text-right font-semibold">כותרת</TableHead>
-                <TableHead className="text-right font-semibold">קטגוריה</TableHead>
                 <TableHead className="text-right font-semibold">סטטוס</TableHead>
                 <TableHead className="text-right font-semibold">עדיפות</TableHead>
                 <TableHead className="text-right font-semibold">קבצים</TableHead>
@@ -287,12 +286,6 @@ const ContractorServiceRequestsTable = ({
                       <div className="font-medium max-w-48 truncate">
                         {request.title}
                       </div>
-                    </TableCell>
-
-                    <TableCell>
-                      <span className="text-sm bg-gray-100 px-2 py-1 rounded">
-                        {getCategoryName(request.category)}
-                      </span>
                     </TableCell>
 
                     <TableCell>
@@ -377,8 +370,8 @@ const ContractorServiceRequestsTable = ({
                               className="h-8 px-2 flex items-center gap-2"
                               onClick={() => handleFilesClick(files)}
                             >
-                              <Paperclip className="h-4 w-4 text-blue-600" />
                               <span className="text-sm font-medium">{files.length} קבצים</span>
+                              <Paperclip className="h-4 w-4 text-blue-600" />
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent side="top">
