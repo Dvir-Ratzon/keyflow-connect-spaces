@@ -5,12 +5,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Send, Paperclip, X } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import FileAttachment from '@/components/shared/FileAttachment';
 
 interface MessageToContractorDialogProps {
   open: boolean;
@@ -64,23 +65,6 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
     enabled: !!profile?.id,
   });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newFiles = Array.from(e.target.files || []);
-    
-    // Validate file sizes (increased to 20MB)
-    const oversizedFiles = newFiles.filter(file => file.size > 20 * 1024 * 1024);
-    if (oversizedFiles.length > 0) {
-      toast.error('גודל הקובץ לא יכול לעלות על 20MB');
-      return;
-    }
-    
-    setFiles(prev => [...prev, ...newFiles]);
-  };
-
-  const removeFile = (index: number) => {
-    setFiles(prev => prev.filter((_, i) => i !== index));
-  };
-
   const handleSend = async () => {
     if (!profile?.id || !tenantProject?.id || !title.trim() || !description.trim()) {
       toast.error('נא למלא את כל השדות הנדרשים');
@@ -90,6 +74,8 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
     setIsSending(true);
     
     try {
+      console.log('Creating service request with files:', files.length);
+      
       // Create service request with automatic priority set to 'medium'
       const { data: serviceRequest, error: requestError } = await supabase
         .from('service_requests')
@@ -100,32 +86,53 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
           title: title.trim(),
           description: description.trim(),
           category,
-          priority: 'medium', // Always set to medium - contractor can change later
+          priority: 'medium',
           status: 'pending'
         })
         .select()
         .single();
 
-      if (requestError) throw requestError;
+      if (requestError) {
+        console.error('Error creating service request:', requestError);
+        throw requestError;
+      }
+
+      console.log('Service request created:', serviceRequest.id);
 
       // Upload files if any
       if (files.length > 0) {
+        console.log('Starting file uploads...');
+        
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
+          console.log(`Uploading file ${i + 1}/${files.length}:`, file.name, file.type);
+          
           const fileExt = file.name.split('.').pop();
           const fileName = `${serviceRequest.id}_${Date.now()}_${i}.${fileExt}`;
           const filePath = `${serviceRequest.id}/${fileName}`;
 
+          console.log('Uploading to path:', filePath);
+
           const { error: uploadError } = await supabase.storage
             .from('service-request-images')
-            .upload(filePath, file);
+            .upload(filePath, file, {
+              cacheControl: '3600',
+              upsert: false
+            });
 
-          if (uploadError) throw uploadError;
+          if (uploadError) {
+            console.error('Upload error for file:', file.name, uploadError);
+            throw new Error(`שגיאה בהעלאת הקובץ ${file.name}: ${uploadError.message}`);
+          }
+
+          console.log('File uploaded successfully:', fileName);
 
           // Get public URL
           const { data: urlData } = supabase.storage
             .from('service-request-images')
             .getPublicUrl(filePath);
+
+          console.log('File public URL:', urlData.publicUrl);
 
           // Save file record in service_request_files table
           const { error: fileRecordError } = await supabase
@@ -138,16 +145,21 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
               file_size: file.size
             });
 
-          if (fileRecordError) throw fileRecordError;
+          if (fileRecordError) {
+            console.error('Error saving file record:', fileRecordError);
+            throw fileRecordError;
+          }
 
           // Keep first image URL for backward compatibility
-          if (i === 0) {
+          if (i === 0 && file.type.startsWith('image/')) {
             await supabase
               .from('service_requests')
               .update({ image_url: urlData.publicUrl })
               .eq('id', serviceRequest.id);
           }
         }
+        
+        console.log('All files uploaded successfully');
       }
 
       toast.success('בקשת השירות נשלחה בהצלחה!');
@@ -165,8 +177,9 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
       onRequestCreated?.();
       
     } catch (error) {
-      console.error('Error creating service request:', error);
-      toast.error('שגיאה בשליחת בקשת השירות');
+      console.error('Error in handleSend:', error);
+      const errorMessage = error instanceof Error ? error.message : 'שגיאה בשליחת בקשת השירות';
+      toast.error(errorMessage);
     } finally {
       setIsSending(false);
     }
@@ -226,42 +239,18 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
           </div>
 
           <div>
-            <Label htmlFor="file-upload">צרף קבצים (אופציונלי)</Label>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 mt-1">
-                <input
-                  id="file-upload"
-                  type="file"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.zip,.rar"
-                  multiple
-                />
-                <label htmlFor="file-upload" className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                  <Paperclip className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm text-gray-700">בחר קבצים</span>
-                </label>
-                <div className="text-xs text-gray-500">
-                  תמיכה בתמונות, PDF, מסמכים, אקסל וקבצים דחוסים (עד 20MB)
-                </div>
-              </div>
-              
-              {files.length > 0 && (
-                <div className="space-y-1">
-                  {files.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded-lg">
-                      <span className="text-xs text-blue-700 truncate flex-1">{file.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(index)}
-                        className="text-red-500 hover:text-red-700 p-1"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <Label>צרף קבצים (אופציונלי)</Label>
+            <div className="mt-2">
+              <FileAttachment
+                files={files}
+                onFilesChange={setFiles}
+                disabled={isSending}
+                maxFiles={5}
+                maxFileSize={20}
+              />
+            </div>
+            <div className="text-xs text-gray-500 mt-1">
+              תמיכה בתמונות, PDF, מסמכי Word/Excel, קבצים דחוסים ועוד (עד 20MB לקובץ)
             </div>
           </div>
         </div>
