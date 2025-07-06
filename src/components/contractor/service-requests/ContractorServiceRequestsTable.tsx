@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -217,7 +216,7 @@ const ContractorServiceRequestsTable = ({
               return (
                 <TableRow key={request.id} className="hover:bg-gray-50">
                   <TableCell>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 justify-center">
                       <User className="h-4 w-4 text-gray-500" />
                       <div>
                         <div className="font-medium">{tenantName}</div>
@@ -316,7 +315,7 @@ const ContractorServiceRequestsTable = ({
                   </TableCell>
 
                   <TableCell>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 justify-center">
                       <Button
                         variant="ghost"
                         size="sm"
