@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useTenantServiceRequests } from '@/hooks/useTenantServiceRequests';
@@ -65,7 +66,7 @@ const TenantServiceRequestsPage = () => {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto p-6" dir="rtl">
+      <div className="p-6" dir="rtl">
         <div className="flex justify-center items-center h-64">
           <div className="text-center">
             <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -78,7 +79,7 @@ const TenantServiceRequestsPage = () => {
 
   if (error) {
     return (
-      <div className="max-w-4xl mx-auto p-6" dir="rtl">
+      <div className="p-6" dir="rtl">
         <div className="text-center">
           <p className="text-red-600">שגיאה בטעינת בקשות השירות</p>
           <button 
@@ -93,7 +94,7 @@ const TenantServiceRequestsPage = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6" dir="rtl">
+    <div className="p-6 space-y-6" dir="rtl">
       <TenantServiceRequestsHeader onOpenMessageDialog={() => setShowMessageDialog(true)} />
       
       <TenantServiceRequestsStats stats={stats} />
