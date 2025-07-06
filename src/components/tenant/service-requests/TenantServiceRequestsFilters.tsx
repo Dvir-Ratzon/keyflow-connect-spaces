@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -36,16 +35,16 @@ const TenantServiceRequestsFilters = ({
           </div>
           
           <div className="sm:w-48">
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="text-right">
-                <SelectValue placeholder="סינון לפי סטטוס" />
+            <Select value={statusFilter} onValueChange={setStatusFilter} dir="rtl">
+              <SelectTrigger className="text-right" dir="rtl">
+                <SelectValue placeholder="סינון לפי סטטוס" className="text-right" dir="rtl" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">כל הסטטוסים</SelectItem>
-                <SelectItem value="pending">ממתין</SelectItem>
-                <SelectItem value="in_progress">בטיפול</SelectItem>
-                <SelectItem value="completed">הושלם</SelectItem>
-                <SelectItem value="cancelled">בוטל</SelectItem>
+              <SelectContent className="text-right" dir="rtl">
+                <SelectItem value="all" className="text-right" dir="rtl">כל הסטטוסים</SelectItem>
+                <SelectItem value="pending" className="text-right" dir="rtl">ממתין</SelectItem>
+                <SelectItem value="in_progress" className="text-right" dir="rtl">בטיפול</SelectItem>
+                <SelectItem value="completed" className="text-right" dir="rtl">הושלם</SelectItem>
+                <SelectItem value="cancelled" className="text-right" dir="rtl">בוטל</SelectItem>
               </SelectContent>
             </Select>
           </div>
