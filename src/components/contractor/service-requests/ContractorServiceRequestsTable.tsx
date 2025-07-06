@@ -243,18 +243,19 @@ const ContractorServiceRequestsTable = ({
                         onValueChange={(value) => handleStatusUpdate(request.id, value)}
                         onOpenChange={(open) => !open && setEditingStatus(null)}
                         disabled={updating}
+                        dir="rtl"
                       >
-                        <SelectTrigger className="w-32 h-8">
-                          <SelectValue />
+                        <SelectTrigger className="w-32 h-8 text-right" dir="rtl">
+                          <SelectValue className="text-right" dir="rtl" />
                         </SelectTrigger>
-                        <SelectContent side="bottom">
-                          <SelectItem value="pending">ממתין</SelectItem>
-                          <SelectItem value="in_progress">בטיפול</SelectItem>
-                          <SelectItem value="completed">הושלם</SelectItem>
+                        <SelectContent side="bottom" className="text-right" dir="rtl">
+                          <SelectItem value="pending" className="text-right" dir="rtl">ממתין</SelectItem>
+                          <SelectItem value="in_progress" className="text-right" dir="rtl">בטיפול</SelectItem>
+                          <SelectItem value="completed" className="text-right" dir="rtl">הושלם</SelectItem>
                         </SelectContent>
                       </Select>
                     ) : (
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-row-reverse items-center gap-1">
                         <Badge 
                           className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
                         >
@@ -279,18 +280,19 @@ const ContractorServiceRequestsTable = ({
                         onValueChange={(value) => handlePriorityUpdate(request.id, value)}
                         onOpenChange={(open) => !open && setEditingPriority(null)}
                         disabled={updating}
+                        dir="rtl"
                       >
-                        <SelectTrigger className="w-32 h-8">
-                          <SelectValue />
+                        <SelectTrigger className="w-32 h-8 text-right" dir="rtl">
+                          <SelectValue className="text-right" dir="rtl" />
                         </SelectTrigger>
-                        <SelectContent side="bottom">
-                          <SelectItem value="high">גבוהה</SelectItem>
-                          <SelectItem value="medium">בינונית</SelectItem>
-                          <SelectItem value="low">נמוכה</SelectItem>
+                        <SelectContent side="bottom" className="text-right" dir="rtl">
+                          <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
+                          <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
+                          <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
                         </SelectContent>
                       </Select>
                     ) : (
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-row-reverse items-center gap-1">
                         <Badge 
                           className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
                         >
