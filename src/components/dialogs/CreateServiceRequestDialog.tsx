@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -99,13 +98,14 @@ export default function CreateServiceRequestDialog({
               value={formData.project_id}
               onValueChange={(value) => setFormData({ ...formData, project_id: value })}
               required
+              dir="rtl"
             >
-              <SelectTrigger>
-                <SelectValue placeholder="בחר פרויקט" />
+              <SelectTrigger dir="rtl" className="text-right">
+                <SelectValue placeholder="בחר פרויקט" className="text-right" dir="rtl" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="text-right" dir="rtl">
                 {projects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
+                  <SelectItem key={project.id} value={project.id} className="text-right" dir="rtl">
                     {project.name}
                   </SelectItem>
                 ))}
@@ -128,21 +128,22 @@ export default function CreateServiceRequestDialog({
             <Select
               value={formData.category}
               onValueChange={(value) => setFormData({ ...formData, category: value })}
+              dir="rtl"
             >
-              <SelectTrigger>
-                <SelectValue />
+              <SelectTrigger dir="rtl" className="text-right">
+                <SelectValue className="text-right" dir="rtl" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="electricity">חשמל</SelectItem>
-                <SelectItem value="plumbing">אינסטלציה</SelectItem>
-                <SelectItem value="hvac">מיזוג אוויר</SelectItem>
-                <SelectItem value="gas">גז</SelectItem>
-                <SelectItem value="dampness">רטיבות</SelectItem>
-                <SelectItem value="windows">חלונות</SelectItem>
-                <SelectItem value="doors">דלתות</SelectItem>
-                <SelectItem value="cleaning">ניקיון</SelectItem>
-                <SelectItem value="painting">צביעה</SelectItem>
-                <SelectItem value="other">אחר</SelectItem>
+              <SelectContent className="text-right" dir="rtl">
+                <SelectItem value="electricity" className="text-right" dir="rtl">חשמל</SelectItem>
+                <SelectItem value="plumbing" className="text-right" dir="rtl">אינסטלציה</SelectItem>
+                <SelectItem value="hvac" className="text-right" dir="rtl">מיזוג אוויר</SelectItem>
+                <SelectItem value="gas" className="text-right" dir="rtl">גז</SelectItem>
+                <SelectItem value="dampness" className="text-right" dir="rtl">רטיבות</SelectItem>
+                <SelectItem value="windows" className="text-right" dir="rtl">חלונות</SelectItem>
+                <SelectItem value="doors" className="text-right" dir="rtl">דלתות</SelectItem>
+                <SelectItem value="cleaning" className="text-right" dir="rtl">ניקיון</SelectItem>
+                <SelectItem value="painting" className="text-right" dir="rtl">צביעה</SelectItem>
+                <SelectItem value="other" className="text-right" dir="rtl">אחר</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -152,15 +153,16 @@ export default function CreateServiceRequestDialog({
             <Select
               value={formData.priority}
               onValueChange={(value) => setFormData({ ...formData, priority: value as "low" | "medium" | "high" | "urgent" })}
+              dir="rtl"
             >
-              <SelectTrigger>
-                <SelectValue />
+              <SelectTrigger dir="rtl" className="text-right">
+                <SelectValue className="text-right" dir="rtl" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="low">נמוכה</SelectItem>
-                <SelectItem value="medium">בינונית</SelectItem>
-                <SelectItem value="high">גבוהה</SelectItem>
-                <SelectItem value="urgent">דחופה</SelectItem>
+              <SelectContent className="text-right" dir="rtl">
+                <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
+                <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
+                <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
+                <SelectItem value="urgent" className="text-right" dir="rtl">דחופה</SelectItem>
               </SelectContent>
             </Select>
           </div>
