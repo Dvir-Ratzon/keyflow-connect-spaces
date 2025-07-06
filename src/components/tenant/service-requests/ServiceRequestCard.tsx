@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Calendar, Clock, Paperclip, Image, FileText, Download, MessageSquare } from 'lucide-react';
+import { Calendar, MessageSquare } from 'lucide-react';
 import { getStatusInfo, formatDateTime, getCategoryName } from '@/lib/serviceRequestUtils';
 import { useServiceRequestResponses } from '@/hooks/useServiceRequestResponses';
 
@@ -45,47 +45,6 @@ const ServiceRequestCard = ({ request, onOpenResponses }: ServiceRequestCardProp
   const responses = data?.responses || [];
   const visibleResponses = responses.filter(r => r.is_tenant_visible);
 
-  const getFileIcon = (fileType: string | null, fileName: string) => {
-    if (!fileType) {
-      // Determine by extension
-      const ext = fileName.split('.').pop()?.toLowerCase();
-      if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '')) {
-        return <Image className="h-4 w-4 text-blue-600" />;
-      }
-      return <FileText className="h-4 w-4 text-gray-600" />;
-    }
-    
-    if (fileType.startsWith('image/')) {
-      return <Image className="h-4 w-4 text-blue-600" />;
-    }
-    return <FileText className="h-4 w-4 text-gray-600" />;
-  };
-
-  const isImage = (fileType: string | null, fileName: string) => {
-    if (!fileType) {
-      const ext = fileName.split('.').pop()?.toLowerCase();
-      return ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '');
-    }
-    return fileType.startsWith('image/');
-  };
-
-  const handleFileClick = (file: ServiceRequestFile) => {
-    if (isImage(file.file_type, file.file_name)) {
-      setSelectedImage(file.file_url);
-    } else {
-      // Download or open file
-      window.open(file.file_url, '_blank');
-    }
-  };
-
-  const formatFileSize = (bytes: number | null) => {
-    if (!bytes) return '';
-    const kb = bytes / 1024;
-    if (kb < 1024) return `${kb.toFixed(1)} KB`;
-    const mb = kb / 1024;
-    return `${mb.toFixed(1)} MB`;
-  };
-
   return (
     <>
       <Card className="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
@@ -119,32 +78,6 @@ const ServiceRequestCard = ({ request, onOpenResponses }: ServiceRequestCardProp
                   ? 'תגובה אחת - לחץ לצפייה והגבה'
                   : `${visibleResponses.length} תגובות - לחץ לצפייה והגבה`}
               </Button>
-            </div>
-          )}
-
-          {/* Files section */}
-          {request.service_request_files && request.service_request_files.length > 0 && (
-            <div className="mb-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Paperclip className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">קבצים מצורפים:</span>
-              </div>
-              <div className="space-y-2">
-                {request.service_request_files.map((file) => (
-                  <div
-                    key={file.id}
-                    className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
-                    onClick={() => handleFileClick(file)}
-                  >
-                    {getFileIcon(file.file_type, file.file_name)}
-                    <span className="text-sm text-gray-700 flex-1 truncate">{file.file_name}</span>
-                    {file.file_size && (
-                      <span className="text-xs text-gray-500">{formatFileSize(file.file_size)}</span>
-                    )}
-                    <Download className="h-3 w-3 text-gray-400" />
-                  </div>
-                ))}
-              </div>
             </div>
           )}
 
