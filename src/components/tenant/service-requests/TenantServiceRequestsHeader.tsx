@@ -11,7 +11,7 @@ const TenantServiceRequestsHeader = ({ onOpenMessageDialog }: TenantServiceReque
     <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="w-full lg:w-auto">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 text-center lg:text-right justify-center lg:justify-end">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex flex-row-reverse items-center gap-3 text-center lg:text-right justify-center lg:justify-end">
             <Wrench className="h-8 w-8 text-blue-600" />
             פניות שירות
           </h1>
