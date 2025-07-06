@@ -17,7 +17,7 @@ export const useOptimizedQuery = <T,>({
     queryKey,
     queryFn,
     staleTime: optimistic ? 15 * 60 * 1000 : 5 * 60 * 1000, // 15 minutes for optimistic, 5 for others
-    cacheTime: 30 * 60 * 1000, // 30 minutes cache
+    gcTime: 30 * 60 * 1000, // 30 minutes cache (was cacheTime)
     refetchOnWindowFocus: false,
     refetchOnMount: 'always',
     retry: 2,
