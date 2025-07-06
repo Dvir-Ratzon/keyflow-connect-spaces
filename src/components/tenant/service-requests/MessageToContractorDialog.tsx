@@ -66,6 +66,14 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newFiles = Array.from(e.target.files || []);
+    
+    // Validate file sizes (increased to 20MB)
+    const oversizedFiles = newFiles.filter(file => file.size > 20 * 1024 * 1024);
+    if (oversizedFiles.length > 0) {
+      toast.error('גודל הקובץ לא יכול לעלות על 20MB');
+      return;
+    }
+    
     setFiles(prev => [...prev, ...newFiles]);
   };
 
@@ -226,13 +234,16 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
                   type="file"
                   onChange={handleFileChange}
                   className="hidden"
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.txt"
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.zip,.rar"
                   multiple
                 />
                 <label htmlFor="file-upload" className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
                   <Paperclip className="w-4 h-4 text-gray-500" />
                   <span className="text-sm text-gray-700">בחר קבצים</span>
                 </label>
+                <div className="text-xs text-gray-500">
+                  תמיכה בתמונות, PDF, מסמכים, אקסל וקבצים דחוסים (עד 20MB)
+                </div>
               </div>
               
               {files.length > 0 && (

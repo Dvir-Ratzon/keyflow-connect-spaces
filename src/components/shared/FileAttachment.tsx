@@ -2,7 +2,7 @@
 import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Paperclip, X, File, Image } from 'lucide-react';
+import { Paperclip, X, File, Image, FileText, Sheet, Archive } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface FileAttachmentProps {
@@ -11,7 +11,7 @@ interface FileAttachmentProps {
   disabled?: boolean;
   maxFiles?: number;
   maxFileSize?: number; // in MB
-  compact?: boolean; // New prop for compact mode
+  compact?: boolean;
 }
 
 const FileAttachment = ({ 
@@ -19,7 +19,7 @@ const FileAttachment = ({
   onFilesChange, 
   disabled = false, 
   maxFiles = 5,
-  maxFileSize = 10,
+  maxFileSize = 20, // Increased to 20MB
   compact = false
 }: FileAttachmentProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,15 +61,40 @@ const FileAttachment = ({
   };
 
   const getFileIcon = (file: File) => {
-    if (file.type.startsWith('image/')) {
+    const fileType = file.type.toLowerCase();
+    const fileName = file.name.toLowerCase();
+    
+    if (fileType.startsWith('image/')) {
       return <Image className="h-4 w-4 text-blue-600" />;
+    } else if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
+      return <FileText className="h-4 w-4 text-red-600" />;
+    } else if (
+      fileType.includes('word') || 
+      fileName.endsWith('.doc') || 
+      fileName.endsWith('.docx')
+    ) {
+      return <FileText className="h-4 w-4 text-blue-700" />;
+    } else if (
+      fileType.includes('excel') || 
+      fileType.includes('spreadsheet') ||
+      fileName.endsWith('.xls') || 
+      fileName.endsWith('.xlsx')
+    ) {
+      return <Sheet className="h-4 w-4 text-green-600" />;
+    } else if (
+      fileType.includes('zip') || 
+      fileType.includes('rar') ||
+      fileName.endsWith('.zip') || 
+      fileName.endsWith('.rar')
+    ) {
+      return <Archive className="h-4 w-4 text-orange-600" />;
     }
     return <File className="h-4 w-4 text-gray-600" />;
   };
 
   return (
     <div className="space-y-2">
-      {/* File Input */}
+      {/* File Input with expanded accept types */}
       <input
         ref={fileInputRef}
         type="file"
@@ -77,7 +102,7 @@ const FileAttachment = ({
         onChange={handleFileSelect}
         disabled={disabled}
         className="hidden"
-        accept="image/*,.pdf,.doc,.docx,.txt"
+        accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.zip,.rar"
       />
       
       {/* Attach Button */}
