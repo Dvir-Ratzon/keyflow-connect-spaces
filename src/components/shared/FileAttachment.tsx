@@ -27,6 +27,8 @@ const FileAttachment = ({
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
     
+    console.log('Files selected:', selectedFiles.map(f => ({ name: f.name, type: f.type, size: f.size })));
+    
     // Validate file count
     if (files.length + selectedFiles.length > maxFiles) {
       toast.error(`ניתן לצרף עד ${maxFiles} קבצים`);
@@ -36,10 +38,42 @@ const FileAttachment = ({
     // Validate file sizes
     const oversizedFiles = selectedFiles.filter(file => file.size > maxFileSize * 1024 * 1024);
     if (oversizedFiles.length > 0) {
-      toast.error(`גודל הקובץ לא יכול לעלות על ${maxFileSize}MB`);
+      toast.error(`גודל הקובץ לא יכול לעלות על ${maxFileSize}MB. קבצים גדולים מדי: ${oversizedFiles.map(f => f.name).join(', ')}`);
       return;
     }
 
+    // Validate file types (more comprehensive check)
+    const allowedTypes = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
+      'application/pdf', 'application/msword', 
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel', 
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'text/plain', 'text/rtf', 'application/rtf',
+      'application/zip', 'application/x-rar-compressed', 'application/vnd.rar',
+      'application/x-zip-compressed'
+    ];
+
+    const allowedExtensions = [
+      '.jpg', '.jpeg', '.png', '.gif', '.webp',
+      '.pdf', '.doc', '.docx', '.xls', '.xlsx',
+      '.txt', '.rtf', '.zip', '.rar'
+    ];
+
+    const unsupportedFiles = selectedFiles.filter(file => {
+      const hasValidType = allowedTypes.includes(file.type);
+      const hasValidExtension = allowedExtensions.some(ext => 
+        file.name.toLowerCase().endsWith(ext)
+      );
+      return !hasValidType && !hasValidExtension;
+    });
+
+    if (unsupportedFiles.length > 0) {
+      toast.error(`סוגי קבצים לא נתמכים: ${unsupportedFiles.map(f => f.name).join(', ')}`);
+      return;
+    }
+
+    console.log('All files passed validation, adding to selection');
     onFilesChange([...files, ...selectedFiles]);
     
     // Clear input
@@ -49,6 +83,7 @@ const FileAttachment = ({
   };
 
   const removeFile = (indexToRemove: number) => {
+    console.log('Removing file at index:', indexToRemove);
     onFilesChange(files.filter((_, index) => index !== indexToRemove));
   };
 
@@ -127,6 +162,7 @@ const FileAttachment = ({
           className="h-8 px-2"
         >
           <Paperclip className="h-4 w-4" />
+          <span className="mr-2">צרף קבצים</span>
         </Button>
       )}
 

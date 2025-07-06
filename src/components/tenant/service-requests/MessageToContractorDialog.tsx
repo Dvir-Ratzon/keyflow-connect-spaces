@@ -75,6 +75,7 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
     
     try {
       console.log('Creating service request with files:', files.length);
+      console.log('Files to upload:', files.map(f => ({ name: f.name, type: f.type, size: f.size })));
       
       // Create service request with automatic priority set to 'medium'
       const { data: serviceRequest, error: requestError } = await supabase
@@ -94,10 +95,10 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
 
       if (requestError) {
         console.error('Error creating service request:', requestError);
-        throw requestError;
+        throw new Error(`שגיאה ביצירת בקשת השירות: ${requestError.message}`);
       }
 
-      console.log('Service request created:', serviceRequest.id);
+      console.log('Service request created successfully:', serviceRequest.id);
 
       // Upload files if any
       if (files.length > 0) {
@@ -105,15 +106,41 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
         
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
-          console.log(`Uploading file ${i + 1}/${files.length}:`, file.name, file.type);
+          console.log(`Uploading file ${i + 1}/${files.length}:`, {
+            name: file.name, 
+            type: file.type, 
+            size: file.size,
+            sizeInMB: (file.size / 1024 / 1024).toFixed(2) + 'MB'
+          });
+          
+          // Validate file type and size before upload
+          const maxSizeBytes = 20 * 1024 * 1024; // 20MB
+          if (file.size > maxSizeBytes) {
+            throw new Error(`הקובץ ${file.name} גדול מדי (מעל 20MB)`);
+          }
+
+          const allowedTypes = [
+            'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
+            'application/pdf', 'application/msword', 
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.ms-excel', 
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'text/plain', 'text/rtf', 'application/rtf',
+            'application/zip', 'application/x-rar-compressed', 'application/vnd.rar',
+            'application/x-zip-compressed'
+          ];
+
+          if (!allowedTypes.includes(file.type)) {
+            console.warn(`File type ${file.type} might not be supported, but attempting upload anyway`);
+          }
           
           const fileExt = file.name.split('.').pop();
           const fileName = `${serviceRequest.id}_${Date.now()}_${i}.${fileExt}`;
           const filePath = `${serviceRequest.id}/${fileName}`;
 
-          console.log('Uploading to path:', filePath);
+          console.log('Uploading to storage path:', filePath);
 
-          const { error: uploadError } = await supabase.storage
+          const { data: uploadData, error: uploadError } = await supabase.storage
             .from('service-request-images')
             .upload(filePath, file, {
               cacheControl: '3600',
@@ -121,18 +148,32 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
             });
 
           if (uploadError) {
-            console.error('Upload error for file:', file.name, uploadError);
+            console.error('Upload error details:', {
+              error: uploadError,
+              fileName: file.name,
+              fileType: file.type,
+              fileSize: file.size,
+              path: filePath
+            });
             throw new Error(`שגיאה בהעלאת הקובץ ${file.name}: ${uploadError.message}`);
           }
 
-          console.log('File uploaded successfully:', fileName);
+          console.log('File uploaded successfully:', {
+            fileName: fileName,
+            uploadPath: uploadData?.path,
+            fullPath: uploadData?.fullPath
+          });
 
           // Get public URL
           const { data: urlData } = supabase.storage
             .from('service-request-images')
             .getPublicUrl(filePath);
 
-          console.log('File public URL:', urlData.publicUrl);
+          if (!urlData?.publicUrl) {
+            throw new Error(`לא ניתן לקבל URL ציבורי עבור הקובץ ${file.name}`);
+          }
+
+          console.log('File public URL generated:', urlData.publicUrl);
 
           // Save file record in service_request_files table
           const { error: fileRecordError } = await supabase
@@ -147,19 +188,25 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
 
           if (fileRecordError) {
             console.error('Error saving file record:', fileRecordError);
-            throw fileRecordError;
+            throw new Error(`שגיאה בשמירת רשומת הקובץ ${file.name}: ${fileRecordError.message}`);
           }
+
+          console.log('File record saved successfully for:', file.name);
 
           // Keep first image URL for backward compatibility
           if (i === 0 && file.type.startsWith('image/')) {
-            await supabase
+            const { error: updateError } = await supabase
               .from('service_requests')
               .update({ image_url: urlData.publicUrl })
               .eq('id', serviceRequest.id);
+
+            if (updateError) {
+              console.warn('Could not update image_url:', updateError);
+            }
           }
         }
         
-        console.log('All files uploaded successfully');
+        console.log('All files uploaded and processed successfully');
       }
 
       toast.success('בקשת השירות נשלחה בהצלחה!');
