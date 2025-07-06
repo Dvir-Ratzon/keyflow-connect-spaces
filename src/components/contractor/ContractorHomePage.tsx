@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
@@ -152,11 +151,6 @@ const ContractorHomePage = () => {
       {/* Main Content: Task Manager first, then Recent Activity below */}
       <div className="flex flex-col gap-6">
         <TaskManager contractorId={user?.id} />
-        <RecentActivitySection 
-          activities={recentActivity} 
-          isLoading={activityLoading}
-          onMarkAsRead={markActivityAsRead}
-        />
       </div>
     </div>
   );
