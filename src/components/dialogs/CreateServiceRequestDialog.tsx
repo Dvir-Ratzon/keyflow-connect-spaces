@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { Send } from "lucide-react";
 
 interface CreateServiceRequestDialogProps {
   open: boolean;
@@ -88,7 +89,12 @@ export default function CreateServiceRequestDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl" dir="rtl">
         <DialogHeader dir="rtl">
-          <DialogTitle>יצירת פנייה חדשה</DialogTitle>
+          <DialogTitle>
+            <span className="flex flex-row-reverse items-center gap-2">
+              יצירת בקשת שירות חדשה
+              <Send className="w-6 h-6 text-blue-600" />
+            </span>
+          </DialogTitle>
           <div className="flex w-full justify-end">
             <p className="text-gray-500 text-sm mt-1 text-right">צור בקשת שירות חדשה עם אפשרות לצרף קבצים</p>
           </div>
