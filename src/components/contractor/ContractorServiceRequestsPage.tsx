@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -87,11 +86,6 @@ const ContractorServiceRequestsPage = () => {
       }
     });
   }, [serviceRequests, statusFilter, priorityFilter, searchTerm, sortOrder, getTenantName, getUnitNumber, projects]);
-
-  const handleViewRequest = (requestId: string) => {
-    setSelectedRequestId(requestId);
-    setShowDetailsModal(true);
-  };
 
   const handleCloseModal = () => {
     setShowDetailsModal(false);
@@ -186,7 +180,6 @@ const ContractorServiceRequestsPage = () => {
           getTenantName={getTenantName}
           getUnitNumber={getUnitNumber}
           onRequestUpdate={refetch}
-          onViewDetails={handleViewRequest}
           onOpenResponses={handleOpenResponses}
         />
       </div>

@@ -1,11 +1,10 @@
-
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Eye, Image, FileText, Download, Edit, User, Building2, Trash, MessageSquare } from 'lucide-react';
+import { MessageSquare, Image, FileText, Download, Edit, User, Building2, Trash } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDeleteServiceRequest } from '@/hooks/useDeleteServiceRequest';
@@ -44,7 +43,6 @@ interface ContractorServiceRequestsTableProps {
   getTenantName: (tenantId: string) => string;
   getUnitNumber: (tenantId: string, projectId: string) => string;
   onRequestUpdate: () => void;
-  onViewDetails: (requestId: string) => void;
   onOpenResponses: (requestId: string) => void;
 }
 
@@ -53,7 +51,6 @@ const ContractorServiceRequestsTable = ({
   getTenantName,
   getUnitNumber,
   onRequestUpdate,
-  onViewDetails,
   onOpenResponses
 }: ContractorServiceRequestsTableProps) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -322,18 +319,11 @@ const ContractorServiceRequestsTable = ({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onViewDetails(request.id)}
-                        className="h-8 px-2"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
                         onClick={() => onOpenResponses(request.id)}
-                        className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                        className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-medium"
                       >
-                        <MessageSquare className="h-4 w-4" />
+                        <MessageSquare className="h-4 w-4 ml-1" />
+                        צפה והגב
                       </Button>
                       <Button
                         variant="ghost"
@@ -376,6 +366,7 @@ const ContractorServiceRequestsTable = ({
         onOpenChange={(open) => !open && closeDeleteDialog()}
         onConfirm={handleDeleteRequest}
         requestTitle={deleteDialog.requestTitle}
+        requestId={deleteDialog.requestId}
         isDeleting={deleteServiceRequestMutation.isPending}
       />
     </div>
