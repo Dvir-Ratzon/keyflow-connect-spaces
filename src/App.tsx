@@ -1,189 +1,126 @@
 
-import { Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/useAuth";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { OptimizedErrorBoundary } from "@/components/OptimizedErrorBoundary";
-import { PageSkeleton, DashboardSkeleton } from "@/components/ui/optimized-loading-states";
 
-// Lazy imports
-import {
-  TenantDashboard,
-  ContractorDashboard,
-  TenantHomePage,
-  TenantServiceRequestsPage,
-  TenantAnnouncementsPage,
-  TenantSettingsPage,
-  ContractorHomePage,
-  ContractorServiceRequestsPage,
-  ContractorProjectsPage,
-  ContractorTenantsPage,
-  ContractorSettingsPage
-} from "@/components/LazyComponents";
+import React from 'react';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider, useAuth } from './hooks/useAuth';
+import Auth from './pages/Auth';
+import ContractorLogin from './pages/ContractorLogin';
+import ContractorSignup from './pages/ContractorSignup';
+import ForgotPassword from './pages/ForgotPassword';
+import UpdatePassword from './pages/UpdatePassword';
+import ChangePassword from './pages/ChangePassword';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import ContractorDashboard from './components/dashboards/ContractorDashboard';
+import TenantDashboard from './components/dashboards/TenantDashboard';
+import AdminDashboard from './components/dashboards/AdminDashboard';
 
-// Fix imports to use correct page paths
-import LoginPage from "@/pages/Auth";
-import RegisterPage from "@/pages/Auth";
-import LandingPage from "@/pages/Index";
-import NotFoundPage from "@/pages/NotFound";
-
-// Optimized QueryClient configuration - fix cacheTime to gcTime
+// Create a client
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 30 * 60 * 1000, // 30 minutes (was cacheTime)
-      refetchOnWindowFocus: false,
-      retry: 2,
-    },
-    mutations: {
       retry: 1,
     },
   },
 });
 
+// Root redirect component
+const RootRedirect = () => {
+  const { user, profile, loading, authChecked } = useAuth();
+
+  console.log('🏠 RootRedirect - Auth state:', {
+    loading,
+    authChecked,
+    hasUser: !!user,
+    profileRole: profile?.role
+  });
+
+  if (!authChecked || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-2 text-gray-600">טוען...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || !profile) {
+    console.log('🔄 RootRedirect: No user, redirecting to auth');
+    return <Navigate to="/auth" replace />;
+  }
+
+  // Redirect based on user role
+  const redirectPath = profile.role === 'contractor' ? '/contractor' : 
+                      profile.role === 'admin' ? '/admin' : '/tenant';
+  
+  console.log('🔄 RootRedirect: Redirecting to', redirectPath);
+  return <Navigate to={redirectPath} replace />;
+};
+
 function App() {
   return (
-    <OptimizedErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <TooltipProvider>
-            <BrowserRouter>
-              <div className="min-h-screen" dir="rtl">
-                <Suspense fallback={<PageSkeleton><DashboardSkeleton /></PageSkeleton>}>
-                  <Routes>
-                    <Route path="/" element={<LandingPage />} />
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <Router>
+          <div className="min-h-screen bg-gray-50">
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/login" element={<Auth />} />
+              <Route path="/register" element={<Auth />} />
+              <Route path="/login-contractor" element={<ContractorLogin />} />
+              <Route path="/signup-contractor" element={<ContractorSignup />} />
+              
+              {/* Public password update routes */}
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/update-password" element={<UpdatePassword />} />
+              
+              {/* Protected change password route */}
+              <Route 
+                path="/change-password" 
+                element={
+                  <ProtectedRoute>
+                    <ChangePassword />
+                  </ProtectedRoute>
+                } 
+              />
 
-                    {/* Optimized tenant routes with lazy loading */}
-                    <Route
-                      path="/tenant"
-                      element={
-                        <ProtectedRoute requiredRole="tenant">
-                          <Suspense fallback={<PageSkeleton><DashboardSkeleton /></PageSkeleton>}>
-                            <TenantDashboard />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/tenant/home"
-                      element={
-                        <ProtectedRoute requiredRole="tenant">
-                          <Suspense fallback={<PageSkeleton><DashboardSkeleton /></PageSkeleton>}>
-                            <TenantHomePage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/tenant/service-requests"
-                      element={
-                        <ProtectedRoute requiredRole="tenant">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <TenantServiceRequestsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/tenant/announcements"
-                      element={
-                        <ProtectedRoute requiredRole="tenant">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <TenantAnnouncementsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/tenant/settings"
-                      element={
-                        <ProtectedRoute requiredRole="tenant">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <TenantSettingsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
+              <Route
+                path="/contractor/*"
+                element={
+                  <ProtectedRoute requiredRole="contractor">
+                    <ContractorDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/tenant/*"
+                element={
+                  <ProtectedRoute requiredRole="tenant">
+                    <TenantDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/*"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
 
-                    {/* Optimized contractor routes with lazy loading */}
-                    <Route
-                      path="/contractor"
-                      element={
-                        <ProtectedRoute requiredRole="contractor">
-                          <Suspense fallback={<PageSkeleton><DashboardSkeleton /></PageSkeleton>}>
-                            <ContractorDashboard />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/contractor/home"
-                      element={
-                        <ProtectedRoute requiredRole="contractor">
-                          <Suspense fallback={<PageSkeleton><DashboardSkeleton /></PageSkeleton>}>
-                            <ContractorHomePage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/contractor/service-requests"
-                      element={
-                        <ProtectedRoute requiredRole="contractor">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <ContractorServiceRequestsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/contractor/projects"
-                      element={
-                        <ProtectedRoute requiredRole="contractor">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <ContractorProjectsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/contractor/tenants"
-                      element={
-                        <ProtectedRoute requiredRole="contractor">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <ContractorTenantsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/contractor/settings"
-                      element={
-                        <ProtectedRoute requiredRole="contractor">
-                          <Suspense fallback={<PageSkeleton />}>
-                            <ContractorSettingsPage />
-                          </Suspense>
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </Suspense>
-                <Toaster />
-              </div>
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </OptimizedErrorBoundary>
+              {/* Root path with smart redirect */}
+              <Route path="/" element={<RootRedirect />} />
+            </Routes>
+          </div>
+        </Router>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
 
 export default App;
+
