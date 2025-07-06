@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -192,8 +193,8 @@ const ContractorServiceRequestsTable = ({
             <TableRow className="bg-gray-50">
               <TableHead className="text-center font-semibold">דייר</TableHead>
               <TableHead className="text-right font-semibold">כותרת</TableHead>
-              <TableHead className="text-right font-semibold">סטטוס</TableHead>
-              <TableHead className="text-right font-semibold">עדיפות</TableHead>
+              <TableHead className="text-center font-semibold">סטטוס</TableHead>
+              <TableHead className="text-center font-semibold">עדיפות</TableHead>
               <TableHead className="text-right font-semibold">נוצר</TableHead>
               <TableHead className="text-center font-semibold">פעולות</TableHead>
             </TableRow>
@@ -255,7 +256,7 @@ const ContractorServiceRequestsTable = ({
                         </SelectContent>
                       </Select>
                     ) : (
-                      <div className="flex flex-row-reverse items-center gap-1">
+                      <div className="flex flex-row-reverse items-center gap-1 justify-center">
                         <Badge 
                           className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
                         >
@@ -292,7 +293,7 @@ const ContractorServiceRequestsTable = ({
                         </SelectContent>
                       </Select>
                     ) : (
-                      <div className="flex flex-row-reverse items-center gap-1">
+                      <div className="flex flex-row-reverse items-center gap-1 justify-center">
                         <Badge 
                           className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
                         >
