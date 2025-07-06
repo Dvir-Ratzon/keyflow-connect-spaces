@@ -11,7 +11,9 @@ interface ServiceRequestResponsesProps {
 }
 
 const ServiceRequestResponses = ({ serviceRequestId, title }: ServiceRequestResponsesProps) => {
-  const { data: responses = [], isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
+  const { data, isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
+
+  const responses = data?.responses || [];
 
   const handleResponseAdded = () => {
     refetch();

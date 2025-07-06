@@ -41,7 +41,8 @@ const ServiceRequestCard = ({ request, onOpenResponses }: ServiceRequestCardProp
   const statusInfo = getStatusInfo(request.status);
 
   // Fetch responses to show count
-  const { data: responses = [] } = useServiceRequestResponses(request.id);
+  const { data } = useServiceRequestResponses(request.id);
+  const responses = data?.responses || [];
   const visibleResponses = responses.filter(r => r.is_tenant_visible);
 
   const getFileIcon = (fileType: string | null, fileName: string) => {
