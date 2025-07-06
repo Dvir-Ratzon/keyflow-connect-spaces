@@ -44,7 +44,6 @@ const TenantServiceRequestsFilters = ({
                 <SelectItem value="pending" className="text-right" dir="rtl">ממתין</SelectItem>
                 <SelectItem value="in_progress" className="text-right" dir="rtl">בטיפול</SelectItem>
                 <SelectItem value="completed" className="text-right" dir="rtl">הושלם</SelectItem>
-                <SelectItem value="cancelled" className="text-right" dir="rtl">בוטל</SelectItem>
               </SelectContent>
             </Select>
           </div>
