@@ -5,8 +5,7 @@ import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDia
 import ViewAnnouncementDialog from '@/components/dialogs/ViewAnnouncementDialog';
 import DeleteAnnouncementDialog from '@/components/dialogs/DeleteAnnouncementDialog';
 import MessagesPageHeader from './messages/MessagesPageHeader';
-import MessagesFilters from './messages/MessagesFilters';
-import MessageFilterButtons from './messages/MessageFilterButtons';
+import CombinedMessagesFilters from './messages/CombinedMessagesFilters';
 import MessagesList from './messages/MessagesList';
 import { useMessagesData } from './messages/useMessagesData';
 
@@ -91,15 +90,12 @@ const ContractorMessagesPage: React.FC = () => {
       <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <MessagesPageHeader onNewMessage={handleNewMessage} />
         
-        <MessagesFilters
+        <CombinedMessagesFilters
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           selectedProject={selectedProject}
           setSelectedProject={setSelectedProject}
           projects={projects}
-        />
-        
-        <MessageFilterButtons
           selectedFilter={messageFilter}
           onFilterChange={setMessageFilter}
           dateFilter={dateFilter}

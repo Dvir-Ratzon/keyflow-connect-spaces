@@ -8,17 +8,17 @@ interface MessagesPageHeaderProps {
 
 const MessagesPageHeader = ({ onNewMessage }: MessagesPageHeaderProps) => {
   return (
-    <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+    <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100" dir="rtl">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 flex-row-reverse">
-            <MessageCircle className="h-8 w-8 text-blue-600" />
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
             הודעות ועדכונים
+            <MessageCircle className="h-8 w-8 text-blue-600" />
           </h1>
           <p className="text-gray-600 mb-2">נהל הודעות ועדכונים לדיירים בפרויקטים שלך</p>
           <div className="flex items-center gap-2 text-gray-600">
-            <Plus className="h-5 w-5 text-blue-500" />
             <span className="text-sm font-medium">שלח עדכונים לכל הדיירים או לפרויקט ספציפי</span>
+            <Plus className="h-5 w-5 text-blue-500" />
           </div>
         </div>
         
