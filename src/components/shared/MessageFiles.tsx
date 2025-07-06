@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Download, Eye, File, Image, FileText, Sheet, Archive, ExternalLink } from 'lucide-react';
 import { ServiceRequestResponseFile } from '@/hooks/useServiceRequestResponses';
+import { toast } from 'sonner';
 
 interface MessageFilesProps {
   files: ServiceRequestResponseFile[];
@@ -11,6 +12,7 @@ interface MessageFilesProps {
 
 const MessageFiles = ({ files }: MessageFilesProps) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   if (!files || files.length === 0) return null;
 
@@ -76,20 +78,64 @@ const MessageFiles = ({ files }: MessageFilesProps) => {
     }
   };
 
-  const downloadFile = (file: ServiceRequestResponseFile) => {
+  const downloadFile = async (file: ServiceRequestResponseFile) => {
+    if (downloading === file.id) return;
+    
+    setDownloading(file.id);
+    
     try {
+      console.log('Starting download for file:', file.file_name);
+      
+      // Use fetch to get the file as blob to force download
+      const response = await fetch(file.file_url, {
+        method: 'GET',
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      console.log('File blob created:', blob.size, 'bytes');
+
+      // Create blob URL
+      const blobUrl = window.URL.createObjectURL(blob);
+
+      // Create temporary link element
       const link = document.createElement('a');
-      link.href = file.file_url;
+      link.href = blobUrl;
       link.download = file.file_name;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      link.style.display = 'none';
+
+      // Add to DOM, click, and remove
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+
+      // Clean up blob URL
+      setTimeout(() => {
+        window.URL.revokeObjectURL(blobUrl);
+      }, 100);
+
+      console.log('File download initiated successfully');
+      toast.success(`הקובץ ${file.file_name} מורד כעת`);
+
     } catch (error) {
       console.error('Error downloading file:', error);
-      // Fallback: open in new tab
-      window.open(file.file_url, '_blank', 'noopener,noreferrer');
+      toast.error(`שגיאה בהורדת הקובץ: ${error instanceof Error ? error.message : 'שגיאה לא ידועה'}`);
+      
+      // Fallback: try opening in new tab
+      try {
+        window.open(file.file_url, '_blank', 'noopener,noreferrer');
+        toast.info('הקובץ נפתח בטאב חדש במקום הורדה');
+      } catch (fallbackError) {
+        console.error('Fallback also failed:', fallbackError);
+      }
+    } finally {
+      setDownloading(null);
     }
   };
 
@@ -140,10 +186,15 @@ const MessageFiles = ({ files }: MessageFilesProps) => {
                 e.stopPropagation();
                 downloadFile(file);
               }}
+              disabled={downloading === file.id}
               className="h-6 w-6 p-0 opacity-70 hover:opacity-100 shrink-0"
-              title="הורד קובץ"
+              title="הורד קובץ למחשב"
             >
-              <Download className="h-3 w-3" />
+              {downloading === file.id ? (
+                <div className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <Download className="h-3 w-3" />
+              )}
             </Button>
           </div>
         ))}
