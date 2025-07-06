@@ -10,8 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { AlertTriangle, Trash2, MessageSquare, FileText } from 'lucide-react';
-import { useServiceRequestData } from '@/hooks/useServiceRequestData';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 
 interface DeleteServiceRequestDialogProps {
   open: boolean;
@@ -30,34 +29,6 @@ const DeleteServiceRequestDialog = ({
   requestId,
   isDeleting
 }: DeleteServiceRequestDialogProps) => {
-  const { data } = useServiceRequestData(requestId);
-  const responses = data?.responses || [];
-  const request = data?.request;
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('he-IL', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
-  const getCategoryName = (category: string) => {
-    const categories: Record<string, string> = {
-      electricity: 'חשמל',
-      plumbing: 'אינסטלציה',
-      hvac: 'מיזוג אוויר',
-      gas: 'גז',
-      dampness: 'רטיבות',
-      windows: 'חלונות',
-      doors: 'דלתות',
-      cleaning: 'ניקיון',
-      painting: 'צביעה',
-      other: 'אחר'
-    };
-    return categories[category] || category;
-  };
-
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="max-w-md" dir="rtl">
@@ -74,44 +45,6 @@ const DeleteServiceRequestDialog = ({
           
           <AlertDialogDescription asChild>
             <div className="space-y-4 text-right">
-              <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                <div className="font-medium text-gray-900">פרטי הבקשה:</div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">כותרת:</span>
-                    <span className="font-medium max-w-48 truncate">{requestTitle}</span>
-                  </div>
-                  {request && (
-                    <>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">קטגוריה:</span>
-                        <span>{getCategoryName(request.profiles?.full_name || 'לא ידוע')}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">נוצר בתאריך:</span>
-                        <span>{formatDate(request.created_at)}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">דייר:</span>
-                        <span>{request.profiles?.full_name || 'לא ידוע'}</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {responses.length > 0 && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <MessageSquare className="w-4 h-4 text-amber-600" />
-                    <span className="font-medium text-amber-800">תגובות קיימות</span>
-                  </div>
-                  <p className="text-sm text-amber-700">
-                    קיימות {responses.length} תגובות לבקשה זו שיימחקו יחד עם הבקשה.
-                  </p>
-                </div>
-              )}
-
               <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Trash2 className="w-4 h-4 text-red-600" />
