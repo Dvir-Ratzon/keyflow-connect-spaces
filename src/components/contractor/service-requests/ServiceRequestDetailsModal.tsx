@@ -1,3 +1,4 @@
+
 import React from 'react';
 import {
   Dialog,
@@ -133,7 +134,7 @@ const ServiceRequestDetailsModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-lg border border-gray-200 p-6" dir="rtl" hideCloseButton>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-lg border border-gray-200 p-6" dir="rtl">
         <DialogHeader className="text-right border-b border-gray-100 pb-4 mb-4">
           <DialogTitle className="text-2xl font-bold text-gray-900 text-right">
             פרטי בקשת שירות

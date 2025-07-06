@@ -7,16 +7,16 @@ import { Search } from 'lucide-react';
 
 interface TenantServiceRequestsFiltersProps {
   searchTerm: string;
-  onSearchChange: (value: string) => void;
+  setSearchTerm: (value: string) => void;
   statusFilter: string;
-  onStatusFilterChange: (value: string) => void;
+  setStatusFilter: (value: string) => void;
 }
 
 const TenantServiceRequestsFilters = ({
   searchTerm,
-  onSearchChange,
+  setSearchTerm,
   statusFilter,
-  onStatusFilterChange
+  setStatusFilter
 }: TenantServiceRequestsFiltersProps) => {
   return (
     <Card className="bg-white shadow-sm border border-gray-100">
@@ -28,7 +28,7 @@ const TenantServiceRequestsFilters = ({
               <Input
                 placeholder="חיפוש פניות..."
                 value={searchTerm}
-                onChange={(e) => onSearchChange(e.target.value)}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pr-10 text-right"
                 dir="rtl"
               />
@@ -36,7 +36,7 @@ const TenantServiceRequestsFilters = ({
           </div>
           
           <div className="sm:w-48">
-            <Select value={statusFilter} onValueChange={onStatusFilterChange}>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="text-right">
                 <SelectValue placeholder="סינון לפי סטטוס" />
               </SelectTrigger>

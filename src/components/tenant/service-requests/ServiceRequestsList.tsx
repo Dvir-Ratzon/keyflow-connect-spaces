@@ -23,9 +23,15 @@ interface ServiceRequestsListProps {
   requests: ServiceRequest[];
   totalRequests: number;
   onOpenMessageDialog: () => void;
+  onOpenResponses: (requestId: string) => void;
 }
 
-const ServiceRequestsList = ({ requests, totalRequests, onOpenMessageDialog }: ServiceRequestsListProps) => {
+const ServiceRequestsList = ({ 
+  requests, 
+  totalRequests, 
+  onOpenMessageDialog,
+  onOpenResponses 
+}: ServiceRequestsListProps) => {
   if (requests.length === 0) {
     return (
       <Card className="bg-white shadow-sm border border-gray-100">
@@ -57,7 +63,11 @@ const ServiceRequestsList = ({ requests, totalRequests, onOpenMessageDialog }: S
   return (
     <div className="space-y-4 overflow-x-auto">
       {requests.map((request) => (
-        <ServiceRequestCard key={request.id} request={request} />
+        <ServiceRequestCard 
+          key={request.id} 
+          request={request} 
+          onOpenResponses={onOpenResponses}
+        />
       ))}
     </div>
   );

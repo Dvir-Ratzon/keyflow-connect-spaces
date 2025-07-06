@@ -159,7 +159,7 @@ const ServiceRequestResponsesModal = ({
               <Checkbox
                 id="internal"
                 checked={isInternal}
-                onCheckedChange={setIsInternal}
+                onCheckedChange={(checked) => setIsInternal(checked === true)}
                 disabled={isSubmitting}
               />
               <label htmlFor="internal" className="text-sm text-gray-600 cursor-pointer">
