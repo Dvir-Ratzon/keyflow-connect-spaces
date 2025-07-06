@@ -55,13 +55,16 @@ DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({
   className,
+  dir,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+}: React.HTMLAttributes<HTMLDivElement> & { dir?: string }) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
+      "flex flex-col space-y-1.5",
+      dir === "rtl" ? "text-right items-end" : "text-center sm:text-left",
       className
     )}
+    dir={dir}
     {...props}
   />
 )

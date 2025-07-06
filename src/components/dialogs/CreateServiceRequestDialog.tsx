@@ -87,7 +87,7 @@ export default function CreateServiceRequestDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl" dir="rtl">
-        <DialogHeader>
+        <DialogHeader dir="rtl">
           <DialogTitle>יצירת פנייה חדשה</DialogTitle>
           <p className="text-gray-500 text-sm mt-1 text-right w-full">צור בקשת שירות חדשה עם אפשרות לצרף קבצים</p>
         </DialogHeader>
