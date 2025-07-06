@@ -1,10 +1,10 @@
+
 import React, { useState } from 'react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
 import ViewAnnouncementDialog from '@/components/dialogs/ViewAnnouncementDialog';
 import DeleteAnnouncementDialog from '@/components/dialogs/DeleteAnnouncementDialog';
 import MessagesPageHeader from './messages/MessagesPageHeader';
-import MessagesStatsCards from './messages/MessagesStatsCards';
 import MessagesFilters from './messages/MessagesFilters';
 import MessagesList from './messages/MessagesList';
 import { useMessagesData } from './messages/useMessagesData';
@@ -28,7 +28,6 @@ const ContractorMessagesPage: React.FC = () => {
   const {
     projects,
     announcements,
-    stats,
     searchTerm,
     setSearchTerm,
     selectedProject,
@@ -82,7 +81,6 @@ const ContractorMessagesPage: React.FC = () => {
     <>
       <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <MessagesPageHeader onNewMessage={handleNewMessage} />
-        <MessagesStatsCards stats={stats} />
         <MessagesFilters
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}

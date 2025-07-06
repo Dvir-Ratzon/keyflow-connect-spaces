@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorProjectsWithStats, useDeleteProject, ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
@@ -5,7 +6,6 @@ import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 import EditProjectDialog from '@/components/dialogs/EditProjectDialog';
 import DeleteProjectDialog from '@/components/dialogs/DeleteProjectDialog';
 import ProjectsHeader from './projects/ProjectsHeader';
-import ProjectsStats from './projects/ProjectsStats';
 import ProjectsTable from './projects/ProjectsTable';
 import ProjectsLoadingState from './projects/ProjectsLoadingState';
 import ProjectsEmptyState from './projects/ProjectsEmptyState';
@@ -69,10 +69,6 @@ const ContractorProjectsPage: React.FC = () => {
         onSearchChange={setSearch}
         onCreateProject={handleCreateProject}
       />
-
-      {!isLoading && projects.length > 0 && (
-        <ProjectsStats projects={projects} />
-      )}
 
       <CreateProjectDialog
         open={createDialogOpen}
