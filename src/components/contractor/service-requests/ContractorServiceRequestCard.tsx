@@ -292,7 +292,6 @@ const ContractorServiceRequestCard = ({
                       </>
                     ) : (
                       <>
-                        <SelectItem value="urgent">דחופה</SelectItem>
                         <SelectItem value="high">גבוהה</SelectItem>
                         <SelectItem value="medium">בינונית</SelectItem>
                         <SelectItem value="low">נמוכה</SelectItem>

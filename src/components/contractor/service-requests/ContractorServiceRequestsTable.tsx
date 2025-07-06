@@ -309,7 +309,6 @@ const ContractorServiceRequestsTable = ({
                             </>
                           ) : (
                             <>
-                              <SelectItem value="urgent" className="text-right" dir="rtl">דחופה</SelectItem>
                               <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
                               <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
                               <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
