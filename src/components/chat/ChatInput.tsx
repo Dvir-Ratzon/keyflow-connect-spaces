@@ -3,7 +3,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Send, Lock } from 'lucide-react';
+import { Send, Lock, X, File, Image } from 'lucide-react';
 import FileAttachment from '@/components/shared/FileAttachment';
 
 interface ChatInputProps {
@@ -29,6 +29,25 @@ const ChatInput = ({
   isInternal = false,
   onInternalChange
 }: ChatInputProps) => {
+  const removeFile = (indexToRemove: number) => {
+    onFilesChange(attachedFiles.filter((_, index) => index !== indexToRemove));
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const getFileIcon = (file: File) => {
+    if (file.type.startsWith('image/')) {
+      return <Image className="h-4 w-4 text-blue-600" />;
+    }
+    return <File className="h-4 w-4 text-gray-600" />;
+  };
+
   return (
     <div className="bg-white border-t p-4">
       <form onSubmit={onSubmit} className="space-y-3">
@@ -48,12 +67,31 @@ const ChatInput = ({
           </div>
         )}
 
-        <FileAttachment
-          files={attachedFiles}
-          onFilesChange={onFilesChange}
-          disabled={isSubmitting}
-        />
+        {/* Selected Files Display */}
+        {attachedFiles.length > 0 && (
+          <div className="space-y-1 max-h-24 overflow-y-auto">
+            {attachedFiles.map((file, index) => (
+              <div key={index} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+                {getFileIcon(file)}
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium truncate">{file.name}</div>
+                  <div className="text-xs text-gray-500">{formatFileSize(file.size)}</div>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeFile(index)}
+                  className="h-6 w-6 p-0 text-gray-400 hover:text-red-600"
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
         
+        {/* Input Line with File Button and Send Button */}
         <div className="flex items-end gap-3">
           <div className="flex-1">
             <Input
@@ -65,6 +103,16 @@ const ChatInput = ({
               dir="rtl"
             />
           </div>
+          
+          {/* File Attachment Button */}
+          <FileAttachment
+            files={attachedFiles}
+            onFilesChange={onFilesChange}
+            disabled={isSubmitting}
+            compact={true}
+          />
+          
+          {/* Send Button */}
           <Button
             type="submit"
             disabled={(!message.trim() && attachedFiles.length === 0) || isSubmitting}

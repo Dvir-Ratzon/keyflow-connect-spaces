@@ -11,6 +11,7 @@ interface FileAttachmentProps {
   disabled?: boolean;
   maxFiles?: number;
   maxFileSize?: number; // in MB
+  compact?: boolean; // New prop for compact mode
 }
 
 const FileAttachment = ({ 
@@ -18,7 +19,8 @@ const FileAttachment = ({
   onFilesChange, 
   disabled = false, 
   maxFiles = 5,
-  maxFileSize = 10 
+  maxFileSize = 10,
+  compact = false
 }: FileAttachmentProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -79,19 +81,32 @@ const FileAttachment = ({
       />
       
       {/* Attach Button */}
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => fileInputRef.current?.click()}
-        disabled={disabled || files.length >= maxFiles}
-        className="h-8 px-2"
-      >
-        <Paperclip className="h-4 w-4" />
-      </Button>
+      {compact ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={disabled || files.length >= maxFiles}
+          className="h-11 w-11 p-0 flex-shrink-0 rounded-full"
+        >
+          <Paperclip className="h-5 w-5" />
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={disabled || files.length >= maxFiles}
+          className="h-8 px-2"
+        >
+          <Paperclip className="h-4 w-4" />
+        </Button>
+      )}
 
-      {/* Selected Files */}
-      {files.length > 0 && (
+      {/* Selected Files - Only show if not in compact mode or if there are files */}
+      {!compact && files.length > 0 && (
         <div className="space-y-1 max-h-24 overflow-y-auto">
           {files.map((file, index) => (
             <div key={index} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
