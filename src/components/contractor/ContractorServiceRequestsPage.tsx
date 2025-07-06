@@ -142,7 +142,7 @@ const ContractorServiceRequestsPage = () => {
       />
 
       {/* Statistics Cards */}
-      <div className="mt-6">
+      <div className="mt-6 mb-6">
         <ServiceRequestStats
           total={stats.total}
           pending={stats.pending}
