@@ -50,6 +50,7 @@ export const useServiceRequestResponses = (serviceRequestId: string) => {
           ),
           service_request_response_files (
             id,
+            response_id,
             file_name,
             file_url,
             file_type,
