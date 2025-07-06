@@ -26,7 +26,6 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
   const [files, setFiles] = useState<File[]>([]);
   const [isSending, setIsSending] = useState(false);
 
-  // Get tenant's project (should be only one)
   const { data: tenantProject, isLoading: projectLoading } = useQuery({
     queryKey: ['tenant-single-project', profile?.id],
     queryFn: async () => {
@@ -165,11 +164,11 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className="max-w-lg rounded-xl bg-white" hideDefaultCloseButton={true}>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-blue-700">
-            <Send className="w-5 h-5 text-blue-600" />
+          <DialogTitle className="flex items-center gap-2 text-blue-700" dir="rtl">
             יצירת בקשת שירות חדשה
+            <Send className="w-5 h-5 text-blue-600" />
           </DialogTitle>
-          <p className="text-gray-500 text-sm mt-1">צור בקשת שירות חדשה עם אפשרות לצרף קבצים</p>
+          <p className="text-gray-500 text-sm mt-1 text-right" dir="rtl">צור בקשת שירות חדשה עם אפשרות לצרף קבצים</p>
         </DialogHeader>
         
         <div className="space-y-4 mt-2">
