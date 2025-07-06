@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -164,12 +165,12 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className="max-w-lg rounded-xl bg-white" hideDefaultCloseButton={true}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-blue-700">
+        <DialogHeader dir="rtl">
+          <DialogTitle className="flex items-center gap-2 text-blue-700 text-right">
             <Send className="w-5 h-5 text-blue-600" />
             יצירת בקשת שירות חדשה
           </DialogTitle>
-          <p className="text-gray-500 text-sm mt-1">צור בקשת שירות חדשה עם אפשרות לצרף קבצים</p>
+          <p className="text-gray-500 text-sm mt-1 text-right" dir="rtl">צור בקשת שירות חדשה עם אפשרות לצרף קבצים</p>
         </DialogHeader>
         
         <div className="space-y-4 mt-2">
@@ -211,6 +212,7 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
               onChange={e => setDescription(e.target.value)}
               className="text-right min-h-[120px] resize-y"
               rows={6}
+              dir="rtl"
             />
           </div>
 
