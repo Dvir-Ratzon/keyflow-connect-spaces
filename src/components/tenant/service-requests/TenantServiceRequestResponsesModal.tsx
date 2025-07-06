@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Send, MessageCircle } from 'lucide-react';
-import { useServiceRequestResponses, useAddServiceRequestResponse, ServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
+import { useServiceRequestResponses, useAddServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
 import { toast } from 'sonner';
 import FileAttachment from '@/components/shared/FileAttachment';
 import MessageFiles from '@/components/shared/MessageFiles';
@@ -28,15 +28,18 @@ const TenantServiceRequestResponsesModal = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { data: responses = [], isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
+  const { data, isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
   const addResponseMutation = useAddServiceRequestResponse();
+
+  const responses = data?.responses || [];
+  const originalRequest = data?.request;
 
   // Filter visible responses for tenants
   const visibleResponses = responses.filter(r => r.is_tenant_visible);
 
   // Auto-scroll to bottom when responses change
   useEffect(() => {
-    if (scrollRef.current && visibleResponses.length > 0) {
+    if (scrollRef.current && (originalRequest || visibleResponses.length > 0)) {
       setTimeout(() => {
         scrollRef.current?.scrollTo({
           top: scrollRef.current.scrollHeight,
@@ -44,7 +47,7 @@ const TenantServiceRequestResponsesModal = ({
         });
       }, 100);
     }
-  }, [visibleResponses.length]);
+  }, [visibleResponses.length, originalRequest]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,10 +88,6 @@ const TenantServiceRequestResponsesModal = ({
     });
   };
 
-  const isContractorResponse = (response: ServiceRequestResponse) => {
-    return response.profiles?.role === 'contractor';
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl h-[90vh] flex flex-col p-0" dir="rtl" hideDefaultCloseButton>
@@ -125,47 +124,96 @@ const TenantServiceRequestResponsesModal = ({
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
             </div>
-          ) : visibleResponses.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                <MessageCircle className="w-8 h-8 text-gray-400" />
-              </div>
-              <h4 className="text-lg font-medium text-gray-700 mb-2">עדיין אין הודעות</h4>
-              <p className="text-gray-500">התחל שיחה עם הקבלן על בקשת השירות</p>
-            </div>
           ) : (
-            visibleResponses.map((response) => (
-              <div
-                key={response.id}
-                className={`flex ${isContractorResponse(response) ? 'justify-start' : 'justify-end'} animate-fade-in`}
-              >
-                <div className={`max-w-[75%] ${isContractorResponse(response) ? 'order-2' : 'order-1'}`}>
-                  <div className={`rounded-2xl px-4 py-3 shadow-sm ${
-                    isContractorResponse(response) 
-                      ? 'bg-white text-gray-800 rounded-tr-md' 
-                      : 'bg-blue-600 text-white rounded-tl-md'
-                  }`}>
-                    {response.is_internal && (
-                      <Badge variant="secondary" className="text-xs mb-2">
-                        פנימי
-                      </Badge>
-                    )}
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
-                      {response.message}
-                    </p>
-                    
-                    {/* Attached Files */}
-                    <MessageFiles files={response.service_request_response_files || []} />
-                    
-                    <div className={`text-xs mt-2 ${
-                      isContractorResponse(response) ? 'text-gray-500' : 'text-blue-100'
-                    }`}>
-                      {formatDateTime(response.created_at)}
+            <>
+              {/* Original Service Request Message */}
+              {originalRequest && (
+                <div className="flex justify-end animate-fade-in">
+                  <div className="max-w-[75%] order-1">
+                    <div className="rounded-2xl px-4 py-3 shadow-sm bg-blue-600 text-white rounded-tl-md">
+                      <div className="mb-2">
+                        <div className="font-semibold text-sm">{originalRequest.title}</div>
+                        <Badge variant="secondary" className="text-xs mt-1">
+                          בקשת שירות מקורית
+                        </Badge>
+                      </div>
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                        {originalRequest.description}
+                      </p>
+                      
+                      {/* Original Request Files */}
+                      {originalRequest.service_request_files && originalRequest.service_request_files.length > 0 && (
+                        <MessageFiles files={originalRequest.service_request_files.map(file => ({
+                          ...file,
+                          response_id: '' // Not needed for display
+                        }))} />
+                      )}
+                      
+                      <div className="text-xs mt-2 text-blue-100">
+                        {formatDateTime(originalRequest.created_at)}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
+              )}
+
+              {/* Response Messages */}
+              {visibleResponses.length === 0 && originalRequest ? (
+                <div className="text-center py-8">
+                  <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <MessageCircle className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <h4 className="text-lg font-medium text-gray-700 mb-2">הקבלן טרם הגיב</h4>
+                  <p className="text-gray-500">המתן לתגובה מהקבלן או הוסף הודעה נוספת</p>
+                </div>
+              ) : (
+                visibleResponses.map((response) => {
+                  const isContractorResponse = response.profiles?.role === 'contractor';
+                  return (
+                    <div
+                      key={response.id}
+                      className={`flex ${isContractorResponse ? 'justify-start' : 'justify-end'} animate-fade-in`}
+                    >
+                      <div className={`max-w-[75%] ${isContractorResponse ? 'order-2' : 'order-1'}`}>
+                        <div className={`rounded-2xl px-4 py-3 shadow-sm ${
+                          isContractorResponse 
+                            ? 'bg-white text-gray-800 rounded-tr-md' 
+                            : 'bg-blue-600 text-white rounded-tl-md'
+                        }`}>
+                          {response.is_internal && (
+                            <Badge variant="secondary" className="text-xs mb-2">
+                              פנימי
+                            </Badge>
+                          )}
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                            {response.message}
+                          </p>
+                          
+                          {/* Attached Files */}
+                          <MessageFiles files={response.service_request_response_files || []} />
+                          
+                          <div className={`text-xs mt-2 ${
+                            isContractorResponse ? 'text-gray-500' : 'text-blue-100'
+                          }`}>
+                            {formatDateTime(response.created_at)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+
+              {!originalRequest && visibleResponses.length === 0 && (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <MessageCircle className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <h4 className="text-lg font-medium text-gray-700 mb-2">עדיין אין הודעות</h4>
+                  <p className="text-gray-500">התחל שיחה עם הקבלן על בקשת השירות</p>
+                </div>
+              )}
+            </>
           )}
         </div>
 

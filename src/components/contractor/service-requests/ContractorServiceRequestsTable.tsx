@@ -1,11 +1,11 @@
+
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2, Trash, MessageSquare } from 'lucide-react';
+import { Eye, Image, FileText, Download, Edit, User, Building2, Trash, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDeleteServiceRequest } from '@/hooks/useDeleteServiceRequest';
@@ -56,8 +56,6 @@ const ContractorServiceRequestsTable = ({
   onViewDetails,
   onOpenResponses
 }: ContractorServiceRequestsTableProps) => {
-  const [selectedFiles, setSelectedFiles] = useState<ServiceRequestFile[] | null>(null);
-  const [showFilesModal, setShowFilesModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [editingPriority, setEditingPriority] = useState<string | null>(null);
@@ -159,45 +157,6 @@ const ContractorServiceRequestsTable = ({
     setDeleteDialog({ open: false, requestId: '', requestTitle: '' });
   };
 
-  const getFileIcon = (fileType: string | null, fileName: string) => {
-    if (!fileType) {
-      const ext = fileName.split('.').pop()?.toLowerCase();
-      if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '')) {
-        return <Image className="h-4 w-4 text-blue-600" />;
-      }
-      return <FileText className="h-4 w-4 text-gray-600" />;
-    }
-    
-    if (fileType.startsWith('image/')) {
-      return <Image className="h-4 w-4 text-blue-600" />;
-    }
-    return <FileText className="h-4 w-4 text-gray-600" />;
-  };
-
-  const isImage = (fileType: string | null, fileName: string) => {
-    if (!fileType) {
-      const ext = fileName.split('.').pop()?.toLowerCase();
-      return ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '');
-    }
-    return fileType.startsWith('image/');
-  };
-
-  const handleFileClick = (file: ServiceRequestFile) => {
-    if (isImage(file.file_type, file.file_name)) {
-      setSelectedImage(file.file_url);
-    } else {
-      window.open(file.file_url, '_blank');
-    }
-  };
-
-  const formatFileSize = (bytes: number | null) => {
-    if (!bytes) return '';
-    const kb = bytes / 1024;
-    if (kb < 1024) return `${kb.toFixed(1)} KB`;
-    const mb = kb / 1024;
-    return `${mb.toFixed(1)} MB`;
-  };
-
   const formatDateTime = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('he-IL', {
       year: 'numeric',
@@ -206,11 +165,6 @@ const ContractorServiceRequestsTable = ({
       hour: '2-digit',
       minute: '2-digit'
     });
-  };
-
-  const handleFilesClick = (files: ServiceRequestFile[]) => {
-    setSelectedFiles(files);
-    setShowFilesModal(true);
   };
 
   if (requests.length === 0) {
@@ -234,230 +188,169 @@ const ContractorServiceRequestsTable = ({
   }
 
   return (
-    <TooltipProvider>
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="text-right font-semibold">דייר</TableHead>
-                <TableHead className="text-right font-semibold">כותרת</TableHead>
-                <TableHead className="text-right font-semibold">סטטוס</TableHead>
-                <TableHead className="text-right font-semibold">עדיפות</TableHead>
-                <TableHead className="text-right font-semibold">קבצים</TableHead>
-                <TableHead className="text-right font-semibold">נוצר</TableHead>
-                <TableHead className="text-right font-semibold">פעולות</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {requests.map((request) => {
-                const statusInfo = getStatusInfo(request.status);
-                const priorityInfo = getPriorityInfo(request.priority);
-                
-                console.log('=== TENANT NAME DEBUG ===');
-                console.log('Request ID:', request.id);
-                console.log('Tenant ID:', request.tenant_id);
-                
-                const tenantName = getTenantName(request.tenant_id);
-                console.log('Resolved tenant name:', tenantName);
-                console.log('========================');
-                
-                const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
-                const files = request.service_request_files || [];
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-gray-50">
+              <TableHead className="text-right font-semibold">דייר</TableHead>
+              <TableHead className="text-right font-semibold">כותרת</TableHead>
+              <TableHead className="text-right font-semibold">סטטוס</TableHead>
+              <TableHead className="text-right font-semibold">עדיפות</TableHead>
+              <TableHead className="text-right font-semibold">נוצר</TableHead>
+              <TableHead className="text-right font-semibold">פעולות</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {requests.map((request) => {
+              const statusInfo = getStatusInfo(request.status);
+              const priorityInfo = getPriorityInfo(request.priority);
+              
+              console.log('=== TENANT NAME DEBUG ===');
+              console.log('Request ID:', request.id);
+              console.log('Tenant ID:', request.tenant_id);
+              
+              const tenantName = getTenantName(request.tenant_id);
+              console.log('Resolved tenant name:', tenantName);
+              console.log('========================');
+              
+              const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 
-                return (
-                  <TableRow key={request.id} className="hover:bg-gray-50">
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-gray-500" />
-                        <div>
-                          <div className="font-medium">{tenantName}</div>
-                          {unitNumber !== 'לא צוין' && (
-                            <div className="text-sm text-gray-500 flex items-center gap-1">
-                              <Building2 className="h-3 w-3" />
-                              דירה {unitNumber}
-                            </div>
-                          )}
-                        </div>
+              return (
+                <TableRow key={request.id} className="hover:bg-gray-50">
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <User className="h-4 w-4 text-gray-500" />
+                      <div>
+                        <div className="font-medium">{tenantName}</div>
+                        {unitNumber !== 'לא צוין' && (
+                          <div className="text-sm text-gray-500 flex items-center gap-1">
+                            <Building2 className="h-3 w-3" />
+                            דירה {unitNumber}
+                          </div>
+                        )}
                       </div>
-                    </TableCell>
+                    </div>
+                  </TableCell>
 
-                    <TableCell>
-                      <div className="font-medium max-w-48 truncate">
-                        {request.title}
-                      </div>
-                    </TableCell>
+                  <TableCell>
+                    <div className="font-medium max-w-48 truncate">
+                      {request.title}
+                    </div>
+                  </TableCell>
 
-                    <TableCell>
-                      {editingStatus === request.id ? (
-                        <Select
-                          value={request.status}
-                          onValueChange={(value) => handleStatusUpdate(request.id, value)}
-                          onOpenChange={(open) => !open && setEditingStatus(null)}
-                          disabled={updating}
-                        >
-                          <SelectTrigger className="w-32 h-8">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent side="bottom">
-                            <SelectItem value="pending">ממתין</SelectItem>
-                            <SelectItem value="in_progress">בטיפול</SelectItem>
-                            <SelectItem value="completed">הושלם</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <div className="flex items-center gap-1">
-                          <Badge 
-                            className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
-                          >
-                            {statusInfo.label}
-                          </Badge>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0"
-                            onClick={() => setEditingStatus(request.id)}
-                          >
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      {editingPriority === request.id ? (
-                        <Select
-                          value={request.priority}
-                          onValueChange={(value) => handlePriorityUpdate(request.id, value)}
-                          onOpenChange={(open) => !open && setEditingPriority(null)}
-                          disabled={updating}
-                        >
-                          <SelectTrigger className="w-32 h-8">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent side="bottom">
-                            <SelectItem value="high">גבוהה</SelectItem>
-                            <SelectItem value="medium">בינונית</SelectItem>
-                            <SelectItem value="low">נמוכה</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <div className="flex items-center gap-1">
-                          <Badge 
-                            className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
-                          >
-                            {priorityInfo.label}
-                          </Badge>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0"
-                            onClick={() => setEditingPriority(request.id)}
-                          >
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      {files.length > 0 ? (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 px-2 flex items-center gap-2"
-                              onClick={() => handleFilesClick(files)}
-                            >
-                              <span className="text-sm font-medium">{files.length} קבצים</span>
-                              <Paperclip className="h-4 w-4 text-blue-600" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent side="top">
-                            <div className="max-w-md">
-                              <div className="font-medium mb-1">קבצים מצורפים:</div>
-                              {files.map((file, idx) => (
-                                <div key={idx} className="text-sm">{file.file_name}</div>
-                              ))}
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      ) : (
-                        <span className="text-gray-400 text-sm">אין קבצים</span>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      <div className="text-sm text-gray-600">
-                        {formatDateTime(request.created_at)}
-                      </div>
-                    </TableCell>
-
-                    <TableCell>
+                  <TableCell>
+                    {editingStatus === request.id ? (
+                      <Select
+                        value={request.status}
+                        onValueChange={(value) => handleStatusUpdate(request.id, value)}
+                        onOpenChange={(open) => !open && setEditingStatus(null)}
+                        disabled={updating}
+                      >
+                        <SelectTrigger className="w-32 h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent side="bottom">
+                          <SelectItem value="pending">ממתין</SelectItem>
+                          <SelectItem value="in_progress">בטיפול</SelectItem>
+                          <SelectItem value="completed">הושלם</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
                       <div className="flex items-center gap-1">
+                        <Badge 
+                          className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
+                        >
+                          {statusInfo.label}
+                        </Badge>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => onViewDetails(request.id)}
-                          className="h-8 px-2"
+                          className="h-6 w-6 p-0"
+                          onClick={() => setEditingStatus(request.id)}
                         >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onOpenResponses(request.id)}
-                          className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                        >
-                          <MessageSquare className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openDeleteDialog(request.id, request.title)}
-                          className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash className="h-4 w-4" />
+                          <Edit className="h-3 w-3" />
                         </Button>
                       </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-
-      {/* Files Modal */}
-      <Dialog open={showFilesModal} onOpenChange={setShowFilesModal}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>קבצים מצורפים</DialogTitle>
-          </DialogHeader>
-          {selectedFiles && (
-            <div className="space-y-3 max-h-96 overflow-y-auto">
-              {selectedFiles.map((file) => (
-                <div
-                  key={file.id}
-                  className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
-                  onClick={() => handleFileClick(file)}
-                >
-                  {getFileIcon(file.file_type, file.file_name)}
-                  <div className="flex-1">
-                    <div className="font-medium text-sm">{file.file_name}</div>
-                    {file.file_size && (
-                      <div className="text-xs text-gray-500">{formatFileSize(file.file_size)}</div>
                     )}
-                  </div>
-                  <Download className="h-4 w-4 text-gray-400" />
-                </div>
-              ))}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+                  </TableCell>
+
+                  <TableCell>
+                    {editingPriority === request.id ? (
+                      <Select
+                        value={request.priority}
+                        onValueChange={(value) => handlePriorityUpdate(request.id, value)}
+                        onOpenChange={(open) => !open && setEditingPriority(null)}
+                        disabled={updating}
+                      >
+                        <SelectTrigger className="w-32 h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent side="bottom">
+                          <SelectItem value="high">גבוהה</SelectItem>
+                          <SelectItem value="medium">בינונית</SelectItem>
+                          <SelectItem value="low">נמוכה</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <Badge 
+                          className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
+                        >
+                          {priorityInfo.label}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-0"
+                          onClick={() => setEditingPriority(request.id)}
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="text-sm text-gray-600">
+                      {formatDateTime(request.created_at)}
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onViewDetails(request.id)}
+                        className="h-8 px-2"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onOpenResponses(request.id)}
+                        className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                      >
+                        <MessageSquare className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openDeleteDialog(request.id, request.title)}
+                        className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
 
       {/* Image Preview Modal */}
       <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
@@ -485,7 +378,7 @@ const ContractorServiceRequestsTable = ({
         requestTitle={deleteDialog.requestTitle}
         isDeleting={deleteServiceRequestMutation.isPending}
       />
-    </TooltipProvider>
+    </div>
   );
 };
 

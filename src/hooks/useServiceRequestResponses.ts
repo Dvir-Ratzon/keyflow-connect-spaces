@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -30,15 +29,41 @@ export interface ServiceRequestResponse {
   service_request_response_files?: ServiceRequestResponseFile[];
 }
 
+export interface ServiceRequestFile {
+  id: string;
+  service_request_id: string;
+  file_name: string;
+  file_url: string;
+  file_type: string | null;
+  file_size: number | null;
+  created_at: string;
+}
+
+export interface ServiceRequestData {
+  id: string;
+  title: string;
+  description: string;
+  created_at: string;
+  tenant_id: string;
+  profiles?: {
+    id: string;
+    full_name: string;
+    email: string;
+    role: string;
+  };
+  service_request_files?: ServiceRequestFile[];
+}
+
 export const useServiceRequestResponses = (serviceRequestId: string) => {
   return useQuery({
     queryKey: ['service-request-responses', serviceRequestId],
-    queryFn: async (): Promise<ServiceRequestResponse[]> => {
-      if (!serviceRequestId) return [];
+    queryFn: async (): Promise<{ responses: ServiceRequestResponse[], request: ServiceRequestData | null }> => {
+      if (!serviceRequestId) return { responses: [], request: null };
 
-      console.log('Fetching responses for service request:', serviceRequestId);
+      console.log('Fetching responses and request data for service request:', serviceRequestId);
 
-      const { data, error } = await supabase
+      // Fetch responses
+      const { data: responsesData, error: responsesError } = await supabase
         .from('service_request_responses')
         .select(`
           *,
@@ -61,13 +86,51 @@ export const useServiceRequestResponses = (serviceRequestId: string) => {
         .eq('service_request_id', serviceRequestId)
         .order('created_at', { ascending: true });
 
-      if (error) {
-        console.error('Error fetching responses:', error);
-        throw error;
+      if (responsesError) {
+        console.error('Error fetching responses:', responsesError);
+        throw responsesError;
       }
 
-      console.log('Fetched responses:', data);
-      return data || [];
+      // Fetch original service request data
+      const { data: requestData, error: requestError } = await supabase
+        .from('service_requests')
+        .select(`
+          id,
+          title,
+          description,
+          created_at,
+          tenant_id,
+          profiles!tenant_id (
+            id,
+            full_name,
+            email,
+            role
+          ),
+          service_request_files (
+            id,
+            service_request_id,
+            file_name,
+            file_url,
+            file_type,
+            file_size,
+            created_at
+          )
+        `)
+        .eq('id', serviceRequestId)
+        .single();
+
+      if (requestError) {
+        console.error('Error fetching request data:', requestError);
+        throw requestError;
+      }
+
+      console.log('Fetched responses:', responsesData);
+      console.log('Fetched request data:', requestData);
+      
+      return {
+        responses: responsesData || [],
+        request: requestData || null
+      };
     },
     enabled: !!serviceRequestId,
   });

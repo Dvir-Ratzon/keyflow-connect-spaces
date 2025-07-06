@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Send, MessageCircle, Lock } from 'lucide-react';
-import { useServiceRequestResponses, useAddServiceRequestResponse, ServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
+import { useServiceRequestResponses, useAddServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
 import { toast } from 'sonner';
 import FileAttachment from '@/components/shared/FileAttachment';
 import MessageFiles from '@/components/shared/MessageFiles';
@@ -30,12 +30,15 @@ const ServiceRequestResponsesModal = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { data: responses = [], isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
+  const { data, isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
   const addResponseMutation = useAddServiceRequestResponse();
+
+  const responses = data?.responses || [];
+  const originalRequest = data?.request;
 
   // Auto-scroll to bottom when responses change
   useEffect(() => {
-    if (scrollRef.current && responses.length > 0) {
+    if (scrollRef.current && (originalRequest || responses.length > 0)) {
       setTimeout(() => {
         scrollRef.current?.scrollTo({
           top: scrollRef.current.scrollHeight,
@@ -43,7 +46,7 @@ const ServiceRequestResponsesModal = ({
         });
       }, 100);
     }
-  }, [responses.length]);
+  }, [responses.length, originalRequest]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,7 +98,7 @@ const ServiceRequestResponsesModal = ({
     });
   };
 
-  const getResponseAuthor = (response: ServiceRequestResponse) => {
+  const getResponseAuthor = (response: any) => {
     if (response.profiles?.role === 'contractor') {
       return 'קבלן';
     } else if (response.profiles?.role === 'tenant') {
@@ -104,7 +107,7 @@ const ServiceRequestResponsesModal = ({
     return response.profiles?.full_name || 'משתמש';
   };
 
-  const isContractorResponse = (response: ServiceRequestResponse) => {
+  const isContractorResponse = (response: any) => {
     return response.profiles?.role === 'contractor';
   };
 
@@ -144,57 +147,111 @@ const ServiceRequestResponsesModal = ({
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
             </div>
-          ) : responses.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                <MessageCircle className="w-8 h-8 text-gray-400" />
-              </div>
-              <h4 className="text-lg font-medium text-gray-700 mb-2">עדיין אין הודעות</h4>
-              <p className="text-gray-500">התחל שיחה עם הדייר על בקשת השירות</p>
-            </div>
           ) : (
-            responses.map((response) => (
-              <div
-                key={response.id}
-                className={`flex ${isContractorResponse(response) ? 'justify-end' : 'justify-start'} animate-fade-in`}
-              >
-                <div className={`max-w-[75%] ${isContractorResponse(response) ? 'order-1' : 'order-2'}`}>
-                  <div className={`rounded-2xl px-4 py-3 shadow-sm ${
-                    isContractorResponse(response) 
-                      ? 'bg-blue-600 text-white rounded-tl-md' 
-                      : 'bg-white text-gray-800 rounded-tr-md'
-                  }`}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-xs font-medium ${
-                        isContractorResponse(response) ? 'text-blue-100' : 'text-gray-600'
-                      }`}>
-                        {getResponseAuthor(response)}
-                      </span>
-                      {response.is_internal && (
-                        <div className="flex items-center gap-1">
-                          <Lock className="w-3 h-3" />
-                          <Badge variant="secondary" className="text-xs">
-                            פנימי
-                          </Badge>
-                        </div>
+            <>
+              {/* Original Service Request Message */}
+              {originalRequest && (
+                <div className="flex justify-start animate-fade-in">
+                  <div className="max-w-[75%] order-2">
+                    <div className="rounded-2xl px-4 py-3 shadow-sm bg-white text-gray-800 rounded-tr-md">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs font-medium text-gray-600">
+                          {originalRequest.profiles?.full_name || 'דייר'}
+                        </span>
+                        <Badge variant="secondary" className="text-xs">
+                          בקשת שירות מקורית
+                        </Badge>
+                      </div>
+                      <div className="mb-2">
+                        <div className="font-semibold text-sm">{originalRequest.title}</div>
+                      </div>
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                        {originalRequest.description}
+                      </p>
+                      
+                      {/* Original Request Files */}
+                      {originalRequest.service_request_files && originalRequest.service_request_files.length > 0 && (
+                        <MessageFiles files={originalRequest.service_request_files.map(file => ({
+                          ...file,
+                          response_id: '' // Not needed for display
+                        }))} />
                       )}
-                    </div>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
-                      {response.message}
-                    </p>
-                    
-                    {/* Attached Files */}
-                    <MessageFiles files={response.service_request_response_files || []} />
-                    
-                    <div className={`text-xs mt-2 ${
-                      isContractorResponse(response) ? 'text-blue-100' : 'text-gray-500'
-                    }`}>
-                      {formatDateTime(response.created_at)}
+                      
+                      <div className="text-xs mt-2 text-gray-500">
+                        {formatDateTime(originalRequest.created_at)}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
+              )}
+
+              {/* Response Messages */}
+              {responses.length === 0 && originalRequest ? (
+                <div className="text-center py-8">
+                  <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <MessageCircle className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <h4 className="text-lg font-medium text-gray-700 mb-2">טרם הגבת לדייר</h4>
+                  <p className="text-gray-500">התחל שיחה עם הדייר על בקשת השירות</p>
+                </div>
+              ) : (
+                responses.map((response) => {
+                  const isContractorResp = isContractorResponse(response);
+                  return (
+                    <div
+                      key={response.id}
+                      className={`flex ${isContractorResp ? 'justify-end' : 'justify-start'} animate-fade-in`}
+                    >
+                      <div className={`max-w-[75%] ${isContractorResp ? 'order-1' : 'order-2'}`}>
+                        <div className={`rounded-2xl px-4 py-3 shadow-sm ${
+                          isContractorResp 
+                            ? 'bg-blue-600 text-white rounded-tl-md' 
+                            : 'bg-white text-gray-800 rounded-tr-md'
+                        }`}>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`text-xs font-medium ${
+                              isContractorResp ? 'text-blue-100' : 'text-gray-600'
+                            }`}>
+                              {getResponseAuthor(response)}
+                            </span>
+                            {response.is_internal && (
+                              <div className="flex items-center gap-1">
+                                <Lock className="w-3 h-3" />
+                                <Badge variant="secondary" className="text-xs">
+                                  פנימי
+                                </Badge>
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                            {response.message}
+                          </p>
+                          
+                          {/* Attached Files */}
+                          <MessageFiles files={response.service_request_response_files || []} />
+                          
+                          <div className={`text-xs mt-2 ${
+                            isContractorResp ? 'text-blue-100' : 'text-gray-500'
+                          }`}>
+                            {formatDateTime(response.created_at)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+
+              {!originalRequest && responses.length === 0 && (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <MessageCircle className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <h4 className="text-lg font-medium text-gray-700 mb-2">עדיין אין הודעות</h4>
+                  <p className="text-gray-500">התחל שיחה עם הדייר על בקשת השירות</p>
+                </div>
+              )}
+            </>
           )}
         </div>
 
