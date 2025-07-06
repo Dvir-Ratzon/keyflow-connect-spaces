@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Calendar, Clock, Paperclip, Image, FileText, Download, MessageSquare, User } from 'lucide-react';
-import { getStatusInfo, formatDateTime } from '@/lib/serviceRequestUtils';
+import { getStatusInfo, formatDateTime, getCategoryName } from '@/lib/serviceRequestUtils';
 import { useServiceRequestResponses } from '@/hooks/useServiceRequestResponses';
 
 interface ServiceRequestFile {
@@ -95,7 +95,12 @@ const ServiceRequestCard = ({ request, onOpenResponses }: ServiceRequestCardProp
           <div className="flex justify-between items-start mb-4">
             <div className="text-right">
               <h3 className="text-xl font-semibold mb-1">{request.title}</h3>
-              <p className="text-sm text-gray-600">{request.project?.name}</p>
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <span>{request.project?.name}</span>
+                <Badge variant="outline" className="text-xs">
+                  {getCategoryName(request.category)}
+                </Badge>
+              </div>
             </div>
             <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
           </div>

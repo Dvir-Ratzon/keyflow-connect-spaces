@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useServiceRequests } from '@/hooks/useServiceRequests';
+import { useTenantServiceRequests } from '@/hooks/useTenantServiceRequests';
 import ServiceRequestCard from './service-requests/ServiceRequestCard';
 import TenantServiceRequestsStats from './service-requests/TenantServiceRequestsStats';
 import TenantServiceRequestsHeader from './service-requests/TenantServiceRequestsHeader';
@@ -21,7 +21,7 @@ const TenantServiceRequestsPage = () => {
     isLoading,
     error,
     refetch
-  } = useServiceRequests(user?.id);
+  } = useTenantServiceRequests(user?.id);
 
   const filteredRequests = useMemo(() => {
     return serviceRequests.filter(request => {

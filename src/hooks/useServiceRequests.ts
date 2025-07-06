@@ -21,11 +21,9 @@ export const useServiceRequests = (contractorId?: string) => {
           .from('service_requests')
           .select(`
             *,
-            service_categories!category_id (
+            project:projects!service_requests_project_id_fkey (
               id,
-              name,
-              icon,
-              color
+              name
             )
           `)
           .eq('contractor_id', contractorId)

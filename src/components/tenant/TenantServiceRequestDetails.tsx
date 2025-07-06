@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Calendar, DollarSign, FileText, Clock } from 'lucide-react';
-import { getStatusInfo, getPriorityName, getPriorityColor, formatDateTime } from '@/lib/serviceRequestUtils';
+import { getStatusInfo, getPriorityName, getPriorityColor, formatDateTime, getCategoryName } from '@/lib/serviceRequestUtils';
 
 interface ServiceRequest {
   id: string;
@@ -11,17 +11,13 @@ interface ServiceRequest {
   description: string;
   status: string;
   priority: string;
+  category: string;
   created_at: string;
   estimated_completion_date?: string;
   actual_completion_date?: string;
   cost_estimate?: number;
   actual_cost?: number;
   tenant_notes?: string;
-  service_categories?: {
-    name: string;
-    icon: string;
-    color: string;
-  };
   project?: {
     name: string;
     address: string;
@@ -54,17 +50,9 @@ const TenantServiceRequestDetails = ({ request }: TenantServiceRequestDetailsPro
             <Badge className={getPriorityColor(request.priority)}>
               {getPriorityName(request.priority)}
             </Badge>
-            {request.service_categories && (
-              <Badge 
-                variant="outline"
-                style={{ 
-                  borderColor: request.service_categories.color, 
-                  color: request.service_categories.color 
-                }}
-              >
-                {request.service_categories.icon} {request.service_categories.name}
-              </Badge>
-            )}
+            <Badge variant="outline">
+              {getCategoryName(request.category)}
+            </Badge>
           </div>
           
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
