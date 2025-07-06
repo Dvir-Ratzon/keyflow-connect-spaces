@@ -28,7 +28,7 @@ const ServiceRequestResponsesModal = ({
   const [isInternal, setIsInternal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: responses = [], isLoading } = useServiceRequestResponses(serviceRequestId);
+  const { data: responses = [], isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
   const addResponseMutation = useAddServiceRequestResponse();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,6 +38,13 @@ const ServiceRequestResponsesModal = ({
       toast.error('נא להקליד הודעה');
       return;
     }
+
+    console.log('Submitting response:', {
+      serviceRequestId,
+      message: newMessage.trim(),
+      isInternal,
+      isTenantVisible: !isInternal
+    });
 
     setIsSubmitting(true);
     try {
@@ -51,6 +58,9 @@ const ServiceRequestResponsesModal = ({
       setNewMessage('');
       setIsInternal(false);
       toast.success('התגובה נוספה בהצלחה');
+      
+      // Refresh the responses list
+      refetch();
     } catch (error) {
       console.error('Error adding response:', error);
       toast.error('שגיאה בהוספת התגובה');
@@ -152,6 +162,7 @@ const ServiceRequestResponsesModal = ({
                 placeholder="הקלד את תגובתך כאן..."
                 className="min-h-20 resize-none"
                 disabled={isSubmitting}
+                dir="rtl"
               />
             </div>
 

@@ -25,6 +25,8 @@ export const useServiceRequestResponses = (serviceRequestId: string) => {
     queryFn: async (): Promise<ServiceRequestResponse[]> => {
       if (!serviceRequestId) return [];
 
+      console.log('Fetching responses for service request:', serviceRequestId);
+
       const { data, error } = await supabase
         .from('service_request_responses')
         .select(`
@@ -44,6 +46,7 @@ export const useServiceRequestResponses = (serviceRequestId: string) => {
         throw error;
       }
 
+      console.log('Fetched responses:', data);
       return data || [];
     },
     enabled: !!serviceRequestId,
@@ -65,8 +68,20 @@ export const useAddServiceRequestResponse = () => {
       isInternal?: boolean;
       isTenantVisible?: boolean;
     }) => {
+      console.log('Adding service request response:', {
+        serviceRequestId,
+        message,
+        isInternal,
+        isTenantVisible
+      });
+
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User not authenticated');
+      if (!user) {
+        console.error('User not authenticated');
+        throw new Error('User not authenticated');
+      }
+
+      console.log('Authenticated user:', user.id);
 
       const { data, error } = await supabase
         .from('service_request_responses')
@@ -85,19 +100,20 @@ export const useAddServiceRequestResponse = () => {
         throw error;
       }
 
+      console.log('Response added successfully:', data);
       return data;
     },
     onSuccess: (data) => {
+      console.log('Response mutation successful:', data);
       queryClient.invalidateQueries({ 
         queryKey: ['service-request-responses', data.service_request_id] 
       });
       queryClient.invalidateQueries({ 
         queryKey: ['service-requests'] 
       });
-      toast.success('התגובה נוספה בהצלחה');
     },
     onError: (error) => {
-      console.error('Error adding response:', error);
+      console.error('Error in response mutation:', error);
       toast.error('שגיאה בהוספת התגובה');
     },
   });
