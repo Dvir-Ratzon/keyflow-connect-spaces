@@ -122,12 +122,6 @@ const ServiceRequestCard = ({ request }: ServiceRequestCardProps) => {
               <Calendar className="h-4 w-4" />
               <span>נוצר: {formatDateTime(request.created_at)}</span>
             </div>
-            {request.updated_at !== request.created_at && (
-              <div className="flex items-center gap-1">
-                <Clock className="h-4 w-4" />
-                <span>עודכן: {formatDateTime(request.updated_at)}</span>
-              </div>
-            )}
           </div>
         </CardContent>
       </Card>
