@@ -69,7 +69,7 @@ export const useMessagesData = () => {
             id,
             name
           ),
-          target_tenant:profiles (
+          profiles!announcements_target_tenant_id_fkey (
             id,
             full_name
           )
@@ -82,7 +82,16 @@ export const useMessagesData = () => {
         throw error;
       }
 
-      return data || [];
+      // Transform the data to match our interface
+      const transformedData = (data || []).map(announcement => ({
+        ...announcement,
+        target_tenant: announcement.profiles ? {
+          id: announcement.profiles.id,
+          full_name: announcement.profiles.full_name
+        } : null
+      }));
+
+      return transformedData;
     },
     enabled: !!user?.id,
   });
