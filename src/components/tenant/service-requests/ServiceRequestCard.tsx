@@ -1,9 +1,12 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Calendar, Clock, Paperclip, Image, FileText, Download } from 'lucide-react';
+import { Calendar, Clock, Paperclip, Image, FileText, Download, MessageSquare, User } from 'lucide-react';
 import { getStatusInfo, formatDateTime } from '@/lib/serviceRequestUtils';
+import { useServiceRequestResponses } from '@/hooks/useServiceRequestResponses';
 
 interface ServiceRequestFile {
   id: string;
@@ -30,11 +33,19 @@ interface ServiceRequest {
 
 interface ServiceRequestCardProps {
   request: ServiceRequest;
+  onOpenResponses: (requestId: string) => void;
 }
 
-const ServiceRequestCard = ({ request }: ServiceRequestCardProps) => {
+const ServiceRequestCard = ({ request, onOpenResponses }: ServiceRequestCardProps) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const statusInfo = getStatusInfo(request.status);
+
+  // Fetch responses to show count and latest response
+  const { data: responses = [] } = useServiceRequestResponses(request.id);
+  const visibleResponses = responses.filter(r => r.is_tenant_visible);
+  const latestContractorResponse = visibleResponses
+    .filter(r => r.profiles?.role === 'contractor')
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0];
 
   const getFileIcon = (fileType: string | null, fileName: string) => {
     if (!fileType) {
@@ -90,6 +101,39 @@ const ServiceRequestCard = ({ request }: ServiceRequestCardProps) => {
           </div>
 
           <p className="text-gray-700 mb-4 line-clamp-2">{request.description}</p>
+
+          {/* Latest contractor response */}
+          {latestContractorResponse && (
+            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <User className="h-4 w-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-800">תגובה אחרונה מהקבלן:</span>
+              </div>
+              <p className="text-sm text-blue-700 line-clamp-2 mb-2">
+                {latestContractorResponse.message}
+              </p>
+              <div className="text-xs text-blue-600">
+                {formatDateTime(latestContractorResponse.created_at)}
+              </div>
+            </div>
+          )}
+
+          {/* Responses section */}
+          {visibleResponses.length > 0 && (
+            <div className="mb-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenResponses(request.id)}
+                className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
+              >
+                <MessageSquare className="h-4 w-4 ml-2" />
+                {visibleResponses.length === 1 
+                  ? 'תגובה אחת - לחץ לצפייה והגבה'
+                  : `${visibleResponses.length} תגובות - לחץ לצפייה והגבה`}
+              </Button>
+            </div>
+          )}
 
           {/* Files section */}
           {request.service_request_files && request.service_request_files.length > 0 && (

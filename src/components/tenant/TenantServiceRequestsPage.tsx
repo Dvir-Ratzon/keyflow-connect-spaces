@@ -1,160 +1,144 @@
-
-import React, { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { toast } from 'sonner';
-import CreateServiceRequestDialog from '@/components/dialogs/CreateServiceRequestDialog';
-import { Spinner } from '@/components/ui/spinner';
-import TenantServiceRequestsHeader from './service-requests/TenantServiceRequestsHeader';
+import { useServiceRequests } from '@/hooks/useServiceRequests';
+import ServiceRequestCard from './service-requests/ServiceRequestCard';
 import TenantServiceRequestsStats from './service-requests/TenantServiceRequestsStats';
+import TenantServiceRequestsHeader from './service-requests/TenantServiceRequestsHeader';
 import TenantServiceRequestsFilters from './service-requests/TenantServiceRequestsFilters';
-import ServiceRequestsList from './service-requests/ServiceRequestsList';
 import MessageToContractorDialog from './service-requests/MessageToContractorDialog';
+import TenantServiceRequestResponsesModal from './service-requests/TenantServiceRequestResponsesModal';
 
 const TenantServiceRequestsPage = () => {
-  const { profile } = useAuth();
-  const queryClient = useQueryClient();
-  const [showCreateRequest, setShowCreateRequest] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const { user } = useAuth();
   const [showMessageDialog, setShowMessageDialog] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showResponsesModal, setShowResponsesModal] = useState(false);
+  const [responsesRequestId, setResponsesRequestId] = useState<string | null>(null);
 
-  // Get tenant's projects
-  const { data: tenantProjects = [], isLoading: projectsLoading } = useQuery({
-    queryKey: ['tenant-projects', profile?.id],
-    queryFn: async () => {
-      if (!profile?.id) return [];
+  const {
+    data: serviceRequests = [],
+    isLoading,
+    error,
+    refetch
+  } = useServiceRequests(user?.id);
 
-      const { data, error } = await supabase
-        .from('project_tenants')
-        .select(`
-          unit_number,
-          joined_at,
-          project:project_id (
-            id,
-            name,
-            address,
-            description,
-            status,
-            profiles:contractor_id (
-              full_name,
-              company_name,
-              company_logo_url
-            )
-          )
-        `)
-        .eq('tenant_id', profile.id);
+  const filteredRequests = useMemo(() => {
+    return serviceRequests.filter(request => {
+      const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
+      const matchesSearch = !searchTerm || 
+        request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        request.category.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      return matchesStatus && matchesSearch;
+    });
+  }, [serviceRequests, statusFilter, searchTerm]);
 
-      if (error) throw error;
-      return data?.map((pt: any) => ({
-        ...pt.project,
-        unit_number: pt.unit_number,
-        joined_at: pt.joined_at,
-        contractor: pt.project?.profiles
-      })).filter(Boolean) || [];
-    },
-    enabled: !!profile?.id,
-  });
+  const stats = useMemo(() => {
+    const total = serviceRequests.length;
+    const pending = serviceRequests.filter(r => r.status === 'pending').length;
+    const inProgress = serviceRequests.filter(r => r.status === 'in_progress').length;
+    const completed = serviceRequests.filter(r => r.status === 'completed').length;
+    const highPriority = serviceRequests.filter(r => r.priority === 'high' || r.priority === 'urgent').length;
 
-  // Get service requests with files
-  const { data: serviceRequests = [], isLoading: requestsLoading } = useQuery({
-    queryKey: ['tenant-service-requests', profile?.id],
-    queryFn: async () => {
-      if (!profile?.id) return [];
+    return {
+      total,
+      pending,
+      inProgress,
+      completed,
+      highPriority
+    };
+  }, [serviceRequests]);
 
-      const { data, error } = await supabase
-        .from('service_requests')
-        .select(`
-          *,
-          project:project_id (
-            name
-          ),
-          service_request_files (
-            id,
-            file_name,
-            file_url,
-            file_type,
-            file_size
-          )
-        `)
-        .eq('tenant_id', profile.id)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: !!profile?.id,
-  });
-
-  // Filter service requests
-  const filteredRequests = serviceRequests.filter(request => {
-    const matchesSearch = request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
-    
-    return matchesSearch && matchesStatus;
-  });
-
-  // Calculate statistics
-  const stats = {
-    total: serviceRequests.length,
-    pending: serviceRequests.filter(r => r.status === 'pending').length,
-    inProgress: serviceRequests.filter(r => r.status === 'in_progress').length,
-    completed: serviceRequests.filter(r => r.status === 'completed').length,
-    highPriority: serviceRequests.filter(r => r.priority === 'high' || r.priority === 'urgent').length
+  const handleOpenResponses = (requestId: string) => {
+    setResponsesRequestId(requestId);
+    setShowResponsesModal(true);
   };
 
-  const handleRequestCreated = () => {
-    queryClient.invalidateQueries({ queryKey: ['tenant-service-requests'] });
-    toast.success('בקשת השירות נוצרה בהצלחה');
+  const handleCloseResponses = () => {
+    setShowResponsesModal(false);
+    setResponsesRequestId(null);
   };
 
-  if (projectsLoading || requestsLoading) {
+  const selectedRequest = responsesRequestId ? serviceRequests.find(r => r.id === responsesRequestId) : null;
+
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
-        <div className="flex justify-center items-center h-40">
-          <Spinner />
+      <div className="max-w-4xl mx-auto p-6" dir="rtl">
+        <div className="flex justify-center items-center h-64">
+          <div className="text-center">
+            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600">טוען בקשות שירות...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-4xl mx-auto p-6" dir="rtl">
+        <div className="text-center">
+          <p className="text-red-600">שגיאה בטעינת בקשות השירות</p>
+          <button 
+            onClick={() => refetch()}
+            className="mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            נסה שוב
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+    <div className="max-w-4xl mx-auto p-6 space-y-6" dir="rtl">
       <TenantServiceRequestsHeader onOpenMessageDialog={() => setShowMessageDialog(true)} />
       
       <TenantServiceRequestsStats stats={stats} />
-
+      
       <TenantServiceRequestsFilters
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
         statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
+        setStatusFilter={setStatusFilter}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
       />
 
-      <ServiceRequestsList
-        requests={filteredRequests}
-        totalRequests={serviceRequests.length}
-        onOpenMessageDialog={() => setShowMessageDialog(true)}
-      />
-
-      <CreateServiceRequestDialog
-        open={showCreateRequest}
-        onOpenChange={setShowCreateRequest}
-        projects={tenantProjects}
-        onRequestCreated={() => {
-          queryClient.invalidateQueries({ queryKey: ['tenant-service-requests'] });
-          setShowCreateRequest(false);
-          toast.success('הפנייה נוצרה בהצלחה');
-        }}
-      />
+      <div className="space-y-4">
+        {filteredRequests.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-gray-500 text-lg">לא נמצאו בקשות שירות</p>
+            <p className="text-gray-400 mt-2">
+              {statusFilter !== 'all' || searchTerm 
+                ? 'נסה לשנות את הסינון או החיפוש'
+                : 'הפניות שלך יופיעו כאן'}
+            </p>
+          </div>
+        ) : (
+          filteredRequests.map((request) => (
+            <ServiceRequestCard 
+              key={request.id} 
+              request={request} 
+              onOpenResponses={handleOpenResponses}
+            />
+          ))
+        )}
+      </div>
 
       <MessageToContractorDialog
         open={showMessageDialog}
         onOpenChange={setShowMessageDialog}
-        onRequestCreated={handleRequestCreated}
       />
+
+      {selectedRequest && (
+        <TenantServiceRequestResponsesModal
+          open={showResponsesModal}
+          onOpenChange={handleCloseResponses}
+          serviceRequestId={responsesRequestId!}
+          serviceRequestTitle={selectedRequest.title}
+        />
+      )}
     </div>
   );
 };

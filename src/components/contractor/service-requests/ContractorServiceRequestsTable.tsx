@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2, Trash } from 'lucide-react';
+import { Eye, Paperclip, Image, FileText, Download, Edit, User, Building2, Trash, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDeleteServiceRequest } from '@/hooks/useDeleteServiceRequest';
@@ -45,6 +45,7 @@ interface ContractorServiceRequestsTableProps {
   getUnitNumber: (tenantId: string, projectId: string) => string;
   onRequestUpdate: () => void;
   onViewDetails: (requestId: string) => void;
+  onOpenResponses: (requestId: string) => void;
 }
 
 const ContractorServiceRequestsTable = ({
@@ -52,7 +53,8 @@ const ContractorServiceRequestsTable = ({
   getTenantName,
   getUnitNumber,
   onRequestUpdate,
-  onViewDetails
+  onViewDetails,
+  onOpenResponses
 }: ContractorServiceRequestsTableProps) => {
   const [selectedFiles, setSelectedFiles] = useState<ServiceRequestFile[] | null>(null);
   const [showFilesModal, setShowFilesModal] = useState(false);
@@ -240,7 +242,6 @@ const ContractorServiceRequestsTable = ({
               <TableRow className="bg-gray-50">
                 <TableHead className="text-right font-semibold">דייר</TableHead>
                 <TableHead className="text-right font-semibold">כותרת</TableHead>
-                <TableHead className="text-right font-semibold">תיאור</TableHead>
                 <TableHead className="text-right font-semibold">קטגוריה</TableHead>
                 <TableHead className="text-right font-semibold">סטטוס</TableHead>
                 <TableHead className="text-right font-semibold">עדיפות</TableHead>
@@ -254,7 +255,6 @@ const ContractorServiceRequestsTable = ({
                 const statusInfo = getStatusInfo(request.status);
                 const priorityInfo = getPriorityInfo(request.priority);
                 
-                // Enhanced debugging for tenant name resolution
                 console.log('=== TENANT NAME DEBUG ===');
                 console.log('Request ID:', request.id);
                 console.log('Tenant ID:', request.tenant_id);
@@ -287,19 +287,6 @@ const ContractorServiceRequestsTable = ({
                       <div className="font-medium max-w-48 truncate">
                         {request.title}
                       </div>
-                    </TableCell>
-
-                    <TableCell>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="max-w-64 truncate text-gray-600 cursor-pointer">
-                            {request.description}
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-md">
-                          <p>{request.description}</p>
-                        </TooltipContent>
-                      </Tooltip>
                     </TableCell>
 
                     <TableCell>
@@ -423,6 +410,14 @@ const ContractorServiceRequestsTable = ({
                           className="h-8 px-2"
                         >
                           <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onOpenResponses(request.id)}
+                          className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                        >
+                          <MessageSquare className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"

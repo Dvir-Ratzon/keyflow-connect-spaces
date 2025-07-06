@@ -8,6 +8,7 @@ import ContractorServiceRequestsTable from './service-requests/ContractorService
 import ServiceRequestsPagination from './service-requests/ServiceRequestsPagination';
 import ServiceRequestsPageHeader from './service-requests/ServiceRequestsPageHeader';
 import ServiceRequestsModalManager from './service-requests/ServiceRequestsModalManager';
+import ServiceRequestResponsesModal from './service-requests/ServiceRequestResponsesModal';
 
 const ContractorServiceRequestsPage = () => {
   const { user, profile } = useAuth();
@@ -19,6 +20,8 @@ const ContractorServiceRequestsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showResponsesModal, setShowResponsesModal] = useState(false);
+  const [responsesRequestId, setResponsesRequestId] = useState<string | null>(null);
 
   const requestsPerPage = 10;
 
@@ -95,6 +98,16 @@ const ContractorServiceRequestsPage = () => {
     setSelectedRequestId(null);
   };
 
+  const handleOpenResponses = (requestId: string) => {
+    setResponsesRequestId(requestId);
+    setShowResponsesModal(true);
+  };
+
+  const handleCloseResponses = () => {
+    setShowResponsesModal(false);
+    setResponsesRequestId(null);
+  };
+
   // Show loading state while any data is loading
   if (isLoading) {
     return (
@@ -119,6 +132,8 @@ const ContractorServiceRequestsPage = () => {
     (currentPage - 1) * requestsPerPage,
     currentPage * requestsPerPage
   );
+
+  const selectedRequest = responsesRequestId ? serviceRequests.find(r => r.id === responsesRequestId) : null;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6" dir="rtl">
@@ -172,6 +187,7 @@ const ContractorServiceRequestsPage = () => {
           getUnitNumber={getUnitNumber}
           onRequestUpdate={refetch}
           onViewDetails={handleViewRequest}
+          onOpenResponses={handleOpenResponses}
         />
       </div>
 
@@ -192,6 +208,16 @@ const ContractorServiceRequestsPage = () => {
         getUnitNumber={getUnitNumber}
         onClose={handleCloseModal}
       />
+
+      {/* Service Request Responses Modal */}
+      {selectedRequest && (
+        <ServiceRequestResponsesModal
+          open={showResponsesModal}
+          onOpenChange={handleCloseResponses}
+          serviceRequestId={responsesRequestId!}
+          serviceRequestTitle={selectedRequest.title}
+        />
+      )}
 
     </div>
   );
