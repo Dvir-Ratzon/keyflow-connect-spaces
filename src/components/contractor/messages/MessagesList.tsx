@@ -19,6 +19,10 @@ interface Announcement {
     id: string;
     name: string;
   };
+  target_tenant?: {
+    id: string;
+    full_name: string;
+  } | null;
 }
 
 interface MessagesListProps {
@@ -91,10 +95,16 @@ const MessagesList = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
-                    {announcement.target_tenant_id ? (
-                      <><User className="h-4 w-4" /><span>נשלח לדייר ספציפי</span></>
+                    {announcement.target_tenant_id && announcement.target_tenant ? (
+                      <>
+                        <User className="h-4 w-4" />
+                        <span>נשלח לדייר: {announcement.target_tenant.full_name}</span>
+                      </>
                     ) : (
-                      <><Users className="h-4 w-4" /><span>נשלח לכל הדיירים</span></>
+                      <>
+                        <Users className="h-4 w-4" />
+                        <span>נשלח לכל הדיירים</span>
+                      </>
                     )}
                   </div>
                 </div>

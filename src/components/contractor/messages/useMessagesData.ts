@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +18,10 @@ interface Announcement {
     id: string;
     name: string;
   };
+  target_tenant?: {
+    id: string;
+    full_name: string;
+  } | null;
 }
 
 export const useMessagesData = () => {
@@ -25,6 +30,8 @@ export const useMessagesData = () => {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProject, setSelectedProject] = useState<string>('all');
+  const [messageFilter, setMessageFilter] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<string>('all');
 
   // Fetch contractor's projects
   const { data: projects = [], isLoading: projectsLoading } = useQuery({
@@ -48,7 +55,7 @@ export const useMessagesData = () => {
     enabled: !!user?.id,
   });
 
-  // Fetch announcements
+  // Fetch announcements with tenant names
   const { data: announcements = [], isLoading: announcementsLoading, refetch: refetchAnnouncements } = useQuery({
     queryKey: ['contractor-announcements', user?.id],
     queryFn: async (): Promise<Announcement[]> => {
@@ -61,6 +68,10 @@ export const useMessagesData = () => {
           projects!inner (
             id,
             name
+          ),
+          target_tenant:profiles (
+            id,
+            full_name
           )
         `)
         .eq('contractor_id', user.id)
@@ -112,36 +123,58 @@ export const useMessagesData = () => {
     },
   });
 
-  // Filter announcements
+  // Filter announcements based on all criteria
   const filteredAnnouncements = announcements.filter(announcement => {
-    const matchesSearch = announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         announcement.content.toLowerCase().includes(searchTerm.toLowerCase());
+    // Search filter - now includes tenant names
+    const matchesSearch = searchTerm === '' || 
+      announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      announcement.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (announcement.target_tenant?.full_name && 
+       announcement.target_tenant.full_name.toLowerCase().includes(searchTerm.toLowerCase()));
+    
+    // Project filter
     const matchesProject = selectedProject === 'all' || announcement.project_id === selectedProject;
     
-    return matchesSearch && matchesProject;
-  });
-
-  // Calculate statistics
-  const stats = {
-    total: announcements.length,
-    thisMonth: announcements.filter(a => {
-      const announcementDate = new Date(a.created_at);
+    // Message type filter
+    const matchesMessageType = messageFilter === 'all' || 
+      (messageFilter === 'general' && !announcement.target_tenant_id) ||
+      (messageFilter === 'targeted' && announcement.target_tenant_id);
+    
+    // Date filter
+    const matchesDate = (() => {
+      if (dateFilter === 'all') return true;
+      
+      const announcementDate = new Date(announcement.created_at);
       const now = new Date();
-      return announcementDate.getMonth() === now.getMonth() && 
-             announcementDate.getFullYear() === now.getFullYear();
-    }).length,
-    projects: new Set(announcements.map(a => a.project_id)).size,
-    avgPerProject: announcements.length > 0 ? Math.round(announcements.length / Math.max(1, new Set(announcements.map(a => a.project_id)).size)) : 0
-  };
+      
+      switch (dateFilter) {
+        case 'week':
+          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          return announcementDate >= weekAgo;
+        case 'month':
+          return announcementDate.getMonth() === now.getMonth() && 
+                 announcementDate.getFullYear() === now.getFullYear();
+        case 'year':
+          return announcementDate.getFullYear() === now.getFullYear();
+        default:
+          return true;
+      }
+    })();
+    
+    return matchesSearch && matchesProject && matchesMessageType && matchesDate;
+  });
 
   return {
     projects,
     announcements: filteredAnnouncements,
-    stats,
     searchTerm,
     setSearchTerm,
     selectedProject,
     setSelectedProject,
+    messageFilter,
+    setMessageFilter,
+    dateFilter,
+    setDateFilter,
     projectsLoading,
     announcementsLoading,
     refetchAnnouncements,

@@ -11,7 +11,7 @@ const MessagesPageHeader = ({ onNewMessage }: MessagesPageHeaderProps) => {
     <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3 flex-row-reverse">
             <MessageCircle className="h-8 w-8 text-blue-600" />
             הודעות ועדכונים
           </h1>

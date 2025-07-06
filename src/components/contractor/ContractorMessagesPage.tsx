@@ -6,6 +6,7 @@ import ViewAnnouncementDialog from '@/components/dialogs/ViewAnnouncementDialog'
 import DeleteAnnouncementDialog from '@/components/dialogs/DeleteAnnouncementDialog';
 import MessagesPageHeader from './messages/MessagesPageHeader';
 import MessagesFilters from './messages/MessagesFilters';
+import MessageFilterButtons from './messages/MessageFilterButtons';
 import MessagesList from './messages/MessagesList';
 import { useMessagesData } from './messages/useMessagesData';
 
@@ -22,6 +23,10 @@ interface Announcement {
     id: string;
     name: string;
   };
+  target_tenant?: {
+    id: string;
+    full_name: string;
+  } | null;
 }
 
 const ContractorMessagesPage: React.FC = () => {
@@ -32,6 +37,10 @@ const ContractorMessagesPage: React.FC = () => {
     setSearchTerm,
     selectedProject,
     setSelectedProject,
+    messageFilter,
+    setMessageFilter,
+    dateFilter,
+    setDateFilter,
     projectsLoading,
     announcementsLoading,
     refetchAnnouncements,
@@ -81,6 +90,7 @@ const ContractorMessagesPage: React.FC = () => {
     <>
       <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <MessagesPageHeader onNewMessage={handleNewMessage} />
+        
         <MessagesFilters
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -88,6 +98,14 @@ const ContractorMessagesPage: React.FC = () => {
           setSelectedProject={setSelectedProject}
           projects={projects}
         />
+        
+        <MessageFilterButtons
+          selectedFilter={messageFilter}
+          onFilterChange={setMessageFilter}
+          dateFilter={dateFilter}
+          onDateFilterChange={setDateFilter}
+        />
+        
         <MessagesList
           announcements={announcements}
           searchTerm={searchTerm}
