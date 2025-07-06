@@ -1,10 +1,9 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Send, User, Clock } from 'lucide-react';
@@ -27,9 +26,17 @@ const ServiceRequestResponsesModal = ({
   const [newMessage, setNewMessage] = useState('');
   const [isInternal, setIsInternal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const { data: responses = [], isLoading, refetch } = useServiceRequestResponses(serviceRequestId);
   const addResponseMutation = useAddServiceRequestResponse();
+
+  // Auto-scroll to bottom when responses change
+  useEffect(() => {
+    if (scrollRef.current && responses.length > 0) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [responses.length]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,16 +101,19 @@ const ServiceRequestResponsesModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[80vh] flex flex-col" dir="rtl">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl h-[85vh] flex flex-col" dir="rtl" hideDefaultCloseButton>
+        <DialogHeader className="flex-shrink-0 pb-4 border-b">
           <DialogTitle className="text-xl font-bold">
             תגובות לבקשת שירות: {serviceRequestTitle}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 flex flex-col gap-4">
-          {/* Responses List */}
-          <ScrollArea className="flex-1 max-h-96 border rounded-lg p-4">
+        {/* Messages Container */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <div 
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto p-4 space-y-4"
+          >
             {isLoading ? (
               <div className="flex justify-center py-8">
                 <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -115,45 +125,45 @@ const ServiceRequestResponsesModal = ({
                 <p className="text-sm">התחל דיון עם הדייר על ידי הוספת תגובה</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {responses.map((response, index) => (
-                  <div key={response.id}>
-                    <div className={`flex gap-3 ${isContractorResponse(response) ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[70%] ${isContractorResponse(response) ? 'order-1' : 'order-2'}`}>
-                        <div className={`rounded-lg p-3 ${
-                          isContractorResponse(response) 
-                            ? 'bg-blue-600 text-white' 
-                            : 'bg-gray-100 text-gray-900'
+              responses.map((response, index) => (
+                <div key={response.id}>
+                  <div className={`flex gap-3 ${isContractorResponse(response) ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[70%] ${isContractorResponse(response) ? 'order-1' : 'order-2'}`}>
+                      <div className={`rounded-lg p-3 ${
+                        isContractorResponse(response) 
+                          ? 'bg-blue-600 text-white' 
+                          : 'bg-gray-100 text-gray-900'
+                      }`}>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="font-medium text-sm">
+                            {getResponseAuthor(response)}
+                          </span>
+                          {response.is_internal && (
+                            <Badge variant="secondary" className="text-xs">
+                              פנימי
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm whitespace-pre-wrap">{response.message}</p>
+                        <div className={`flex items-center gap-1 mt-2 text-xs ${
+                          isContractorResponse(response) ? 'text-blue-100' : 'text-gray-500'
                         }`}>
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="font-medium text-sm">
-                              {getResponseAuthor(response)}
-                            </span>
-                            {response.is_internal && (
-                              <Badge variant="secondary" className="text-xs">
-                                פנימי
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-sm whitespace-pre-wrap">{response.message}</p>
-                          <div className={`flex items-center gap-1 mt-2 text-xs ${
-                            isContractorResponse(response) ? 'text-blue-100' : 'text-gray-500'
-                          }`}>
-                            <Clock className="h-3 w-3" />
-                            <span>{formatDateTime(response.created_at)}</span>
-                          </div>
+                          <Clock className="h-3 w-3" />
+                          <span>{formatDateTime(response.created_at)}</span>
                         </div>
                       </div>
                     </div>
-                    {index < responses.length - 1 && <Separator className="my-4" />}
                   </div>
-                ))}
-              </div>
+                  {index < responses.length - 1 && <Separator className="my-4" />}
+                </div>
+              ))
             )}
-          </ScrollArea>
+          </div>
+        </div>
 
-          {/* Response Form */}
-          <form onSubmit={handleSubmit} className="space-y-4 border-t pt-4">
+        {/* Response Form - Fixed at bottom */}
+        <div className="flex-shrink-0 border-t pt-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">תגובה חדשה:</label>
               <Textarea
