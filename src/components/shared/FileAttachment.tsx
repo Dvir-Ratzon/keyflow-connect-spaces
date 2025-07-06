@@ -1,0 +1,120 @@
+
+import React, { useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Paperclip, X, File, Image } from 'lucide-react';
+import { toast } from 'sonner';
+
+interface FileAttachmentProps {
+  files: File[];
+  onFilesChange: (files: File[]) => void;
+  disabled?: boolean;
+  maxFiles?: number;
+  maxFileSize?: number; // in MB
+}
+
+const FileAttachment = ({ 
+  files, 
+  onFilesChange, 
+  disabled = false, 
+  maxFiles = 5,
+  maxFileSize = 10 
+}: FileAttachmentProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files || []);
+    
+    // Validate file count
+    if (files.length + selectedFiles.length > maxFiles) {
+      toast.error(`ניתן לצרף עד ${maxFiles} קבצים`);
+      return;
+    }
+
+    // Validate file sizes
+    const oversizedFiles = selectedFiles.filter(file => file.size > maxFileSize * 1024 * 1024);
+    if (oversizedFiles.length > 0) {
+      toast.error(`גודל הקובץ לא יכול לעלות על ${maxFileSize}MB`);
+      return;
+    }
+
+    onFilesChange([...files, ...selectedFiles]);
+    
+    // Clear input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const removeFile = (indexToRemove: number) => {
+    onFilesChange(files.filter((_, index) => index !== indexToRemove));
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const getFileIcon = (file: File) => {
+    if (file.type.startsWith('image/')) {
+      return <Image className="h-4 w-4 text-blue-600" />;
+    }
+    return <File className="h-4 w-4 text-gray-600" />;
+  };
+
+  return (
+    <div className="space-y-2">
+      {/* File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        onChange={handleFileSelect}
+        disabled={disabled}
+        className="hidden"
+        accept="image/*,.pdf,.doc,.docx,.txt"
+      />
+      
+      {/* Attach Button */}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={disabled || files.length >= maxFiles}
+        className="h-8 px-2"
+      >
+        <Paperclip className="h-4 w-4" />
+      </Button>
+
+      {/* Selected Files */}
+      {files.length > 0 && (
+        <div className="space-y-1 max-h-24 overflow-y-auto">
+          {files.map((file, index) => (
+            <div key={index} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+              {getFileIcon(file)}
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium truncate">{file.name}</div>
+                <div className="text-xs text-gray-500">{formatFileSize(file.size)}</div>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => removeFile(index)}
+                className="h-6 w-6 p-0 text-gray-400 hover:text-red-600"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FileAttachment;

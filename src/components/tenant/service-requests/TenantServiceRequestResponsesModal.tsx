@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Send, MessageCircle } from 'lucide-react';
 import { useServiceRequestResponses, useAddServiceRequestResponse, ServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
 import { toast } from 'sonner';
+import FileAttachment from '@/components/shared/FileAttachment';
+import MessageFiles from '@/components/shared/MessageFiles';
 
 interface TenantServiceRequestResponsesModalProps {
   open: boolean;
@@ -22,6 +24,7 @@ const TenantServiceRequestResponsesModal = ({
   serviceRequestTitle
 }: TenantServiceRequestResponsesModalProps) => {
   const [newMessage, setNewMessage] = useState('');
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -46,8 +49,8 @@ const TenantServiceRequestResponsesModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!newMessage.trim()) {
-      toast.error('נא להקליד הודעה');
+    if (!newMessage.trim() && attachedFiles.length === 0) {
+      toast.error('נא להקליד הודעה או לצרף קובץ');
       return;
     }
 
@@ -55,12 +58,14 @@ const TenantServiceRequestResponsesModal = ({
     try {
       await addResponseMutation.mutateAsync({
         serviceRequestId,
-        message: newMessage.trim(),
+        message: newMessage.trim() || 'קובץ מצורף',
         isInternal: false,
-        isTenantVisible: true
+        isTenantVisible: true,
+        files: attachedFiles
       });
       
       setNewMessage('');
+      setAttachedFiles([]);
       toast.success('התגובה נוספה בהצלחה');
       refetch();
     } catch (error) {
@@ -148,6 +153,10 @@ const TenantServiceRequestResponsesModal = ({
                     <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                       {response.message}
                     </p>
+                    
+                    {/* Attached Files */}
+                    <MessageFiles files={response.service_request_response_files || []} />
+                    
                     <div className={`text-xs mt-2 ${
                       isContractorResponse(response) ? 'text-gray-500' : 'text-blue-100'
                     }`}>
@@ -162,24 +171,33 @@ const TenantServiceRequestResponsesModal = ({
 
         {/* Message Input */}
         <div className="bg-white border-t p-4">
-          <form onSubmit={handleSubmit} className="flex items-end gap-3">
-            <div className="flex-1">
-              <Input
-                value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                placeholder="הקלד הודעה..."
-                className="rounded-full border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none min-h-[44px] py-3"
-                disabled={isSubmitting}
-                dir="rtl"
-              />
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {/* File Attachment */}
+            <FileAttachment
+              files={attachedFiles}
+              onFilesChange={setAttachedFiles}
+              disabled={isSubmitting}
+            />
+            
+            <div className="flex items-end gap-3">
+              <div className="flex-1">
+                <Input
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="הקלד הודעה..."
+                  className="rounded-full border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none min-h-[44px] py-3"
+                  disabled={isSubmitting}
+                  dir="rtl"
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={(!newMessage.trim() && attachedFiles.length === 0) || isSubmitting}
+                className="bg-blue-600 hover:bg-blue-700 rounded-full h-11 w-11 p-0 flex-shrink-0"
+              >
+                <Send className="h-5 w-5" />
+              </Button>
             </div>
-            <Button
-              type="submit"
-              disabled={!newMessage.trim() || isSubmitting}
-              className="bg-blue-600 hover:bg-blue-700 rounded-full h-11 w-11 p-0 flex-shrink-0"
-            >
-              <Send className="h-5 w-5" />
-            </Button>
           </form>
         </div>
       </DialogContent>

@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Send, MessageCircle, Lock } from 'lucide-react';
 import { useServiceRequestResponses, useAddServiceRequestResponse, ServiceRequestResponse } from '@/hooks/useServiceRequestResponses';
 import { toast } from 'sonner';
+import FileAttachment from '@/components/shared/FileAttachment';
+import MessageFiles from '@/components/shared/MessageFiles';
 
 interface ServiceRequestResponsesModalProps {
   open: boolean;
@@ -24,6 +26,7 @@ const ServiceRequestResponsesModal = ({
 }: ServiceRequestResponsesModalProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [isInternal, setIsInternal] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -45,29 +48,32 @@ const ServiceRequestResponsesModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!newMessage.trim()) {
-      toast.error('נא להקליד הודעה');
+    if (!newMessage.trim() && attachedFiles.length === 0) {
+      toast.error('נא להקליד הודעה או לצרף קובץ');
       return;
     }
 
     console.log('Submitting response:', {
       serviceRequestId,
-      message: newMessage.trim(),
+      message: newMessage.trim() || 'קובץ מצורף',
       isInternal,
-      isTenantVisible: !isInternal
+      isTenantVisible: !isInternal,
+      filesCount: attachedFiles.length
     });
 
     setIsSubmitting(true);
     try {
       await addResponseMutation.mutateAsync({
         serviceRequestId,
-        message: newMessage.trim(),
+        message: newMessage.trim() || 'קובץ מצורף',
         isInternal,
-        isTenantVisible: !isInternal
+        isTenantVisible: !isInternal,
+        files: attachedFiles
       });
       
       setNewMessage('');
       setIsInternal(false);
+      setAttachedFiles([]);
       toast.success('התגובה נוספה בהצלחה');
       
       // Refresh the responses list
@@ -176,6 +182,10 @@ const ServiceRequestResponsesModal = ({
                     <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                       {response.message}
                     </p>
+                    
+                    {/* Attached Files */}
+                    <MessageFiles files={response.service_request_response_files || []} />
+                    
                     <div className={`text-xs mt-2 ${
                       isContractorResponse(response) ? 'text-blue-100' : 'text-gray-500'
                     }`}>
@@ -204,6 +214,13 @@ const ServiceRequestResponsesModal = ({
                 הודעה פנימית (לא תוצג לדייר)
               </label>
             </div>
+
+            {/* File Attachment */}
+            <FileAttachment
+              files={attachedFiles}
+              onFilesChange={setAttachedFiles}
+              disabled={isSubmitting}
+            />
             
             <div className="flex items-end gap-3">
               <div className="flex-1">
@@ -218,7 +235,7 @@ const ServiceRequestResponsesModal = ({
               </div>
               <Button
                 type="submit"
-                disabled={!newMessage.trim() || isSubmitting}
+                disabled={(!newMessage.trim() && attachedFiles.length === 0) || isSubmitting}
                 className={`rounded-full h-11 w-11 p-0 flex-shrink-0 ${
                   isInternal 
                     ? 'bg-orange-600 hover:bg-orange-700' 
