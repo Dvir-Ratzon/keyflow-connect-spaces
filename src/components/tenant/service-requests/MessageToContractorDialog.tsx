@@ -194,12 +194,8 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
               <SelectContent>
                 <SelectItem value="electricity">חשמל</SelectItem>
                 <SelectItem value="plumbing">אינסטלציה</SelectItem>
-                <SelectItem value="hvac">מיזוג אוויר</SelectItem>
-                <SelectItem value="gas">גז</SelectItem>
-                <SelectItem value="dampness">רטיבות</SelectItem>
                 <SelectItem value="windows">חלונות</SelectItem>
                 <SelectItem value="doors">דלתות</SelectItem>
-                <SelectItem value="cleaning">ניקיון</SelectItem>
                 <SelectItem value="painting">צביעה</SelectItem>
                 <SelectItem value="other">אחר</SelectItem>
               </SelectContent>
