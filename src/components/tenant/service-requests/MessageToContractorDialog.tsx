@@ -10,7 +10,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 interface MessageToContractorDialogProps {
   open: boolean;
@@ -20,6 +20,7 @@ interface MessageToContractorDialogProps {
 
 const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: MessageToContractorDialogProps) => {
   const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('other');
@@ -142,6 +143,9 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
       }
 
       toast.success('בקשת השירות נשלחה בהצלחה!');
+      
+      // Invalidate and refetch service requests to update the list immediately
+      await queryClient.invalidateQueries({ queryKey: ["tenant-service-requests"] });
       
       // Reset form
       setTitle('');

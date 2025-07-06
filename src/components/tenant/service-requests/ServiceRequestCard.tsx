@@ -64,22 +64,22 @@ const ServiceRequestCard = ({ request, onOpenResponses }: ServiceRequestCardProp
 
           <p className="text-gray-700 mb-4 line-clamp-2">{request.description}</p>
 
-          {/* Responses section */}
-          {visibleResponses.length > 0 && (
-            <div className="mb-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onOpenResponses(request.id)}
-                className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
-              >
-                <MessageSquare className="h-4 w-4 ml-2" />
-                {visibleResponses.length === 1 
+          {/* Always show chat button - either for viewing responses or starting conversation */}
+          <div className="mb-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onOpenResponses(request.id)}
+              className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
+            >
+              <MessageSquare className="h-4 w-4 ml-2" />
+              {visibleResponses.length > 0 
+                ? (visibleResponses.length === 1 
                   ? 'תגובה אחת - לחץ לצפייה והגבה'
-                  : `${visibleResponses.length} תגובות - לחץ לצפייה והגבה`}
-              </Button>
-            </div>
-          )}
+                  : `${visibleResponses.length} תגובות - לחץ לצפייה והגבה`)
+                : 'פתח צ\'אט עם הקבלן'}
+            </Button>
+          </div>
 
           <div className="flex items-center gap-4 text-sm text-gray-500">
             <div className="flex items-center gap-1">

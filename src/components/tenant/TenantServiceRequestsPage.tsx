@@ -62,6 +62,11 @@ const TenantServiceRequestsPage = () => {
     setResponsesRequestId(null);
   };
 
+  const handleRequestCreated = () => {
+    // Trigger refetch when a new request is created
+    refetch();
+  };
+
   const selectedRequest = responsesRequestId ? serviceRequests.find(r => r.id === responsesRequestId) : null;
 
   if (isLoading) {
@@ -130,6 +135,7 @@ const TenantServiceRequestsPage = () => {
       <MessageToContractorDialog
         open={showMessageDialog}
         onOpenChange={setShowMessageDialog}
+        onRequestCreated={handleRequestCreated}
       />
 
       {selectedRequest && (
