@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,6 +11,17 @@ interface FormData {
   recipient_type: string;
   selected_tenants: string[];
 }
+
+// פונקציה לניקוי שמות קבצים
+const sanitizeFileName = (fileName: string): string => {
+  // המרת תווים עברית ותווים מיוחדים
+  return fileName
+    .replace(/[^\w\s.-]/g, '') // הסרת תווים מיוחדים
+    .replace(/\s+/g, '_') // החלפת רווחים בקווים תחתונים
+    .replace(/[א-ת]/g, 'file') // החלפת תווים עברית במילה "file"
+    .replace(/__+/g, '_') // הסרת קווים תחתונים כפולים
+    .substring(0, 100); // הגבלת אורך השם
+};
 
 export const useCreateAnnouncement = () => {
   const { profile } = useAuth();
@@ -64,24 +76,45 @@ export const useCreateAnnouncement = () => {
       if (attachments.length > 0 && announcementIds.length > 0) {
         for (const announcementId of announcementIds) {
           for (const file of attachments) {
-            const filePath = `${announcementId}/${Date.now()}_${file.name}`;
+            // ניקוי שם הקובץ
+            const sanitizedFileName = sanitizeFileName(file.name);
+            const timestamp = Date.now();
+            const filePath = `${announcementId}/${timestamp}_${sanitizedFileName}`;
+            
+            console.log('Uploading file:', filePath, 'Original name:', file.name);
+            
             const { data: uploadData, error: uploadError } = await supabase.storage
               .from('announcement-files')
-              .upload(filePath, file, { upsert: true });
-            if (uploadError) throw uploadError;
-            const fileUrl = uploadData?.path ? uploadData.path : filePath;
-            // שמור רשומה בטבלת announcement_files
+              .upload(filePath, file, { 
+                upsert: true,
+                contentType: file.type
+              });
+            
+            if (uploadError) {
+              console.error('Upload error:', uploadError);
+              throw uploadError;
+            }
+            
+            // קבלת URL ציבורי לקובץ
+            const { data: urlData } = supabase.storage
+              .from('announcement-files')
+              .getPublicUrl(filePath);
+            
+            // שמירת רשומה בטבלת announcement_files
             const { error: fileError } = await supabase
               .from('announcement_files')
               .insert({
                 announcement_id: announcementId,
-                file_url: fileUrl,
-                file_name: file.name,
+                file_url: urlData.publicUrl,
+                file_name: file.name, // שמירת השם המקורי לתצוגה
                 file_type: file.type,
                 file_size: file.size,
                 uploaded_by: profile.id,
               });
-            if (fileError) throw fileError;
+            if (fileError) {
+              console.error('File record error:', fileError);
+              throw fileError;
+            }
           }
         }
       }
