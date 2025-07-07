@@ -14,9 +14,13 @@ serve(async (req) => {
   }
 
   try {
+    console.log('🔄 delete-user Edge Function called');
+    
     const { userId } = await req.json();
+    console.log('📝 Received deletion request for user ID:', userId);
 
     if (!userId) {
+      console.error('❌ User ID is required but not provided');
       return new Response(
         JSON.stringify({ error: 'User ID is required' }),
         { 
@@ -38,13 +42,13 @@ serve(async (req) => {
       }
     );
 
-    console.log(`Attempting to delete user: ${userId}`);
+    console.log(`🗑️ Attempting to delete user: ${userId}`);
 
     // Delete user from auth.users
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
 
     if (error) {
-      console.error('Error deleting user from auth:', error);
+      console.error('❌ Error deleting user from auth:', error);
       return new Response(
         JSON.stringify({ error: `Failed to delete user: ${error.message}` }),
         { 
@@ -54,10 +58,10 @@ serve(async (req) => {
       );
     }
 
-    console.log(`Successfully deleted user: ${userId}`);
+    console.log(`✅ Successfully deleted user: ${userId}`);
 
     return new Response(
-      JSON.stringify({ success: true, message: 'User deleted successfully' }),
+      JSON.stringify({ success: true, message: 'User deleted successfully', deletedUserId: userId }),
       { 
         status: 200, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
@@ -65,9 +69,9 @@ serve(async (req) => {
     );
 
   } catch (error) {
-    console.error('Unexpected error:', error);
+    console.error('❌ Unexpected error in delete-user function:', error);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ error: 'Internal server error', details: error.message }),
       { 
         status: 500, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 

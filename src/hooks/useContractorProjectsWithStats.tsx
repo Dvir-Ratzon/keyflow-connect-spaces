@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -123,7 +124,13 @@ export const useDeleteProject = () => {
     mutationFn: async (projectId: string) => {
       console.log(`🗑️ Starting project deletion process for project: ${projectId}`);
       
+      // Add validation
+      if (!projectId) {
+        throw new Error('Project ID is required for deletion');
+      }
+      
       // Call the updated stored procedure that now returns JSON
+      console.log('🔄 Calling delete_project_cascade RPC function...');
       const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
       });
@@ -134,14 +141,26 @@ export const useDeleteProject = () => {
       }
 
       console.log('✅ Database deletion completed, RPC result:', result);
+      console.log('🔍 Result type:', typeof result);
+      console.log('🔍 Result structure:', JSON.stringify(result, null, 2));
       
-      // Handle the JSON result from the updated function with proper type assertion
+      // Parse the JSON result from the updated function
       let tenantIds: string[] = [];
-      if (result && typeof result === 'object') {
-        const deleteResult = result as DeleteProjectResponse;
-        if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
-          tenantIds = deleteResult.deleted_tenant_ids;
+      try {
+        if (result && typeof result === 'object') {
+          // Handle different possible response formats
+          if ('deleted_tenant_ids' in result) {
+            const deleteResult = result as DeleteProjectResponse;
+            if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
+              tenantIds = deleteResult.deleted_tenant_ids;
+            }
+          } else if (Array.isArray(result)) {
+            // Handle case where result is directly an array
+            tenantIds = result;
+          }
         }
+      } catch (parseError) {
+        console.error('❌ Error parsing RPC result:', parseError);
       }
       
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
@@ -154,7 +173,7 @@ export const useDeleteProject = () => {
           console.log(`🗑️ Deleting tenant ${tenantId} from Auth...`);
           
           try {
-            const { error: authError } = await supabase.functions.invoke('delete-user', {
+            const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
               body: { userId: tenantId }
             });
 
@@ -163,7 +182,7 @@ export const useDeleteProject = () => {
               return { tenantId, success: false, error: authError.message };
             }
             
-            console.log(`✅ Successfully deleted tenant ${tenantId} from Auth`);
+            console.log(`✅ Successfully deleted tenant ${tenantId} from Auth:`, deleteResult);
             return { tenantId, success: true };
           } catch (error) {
             console.error(`❌ Exception deleting tenant ${tenantId} from Auth:`, error);
@@ -192,6 +211,9 @@ export const useDeleteProject = () => {
         if (failureCount > 0) {
           console.warn(`⚠️ ${failureCount} tenant accounts may still exist in Auth - check manually`);
         }
+      } else {
+        console.warn('⚠️ No tenants found to delete from Auth');
+        console.warn('⚠️ This could mean the project had no tenants or the function returned unexpected format');
       }
 
       console.log('✅ Project deletion process completed');

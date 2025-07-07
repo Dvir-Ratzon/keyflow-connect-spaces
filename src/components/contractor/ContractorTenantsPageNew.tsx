@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -59,12 +60,35 @@ const ContractorTenantsPageNew: React.FC = () => {
   } = useTenantPagination(filteredTenants);
 
   const handleDeleteTenant = async (tenant: any) => {
+    console.log('🔍 ContractorTenantsPageNew - handleDeleteTenant called with:', {
+      tenant,
+      tenantId: tenant?.id,
+      tenantTenantId: tenant?.tenant_id,
+      projectId: tenant?.project?.id,
+      projectName: tenant?.project?.name
+    });
+
     if (tenant && tenant.project?.id) {
-      console.log('🗑️ Deleting tenant:', tenant.tenant?.full_name, 'from project:', tenant.project.name);
+      // Use the correct tenant ID - this should be the actual tenant user ID, not the project_tenants table ID
+      const tenantUserId = tenant.tenant_id; // This is the user ID from auth.users
+      
+      console.log('🗑️ Deleting tenant:', {
+        tenantFullName: tenant.tenant?.full_name,
+        tenantUserId: tenantUserId,
+        projectId: tenant.project.id,
+        projectName: tenant.project.name
+      });
       
       await deleteTenantMutation.mutateAsync({
-        tenantId: tenant.tenant_id,
+        tenantId: tenantUserId,
         projectId: tenant.project.id
+      });
+    } else {
+      console.error('❌ Cannot delete tenant - missing required data:', {
+        hasTenant: !!tenant,
+        hasProject: !!tenant?.project,
+        projectId: tenant?.project?.id,
+        tenantId: tenant?.tenant_id
       });
     }
     setIsDeleteDialogOpen(false);
