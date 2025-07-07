@@ -3,6 +3,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+// Type for the delete tenant function response
+interface DeleteTenantResponse {
+  deleted_tenant_ids: string[];
+}
+
 export const useDeleteTenant = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -11,8 +16,8 @@ export const useDeleteTenant = () => {
     mutationFn: async ({ tenantId, projectId }: { tenantId: string; projectId: string }) => {
       console.log(`🗑️ Starting tenant deletion process for tenant: ${tenantId} in project: ${projectId}`);
       
-      // Use the updated stored procedure that returns JSON
-      const { data: result, error: dbError } = await supabase.rpc('delete_tenant_from_project', {
+      // Use RPC call with proper type handling
+      const { data: result, error: dbError } = await supabase.rpc('delete_tenant_from_project' as any, {
         tenant_id_param: tenantId,
         project_id_param: projectId
       });
@@ -24,10 +29,13 @@ export const useDeleteTenant = () => {
 
       console.log('✅ Database deletion completed, RPC result:', result);
 
-      // Handle the JSON result from the updated function
+      // Handle the JSON result from the updated function with proper type assertion
       let tenantIds: string[] = [];
-      if (result && typeof result === 'object' && result.deleted_tenant_ids) {
-        tenantIds = Array.isArray(result.deleted_tenant_ids) ? result.deleted_tenant_ids : [];
+      if (result && typeof result === 'object') {
+        const deleteResult = result as DeleteTenantResponse;
+        if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
+          tenantIds = deleteResult.deleted_tenant_ids;
+        }
       }
 
       if (tenantIds.length === 0) {

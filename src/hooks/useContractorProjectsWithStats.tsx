@@ -25,6 +25,11 @@ export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
 
+// Type for the delete function response
+interface DeleteProjectResponse {
+  deleted_tenant_ids: string[];
+}
+
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
     queryKey: ['contractor-projects', contractorId],
@@ -130,10 +135,13 @@ export const useDeleteProject = () => {
 
       console.log('✅ Database deletion completed, RPC result:', result);
       
-      // Handle the JSON result from the updated function
+      // Handle the JSON result from the updated function with proper type assertion
       let tenantIds: string[] = [];
-      if (result && typeof result === 'object' && result.deleted_tenant_ids) {
-        tenantIds = Array.isArray(result.deleted_tenant_ids) ? result.deleted_tenant_ids : [];
+      if (result && typeof result === 'object') {
+        const deleteResult = result as DeleteProjectResponse;
+        if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
+          tenantIds = deleteResult.deleted_tenant_ids;
+        }
       }
       
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
