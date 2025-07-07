@@ -3,11 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-// Type for the delete tenant function response
-interface DeleteTenantResponse {
-  deleted_tenant_ids: string[];
-}
-
 export const useDeleteTenant = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -35,10 +30,6 @@ export const useDeleteTenant = () => {
       }
 
       console.log('✅ Parameter validation passed');
-      console.log('📋 Starting manual comprehensive tenant deletion with params:', {
-        tenant_id: tenantId,
-        project_id: projectId
-      });
 
       // First, let's check if the tenant exists and get authorization
       const { data: authCheck, error: authError } = await supabase
@@ -60,85 +51,96 @@ export const useDeleteTenant = () => {
 
       console.log('✅ Authorization check passed, tenant found:', authCheck);
 
-      // Step 1: Delete service request response files
-      console.log('🗑️ Step 1: Deleting service request response files...');
-      const { error: responseFilesError } = await supabase
-        .from('service_request_response_files')
-        .delete()
-        .in('response_id', 
-          supabase
-            .from('service_request_responses')
-            .select('id')
-            .in('service_request_id',
-              supabase
-                .from('service_requests')
-                .select('id')
-                .eq('tenant_id', tenantId)
-                .eq('project_id', projectId)
-            )
-        );
-
-      if (responseFilesError) {
-        console.error('❌ Error deleting service request response files:', responseFilesError);
-      } else {
-        console.log('✅ Service request response files deleted successfully');
-      }
-
-      // Step 2: Delete service request responses
-      console.log('🗑️ Step 2: Deleting service request responses...');
-      const { error: responsesError } = await supabase
-        .from('service_request_responses')
-        .delete()
-        .in('service_request_id',
-          supabase
-            .from('service_requests')
-            .select('id')
-            .eq('tenant_id', tenantId)
-            .eq('project_id', projectId)
-        );
-
-      if (responsesError) {
-        console.error('❌ Error deleting service request responses:', responsesError);
-      } else {
-        console.log('✅ Service request responses deleted successfully');
-      }
-
-      // Step 3: Delete service request files
-      console.log('🗑️ Step 3: Deleting service request files...');
-      const { error: requestFilesError } = await supabase
-        .from('service_request_files')
-        .delete()
-        .in('service_request_id',
-          supabase
-            .from('service_requests')
-            .select('id')
-            .eq('tenant_id', tenantId)
-            .eq('project_id', projectId)
-        );
-
-      if (requestFilesError) {
-        console.error('❌ Error deleting service request files:', requestFilesError);
-      } else {
-        console.log('✅ Service request files deleted successfully');
-      }
-
-      // Step 4: Delete service requests for this tenant in this project
-      console.log('🗑️ Step 4: Deleting service requests...');
-      const { error: srError } = await supabase
+      // Step 1: Get service request IDs for this tenant in this project
+      console.log('🗑️ Step 1: Getting service request IDs...');
+      const { data: serviceRequestIds, error: srIdsError } = await supabase
         .from('service_requests')
-        .delete()
+        .select('id')
         .eq('tenant_id', tenantId)
         .eq('project_id', projectId);
 
-      if (srError) {
-        console.error('❌ Error deleting service requests:', srError);
-        throw new Error(`שגיאה במחיקת פניות השירות: ${srError.message}`);
+      if (srIdsError) {
+        console.error('❌ Error getting service request IDs:', srIdsError);
+        throw new Error(`שגיאה בקבלת רשימת פניות השירות: ${srIdsError.message}`);
       }
 
-      console.log('✅ Service requests deleted successfully');
+      const requestIds = serviceRequestIds?.map(sr => sr.id) || [];
+      console.log('📋 Found service request IDs:', requestIds);
 
-      // Step 5: Delete announcements targeted to this tenant
-      console.log('🗑️ Step 5: Deleting targeted announcements...');
+      // Step 2: Get response IDs for deletion
+      if (requestIds.length > 0) {
+        console.log('🗑️ Step 2: Getting response IDs...');
+        const { data: responseIds, error: responseIdsError } = await supabase
+          .from('service_request_responses')
+          .select('id')
+          .in('service_request_id', requestIds);
+
+        if (responseIdsError) {
+          console.error('❌ Error getting response IDs:', responseIdsError);
+        } else {
+          const respIds = responseIds?.map(r => r.id) || [];
+          console.log('📋 Found response IDs:', respIds);
+
+          // Step 3: Delete service request response files
+          if (respIds.length > 0) {
+            console.log('🗑️ Step 3: Deleting service request response files...');
+            const { error: responseFilesError } = await supabase
+              .from('service_request_response_files')
+              .delete()
+              .in('response_id', respIds);
+
+            if (responseFilesError) {
+              console.error('❌ Error deleting service request response files:', responseFilesError);
+            } else {
+              console.log('✅ Service request response files deleted successfully');
+            }
+          }
+
+          // Step 4: Delete service request responses
+          console.log('🗑️ Step 4: Deleting service request responses...');
+          const { error: responsesError } = await supabase
+            .from('service_request_responses')
+            .delete()
+            .in('service_request_id', requestIds);
+
+          if (responsesError) {
+            console.error('❌ Error deleting service request responses:', responsesError);
+          } else {
+            console.log('✅ Service request responses deleted successfully');
+          }
+        }
+
+        // Step 5: Delete service request files
+        console.log('🗑️ Step 5: Deleting service request files...');
+        const { error: requestFilesError } = await supabase
+          .from('service_request_files')
+          .delete()
+          .in('service_request_id', requestIds);
+
+        if (requestFilesError) {
+          console.error('❌ Error deleting service request files:', requestFilesError);
+        } else {
+          console.log('✅ Service request files deleted successfully');
+        }
+
+        // Step 6: Delete service requests for this tenant in this project
+        console.log('🗑️ Step 6: Deleting service requests...');
+        const { error: srError } = await supabase
+          .from('service_requests')
+          .delete()
+          .eq('tenant_id', tenantId)
+          .eq('project_id', projectId);
+
+        if (srError) {
+          console.error('❌ Error deleting service requests:', srError);
+          throw new Error(`שגיאה במחיקת פניות השירות: ${srError.message}`);
+        }
+
+        console.log('✅ Service requests deleted successfully');
+      }
+
+      // Step 7: Delete announcements targeted to this tenant
+      console.log('🗑️ Step 7: Deleting targeted announcements...');
       const { error: announcementError } = await supabase
         .from('announcements')
         .delete()
@@ -152,8 +154,8 @@ export const useDeleteTenant = () => {
 
       console.log('✅ Targeted announcements deleted successfully');
 
-      // Step 6: Delete notifications for this tenant
-      console.log('🗑️ Step 6: Deleting notifications...');
+      // Step 8: Delete notifications for this tenant
+      console.log('🗑️ Step 8: Deleting notifications...');
       const { error: notificationsError } = await supabase
         .from('notifications')
         .delete()
@@ -165,8 +167,8 @@ export const useDeleteTenant = () => {
         console.log('✅ Notifications deleted successfully');
       }
 
-      // Step 7: Delete from project_tenants table
-      console.log('🗑️ Step 7: Removing tenant from project...');
+      // Step 9: Delete from project_tenants table
+      console.log('🗑️ Step 9: Removing tenant from project...');
       const { error: ptError } = await supabase
         .from('project_tenants')
         .delete()
@@ -180,8 +182,8 @@ export const useDeleteTenant = () => {
 
       console.log('✅ Tenant removed from project successfully');
 
-      // Step 8: Delete the tenant profile
-      console.log('🗑️ Step 8: Deleting tenant profile...');
+      // Step 10: Delete the tenant profile
+      console.log('🗑️ Step 10: Deleting tenant profile...');
       const { error: profileError } = await supabase
         .from('profiles')
         .delete()
@@ -194,8 +196,8 @@ export const useDeleteTenant = () => {
 
       console.log('✅ Tenant profile deleted successfully');
 
-      // Step 9: Delete from Supabase Auth using Edge Function
-      console.log('🔄 Step 9: Starting Auth deletion process...');
+      // Step 11: Delete from Supabase Auth using Edge Function
+      console.log('🔄 Step 11: Starting Auth deletion process...');
       
       try {
         console.log(`🗑️ Calling delete-user Edge Function for tenant: ${tenantId}`);
