@@ -136,7 +136,10 @@ export const useDeleteProject = () => {
       if (result && Array.isArray(result) && result.length > 0) {
         const firstResult = result[0] as { deleted_tenant_ids?: string[] };
         const extractedIds = firstResult?.deleted_tenant_ids;
-        tenantIds = Array.isArray(extractedIds) ? extractedIds : [];
+        // Explicitly check the type and assign with proper typing
+        if (extractedIds && Array.isArray(extractedIds)) {
+          tenantIds = extractedIds as string[];
+        }
       }
       
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
