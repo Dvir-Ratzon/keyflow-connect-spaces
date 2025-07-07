@@ -2,7 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MessageCircle, Building2, Calendar, Users, User, Eye, Trash2, Paperclip } from 'lucide-react';
+import { MessageCircle, Building2, Calendar, Users, User, Eye, Trash2, Paperclip, RefreshCw } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -42,8 +42,8 @@ const MessagesList = ({
   onViewAnnouncement,
   onDeleteAnnouncement
 }: MessagesListProps) => {
-  // Fetch file counts for all announcements
-  const { data: fileCounts = {} } = useQuery({
+  // שאילתא משופרת לספירת קבצים עם רענון אוטומטי
+  const { data: fileCounts = {}, refetch: refetchFileCounts } = useQuery({
     queryKey: ['announcement-file-counts', announcements.map(a => a.id)],
     queryFn: async () => {
       if (announcements.length === 0) return {};
@@ -59,7 +59,6 @@ const MessagesList = ({
         return {};
       }
 
-      // Count files per announcement
       const counts: Record<string, number> = {};
       data?.forEach(file => {
         counts[file.announcement_id] = (counts[file.announcement_id] || 0) + 1;
@@ -68,6 +67,8 @@ const MessagesList = ({
       return counts;
     },
     enabled: announcements.length > 0,
+    staleTime: 5000, // רענון כל 5 שניות
+    refetchInterval: 10000, // רענון אוטומטי כל 10 שניות
   });
 
   return (
@@ -78,6 +79,15 @@ const MessagesList = ({
             <MessageCircle className="w-5 h-5 text-blue-600" />
             הודעות ({announcements.length})
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => refetchFileCounts()}
+            className="h-8 w-8 p-0"
+            title="רענן נתוני קבצים"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">

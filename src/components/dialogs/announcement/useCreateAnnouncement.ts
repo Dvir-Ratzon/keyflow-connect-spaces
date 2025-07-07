@@ -12,15 +12,12 @@ interface FormData {
   selected_tenants: string[];
 }
 
-// פונקציה לניקוי שמות קבצים
 const sanitizeFileName = (fileName: string): string => {
-  // המרת תווים עברית ותווים מיוחדים
   return fileName
-    .replace(/[^\w\s.-]/g, '') // הסרת תווים מיוחדים
-    .replace(/\s+/g, '_') // החלפת רווחים בקווים תחתונים
-    .replace(/[א-ת]/g, 'file') // החלפת תווים עברית במילה "file"
-    .replace(/__+/g, '_') // הסרת קווים תחתונים כפולים
-    .substring(0, 100); // הגבלת אורך השם
+    .replace(/[^\w\s.-]/g, '')
+    .replace(/\s+/g, '_')
+    .replace(/__+/g, '_')
+    .substring(0, 100);
 };
 
 export const useCreateAnnouncement = () => {
@@ -48,7 +45,6 @@ export const useCreateAnnouncement = () => {
       // יצירת ההודעה תחילה
       let announcementIds: string[] = [];
       if (formData.recipient_type === 'all') {
-        // Create announcement for all tenants
         const { data, error } = await supabase
           .from('announcements')
           .insert({
@@ -59,13 +55,9 @@ export const useCreateAnnouncement = () => {
             target_tenant_id: null,
           })
           .select('id');
-        if (error) {
-          console.error('Error creating announcement:', error);
-          throw error;
-        }
+        if (error) throw error;
         if (data && data[0]?.id) announcementIds = [data[0].id];
       } else {
-        // Create individual announcements for selected tenants
         const announcementData = formData.selected_tenants.map(tenantId => ({
           title: formData.title.trim(),
           content: formData.content.trim(),
@@ -77,59 +69,57 @@ export const useCreateAnnouncement = () => {
           .from('announcements')
           .insert(announcementData)
           .select('id');
-        if (error) {
-          console.error('Error creating announcements:', error);
-          throw error;
-        }
+        if (error) throw error;
         if (data) announcementIds = data.map((a: any) => a.id);
       }
 
       console.log('Announcements created:', announcementIds);
 
-      // העלאת קבצים - אם יש קבצים מצורפים
+      // העלאת קבצים - עם טיפול משופר בשגיאות
+      let uploadResults = { success: 0, failed: 0, errors: [] as string[] };
+      
       if (attachments.length > 0 && announcementIds.length > 0) {
         console.log(`Starting file upload for ${attachments.length} files...`);
         
-        let successfulUploads = 0;
-        let failedUploads = 0;
-        const totalFiles = attachments.length * announcementIds.length;
+        const totalOperations = attachments.length * announcementIds.length;
+        let completedOperations = 0;
 
         for (const announcementId of announcementIds) {
           for (const file of attachments) {
             try {
-              // ניקוי שם הקובץ
               const sanitizedFileName = sanitizeFileName(file.name);
               const timestamp = Date.now();
               const filePath = `${announcementId}/${timestamp}_${sanitizedFileName}`;
               
-              console.log('Uploading file:', filePath, 'Original name:', file.name);
+              console.log('Uploading file:', filePath);
               
+              // העלאת הקובץ עם contentType מפורש
               const { data: uploadData, error: uploadError } = await supabase.storage
                 .from('announcement-files')
                 .upload(filePath, file, { 
-                  upsert: true,
-                  contentType: file.type
+                  upsert: false,
+                  contentType: file.type || 'application/octet-stream'
                 });
               
               if (uploadError) {
                 console.error('Upload error:', uploadError);
-                failedUploads++;
-                // המשך לקובץ הבא במקום להפסיק הכל
+                uploadResults.failed++;
+                uploadResults.errors.push(`${file.name}: ${uploadError.message}`);
                 continue;
               }
               
-              // קבלת URL ציבורי לקובץ
+              // קבלת URL ציבורי
               const { data: urlData } = supabase.storage
                 .from('announcement-files')
                 .getPublicUrl(filePath);
               
-              // שמירת רשומה בטבלת announcement_files
+              // שמירת רשומה בטבלה
               const { error: fileError } = await supabase
                 .from('announcement_files')
                 .insert({
                   announcement_id: announcementId,
                   file_url: urlData.publicUrl,
-                  file_name: file.name, // שמירת השם המקורי לתצוגה
+                  file_name: file.name,
                   file_type: file.type,
                   file_size: file.size,
                   uploaded_by: profile.id,
@@ -137,40 +127,45 @@ export const useCreateAnnouncement = () => {
               
               if (fileError) {
                 console.error('File record error:', fileError);
-                failedUploads++;
+                uploadResults.failed++;
+                uploadResults.errors.push(`${file.name}: שגיאה בשמירת פרטי הקובץ`);
               } else {
-                successfulUploads++;
+                uploadResults.success++;
                 console.log('File uploaded successfully:', file.name);
               }
               
-              // עדכון התקדמות
-              const progress = ((successfulUploads + failedUploads) / totalFiles) * 100;
-              setUploadProgress(progress);
-              
             } catch (fileError) {
               console.error('Error processing file:', file.name, fileError);
-              failedUploads++;
+              uploadResults.failed++;
+              uploadResults.errors.push(`${file.name}: שגיאה כללית`);
             }
+            
+            completedOperations++;
+            setUploadProgress((completedOperations / totalOperations) * 100);
           }
         }
 
-        // הודעה על תוצאות העלאת הקבצים
-        if (successfulUploads > 0 && failedUploads === 0) {
-          console.log(`All ${successfulUploads} files uploaded successfully`);
-        } else if (successfulUploads > 0 && failedUploads > 0) {
-          toast.warning(`${successfulUploads} קבצים הועלו בהצלחה, ${failedUploads} נכשלו`);
-        } else if (failedUploads > 0) {
-          toast.error(`כל ${failedUploads} הקבצים נכשלו בהעלאה`);
+        // הודעות על תוצאות העלאת הקבצים
+        if (uploadResults.success > 0 && uploadResults.failed === 0) {
+          console.log(`All ${uploadResults.success} files uploaded successfully`);
+        } else if (uploadResults.success > 0 && uploadResults.failed > 0) {
+          toast.warning(`${uploadResults.success} קבצים הועלו בהצלחה, ${uploadResults.failed} נכשלו`, {
+            description: uploadResults.errors.slice(0, 3).join(', ')
+          });
+        } else if (uploadResults.failed > 0) {
+          toast.error(`העלאת הקבצים נכשלה (${uploadResults.failed} קבצים)`, {
+            description: uploadResults.errors.slice(0, 2).join(', ')
+          });
         }
       }
 
       // הודעת הצלחה
       const recipientMessage = formData.recipient_type === 'all' 
-        ? 'הודעתך נשלחה לכל הדיירים בפרויקט'
-        : `הודעתך נשלחה ל-${formData.selected_tenants.length} דיירים`;
+        ? 'הודעה נשלחה לכל הדיירים בפרויקט'
+        : `הודעה נשלחה ל-${formData.selected_tenants.length} דיירים`;
       
       const attachmentMessage = attachments.length > 0 
-        ? ` עם ${attachments.length} קבצים מצורפים`
+        ? ` (${uploadResults.success}/${attachments.length} קבצים הועלו בהצלחה)`
         : '';
 
       toast.success('הודעה נוצרה בהצלחה', {
@@ -183,7 +178,7 @@ export const useCreateAnnouncement = () => {
     } catch (error) {
       console.error('Error creating announcement:', error);
       toast.error('אירעה שגיאה ביצירת ההודעה', {
-        description: 'נסה שוב או פנה לתמיכה'
+        description: error instanceof Error ? error.message : 'נסה שוב או פנה לתמיכה'
       });
       return false;
     } finally {

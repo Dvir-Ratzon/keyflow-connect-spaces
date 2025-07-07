@@ -2,7 +2,8 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Building2, Users, User, Paperclip } from 'lucide-react';
+import { Calendar, Building2, Users, User, Paperclip, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -38,11 +39,13 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
   onOpenChange,
   announcement
 }) => {
-  // Fetch announcement files
-  const { data: attachments = [] } = useQuery({
+  // שאילתא משופרת לקבצי ההודעה עם רענון אוטומטי
+  const { data: attachments = [], refetch: refetchAttachments, isLoading: attachmentsLoading } = useQuery({
     queryKey: ['announcement-files', announcement?.id],
     queryFn: async () => {
       if (!announcement?.id) return [];
+
+      console.log('Fetching files for announcement:', announcement.id);
 
       const { data, error } = await supabase
         .from('announcement_files')
@@ -55,25 +58,38 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
         return [];
       }
 
+      console.log('Found files:', data?.length || 0);
       return data || [];
     },
     enabled: !!announcement?.id && open,
+    staleTime: 1000, // רענון כל שנייה
   });
 
   if (!announcement) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" dir="rtl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
         <DialogHeader>
-          <DialogTitle className="text-right flex items-center gap-2">
-            צפייה בהודעה
-            {attachments.length > 0 && (
-              <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                <Paperclip className="w-3 h-3 ml-1" />
-                {attachments.length} קבצים
-              </Badge>
-            )}
+          <DialogTitle className="text-right flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              צפייה בהודעה
+              {attachments.length > 0 && (
+                <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                  <Paperclip className="w-3 h-3 ml-1" />
+                  {attachments.length} קבצים
+                </Badge>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => refetchAttachments()}
+              className="h-8 w-8 p-0"
+              title="רענן קבצים מצורפים"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </Button>
           </DialogTitle>
         </DialogHeader>
         
@@ -97,11 +113,18 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
             </p>
           </div>
 
-          {attachments.length > 0 && (
+          {attachmentsLoading ? (
+            <div className="border-t pt-4">
+              <div className="animate-pulse space-y-2">
+                <div className="h-4 bg-gray-200 rounded w-1/3"></div>
+                <div className="h-8 bg-gray-200 rounded"></div>
+              </div>
+            </div>
+          ) : attachments.length > 0 ? (
             <div className="border-t pt-4">
               <AttachmentsList files={attachments} />
             </div>
-          )}
+          ) : null}
 
           <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t">
             <div className="flex items-center gap-1">

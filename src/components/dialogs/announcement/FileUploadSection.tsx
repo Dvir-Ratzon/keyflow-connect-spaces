@@ -1,8 +1,9 @@
 
 import React from 'react';
-import { Upload, X, FileText, Image } from 'lucide-react';
+import { Upload, X, FileText, Image, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface FileUploadSectionProps {
   attachments: File[];
@@ -17,11 +18,46 @@ const FileUploadSection: React.FC<FileUploadSectionProps> = ({
   uploadProgress,
   isUploading
 }) => {
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  const ALLOWED_TYPES = [
+    'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain',
+    'application/zip',
+    'application/x-rar-compressed'
+  ];
+
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
-    if (files.length > 0) {
-      onAttachmentsChange([...attachments, ...files]);
+    const validFiles: File[] = [];
+    const errors: string[] = [];
+
+    files.forEach(file => {
+      if (file.size > MAX_FILE_SIZE) {
+        errors.push(`${file.name}: הקובץ גדול מדי (מקסימום 10MB)`);
+        return;
+      }
+      
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        errors.push(`${file.name}: סוג קובץ לא נתמך`);
+        return;
+      }
+      
+      validFiles.push(file);
+    });
+
+    if (validFiles.length > 0) {
+      onAttachmentsChange([...attachments, ...validFiles]);
     }
+
+    if (errors.length > 0) {
+      console.warn('File validation errors:', errors);
+    }
+
+    // איפוס input
+    event.target.value = '';
   };
 
   const removeFile = (index: number) => {
@@ -67,14 +103,14 @@ const FileUploadSection: React.FC<FileUploadSectionProps> = ({
         id="file-upload"
         type="file"
         multiple
-        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.txt,.zip,.rar"
+        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp,.txt,.zip,.rar"
         onChange={handleFileSelect}
         className="hidden"
         disabled={isUploading}
       />
 
       {attachments.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div className="text-sm text-gray-600">
             {attachments.length} קבצים נבחרו
           </div>
@@ -93,9 +129,9 @@ const FileUploadSection: React.FC<FileUploadSectionProps> = ({
             {attachments.map((file, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between bg-gray-50 p-2 rounded-lg"
+                className="flex items-center justify-between bg-gray-50 p-3 rounded-lg border"
               >
-                <div className="flex items-center gap-2 flex-1 min-w-0">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
                   {getFileIcon(file)}
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">
@@ -112,9 +148,9 @@ const FileUploadSection: React.FC<FileUploadSectionProps> = ({
                   size="sm"
                   onClick={() => removeFile(index)}
                   disabled={isUploading}
-                  className="h-6 w-6 p-0 hover:bg-red-100"
+                  className="h-8 w-8 p-0 hover:bg-red-100 ml-2"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
             ))}
@@ -122,9 +158,12 @@ const FileUploadSection: React.FC<FileUploadSectionProps> = ({
         </div>
       )}
 
-      <div className="text-xs text-gray-500">
-        תומך בקבצי PDF, Word, תמונות, טקסט וארכיונים (עד 5MB לכל קובץ)
-      </div>
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription className="text-xs">
+          תומך בקבצי תמונה, PDF, Word, טקסט וארכיונים. גודל מקסימלי: 10MB לכל קובץ.
+        </AlertDescription>
+      </Alert>
     </div>
   );
 };
