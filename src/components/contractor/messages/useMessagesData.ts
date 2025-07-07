@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -55,7 +54,7 @@ export const useMessagesData = () => {
     enabled: !!user?.id,
   });
 
-  // Fetch announcements with tenant names
+  // Fetch announcements with tenant names - Fixed query
   const { data: announcements = [], isLoading: announcementsLoading, refetch: refetchAnnouncements } = useQuery({
     queryKey: ['contractor-announcements', user?.id],
     queryFn: async (): Promise<Announcement[]> => {
@@ -69,7 +68,7 @@ export const useMessagesData = () => {
             id,
             name
           ),
-          profiles!announcements_target_tenant_id_fkey (
+          target_tenant:profiles (
             id,
             full_name
           )
@@ -82,16 +81,9 @@ export const useMessagesData = () => {
         throw error;
       }
 
-      // Transform the data to match our interface
-      const transformedData = (data || []).map(announcement => ({
-        ...announcement,
-        target_tenant: announcement.profiles ? {
-          id: announcement.profiles.id,
-          full_name: announcement.profiles.full_name
-        } : null
-      }));
+      console.log('Fetched announcements with tenant data:', data);
 
-      return transformedData;
+      return data || [];
     },
     enabled: !!user?.id,
   });

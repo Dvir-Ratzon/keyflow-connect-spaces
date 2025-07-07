@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -62,7 +61,7 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
       return data || [];
     },
     enabled: !!announcement?.id && open,
-    staleTime: 30000, // רענון כל 30 שניות
+    staleTime: 30000,
   });
 
   if (!announcement) return null;
@@ -132,15 +131,10 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
               {formatDate(announcement.created_at)}
             </div>
             <div className="flex items-center gap-1">
-              {announcement.target_tenant_id ? (
+              {announcement.target_tenant_id && announcement.target_tenant ? (
                 <>
                   <User className="h-4 w-4" />
-                  <span>
-                    {announcement.target_tenant ? 
-                      `נשלח לדייר: ${announcement.target_tenant.full_name}` : 
-                      'נשלח לדייר ספציפי'
-                    }
-                  </span>
+                  <span>נשלח ל{announcement.target_tenant.full_name}</span>
                 </>
               ) : (
                 <>

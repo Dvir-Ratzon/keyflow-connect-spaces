@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
-import { Calendar, Paperclip } from "lucide-react";
+import { Calendar, Paperclip, User, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import AttachmentsList from "@/components/shared/AttachmentsList";
 
@@ -15,7 +15,7 @@ interface ViewAnnouncementsDialogProps {
 }
 
 export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnnouncementsDialogProps) {
-  // שאילתא להודעות לפי פרויקט
+  // שאילתא להודעות לפי פרויקט - עם תיקון לקבלת שמות דיירים
   const { data: announcements, isLoading } = useQuery({
     queryKey: ["project-announcements", projectId],
     queryFn: async () => {
@@ -26,6 +26,10 @@ export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnno
         .select(`
           *,
           contractor:profiles!announcements_contractor_id_fkey(
+            full_name
+          ),
+          target_tenant:profiles (
+            id,
             full_name
           )
         `)
@@ -59,7 +63,6 @@ export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnno
         return {};
       }
 
-      // קיבוץ קבצים לפי ID של הודעה
       const filesByAnnouncement: Record<string, any[]> = {};
       data?.forEach(file => {
         if (!filesByAnnouncement[file.announcement_id]) {
@@ -85,7 +88,6 @@ export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnno
     }).format(date);
   };
 
-  // פונקציה להצגת שם הקבלן
   const getContractorName = (contractor: any) => {
     if (!contractor) return "הקבלן";
     return contractor.full_name || "הקבלן";
@@ -140,8 +142,23 @@ export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnno
                       </div>
                     )}
 
-                    <div className="mt-3 text-sm text-muted-foreground">
-                      מאת: {getContractorName(announcement.contractor)}
+                    <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
+                      <div>
+                        מאת: {getContractorName(announcement.contractor)}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {announcement.target_tenant_id && announcement.target_tenant ? (
+                          <>
+                            <User className="h-4 w-4" />
+                            <span>נשלח ל{announcement.target_tenant.full_name}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Users className="h-4 w-4" />
+                            <span>נשלח לכל הדיירים</span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );

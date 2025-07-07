@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,8 +66,8 @@ const MessagesList = ({
       return counts;
     },
     enabled: announcements.length > 0,
-    staleTime: 5000, // רענון כל 5 שניות
-    refetchInterval: 10000, // רענון אוטומטי כל 10 שניות
+    staleTime: 5000,
+    refetchInterval: 10000,
   });
 
   return (
@@ -147,7 +146,7 @@ const MessagesList = ({
                       {announcement.target_tenant_id && announcement.target_tenant ? (
                         <>
                           <User className="h-4 w-4" />
-                          <span>נשלח לדייר: {announcement.target_tenant.full_name}</span>
+                          <span>נשלח ל{announcement.target_tenant.full_name}</span>
                         </>
                       ) : (
                         <>
