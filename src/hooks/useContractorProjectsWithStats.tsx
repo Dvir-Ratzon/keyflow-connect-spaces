@@ -25,6 +25,11 @@ export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
 
+// Define the type for the RPC result
+interface DeleteProjectResult {
+  deleted_tenant_ids: string[];
+}
+
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
     queryKey: ['contractor-projects', contractorId],
@@ -121,7 +126,7 @@ export const useDeleteProject = () => {
       // Call the updated stored procedure that returns tenant IDs
       const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
-      });
+      }) as { data: DeleteProjectResult[] | null; error: any };
 
       if (dbError) {
         console.error('❌ Database deletion failed:', dbError);
