@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -22,7 +21,9 @@ export interface ProjectStats {
   tenants_count: number;
 }
 
-export type ProjectWithStats = Project & ProjectStats;
+export type ProjectWithStats = Project & ProjectStats & {
+  active_code?: string;
+};
 
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
@@ -53,11 +54,15 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
     queryFn: async (): Promise<ProjectWithStats[]> => {
       if (!contractorId) return [];
 
-      // Get basic projects first
+      // Get basic projects with active project codes
       const { data: projects, error: projectsError } = await supabase
         .from('projects')
-        .select('*')
+        .select(`
+          *,
+          project_codes!inner(code)
+        `)
         .eq('contractor_id', contractorId)
+        .eq('project_codes.is_active', true)
         .order('created_at', { ascending: false });
 
       if (projectsError) {
@@ -90,6 +95,7 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
 
           return {
             ...project,
+            active_code: project.project_codes?.[0]?.code || null,
             total_requests: totalRequests,
             pending_requests: pendingRequests,
             completed_requests: completedRequests,
@@ -125,7 +131,7 @@ export const useDeleteProject = () => {
       console.log('✅ Database deletion completed');
       
       // Extract tenant IDs from the result - handle null case
-      const tenantIds = (result && result[0]?.deleted_tenant_ids) || [];
+      const tenantIds = (result && Array.isArray(result) && result[0]?.deleted_tenant_ids) || [];
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth`);
 
       // Delete each tenant from Supabase Auth
