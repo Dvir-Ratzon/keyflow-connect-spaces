@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -122,25 +121,43 @@ export const useDeleteProject = () => {
 
   return useMutation({
     mutationFn: async (projectId: string) => {
-      console.log(`🗑️ Starting project deletion process for project: ${projectId}`);
+      console.log(`🚀 Starting project deletion process for project: ${projectId}`);
       
-      // Add validation
+      // Detailed validation with extensive logging
       if (!projectId) {
-        throw new Error('Project ID is required for deletion');
+        const errorMsg = '❌ Project ID is required for deletion';
+        console.error(errorMsg);
+        throw new Error(errorMsg);
       }
       
+      // Validate UUID format
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(projectId)) {
+        console.error('❌ Invalid projectId format:', projectId);
+        throw new Error(`Invalid project ID format: ${projectId}`);
+      }
+
+      console.log('✅ Parameter validation passed');
+      console.log('📋 Calling delete_project_cascade RPC function with projectId:', projectId);
+      
       // Call the updated stored procedure that now returns JSON
-      console.log('🔄 Calling delete_project_cascade RPC function...');
       const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
       });
 
       if (dbError) {
-        console.error('❌ Database deletion failed:', dbError);
+        console.error('❌ Database deletion failed with error:', dbError);
+        console.error('❌ Error details:', {
+          message: dbError.message,
+          code: dbError.code,
+          details: dbError.details,
+          hint: dbError.hint
+        });
         throw new Error(`שגיאה במחיקת הפרויקט: ${dbError.message}`);
       }
 
-      console.log('✅ Database deletion completed, RPC result:', result);
+      console.log('✅ Database deletion completed successfully');
+      console.log('📋 RPC function returned:', result);
       console.log('🔍 Result type:', typeof result);
       console.log('🔍 Result structure:', JSON.stringify(result, null, 2));
       
@@ -153,14 +170,23 @@ export const useDeleteProject = () => {
             const deleteResult = result as DeleteProjectResponse;
             if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
               tenantIds = deleteResult.deleted_tenant_ids;
+              console.log('✅ Successfully parsed deleted_tenant_ids:', tenantIds);
+            } else {
+              console.warn('⚠️ deleted_tenant_ids is not an array:', deleteResult.deleted_tenant_ids);
             }
           } else if (Array.isArray(result)) {
             // Handle case where result is directly an array
             tenantIds = result;
+            console.log('✅ Result is directly an array:', tenantIds);
+          } else {
+            console.warn('⚠️ Unexpected result format:', result);
           }
+        } else {
+          console.warn('⚠️ Result is not an object:', result);
         }
       } catch (parseError) {
         console.error('❌ Error parsing RPC result:', parseError);
+        console.error('❌ Original result:', result);
       }
       
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
@@ -216,9 +242,10 @@ export const useDeleteProject = () => {
         console.warn('⚠️ This could mean the project had no tenants or the function returned unexpected format');
       }
 
-      console.log('✅ Project deletion process completed');
+      console.log('🎉 Project deletion process completed');
     },
     onSuccess: () => {
+      console.log('🎉 Project deletion mutation completed successfully');
       toast({
         title: "הצלחה",
         description: "הפרויקט וכל הדיירים הקשורים אליו נמחקו בהצלחה",
@@ -226,11 +253,17 @@ export const useDeleteProject = () => {
       
       // Invalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
       queryClient.invalidateQueries({ queryKey: ['contractor-all-tenants'] });
       queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
     },
     onError: (error: Error) => {
-      console.error('❌ Project deletion failed:', error);
+      console.error('❌ Project deletion mutation failed:', error);
+      console.error('❌ Final error details:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
       toast({
         title: "שגיאה במחיקת פרויקט",
         description: error.message,

@@ -60,35 +60,48 @@ const ContractorTenantsPageNew: React.FC = () => {
   } = useTenantPagination(filteredTenants);
 
   const handleDeleteTenant = async (tenant: any) => {
-    console.log('🔍 ContractorTenantsPageNew - handleDeleteTenant called with:', {
+    console.log('🔍 ContractorTenantsPageNew - handleDeleteTenant called with tenant:', {
       tenant,
       tenantId: tenant?.id,
       tenantTenantId: tenant?.tenant_id,
       projectId: tenant?.project?.id,
-      projectName: tenant?.project?.name
+      projectName: tenant?.project?.name,
+      fullTenantStructure: JSON.stringify(tenant, null, 2)
     });
 
-    if (tenant && tenant.project?.id) {
-      // Use the correct tenant ID - this should be the actual tenant user ID, not the project_tenants table ID
-      const tenantUserId = tenant.tenant_id; // This is the user ID from auth.users
+    if (tenant && tenant.project?.id && tenant.tenant_id) {
+      // Use the correct tenant ID - this should be the actual tenant user ID from auth.users
+      const tenantUserId = tenant.tenant_id; // This is the user ID from auth.users via project_tenants table
       
-      console.log('🗑️ Deleting tenant:', {
+      console.log('🗑️ Preparing to delete tenant with details:', {
         tenantFullName: tenant.tenant?.full_name,
         tenantUserId: tenantUserId,
         projectId: tenant.project.id,
-        projectName: tenant.project.name
+        projectName: tenant.project.name,
+        tenantEmail: tenant.tenant?.email
       });
       
-      await deleteTenantMutation.mutateAsync({
-        tenantId: tenantUserId,
-        projectId: tenant.project.id
-      });
+      try {
+        await deleteTenantMutation.mutateAsync({
+          tenantId: tenantUserId,
+          projectId: tenant.project.id
+        });
+        console.log('✅ Tenant deletion completed successfully');
+      } catch (error) {
+        console.error('❌ Tenant deletion failed:', error);
+      }
     } else {
       console.error('❌ Cannot delete tenant - missing required data:', {
         hasTenant: !!tenant,
         hasProject: !!tenant?.project,
         projectId: tenant?.project?.id,
-        tenantId: tenant?.tenant_id
+        tenantId: tenant?.tenant_id,
+        missingFields: {
+          tenant: !tenant,
+          project: !tenant?.project,
+          projectId: !tenant?.project?.id,
+          tenantId: !tenant?.tenant_id
+        }
       });
     }
     setIsDeleteDialogOpen(false);
