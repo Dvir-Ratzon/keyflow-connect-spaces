@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -25,11 +24,6 @@ export interface ProjectStats {
 export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
-
-// Define the type for the RPC result - updated to match the database function
-interface DeleteProjectResult {
-  deleted_tenant_ids: string[];
-}
 
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
@@ -136,11 +130,12 @@ export const useDeleteProject = () => {
 
       console.log('✅ Database deletion completed, RPC result:', result);
       
-      // Handle the result - it's an array with one object containing deleted_tenant_ids
+      // Handle the result - extract tenant IDs with proper typing
       let tenantIds: string[] = [];
       if (result && Array.isArray(result) && result.length > 0) {
-        const firstResult = result[0] as any; // Use 'any' to bypass TypeScript issues
-        tenantIds = (firstResult?.deleted_tenant_ids as string[]) || [];
+        const firstResult = result[0] as any;
+        const extractedIds = firstResult?.deleted_tenant_ids;
+        tenantIds = Array.isArray(extractedIds) ? extractedIds : [];
       }
       
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
