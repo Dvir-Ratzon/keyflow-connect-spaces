@@ -1,5 +1,4 @@
 
-
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,33 +15,67 @@ interface ViewAnnouncementsDialogProps {
 }
 
 export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnnouncementsDialogProps) {
-  // שאילתא להודעות לפי פרויקט - עם תיקון לקבלת שמות דיירים
+  // שאילתא להודעות לפי פרויקט - עם שיטה משופרת לקבלת שמות דיירים
   const { data: announcements, isLoading } = useQuery({
     queryKey: ["project-announcements", projectId],
     queryFn: async () => {
       if (!projectId) return [];
 
-      const { data, error } = await supabase
+      // First, get announcements with contractor info
+      const { data: announcementsData, error: announcementsError } = await supabase
         .from("announcements")
         .select(`
           *,
           contractor:profiles!announcements_contractor_id_fkey(
-            full_name
-          ),
-          target_tenant:profiles!announcements_target_tenant_id_fkey (
-            id,
             full_name
           )
         `)
         .eq("project_id", projectId)
         .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("Error fetching announcements:", error);
-        throw error;
+      if (announcementsError) {
+        console.error("Error fetching announcements:", announcementsError);
+        throw announcementsError;
       }
 
-      return data || [];
+      if (!announcementsData || announcementsData.length === 0) {
+        return [];
+      }
+
+      // Get unique tenant IDs that are not null
+      const tenantIds = Array.from(new Set(
+        announcementsData
+          .map(a => a.target_tenant_id)
+          .filter(id => id !== null)
+      )) as string[];
+
+      // Fetch tenant data if there are any specific targets
+      let tenantsMap: Record<string, { id: string; full_name: string }> = {};
+      if (tenantIds.length > 0) {
+        const { data: tenantsData, error: tenantsError } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', tenantIds);
+
+        if (tenantsError) {
+          console.error('Error fetching tenant data:', tenantsError);
+        } else if (tenantsData) {
+          tenantsMap = tenantsData.reduce((acc, tenant) => {
+            acc[tenant.id] = tenant;
+            return acc;
+          }, {} as Record<string, { id: string; full_name: string }>);
+        }
+      }
+
+      // Combine the data
+      const enrichedAnnouncements = announcementsData.map(announcement => ({
+        ...announcement,
+        target_tenant: announcement.target_tenant_id 
+          ? tenantsMap[announcement.target_tenant_id] || null
+          : null
+      }));
+
+      return enrichedAnnouncements;
     },
     enabled: !!projectId && isOpen,
   });

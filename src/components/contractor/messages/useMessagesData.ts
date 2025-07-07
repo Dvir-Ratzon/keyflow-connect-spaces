@@ -55,36 +55,70 @@ export const useMessagesData = () => {
     enabled: !!user?.id,
   });
 
-  // Fetch announcements with tenant names - Fixed query with explicit foreign key
+  // Fetch announcements with enhanced data fetching
   const { data: announcements = [], isLoading: announcementsLoading, refetch: refetchAnnouncements } = useQuery({
     queryKey: ['contractor-announcements', user?.id],
     queryFn: async (): Promise<Announcement[]> => {
       if (!user?.id) return [];
 
-      const { data, error } = await supabase
+      // First, get announcements with projects
+      const { data: announcementsData, error: announcementsError } = await supabase
         .from('announcements')
         .select(`
           *,
           projects!inner (
             id,
             name
-          ),
-          target_tenant:profiles!announcements_target_tenant_id_fkey (
-            id,
-            full_name
           )
         `)
         .eq('contractor_id', user.id)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching announcements:', error);
-        throw error;
+      if (announcementsError) {
+        console.error('Error fetching announcements:', announcementsError);
+        throw announcementsError;
       }
 
-      console.log('Fetched announcements with tenant data:', data);
+      if (!announcementsData || announcementsData.length === 0) {
+        return [];
+      }
 
-      return data || [];
+      // Get unique tenant IDs that are not null
+      const tenantIds = Array.from(new Set(
+        announcementsData
+          .map(a => a.target_tenant_id)
+          .filter(id => id !== null)
+      )) as string[];
+
+      // Fetch tenant data if there are any specific targets
+      let tenantsMap: Record<string, { id: string; full_name: string }> = {};
+      if (tenantIds.length > 0) {
+        const { data: tenantsData, error: tenantsError } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', tenantIds);
+
+        if (tenantsError) {
+          console.error('Error fetching tenant data:', tenantsError);
+        } else if (tenantsData) {
+          tenantsMap = tenantsData.reduce((acc, tenant) => {
+            acc[tenant.id] = tenant;
+            return acc;
+          }, {} as Record<string, { id: string; full_name: string }>);
+        }
+      }
+
+      // Combine the data
+      const enrichedAnnouncements: Announcement[] = announcementsData.map(announcement => ({
+        ...announcement,
+        target_tenant: announcement.target_tenant_id 
+          ? tenantsMap[announcement.target_tenant_id] || null
+          : null
+      }));
+
+      console.log('Fetched announcements with tenant data:', enrichedAnnouncements);
+
+      return enrichedAnnouncements;
     },
     enabled: !!user?.id,
   });
