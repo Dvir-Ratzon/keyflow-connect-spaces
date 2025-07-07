@@ -1,4 +1,3 @@
-
 import { MessageCircle, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -18,7 +17,7 @@ const MessagesPageHeader = ({ onNewMessage }: MessagesPageHeaderProps) => {
           <p className="text-gray-600 mb-2">נהל הודעות ועדכונים לדיירים בפרויקטים שלך</p>
           <div className="flex items-center gap-2 text-gray-600">
             <Plus className="h-5 w-5 text-blue-500" />
-            <span className="text-sm font-medium">שלח עדכונים לכל הדיירים או לפרויקט ספציפי</span>
+            <span className="text-sm font-medium">שלח עדכונים לכל הפרוייקט או לדייר מסויים</span>
           </div>
         </div>
         
