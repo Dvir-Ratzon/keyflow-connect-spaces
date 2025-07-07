@@ -2,8 +2,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MessageCircle, Building2, Calendar, Users, User, Eye, Trash2 } from 'lucide-react';
+import { MessageCircle, Building2, Calendar, Users, User, Eye, Trash2, Paperclip } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import MessagesListEmpty from './MessagesListEmpty';
 
 interface Announcement {
@@ -40,6 +42,34 @@ const MessagesList = ({
   onViewAnnouncement,
   onDeleteAnnouncement
 }: MessagesListProps) => {
+  // Fetch file counts for all announcements
+  const { data: fileCounts = {} } = useQuery({
+    queryKey: ['announcement-file-counts', announcements.map(a => a.id)],
+    queryFn: async () => {
+      if (announcements.length === 0) return {};
+
+      const announcementIds = announcements.map(a => a.id);
+      const { data, error } = await supabase
+        .from('announcement_files')
+        .select('announcement_id')
+        .in('announcement_id', announcementIds);
+
+      if (error) {
+        console.error('Error fetching file counts:', error);
+        return {};
+      }
+
+      // Count files per announcement
+      const counts: Record<string, number> = {};
+      data?.forEach(file => {
+        counts[file.announcement_id] = (counts[file.announcement_id] || 0) + 1;
+      });
+
+      return counts;
+    },
+    enabled: announcements.length > 0,
+  });
+
   return (
     <Card className="shadow-lg border-gray-200">
       <CardHeader className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-gray-200">
@@ -55,61 +85,71 @@ const MessagesList = ({
           <MessagesListEmpty searchTerm={searchTerm} selectedProject={selectedProject} />
         ) : (
           <div className="divide-y divide-gray-100">
-            {announcements.map((announcement) => (
-              <div key={announcement.id} className="p-6 hover:bg-gray-50 transition-colors">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                      <Building2 className="w-3 h-3 ml-1" />
-                      {announcement.projects?.name}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="gap-1"
-                      onClick={() => onViewAnnouncement(announcement)}
-                    >
-                      <Eye className="h-3 w-3" />
-                      צפייה
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="gap-1 text-red-600 hover:text-red-700"
-                      onClick={() => onDeleteAnnouncement(announcement)}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                      מחיקה
-                    </Button>
-                  </div>
-                </div>
-                <h4 className="font-semibold text-gray-900 text-right text-lg mb-2">{announcement.title}</h4>
-                <p className="text-gray-600 text-right mb-3 line-clamp-2">{announcement.content}</p>
-                <div className="flex items-center justify-between text-sm text-gray-500">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-4 w-4" />
-                      {formatDate(announcement.created_at)}
+            {announcements.map((announcement) => {
+              const fileCount = fileCounts[announcement.id] || 0;
+              
+              return (
+                <div key={announcement.id} className="p-6 hover:bg-gray-50 transition-colors">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                        <Building2 className="w-3 h-3 ml-1" />
+                        {announcement.projects?.name}
+                      </Badge>
+                      {fileCount > 0 && (
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                          <Paperclip className="w-3 h-3 ml-1" />
+                          {fileCount} קבצים
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="gap-1"
+                        onClick={() => onViewAnnouncement(announcement)}
+                      >
+                        <Eye className="h-3 w-3" />
+                        צפייה
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="gap-1 text-red-600 hover:text-red-700"
+                        onClick={() => onDeleteAnnouncement(announcement)}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        מחיקה
+                      </Button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    {announcement.target_tenant_id && announcement.target_tenant ? (
-                      <>
-                        <User className="h-4 w-4" />
-                        <span>נשלח לדייר: {announcement.target_tenant.full_name}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Users className="h-4 w-4" />
-                        <span>נשלח לכל הדיירים</span>
-                      </>
-                    )}
+                  <h4 className="font-semibold text-gray-900 text-right text-lg mb-2">{announcement.title}</h4>
+                  <p className="text-gray-600 text-right mb-3 line-clamp-2">{announcement.content}</p>
+                  <div className="flex items-center justify-between text-sm text-gray-500">
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-4 w-4" />
+                        {formatDate(announcement.created_at)}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {announcement.target_tenant_id && announcement.target_tenant ? (
+                        <>
+                          <User className="h-4 w-4" />
+                          <span>נשלח לדייר: {announcement.target_tenant.full_name}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Users className="h-4 w-4" />
+                          <span>נשלח לכל הדיירים</span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>

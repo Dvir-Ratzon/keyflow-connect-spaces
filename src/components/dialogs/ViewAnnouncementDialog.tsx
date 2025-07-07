@@ -2,8 +2,11 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Building2, Users, User } from 'lucide-react';
+import { Calendar, Building2, Users, User, Paperclip } from 'lucide-react';
 import { formatDate } from '@/lib/serviceRequestUtils';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import AttachmentsList from '@/components/shared/AttachmentsList';
 
 interface Announcement {
   id: string;
@@ -18,6 +21,10 @@ interface Announcement {
     id: string;
     name: string;
   };
+  target_tenant?: {
+    id: string;
+    full_name: string;
+  } | null;
 }
 
 interface ViewAnnouncementDialogProps {
@@ -31,6 +38,28 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
   onOpenChange,
   announcement
 }) => {
+  // Fetch announcement files
+  const { data: attachments = [] } = useQuery({
+    queryKey: ['announcement-files', announcement?.id],
+    queryFn: async () => {
+      if (!announcement?.id) return [];
+
+      const { data, error } = await supabase
+        .from('announcement_files')
+        .select('*')
+        .eq('announcement_id', announcement.id)
+        .order('uploaded_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching announcement files:', error);
+        return [];
+      }
+
+      return data || [];
+    },
+    enabled: !!announcement?.id && open,
+  });
+
   if (!announcement) return null;
 
   return (
@@ -39,6 +68,12 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="text-right flex items-center gap-2">
             צפייה בהודעה
+            {attachments.length > 0 && (
+              <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                <Paperclip className="w-3 h-3 ml-1" />
+                {attachments.length} קבצים
+              </Badge>
+            )}
           </DialogTitle>
         </DialogHeader>
         
@@ -62,6 +97,12 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
             </p>
           </div>
 
+          {attachments.length > 0 && (
+            <div className="border-t pt-4">
+              <AttachmentsList files={attachments} />
+            </div>
+          )}
+
           <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t">
             <div className="flex items-center gap-1">
               <Calendar className="h-4 w-4" />
@@ -69,9 +110,20 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
             </div>
             <div className="flex items-center gap-1">
               {announcement.target_tenant_id ? (
-                <><User className="h-4 w-4" /><span>נשלח לדייר ספציפי</span></>
+                <>
+                  <User className="h-4 w-4" />
+                  <span>
+                    {announcement.target_tenant ? 
+                      `נשלח לדייר: ${announcement.target_tenant.full_name}` : 
+                      'נשלח לדייר ספציפי'
+                    }
+                  </span>
+                </>
               ) : (
-                <><Users className="h-4 w-4" /><span>נשלח לכל הדיירים</span></>
+                <>
+                  <Users className="h-4 w-4" />
+                  <span>נשלח לכל הדיירים</span>
+                </>
               )}
             </div>
           </div>
