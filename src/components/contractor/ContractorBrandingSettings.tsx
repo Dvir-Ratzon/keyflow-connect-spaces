@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -83,7 +84,7 @@ const ContractorBrandingSettings = () => {
 
   if (error) {
     return (
-      <div className="p-8 max-w-xl mx-auto text-center" dir="rtl">
+      <div className="text-center" dir="rtl">
         <div className="bg-red-100 text-red-800 rounded-lg p-6 mb-4 font-bold text-lg">
           שגיאה בטעינת נתוני מיתוג החברה
         </div>
@@ -96,7 +97,7 @@ const ContractorBrandingSettings = () => {
 
   if (!branding) {
     return (
-      <div className="p-8 max-w-xl mx-auto text-center" dir="rtl">
+      <div className="text-center" dir="rtl">
         <div className="bg-yellow-100 text-yellow-800 rounded-lg p-6 font-bold text-lg">
           לא נמצאו נתוני מיתוג לחברה שלך. ודא שאתה מחובר כקבלן ויש לך הרשאות מתאימות.
         </div>
@@ -105,7 +106,7 @@ const ContractorBrandingSettings = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4" dir="rtl">
+    <div className="space-y-6" dir="rtl">
       {/* Header */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
         <div className="flex items-center gap-3 mb-3">
@@ -119,9 +120,8 @@ const ContractorBrandingSettings = () => {
         </div>
       </div>
 
-      <div className="flex flex-col gap-6">
-        {/* הלוגו יועבר למטה */}
-      </div>
+      {/* Company Logo Upload */}
+      <CompanyLogoUpload />
 
       {/* Company Details Form */}
       <Card>
@@ -183,7 +183,7 @@ const ContractorBrandingSettings = () => {
                     </p>
                   </div>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 lg:col-span-2">
                   <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
                     כתובת החברה
@@ -257,7 +257,7 @@ const ContractorBrandingSettings = () => {
                     className="h-12"
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 lg:col-span-2">
                   <Label htmlFor="company_address" className="flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
                     כתובת החברה
@@ -295,10 +295,6 @@ const ContractorBrandingSettings = () => {
           )}
         </CardContent>
       </Card>
-      {/* הצגת הלוגו אחרי פרטי החברה */}
-      <div className="flex flex-col gap-6 mt-6">
-        <CompanyLogoUpload />
-      </div>
     </div>
   );
 };
