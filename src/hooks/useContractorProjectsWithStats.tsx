@@ -25,11 +25,6 @@ export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
 
-// Type for the delete function response
-interface DeleteProjectResponse {
-  deleted_tenant_ids: string[];
-}
-
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
     queryKey: ['contractor-projects', contractorId],
@@ -138,58 +133,86 @@ export const useDeleteProject = () => {
       }
 
       console.log('✅ Parameter validation passed');
-      console.log('📋 Calling delete_project_cascade RPC function with projectId:', projectId);
+      console.log('📋 Starting manual project deletion process for projectId:', projectId);
       
-      // Call the updated stored procedure that now returns JSON
-      const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
-        project_id_param: projectId
-      });
+      // Get all tenants for this project first
+      const { data: projectTenants, error: tenantsError } = await supabase
+        .from('project_tenants')
+        .select('tenant_id')
+        .eq('project_id', projectId);
 
-      if (dbError) {
-        console.error('❌ Database deletion failed with error:', dbError);
-        console.error('❌ Error details:', {
-          message: dbError.message,
-          code: dbError.code,
-          details: dbError.details,
-          hint: dbError.hint
-        });
-        throw new Error(`שגיאה במחיקת הפרויקט: ${dbError.message}`);
+      if (tenantsError) {
+        console.error('❌ Error fetching project tenants:', tenantsError);
+        throw new Error(`שגיאה בטעינת רשימת הדיירים: ${tenantsError.message}`);
       }
 
-      console.log('✅ Database deletion completed successfully');
-      console.log('📋 RPC function returned:', result);
-      console.log('🔍 Result type:', typeof result);
-      console.log('🔍 Result structure:', JSON.stringify(result, null, 2));
-      
-      // Parse the JSON result from the updated function
-      let tenantIds: string[] = [];
-      try {
-        if (result && typeof result === 'object') {
-          // Handle different possible response formats
-          if ('deleted_tenant_ids' in result) {
-            const deleteResult = result as DeleteProjectResponse;
-            if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
-              tenantIds = deleteResult.deleted_tenant_ids;
-              console.log('✅ Successfully parsed deleted_tenant_ids:', tenantIds);
-            } else {
-              console.warn('⚠️ deleted_tenant_ids is not an array:', deleteResult.deleted_tenant_ids);
-            }
-          } else if (Array.isArray(result)) {
-            // Handle case where result is directly an array
-            tenantIds = result;
-            console.log('✅ Result is directly an array:', tenantIds);
-          } else {
-            console.warn('⚠️ Unexpected result format:', result);
-          }
-        } else {
-          console.warn('⚠️ Result is not an object:', result);
-        }
-      } catch (parseError) {
-        console.error('❌ Error parsing RPC result:', parseError);
-        console.error('❌ Original result:', result);
+      const tenantIds = projectTenants?.map(pt => pt.tenant_id) || [];
+      console.log(`📋 Found ${tenantIds.length} tenants to delete:`, tenantIds);
+
+      // Delete announcements
+      const { error: announcementsError } = await supabase
+        .from('announcements')
+        .delete()
+        .eq('project_id', projectId);
+
+      if (announcementsError) {
+        console.error('❌ Error deleting announcements:', announcementsError);
+        throw new Error(`שגיאה במחיקת הודעות: ${announcementsError.message}`);
       }
+
+      console.log('✅ Announcements deleted successfully');
       
-      console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
+      // Delete service requests
+      const { error: serviceRequestsError } = await supabase
+        .from('service_requests')
+        .delete()
+        .eq('project_id', projectId);
+
+      if (serviceRequestsError) {
+        console.error('❌ Error deleting service requests:', serviceRequestsError);
+        throw new Error(`שגיאה במחיקת פניות שירות: ${serviceRequestsError.message}`);
+      }
+
+      console.log('✅ Service requests deleted successfully');
+      
+      // Delete project tenants
+      const { error: projectTenantsError } = await supabase
+        .from('project_tenants')
+        .delete()
+        .eq('project_id', projectId);
+
+      if (projectTenantsError) {
+        console.error('❌ Error deleting project tenants:', projectTenantsError);
+        throw new Error(`שגיאה במחיקת דיירי הפרויקט: ${projectTenantsError.message}`);
+      }
+
+      console.log('✅ Project tenants deleted successfully');
+      
+      // Delete project codes
+      const { error: projectCodesError } = await supabase
+        .from('project_codes')
+        .delete()
+        .eq('project_id', projectId);
+
+      if (projectCodesError) {
+        console.error('❌ Error deleting project codes:', projectCodesError);
+        throw new Error(`שגיאה במחיקת קודי הפרויקט: ${projectCodesError.message}`);
+      }
+
+      console.log('✅ Project codes deleted successfully');
+      
+      // Delete the project itself
+      const { error: projectError } = await supabase
+        .from('projects')
+        .delete()
+        .eq('id', projectId);
+
+      if (projectError) {
+        console.error('❌ Error deleting project:', projectError);
+        throw new Error(`שגיאה במחיקת הפרויקט: ${projectError.message}`);
+      }
+
+      console.log('✅ Project deleted successfully');
 
       // Delete each tenant from Supabase Auth
       if (tenantIds.length > 0) {
@@ -199,6 +222,18 @@ export const useDeleteProject = () => {
           console.log(`🗑️ Deleting tenant ${tenantId} from Auth...`);
           
           try {
+            // Delete tenant profile first
+            const { error: profileError } = await supabase
+              .from('profiles')
+              .delete()
+              .eq('id', tenantId);
+
+            if (profileError) {
+              console.error(`❌ Error deleting profile for tenant ${tenantId}:`, profileError);
+            } else {
+              console.log(`✅ Profile deleted for tenant ${tenantId}`);
+            }
+
             const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
               body: { userId: tenantId }
             });
@@ -239,7 +274,6 @@ export const useDeleteProject = () => {
         }
       } else {
         console.warn('⚠️ No tenants found to delete from Auth');
-        console.warn('⚠️ This could mean the project had no tenants or the function returned unexpected format');
       }
 
       console.log('🎉 Project deletion process completed');

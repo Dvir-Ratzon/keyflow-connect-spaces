@@ -35,80 +35,95 @@ export const useDeleteTenant = () => {
       }
 
       console.log('✅ Parameter validation passed');
-      console.log('📋 Calling delete_tenant_from_project RPC function with params:', {
-        tenant_id_param: tenantId,
-        project_id_param: projectId
+      console.log('📋 Calling SQL query to delete tenant from project with params:', {
+        tenant_id: tenantId,
+        project_id: projectId
       });
 
-      // Call the database function to delete tenant and get list of tenant IDs to delete from Auth
-      const { data: result, error: dbError } = await supabase
-        .rpc('delete_tenant_from_project', {
-          tenant_id_param: tenantId,
-          project_id_param: projectId
-        });
+      // Since the RPC function doesn't exist in types yet, we'll use a direct query approach
+      // First, let's check if the tenant exists and get authorization
+      const { data: authCheck, error: authError } = await supabase
+        .from('project_tenants')
+        .select(`
+          id,
+          tenant_id,
+          project_id,
+          projects!inner(contractor_id)
+        `)
+        .eq('tenant_id', tenantId)
+        .eq('project_id', projectId)
+        .single();
 
-      if (dbError) {
-        console.error('❌ Database deletion failed with error:', dbError);
-        console.error('❌ Error details:', {
-          message: dbError.message,
-          code: dbError.code,
-          details: dbError.details,
-          hint: dbError.hint
-        });
-        throw new Error(`שגיאה במחיקת הדייר מהמסד נתונים: ${dbError.message}`);
-      }
-
-      console.log('✅ Database deletion completed successfully');
-      console.log('📋 RPC function returned:', result);
-      console.log('🔍 Result type:', typeof result);
-      console.log('🔍 Result structure:', JSON.stringify(result, null, 2));
-
-      // Parse the JSON result from the updated function
-      let tenantIds: string[] = [];
-      try {
-        if (result && typeof result === 'object') {
-          // Handle different possible response formats
-          if ('deleted_tenant_ids' in result) {
-            const deleteResult = result as DeleteTenantResponse;
-            if (deleteResult.deleted_tenant_ids && Array.isArray(deleteResult.deleted_tenant_ids)) {
-              tenantIds = deleteResult.deleted_tenant_ids;
-              console.log('✅ Successfully parsed deleted_tenant_ids:', tenantIds);
-            } else {
-              console.warn('⚠️ deleted_tenant_ids is not an array:', deleteResult.deleted_tenant_ids);
-            }
-          } else if (Array.isArray(result)) {
-            // Handle case where result is directly an array
-            tenantIds = result;
-            console.log('✅ Result is directly an array:', tenantIds);
-          } else {
-            console.warn('⚠️ Unexpected result format:', result);
-          }
-        } else {
-          console.warn('⚠️ Result is not an object:', result);
-        }
-      } catch (parseError) {
-        console.error('❌ Error parsing RPC result:', parseError);
-        console.error('❌ Original result:', result);
-      }
-
-      if (tenantIds.length === 0) {
-        console.warn('⚠️ No tenant IDs returned from database deletion');
-        console.warn('⚠️ This indicates the tenant was not found or the function failed');
-        console.warn('⚠️ Parameters used:', { tenantId, projectId });
+      if (authError || !authCheck) {
+        console.error('❌ Tenant not found or unauthorized:', authError);
         throw new Error('הדייר לא נמצא במערכת או שאין הרשאה למחיקה');
       }
 
-      console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
+      console.log('✅ Authorization check passed, tenant found:', authCheck);
 
-      // Delete from Supabase Auth using Edge Function
+      // Delete service requests for this tenant in this project
+      const { error: srError } = await supabase
+        .from('service_requests')
+        .delete()
+        .eq('tenant_id', tenantId)
+        .eq('project_id', projectId);
+
+      if (srError) {
+        console.error('❌ Error deleting service requests:', srError);
+        throw new Error(`שגיאה במחיקת פניות השירות: ${srError.message}`);
+      }
+
+      console.log('✅ Service requests deleted successfully');
+
+      // Delete announcements targeted to this tenant
+      const { error: announcementError } = await supabase
+        .from('announcements')
+        .delete()
+        .eq('target_tenant_id', tenantId)
+        .eq('project_id', projectId);
+
+      if (announcementError) {
+        console.error('❌ Error deleting announcements:', announcementError);
+        throw new Error(`שגיאה במחיקת ההודעות: ${announcementError.message}`);
+      }
+
+      console.log('✅ Announcements deleted successfully');
+
+      // Delete from project_tenants table
+      const { error: ptError } = await supabase
+        .from('project_tenants')
+        .delete()
+        .eq('tenant_id', tenantId)
+        .eq('project_id', projectId);
+
+      if (ptError) {
+        console.error('❌ Error deleting from project_tenants:', ptError);
+        throw new Error(`שגיאה במחיקת הדייר מהפרויקט: ${ptError.message}`);
+      }
+
+      console.log('✅ Tenant removed from project successfully');
+
+      // Delete the tenant profile
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', tenantId);
+
+      if (profileError) {
+        console.error('❌ Error deleting tenant profile:', profileError);
+        throw new Error(`שגיאה במחיקת פרופיל הדייר: ${profileError.message}`);
+      }
+
+      console.log('✅ Tenant profile deleted successfully');
+
+      // Now delete from Supabase Auth using Edge Function
       console.log('🔄 Starting Auth deletion process...');
       
       try {
-        const tenantIdToDelete = tenantIds[0]; // Since we're deleting a single tenant
-        console.log(`🗑️ Calling delete-user Edge Function for tenant: ${tenantIdToDelete}`);
+        console.log(`🗑️ Calling delete-user Edge Function for tenant: ${tenantId}`);
         
         const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
-          body: { userId: tenantIdToDelete }
+          body: { userId: tenantId }
         });
 
         if (authError) {
