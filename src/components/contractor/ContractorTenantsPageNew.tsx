@@ -87,6 +87,10 @@ const ContractorTenantsPageNew: React.FC = () => {
           projectId: tenant.project.id
         });
         console.log('✅ Tenant deletion completed successfully');
+        
+        // עדכון מיידי של הרשימה
+        await refetch();
+        
       } catch (error) {
         console.error('❌ Tenant deletion failed:', error);
       }
@@ -163,6 +167,15 @@ const ContractorTenantsPageNew: React.FC = () => {
         </div>
       </div>
 
+      {/* Success message */}
+      {deleteTenantMutation.isSuccess && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+          <div className="flex items-center gap-2 text-green-800">
+            <span className="font-medium">✅ הדייר נמחק בהצלחה מהמערכת!</span>
+          </div>
+        </div>
+      )}
+
       {/* Desktop Table */}
       <TenantTable
         tenants={currentTenants}
@@ -208,3 +221,4 @@ const ContractorTenantsPageNew: React.FC = () => {
 };
 
 export default ContractorTenantsPageNew;
+
