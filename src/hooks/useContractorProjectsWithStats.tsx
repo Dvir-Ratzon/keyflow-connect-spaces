@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -10,8 +11,8 @@ export interface Project {
   start_date?: string;
   end_date?: string;
   contractor_id: string;
-  status: string;
-  active_code?: string;
+  status: 'planning' | 'active' | 'completed' | 'paused';
+  description?: string;
 }
 
 export interface ProjectStats {
@@ -52,24 +53,52 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
     queryFn: async (): Promise<ProjectWithStats[]> => {
       if (!contractorId) return [];
 
-      const { data, error } = await supabase
+      // Get basic projects first
+      const { data: projects, error: projectsError } = await supabase
         .from('projects')
-        .select(`
-          *,
-          total_requests: service_requests(count),
-          pending_requests: service_requests(count, where: { status: "pending" }),
-          completed_requests: service_requests(count, where: { status: "completed" }),
-          tenants_count: project_tenants(count)
-        `)
+        .select('*')
         .eq('contractor_id', contractorId)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching projects with stats:', error);
-        throw error;
+      if (projectsError) {
+        console.error('Error fetching projects:', projectsError);
+        throw projectsError;
       }
 
-      return data || [];
+      if (!projects || projects.length === 0) {
+        return [];
+      }
+
+      // Get stats for each project
+      const projectsWithStats = await Promise.all(
+        projects.map(async (project) => {
+          const [serviceRequests, tenants] = await Promise.all([
+            supabase
+              .from('service_requests')
+              .select('status')
+              .eq('project_id', project.id),
+            supabase
+              .from('project_tenants')
+              .select('id')
+              .eq('project_id', project.id)
+          ]);
+
+          const totalRequests = serviceRequests.data?.length || 0;
+          const pendingRequests = serviceRequests.data?.filter(r => r.status === 'pending').length || 0;
+          const completedRequests = serviceRequests.data?.filter(r => r.status === 'completed').length || 0;
+          const tenantsCount = tenants.data?.length || 0;
+
+          return {
+            ...project,
+            total_requests: totalRequests,
+            pending_requests: pendingRequests,
+            completed_requests: completedRequests,
+            tenants_count: tenantsCount
+          } as ProjectWithStats;
+        })
+      );
+
+      return projectsWithStats;
     },
     enabled: !!contractorId,
   });
@@ -95,8 +124,8 @@ export const useDeleteProject = () => {
 
       console.log('✅ Database deletion completed');
       
-      // Extract tenant IDs from the result
-      const tenantIds = result?.[0]?.deleted_tenant_ids || [];
+      // Extract tenant IDs from the result - handle null case
+      const tenantIds = (result && result[0]?.deleted_tenant_ids) || [];
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth`);
 
       // Delete each tenant from Supabase Auth
@@ -171,11 +200,17 @@ export const useUpdateProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (project: Project) => {
+    mutationFn: async (projectData: Partial<Project> & { id: string }) => {
       const { data, error } = await supabase
         .from('projects')
-        .update(project)
-        .eq('id', project.id)
+        .update({
+          name: projectData.name,
+          address: projectData.address,
+          status: projectData.status,
+          start_date: projectData.start_date,
+          end_date: projectData.end_date
+        })
+        .eq('id', projectData.id)
         .select()
         .single();
 
@@ -211,7 +246,14 @@ export const useCreateProject = () => {
     mutationFn: async (project: Omit<Project, 'id' | 'created_at'>) => {
       const { data, error } = await supabase
         .from('projects')
-        .insert(project)
+        .insert({
+          name: project.name,
+          address: project.address,
+          contractor_id: project.contractor_id,
+          status: project.status,
+          start_date: project.start_date,
+          end_date: project.end_date
+        })
         .select()
         .single();
 

@@ -21,8 +21,7 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
   const [formData, setFormData] = useState({
     name: '',
     address: '',
-    description: '',
-    status: 'planning',
+    status: 'planning' as 'planning' | 'active' | 'completed' | 'paused',
     start_date: ''
   });
 
@@ -33,8 +32,7 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
       setFormData({
         name: project.name,
         address: project.address,
-        description: project.description || '',
-        status: project.status,
+        status: project.status || 'planning',
         start_date: project.start_date || ''
       });
     }
@@ -48,13 +46,11 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
     try {
       await updateProject.mutateAsync({
         id: project.id,
-        updates: {
-          name: formData.name.trim(),
-          address: formData.address.trim(),
-          description: formData.description.trim() || null,
-          status: formData.status,
-          start_date: formData.start_date || null
-        }
+        name: formData.name.trim(),
+        address: formData.address.trim(),
+        status: formData.status,
+        start_date: formData.start_date || null,
+        contractor_id: project.contractor_id
       });
       
       onOpenChange(false);
@@ -92,20 +88,12 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1 text-right">תיאור</label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              className="text-right"
-              rows={3}
-            />
-          </div>
-
-          <div>
             <label className="block text-sm font-medium mb-1 text-right">סטטוס</label>
             <Select 
               value={formData.status} 
-              onValueChange={(value) => setFormData(prev => ({ ...prev, status: value }))}
+              onValueChange={(value: 'planning' | 'active' | 'completed' | 'paused') => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
             >
               <SelectTrigger className="text-right">
                 <SelectValue />
