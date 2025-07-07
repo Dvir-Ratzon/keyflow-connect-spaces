@@ -1,183 +1,240 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 
-export interface ProjectWithStats {
+export interface Project {
   id: string;
+  created_at?: string;
   name: string;
   address: string;
-  description: string | null;
+  start_date?: string;
+  end_date?: string;
+  contractor_id: string;
   status: string;
-  start_date: string | null;
-  created_at: string;
-  tenants_count: number;
-  total_requests: number;
-  handled_requests: number;
   active_code?: string;
 }
+
+export interface ProjectStats {
+  total_requests: number;
+  pending_requests: number;
+  completed_requests: number;
+  tenants_count: number;
+}
+
+export type ProjectWithStats = Project & ProjectStats;
+
+export const useContractorProjects = (contractorId?: string) => {
+  return useQuery({
+    queryKey: ['contractor-projects', contractorId],
+    queryFn: async (): Promise<Project[]> => {
+      if (!contractorId) return [];
+
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('contractor_id', contractorId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching projects:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: !!contractorId,
+  });
+};
 
 export const useContractorProjectsWithStats = (contractorId?: string) => {
   return useQuery({
     queryKey: ['contractor-projects-with-stats', contractorId],
-    queryFn: async () => {
-      if (!contractorId) {
-        console.log('No contractorId provided for projects with stats');
-        return [];
-      }
+    queryFn: async (): Promise<ProjectWithStats[]> => {
+      if (!contractorId) return [];
 
-      console.log('Fetching contractor projects with stats for:', contractorId);
+      const { data, error } = await supabase
+        .from('projects')
+        .select(`
+          *,
+          total_requests: service_requests(count),
+          pending_requests: service_requests(count, where: { status: "pending" }),
+          completed_requests: service_requests(count, where: { status: "completed" }),
+          tenants_count: project_tenants(count)
+        `)
+        .eq('contractor_id', contractorId)
+        .order('created_at', { ascending: false });
 
-      try {
-        // Fetch projects with their active codes
-        const { data: projects, error: projectsError } = await supabase
-          .from('projects')
-          .select(`
-            id,
-            name,
-            address,
-            description,
-            status,
-            start_date,
-            created_at,
-            project_codes!inner(
-              code,
-              is_active
-            )
-          `)
-          .eq('contractor_id', contractorId)
-          .eq('project_codes.is_active', true)
-          .order('created_at', { ascending: false });
-
-        if (projectsError) {
-          console.error('Error fetching projects:', projectsError);
-          throw projectsError;
-        }
-
-        // For each project, get tenant count and service request stats
-        const projectsWithStats = await Promise.all(
-          (projects || []).map(async (project) => {
-            // Get tenant count
-            const { count: tenantsCount } = await supabase
-              .from('project_tenants')
-              .select('*', { count: 'exact', head: true })
-              .eq('project_id', project.id);
-
-            // Get service request stats
-            const { data: serviceRequests } = await supabase
-              .from('service_requests')
-              .select('status')
-              .eq('project_id', project.id);
-
-            const totalRequests = serviceRequests?.length || 0;
-            const handledRequests = serviceRequests?.filter(
-              req => req.status === 'completed' || req.status === 'cancelled'
-            ).length || 0;
-
-            // Extract the active code
-            const activeCode = project.project_codes?.[0]?.code || null;
-
-            return {
-              id: project.id,
-              name: project.name,
-              address: project.address,
-              description: project.description,
-              status: project.status,
-              start_date: project.start_date,
-              created_at: project.created_at,
-              tenants_count: tenantsCount || 0,
-              total_requests: totalRequests,
-              handled_requests: handledRequests,
-              active_code: activeCode
-            };
-          })
-        );
-
-        console.log('Successfully fetched contractor projects with stats:', projectsWithStats.length);
-        return projectsWithStats as ProjectWithStats[];
-      } catch (error) {
-        console.error('Contractor projects with stats fetch error:', error);
+      if (error) {
+        console.error('Error fetching projects with stats:', error);
         throw error;
       }
+
+      return data || [];
     },
     enabled: !!contractorId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-    retry: (failureCount, error) => {
-      console.log('Retrying contractor projects with stats fetch, attempt:', failureCount + 1);
-      return failureCount < 3;
-    },
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 };
 
 export const useDeleteProject = () => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (projectId: string) => {
-      console.log('Deleting project:', projectId);
+      console.log(`🗑️ Starting project deletion process for project: ${projectId}`);
       
-      const { error } = await supabase.rpc('delete_project_cascade', {
+      // Call the updated stored procedure that returns tenant IDs
+      const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
       });
 
-      if (error) {
-        console.error('Error deleting project:', error);
-        throw error;
+      if (dbError) {
+        console.error('❌ Database deletion failed:', dbError);
+        throw new Error(`שגיאה במחיקת הפרויקט: ${dbError.message}`);
       }
 
-      console.log('Project deleted successfully');
+      console.log('✅ Database deletion completed');
+      
+      // Extract tenant IDs from the result
+      const tenantIds = result?.[0]?.deleted_tenant_ids || [];
+      console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth`);
+
+      // Delete each tenant from Supabase Auth
+      if (tenantIds.length > 0) {
+        console.log('🔄 Starting Auth deletions...');
+        
+        const authDeletionPromises = tenantIds.map(async (tenantId: string) => {
+          console.log(`🗑️ Deleting tenant ${tenantId} from Auth...`);
+          
+          const { error: authError } = await supabase.functions.invoke('delete-user', {
+            body: { userId: tenantId }
+          });
+
+          if (authError) {
+            console.error(`❌ Failed to delete tenant ${tenantId} from Auth:`, authError);
+            // Don't throw here - we want to continue with other deletions
+            return { tenantId, success: false, error: authError.message };
+          }
+          
+          console.log(`✅ Successfully deleted tenant ${tenantId} from Auth`);
+          return { tenantId, success: true };
+        });
+
+        const authResults = await Promise.allSettled(authDeletionPromises);
+        
+        // Count successful vs failed deletions
+        let successCount = 0;
+        let failureCount = 0;
+        
+        authResults.forEach((result, index) => {
+          if (result.status === 'fulfilled' && result.value.success) {
+            successCount++;
+          } else {
+            failureCount++;
+            console.error(`❌ Auth deletion failed for tenant ${tenantIds[index]}`);
+          }
+        });
+
+        console.log(`📊 Auth deletion results: ${successCount} successful, ${failureCount} failed`);
+        
+        if (failureCount > 0) {
+          console.warn(`⚠️ Some tenant accounts may still exist in Auth`);
+        }
+      }
+
+      console.log('✅ Project deletion process completed');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      toast({
+        title: "הצלחה",
+        description: "הפרויקט וכל הדיירים הקשורים אליו נמחקו בהצלחה",
+      });
+      
+      // Invalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
-      queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
-      toast.success('הפרויקט נמחק בהצלחה');
+      queryClient.invalidateQueries({ queryKey: ['contractor-all-tenants'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
     },
-    onError: (error: any) => {
-      console.error('Delete project error:', error);
-      toast.error('שגיאה במחיקת הפרויקט');
-    }
+    onError: (error: Error) => {
+      console.error('❌ Project deletion failed:', error);
+      toast({
+        title: "שגיאה במחיקת פרויקט",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 };
 
 export const useUpdateProject = () => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
-      console.log('Updating project:', id, updates);
-      
-      // Filter out non-database fields and ensure proper types
-      const dbUpdates = {
-        name: updates.name,
-        address: updates.address,
-        description: updates.description,
-        status: updates.status as 'planning' | 'active' | 'completed' | 'paused',
-        start_date: updates.start_date
-      };
-      
-      const { error } = await supabase
+    mutationFn: async (project: Project) => {
+      const { data, error } = await supabase
         .from('projects')
-        .update(dbUpdates)
-        .eq('id', id);
+        .update(project)
+        .eq('id', project.id)
+        .select()
+        .single();
 
       if (error) {
         console.error('Error updating project:', error);
         throw error;
       }
 
-      console.log('Project updated successfully');
+      return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      toast({
+        title: "הצלחה",
+        description: "הפרויקט עודכן בהצלחה",
+      });
       queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
-      queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
-      toast.success('הפרויקט עודכן בהצלחה');
     },
     onError: (error: any) => {
-      console.error('Update project error:', error);
-      toast.error('שגיאה בעדכון הפרויקט');
-    }
+      toast({
+        title: "שגיאה",
+        description: "אירעה שגיאה בעדכון הפרויקט",
+        variant: "destructive",
+      });
+    },
+  });
+};
+
+export const useCreateProject = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (project: Omit<Project, 'id' | 'created_at'>) => {
+      const { data, error } = await supabase
+        .from('projects')
+        .insert(project)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error creating project:', error);
+        throw error;
+      }
+
+      return data;
+    },
+    onSuccess: () => {
+      toast({
+        title: "הצלחה",
+        description: "הפרויקט נוצר בהצלחה",
+      });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "שגיאה",
+        description: "אירעה שגיאה ביצירת הפרויקט",
+        variant: "destructive",
+      });
+    },
   });
 };

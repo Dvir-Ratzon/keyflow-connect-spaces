@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -42,6 +41,7 @@ interface TenantCardsProps {
   onDeleteTenant: (tenant: any) => void;
   setApartmentNumberValue: (value: string) => void;
   setDeleteTenant: (tenant: any) => void;
+  isDeleting?: boolean;
 }
 
 export const TenantCards: React.FC<TenantCardsProps> = ({
@@ -57,6 +57,7 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
   onDeleteTenant,
   setApartmentNumberValue,
   setDeleteTenant,
+  isDeleting = false,
 }) => {
   const [selectedTenant, setSelectedTenant] = React.useState<any>(null);
 
@@ -174,7 +175,7 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
         );
       })}
 
-      {/* Delete Confirmation Dialog - Styled like Projects page */}
+      {/* Delete Confirmation Dialog - Enhanced with better messaging */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent dir="rtl" className="rounded-2xl border-0 shadow-2xl max-w-md w-full">
           <div className="flex flex-col items-center text-center p-6">
@@ -191,7 +192,21 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
                   {selectedTenant?.tenant?.full_name || 'הזה'}
                 </span>
                 ?<br />
-                פעולה זו אינה הפיכה וכל המידע הקשור לדייר יימחק לצמיתות.
+                <br />
+                <span className="text-red-700 font-medium">
+                  פעולה זו תמחק לצמיתות:
+                </span>
+                <br />
+                • את החשבון של הדייר במערכת
+                <br />
+                • את כל פניות השירות שלו
+                <br />
+                • את כל ההודעות הקשורות אליו
+                <br />
+                <br />
+                <span className="text-red-800 font-bold">
+                  הדייר לא יוכל יותר להיכנס לחשבון שלו!
+                </span>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="flex gap-3 mt-6 w-full">
@@ -199,6 +214,7 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
                 <Button
                   variant="outline"
                   className="flex-1 font-medium border-gray-200 hover:bg-gray-50"
+                  disabled={isDeleting}
                 >
                   ביטול
                 </Button>
@@ -208,8 +224,9 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
                   variant="destructive"
                   onClick={handleConfirmDelete}
                   className="flex-1 font-medium bg-red-600 hover:bg-red-700"
+                  disabled={isDeleting}
                 >
-                  מחק דייר
+                  {isDeleting ? 'מוחק...' : 'מחק דייר'}
                 </Button>
               </AlertDialogAction>
             </AlertDialogFooter>

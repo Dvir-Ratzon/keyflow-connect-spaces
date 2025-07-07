@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenantData } from '@/hooks/useContractorTenantData';
@@ -17,6 +16,7 @@ import { TenantPagination } from './tenants/TenantPagination';
 import { useApartmentNumberEdit } from './tenants/hooks/useApartmentNumberEdit';
 import { useTenantFilters } from './tenants/hooks/useTenantFilters';
 import { useTenantPagination } from './tenants/hooks/useTenantPagination';
+import { useDeleteTenant } from '@/hooks/useDeleteTenant';
 
 const ContractorTenantsPageNew: React.FC = () => {
   const { profile } = useAuth();
@@ -24,8 +24,11 @@ const ContractorTenantsPageNew: React.FC = () => {
   const { data: allProjects = [] } = useContractorProjects(profile?.id);
   
   const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false);
-  const [deleteTenant, setDeleteTenant] = useState(null);
+  const [deleteTenant, setDeleteTenant] = useState<any>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // Use the new delete tenant hook
+  const deleteTenantMutation = useDeleteTenant();
 
   // Use custom hooks
   const {
@@ -55,9 +58,17 @@ const ContractorTenantsPageNew: React.FC = () => {
     totalPages,
   } = useTenantPagination(filteredTenants);
 
-  const handleDeleteTenant = (tenant: any) => {
-    // כאן יש לממש מחיקת דייר בשרת
+  const handleDeleteTenant = async (tenant: any) => {
+    if (tenant && tenant.project?.id) {
+      console.log('🗑️ Deleting tenant:', tenant.tenant?.full_name, 'from project:', tenant.project.name);
+      
+      await deleteTenantMutation.mutateAsync({
+        tenantId: tenant.tenant_id,
+        projectId: tenant.project.id
+      });
+    }
     setIsDeleteDialogOpen(false);
+    setDeleteTenant(null);
   };
 
   if (isLoading) {
@@ -129,6 +140,7 @@ const ContractorTenantsPageNew: React.FC = () => {
         onDeleteTenant={handleDeleteTenant}
         setApartmentNumberValue={setApartmentNumberValue}
         setDeleteTenant={setDeleteTenant}
+        isDeleting={deleteTenantMutation.isPending}
       />
 
       {/* Mobile Cards */}
@@ -145,6 +157,7 @@ const ContractorTenantsPageNew: React.FC = () => {
         onDeleteTenant={handleDeleteTenant}
         setApartmentNumberValue={setApartmentNumberValue}
         setDeleteTenant={setDeleteTenant}
+        isDeleting={deleteTenantMutation.isPending}
       />
 
       {/* Pagination */}
