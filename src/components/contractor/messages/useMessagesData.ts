@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -54,7 +55,7 @@ export const useMessagesData = () => {
     enabled: !!user?.id,
   });
 
-  // Fetch announcements with tenant names - Fixed query
+  // Fetch announcements with tenant names - Fixed query with explicit foreign key
   const { data: announcements = [], isLoading: announcementsLoading, refetch: refetchAnnouncements } = useQuery({
     queryKey: ['contractor-announcements', user?.id],
     queryFn: async (): Promise<Announcement[]> => {
@@ -68,7 +69,7 @@ export const useMessagesData = () => {
             id,
             name
           ),
-          target_tenant:profiles (
+          target_tenant:profiles!announcements_target_tenant_id_fkey (
             id,
             full_name
           )
