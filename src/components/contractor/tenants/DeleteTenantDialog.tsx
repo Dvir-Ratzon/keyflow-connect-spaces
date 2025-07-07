@@ -5,13 +5,12 @@ import {
   AlertDialogContent,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogAction,
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, Trash2, User, Building2, MapPin, Clock } from 'lucide-react';
+import { AlertTriangle, Trash2, Clock } from 'lucide-react';
 
 interface DeleteTenantDialogProps {
   open: boolean;
@@ -57,11 +56,6 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
     }
   };
 
-  const tenantName = tenant?.tenant?.full_name || 'דייר לא השלים רישום';
-  const apartmentNumber = tenant?.tenant?.apartment_number || 'לא הוזן';
-  const projectName = tenant?.project?.name || 'לא ידוע';
-  const projectAddress = tenant?.project?.address || 'לא ידוע';
-
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent 
@@ -85,33 +79,8 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
           </div>
         </div>
 
-        {/* Tenant Information */}
+        {/* Content */}
         <div className="p-6 space-y-4">
-          <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <User className="w-5 h-5 text-blue-600" />
-              פרטי הדייר
-            </h3>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <span className="text-gray-600 font-medium min-w-[80px]">שם:</span>
-                <span className="font-bold text-gray-900">{tenantName}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-gray-600 font-medium min-w-[80px]">דירה:</span>
-                <span className="font-semibold text-gray-800">{apartmentNumber}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Building2 className="w-4 h-4 text-gray-500" />
-                <span className="font-semibold text-gray-800">{projectName}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-gray-500" />
-                <span className="text-gray-700 text-sm">{projectAddress}</span>
-              </div>
-            </div>
-          </div>
-
           {/* Warning Section */}
           <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
             <div className="flex items-start gap-3">
@@ -139,16 +108,6 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
               </div>
             </div>
           )}
-
-          {/* Final Confirmation */}
-          <div className="text-center">
-            <p className="text-lg font-bold text-gray-900 mb-2">
-              האם אתה בטוח שברצונך למחוק את הדייר?
-            </p>
-            <p className="text-gray-600">
-              פעולה זו תמחק את כל המידע לצמיתות
-            </p>
-          </div>
         </div>
 
         {/* Footer with actions */}
