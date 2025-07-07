@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -133,7 +134,7 @@ export const useDeleteProject = () => {
       // Handle the result - extract tenant IDs with proper typing
       let tenantIds: string[] = [];
       if (result && Array.isArray(result) && result.length > 0) {
-        const firstResult = result[0] as any;
+        const firstResult = result[0] as { deleted_tenant_ids?: string[] };
         const extractedIds = firstResult?.deleted_tenant_ids;
         tenantIds = Array.isArray(extractedIds) ? extractedIds : [];
       }
