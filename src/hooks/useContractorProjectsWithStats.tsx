@@ -121,7 +121,7 @@ export const useDeleteProject = () => {
       // Call the updated stored procedure that returns tenant IDs
       const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
-      });
+      }) as { data: { deleted_tenant_ids?: string[] }[] | null, error: any };
 
       if (dbError) {
         console.error('❌ Database deletion failed:', dbError);
@@ -132,8 +132,8 @@ export const useDeleteProject = () => {
       
       // Handle the result - extract tenant IDs with proper typing
       let tenantIds: string[] = [];
-      if (result && Array.isArray(result) && result.length > 0) {
-        const firstResult = result[0] as { deleted_tenant_ids?: string[] };
+      if (result && result.length > 0) {
+        const firstResult = result[0];
         const extractedIds = firstResult?.deleted_tenant_ids;
         // Safely assign the tenant IDs if they exist and are an array
         if (Array.isArray(extractedIds)) {
