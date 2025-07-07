@@ -118,10 +118,10 @@ export const useDeleteProject = () => {
     mutationFn: async (projectId: string) => {
       console.log(`🗑️ Starting project deletion process for project: ${projectId}`);
       
-      // Call the updated stored procedure that returns tenant IDs
+      // Call the updated stored procedure that now returns JSON
       const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
-      }) as { data: { deleted_tenant_ids?: string[] }[] | null, error: any };
+      });
 
       if (dbError) {
         console.error('❌ Database deletion failed:', dbError);
@@ -130,15 +130,10 @@ export const useDeleteProject = () => {
 
       console.log('✅ Database deletion completed, RPC result:', result);
       
-      // Handle the result - extract tenant IDs with proper typing
+      // Handle the JSON result from the updated function
       let tenantIds: string[] = [];
-      if (result && result.length > 0) {
-        const firstResult = result[0];
-        const extractedIds = firstResult?.deleted_tenant_ids;
-        // Safely assign the tenant IDs if they exist and are an array
-        if (Array.isArray(extractedIds)) {
-          tenantIds = extractedIds;
-        }
+      if (result && typeof result === 'object' && result.deleted_tenant_ids) {
+        tenantIds = Array.isArray(result.deleted_tenant_ids) ? result.deleted_tenant_ids : [];
       }
       
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
@@ -150,18 +145,22 @@ export const useDeleteProject = () => {
         const authDeletionPromises = tenantIds.map(async (tenantId: string) => {
           console.log(`🗑️ Deleting tenant ${tenantId} from Auth...`);
           
-          const { error: authError } = await supabase.functions.invoke('delete-user', {
-            body: { userId: tenantId }
-          });
+          try {
+            const { error: authError } = await supabase.functions.invoke('delete-user', {
+              body: { userId: tenantId }
+            });
 
-          if (authError) {
-            console.error(`❌ Failed to delete tenant ${tenantId} from Auth:`, authError);
-            // Don't throw here - we want to continue with other deletions
-            return { tenantId, success: false, error: authError.message };
+            if (authError) {
+              console.error(`❌ Failed to delete tenant ${tenantId} from Auth:`, authError);
+              return { tenantId, success: false, error: authError.message };
+            }
+            
+            console.log(`✅ Successfully deleted tenant ${tenantId} from Auth`);
+            return { tenantId, success: true };
+          } catch (error) {
+            console.error(`❌ Exception deleting tenant ${tenantId} from Auth:`, error);
+            return { tenantId, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
           }
-          
-          console.log(`✅ Successfully deleted tenant ${tenantId} from Auth`);
-          return { tenantId, success: true };
         });
 
         const authResults = await Promise.allSettled(authDeletionPromises);
@@ -175,14 +174,15 @@ export const useDeleteProject = () => {
             successCount++;
           } else {
             failureCount++;
-            console.error(`❌ Auth deletion failed for tenant ${tenantIds[index]}`);
+            console.error(`❌ Auth deletion failed for tenant ${tenantIds[index]}:`, 
+              result.status === 'fulfilled' ? result.value.error : result.reason);
           }
         });
 
         console.log(`📊 Auth deletion results: ${successCount} successful, ${failureCount} failed`);
         
         if (failureCount > 0) {
-          console.warn(`⚠️ Some tenant accounts may still exist in Auth`);
+          console.warn(`⚠️ ${failureCount} tenant accounts may still exist in Auth - check manually`);
         }
       }
 

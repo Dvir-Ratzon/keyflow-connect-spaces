@@ -11,66 +11,50 @@ export const useDeleteTenant = () => {
     mutationFn: async ({ tenantId, projectId }: { tenantId: string; projectId: string }) => {
       console.log(`🗑️ Starting tenant deletion process for tenant: ${tenantId} in project: ${projectId}`);
       
-      // First, let's manually delete the tenant from the database tables
-      // since the function might not be recognized in TypeScript yet
-      
-      // Delete service requests for this tenant in this project
-      const { error: serviceRequestsError } = await supabase
-        .from('service_requests')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      if (serviceRequestsError) {
-        console.error('❌ Failed to delete service requests:', serviceRequestsError);
-        throw new Error(`שגיאה במחיקת פניות השירות: ${serviceRequestsError.message}`);
-      }
-
-      // Delete announcements targeted to this tenant
-      const { error: announcementsError } = await supabase
-        .from('announcements')
-        .delete()
-        .eq('target_tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      if (announcementsError) {
-        console.error('❌ Failed to delete announcements:', announcementsError);
-        throw new Error(`שגיאה במחיקת ההודעות: ${announcementsError.message}`);
-      }
-
-      // Remove tenant from project
-      const { error: projectTenantsError } = await supabase
-        .from('project_tenants')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      if (projectTenantsError) {
-        console.error('❌ Failed to remove tenant from project:', projectTenantsError);
-        throw new Error(`שגיאה בהסרת הדייר מהפרויקט: ${projectTenantsError.message}`);
-      }
-
-      // Delete the tenant profile
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', tenantId);
-
-      if (profileError) {
-        console.error('❌ Failed to delete tenant profile:', profileError);
-        throw new Error(`שגיאה במחיקת פרופיל הדייר: ${profileError.message}`);
-      }
-
-      console.log('✅ Database deletion completed, now deleting from Auth...');
-
-      // Delete from Supabase Auth using Edge Function
-      const { error: authError } = await supabase.functions.invoke('delete-user', {
-        body: { userId: tenantId }
+      // Use the updated stored procedure that returns JSON
+      const { data: result, error: dbError } = await supabase.rpc('delete_tenant_from_project', {
+        tenant_id_param: tenantId,
+        project_id_param: projectId
       });
 
-      if (authError) {
-        console.error('❌ Auth deletion failed:', authError);
-        throw new Error(`שגיאה במחיקת המשתמש מהמערכת: ${authError.message}`);
+      if (dbError) {
+        console.error('❌ Database deletion failed:', dbError);
+        throw new Error(`שגיאה במחיקת הדייר מהמסד נתונים: ${dbError.message}`);
+      }
+
+      console.log('✅ Database deletion completed, RPC result:', result);
+
+      // Handle the JSON result from the updated function
+      let tenantIds: string[] = [];
+      if (result && typeof result === 'object' && result.deleted_tenant_ids) {
+        tenantIds = Array.isArray(result.deleted_tenant_ids) ? result.deleted_tenant_ids : [];
+      }
+
+      if (tenantIds.length === 0) {
+        console.warn('⚠️ No tenant IDs returned from database deletion - tenant may not have been found');
+      }
+
+      console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
+
+      // Delete from Supabase Auth using Edge Function
+      if (tenantIds.length > 0) {
+        console.log('🔄 Starting Auth deletion...');
+        
+        try {
+          const { error: authError } = await supabase.functions.invoke('delete-user', {
+            body: { userId: tenantIds[0] } // Since we're deleting a single tenant
+          });
+
+          if (authError) {
+            console.error('❌ Auth deletion failed:', authError);
+            throw new Error(`שגיאה במחיקת המשתמש מהמערכת: ${authError.message}`);
+          }
+
+          console.log('✅ Successfully deleted tenant from Auth');
+        } catch (error) {
+          console.error('❌ Exception during Auth deletion:', error);
+          throw new Error(`שגיאה במחיקת המשתמש מהמערכת: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
       }
 
       console.log('✅ Tenant deletion completed successfully');
