@@ -2,8 +2,9 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Download, Eye, File, Image, FileText, Sheet, Archive, ExternalLink } from 'lucide-react';
+import { Download, Eye, File, Image, FileText, Sheet, Archive, ExternalLink, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAnnouncementFiles } from '@/hooks/useAnnouncementFiles';
 
 interface AttachmentFile {
   id: string;
@@ -21,6 +22,8 @@ interface AttachmentsListProps {
 const AttachmentsList = ({ files, className = '' }: AttachmentsListProps) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
+  
+  const { files: filesWithUrls, loading, refreshSignedUrls } = useAnnouncementFiles(files);
 
   if (!files || files.length === 0) return null;
 
@@ -74,11 +77,24 @@ const AttachmentsList = ({ files, className = '' }: AttachmentsListProps) => {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   };
 
+  const getSignedUrl = (file: any) => {
+    const fileWithUrl = filesWithUrls.find(f => f.id === file.id);
+    return fileWithUrl?.signedUrl || null;
+  };
+
   const handleFileClick = (file: AttachmentFile) => {
+    const signedUrl = getSignedUrl(file);
+    
+    if (!signedUrl) {
+      toast.error('לא ניתן לטעון את הקובץ כרגע');
+      refreshSignedUrls();
+      return;
+    }
+
     if (isImage(file)) {
-      setSelectedImage(file.file_url);
+      setSelectedImage(signedUrl);
     } else if (isPDF(file)) {
-      window.open(file.file_url, '_blank', 'noopener,noreferrer');
+      window.open(signedUrl, '_blank', 'noopener,noreferrer');
     } else {
       downloadFile(file);
     }
@@ -87,15 +103,18 @@ const AttachmentsList = ({ files, className = '' }: AttachmentsListProps) => {
   const downloadFile = async (file: AttachmentFile) => {
     if (downloading === file.id) return;
     
+    const signedUrl = getSignedUrl(file);
+    
+    if (!signedUrl) {
+      toast.error('לא ניתן להוריד את הקובץ כרגע');
+      refreshSignedUrls();
+      return;
+    }
+    
     setDownloading(file.id);
     
     try {
-      const response = await fetch(file.file_url, {
-        method: 'GET',
-        headers: {
-          'Cache-Control': 'no-cache',
-        },
-      });
+      const response = await fetch(signedUrl);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -118,12 +137,6 @@ const AttachmentsList = ({ files, className = '' }: AttachmentsListProps) => {
     } catch (error) {
       console.error('Error downloading file:', error);
       toast.error(`שגיאה בהורדת הקובץ: ${error instanceof Error ? error.message : 'שגיאה לא ידועה'}`);
-      try {
-        window.open(file.file_url, '_blank', 'noopener,noreferrer');
-        toast.info('הקובץ נפתח בטאב חדש במקום הורדה');
-      } catch (fallbackError) {
-        console.error('Fallback also failed:', fallbackError);
-      }
     } finally {
       setDownloading(null);
     }
@@ -142,8 +155,19 @@ const AttachmentsList = ({ files, className = '' }: AttachmentsListProps) => {
   return (
     <>
       <div className={`space-y-2 ${className}`}>
-        <div className="text-sm font-medium text-gray-700 mb-2">קבצים מצורפים ({files.length})</div>
-        {files.map((file) => (
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-medium text-gray-700 mb-2">
+            קבצים מצורפים ({files.length})
+          </div>
+          {loading && (
+            <div className="flex items-center gap-1 text-xs text-gray-500">
+              <RefreshCw className="h-3 w-3 animate-spin" />
+              טוען קישורים...
+            </div>
+          )}
+        </div>
+        
+        {filesWithUrls.map((file) => (
           <div
             key={file.id}
             className="flex items-center gap-2 bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors cursor-pointer"
@@ -191,6 +215,10 @@ const AttachmentsList = ({ files, className = '' }: AttachmentsListProps) => {
                 src={selectedImage}
                 alt="תמונה מצורפת"
                 className="max-w-full max-h-[70vh] object-contain rounded-lg"
+                onError={() => {
+                  toast.error('שגיאה בטעינת התמונה');
+                  setSelectedImage(null);
+                }}
               />
             </div>
           </DialogContent>

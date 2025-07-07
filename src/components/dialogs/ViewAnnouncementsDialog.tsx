@@ -42,7 +42,7 @@ export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnno
     enabled: !!projectId && isOpen,
   });
 
-  // Fetch files for each announcement
+  // שאילתא לקבצים של כל ההודעות
   const { data: announcementFiles = {} } = useQuery({
     queryKey: ["announcement-files-batch", announcements?.map(a => a.id)],
     queryFn: async () => {
@@ -59,7 +59,7 @@ export function ViewAnnouncementsDialog({ isOpen, onClose, projectId }: ViewAnno
         return {};
       }
 
-      // Group files by announcement_id
+      // קיבוץ קבצים לפי ID של הודעה
       const filesByAnnouncement: Record<string, any[]> = {};
       data?.forEach(file => {
         if (!filesByAnnouncement[file.announcement_id]) {

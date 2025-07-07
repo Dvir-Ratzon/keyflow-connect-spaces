@@ -39,7 +39,7 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
   onOpenChange,
   announcement
 }) => {
-  // שאילתא משופרת לקבצי ההודעה עם רענון אוטומטי
+  // שאילתא לקבצי ההודעה
   const { data: attachments = [], refetch: refetchAttachments, isLoading: attachmentsLoading } = useQuery({
     queryKey: ['announcement-files', announcement?.id],
     queryFn: async () => {
@@ -62,7 +62,7 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
       return data || [];
     },
     enabled: !!announcement?.id && open,
-    staleTime: 1000, // רענון כל שנייה
+    staleTime: 30000, // רענון כל 30 שניות
   });
 
   if (!announcement) return null;

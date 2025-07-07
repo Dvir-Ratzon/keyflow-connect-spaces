@@ -93,7 +93,7 @@ export const useCreateAnnouncement = () => {
               
               console.log('Uploading file:', filePath);
               
-              // העלאת הקובץ עם contentType מפורש
+              // העלאת הקובץ
               const { data: uploadData, error: uploadError } = await supabase.storage
                 .from('announcement-files')
                 .upload(filePath, file, { 
@@ -108,17 +108,24 @@ export const useCreateAnnouncement = () => {
                 continue;
               }
               
-              // קבלת URL ציבורי
-              const { data: urlData } = supabase.storage
+              // יצירת signed URL לקובץ (תקף ל-24 שעות)
+              const { data: urlData, error: urlError } = await supabase.storage
                 .from('announcement-files')
-                .getPublicUrl(filePath);
+                .createSignedUrl(filePath, 86400); // 24 hours
               
-              // שמירת רשומה בטבלה
+              if (urlError) {
+                console.error('Signed URL error:', urlError);
+                uploadResults.failed++;
+                uploadResults.errors.push(`${file.name}: שגיאה ביצירת קישור`);
+                continue;
+              }
+              
+              // שמירת רשומה בטבלה עם ה-file path (לא signed URL)
               const { error: fileError } = await supabase
                 .from('announcement_files')
                 .insert({
                   announcement_id: announcementId,
-                  file_url: urlData.publicUrl,
+                  file_url: filePath, // שמירת path במקום signed URL
                   file_name: file.name,
                   file_type: file.type,
                   file_size: file.size,
