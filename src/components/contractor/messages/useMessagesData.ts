@@ -61,7 +61,9 @@ export const useMessagesData = () => {
     queryFn: async (): Promise<Announcement[]> => {
       if (!user?.id) return [];
 
-      // First, get announcements with projects
+      console.log('🔍 Starting to fetch announcements for contractor:', user.id);
+
+      // Get announcements with projects
       const { data: announcementsData, error: announcementsError } = await supabase
         .from('announcements')
         .select(`
@@ -75,13 +77,21 @@ export const useMessagesData = () => {
         .order('created_at', { ascending: false });
 
       if (announcementsError) {
-        console.error('Error fetching announcements:', announcementsError);
+        console.error('❌ Error fetching announcements:', announcementsError);
         throw announcementsError;
       }
 
       if (!announcementsData || announcementsData.length === 0) {
+        console.log('📝 No announcements found');
         return [];
       }
+
+      console.log('📋 Found announcements:', announcementsData.length);
+      console.log('📋 Announcements data:', announcementsData.map(a => ({
+        id: a.id,
+        title: a.title,
+        target_tenant_id: a.target_tenant_id
+      })));
 
       // Get unique tenant IDs that are not null
       const tenantIds = Array.from(new Set(
@@ -90,33 +100,53 @@ export const useMessagesData = () => {
           .filter(id => id !== null)
       )) as string[];
 
+      console.log('👥 Unique tenant IDs to fetch:', tenantIds);
+
       // Fetch tenant data if there are any specific targets
       let tenantsMap: Record<string, { id: string; full_name: string }> = {};
       if (tenantIds.length > 0) {
+        console.log('🔄 Fetching tenant profiles...');
         const { data: tenantsData, error: tenantsError } = await supabase
           .from('profiles')
           .select('id, full_name')
           .in('id', tenantIds);
 
         if (tenantsError) {
-          console.error('Error fetching tenant data:', tenantsError);
+          console.error('❌ Error fetching tenant data:', tenantsError);
         } else if (tenantsData) {
+          console.log('👤 Fetched tenant profiles:', tenantsData);
           tenantsMap = tenantsData.reduce((acc, tenant) => {
             acc[tenant.id] = tenant;
             return acc;
           }, {} as Record<string, { id: string; full_name: string }>);
+          console.log('🗂️ Tenants map created:', tenantsMap);
         }
       }
 
       // Combine the data
-      const enrichedAnnouncements: Announcement[] = announcementsData.map(announcement => ({
-        ...announcement,
-        target_tenant: announcement.target_tenant_id 
+      const enrichedAnnouncements: Announcement[] = announcementsData.map(announcement => {
+        const targetTenant = announcement.target_tenant_id 
           ? tenantsMap[announcement.target_tenant_id] || null
-          : null
-      }));
+          : null;
+        
+        console.log(`📢 Processing announcement "${announcement.title}":`, {
+          target_tenant_id: announcement.target_tenant_id,
+          found_tenant: targetTenant,
+          has_tenant_data: !!targetTenant
+        });
 
-      console.log('Fetched announcements with tenant data:', enrichedAnnouncements);
+        return {
+          ...announcement,
+          target_tenant: targetTenant
+        };
+      });
+
+      console.log('✅ Final enriched announcements:', enrichedAnnouncements.map(a => ({
+        id: a.id,
+        title: a.title,
+        target_tenant_id: a.target_tenant_id,
+        target_tenant: a.target_tenant
+      })));
 
       return enrichedAnnouncements;
     },

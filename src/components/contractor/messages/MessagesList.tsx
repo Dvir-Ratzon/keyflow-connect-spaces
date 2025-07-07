@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -69,6 +70,40 @@ const MessagesList = ({
     staleTime: 5000,
     refetchInterval: 10000,
   });
+
+  const renderRecipientInfo = (announcement: Announcement) => {
+    console.log(`🎯 Rendering recipient info for announcement "${announcement.title}":`, {
+      target_tenant_id: announcement.target_tenant_id,
+      target_tenant: announcement.target_tenant,
+      has_target_tenant: !!announcement.target_tenant
+    });
+
+    if (announcement.target_tenant_id && announcement.target_tenant) {
+      console.log(`👤 Showing specific tenant: ${announcement.target_tenant.full_name}`);
+      return (
+        <>
+          <User className="h-4 w-4" />
+          <span>נשלח ל{announcement.target_tenant.full_name}</span>
+        </>
+      );
+    } else if (announcement.target_tenant_id && !announcement.target_tenant) {
+      console.log(`⚠️ Has target_tenant_id but no tenant data loaded`);
+      return (
+        <>
+          <User className="h-4 w-4" />
+          <span>נשלח לדייר ספציפי (טוען...)</span>
+        </>
+      );
+    } else {
+      console.log(`👥 Showing all tenants`);
+      return (
+        <>
+          <Users className="h-4 w-4" />
+          <span>נשלח לכל הדיירים</span>
+        </>
+      );
+    }
+  };
 
   return (
     <Card className="shadow-lg border-gray-200">
@@ -143,17 +178,7 @@ const MessagesList = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      {announcement.target_tenant_id && announcement.target_tenant ? (
-                        <>
-                          <User className="h-4 w-4" />
-                          <span>נשלח ל{announcement.target_tenant.full_name}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Users className="h-4 w-4" />
-                          <span>נשלח לכל הדיירים</span>
-                        </>
-                      )}
+                      {renderRecipientInfo(announcement)}
                     </div>
                   </div>
                 </div>
