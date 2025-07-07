@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -135,8 +136,13 @@ export const useDeleteProject = () => {
 
       console.log('✅ Database deletion completed, RPC result:', result);
       
-      // Extract tenant IDs from the result - the function now returns an array directly
-      const tenantIds = (result && Array.isArray(result) && result.length > 0 && result[0].deleted_tenant_ids) || [];
+      // Handle the result - it's an array with one object containing deleted_tenant_ids
+      let tenantIds: string[] = [];
+      if (result && Array.isArray(result) && result.length > 0) {
+        const firstResult = result[0] as DeleteProjectResult;
+        tenantIds = firstResult.deleted_tenant_ids || [];
+      }
+      
       console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
 
       // Delete each tenant from Supabase Auth

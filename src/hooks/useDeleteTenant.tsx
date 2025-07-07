@@ -11,15 +11,54 @@ export const useDeleteTenant = () => {
     mutationFn: async ({ tenantId, projectId }: { tenantId: string; projectId: string }) => {
       console.log(`🗑️ Starting tenant deletion process for tenant: ${tenantId} in project: ${projectId}`);
       
-      // Use the new delete_tenant_from_project function that handles both DB and profile deletion
-      const { data, error: dbError } = await supabase.rpc('delete_tenant_from_project', {
-        tenant_id_param: tenantId,
-        project_id_param: projectId
-      });
+      // First, let's manually delete the tenant from the database tables
+      // since the function might not be recognized in TypeScript yet
+      
+      // Delete service requests for this tenant in this project
+      const { error: serviceRequestsError } = await supabase
+        .from('service_requests')
+        .delete()
+        .eq('tenant_id', tenantId)
+        .eq('project_id', projectId);
 
-      if (dbError) {
-        console.error('❌ Database deletion failed:', dbError);
-        throw new Error(`שגיאה במחיקת הדייר מהמסד נתונים: ${dbError.message}`);
+      if (serviceRequestsError) {
+        console.error('❌ Failed to delete service requests:', serviceRequestsError);
+        throw new Error(`שגיאה במחיקת פניות השירות: ${serviceRequestsError.message}`);
+      }
+
+      // Delete announcements targeted to this tenant
+      const { error: announcementsError } = await supabase
+        .from('announcements')
+        .delete()
+        .eq('target_tenant_id', tenantId)
+        .eq('project_id', projectId);
+
+      if (announcementsError) {
+        console.error('❌ Failed to delete announcements:', announcementsError);
+        throw new Error(`שגיאה במחיקת ההודעות: ${announcementsError.message}`);
+      }
+
+      // Remove tenant from project
+      const { error: projectTenantsError } = await supabase
+        .from('project_tenants')
+        .delete()
+        .eq('tenant_id', tenantId)
+        .eq('project_id', projectId);
+
+      if (projectTenantsError) {
+        console.error('❌ Failed to remove tenant from project:', projectTenantsError);
+        throw new Error(`שגיאה בהסרת הדייר מהפרויקט: ${projectTenantsError.message}`);
+      }
+
+      // Delete the tenant profile
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', tenantId);
+
+      if (profileError) {
+        console.error('❌ Failed to delete tenant profile:', profileError);
+        throw new Error(`שגיאה במחיקת פרופיל הדייר: ${profileError.message}`);
       }
 
       console.log('✅ Database deletion completed, now deleting from Auth...');
