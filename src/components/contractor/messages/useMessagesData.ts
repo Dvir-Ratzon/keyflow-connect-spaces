@@ -56,7 +56,7 @@ export const useMessagesData = () => {
   });
 
   // Fetch announcements with enhanced data fetching
-  const { data: announcements = [], isLoading: announcementsLoading, refetch: refetchAnnouncements } = useQuery({
+  const { data: announcements = [], isLoading: announcementsLoading } = useQuery({
     queryKey: ['contractor-announcements', user?.id],
     queryFn: async (): Promise<Announcement[]> => {
       if (!user?.id) return [];
@@ -153,6 +153,39 @@ export const useMessagesData = () => {
     enabled: !!user?.id,
   });
 
+  // Enhanced refetch function with proper cache invalidation
+  const refetchAnnouncements = async () => {
+    console.log('🔄 Starting enhanced announcements refetch...');
+    try {
+      // Invalidate and refetch both projects and announcements
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['contractor-announcements'] }),
+        queryClient.invalidateQueries({ queryKey: ['contractor-projects'] }),
+        queryClient.invalidateQueries({ queryKey: ['announcement-file-counts'] })
+      ]);
+      
+      // Force refetch with fresh data
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: ['contractor-announcements', user?.id] }),
+        queryClient.refetchQueries({ queryKey: ['contractor-projects', user?.id] })
+      ]);
+      
+      console.log('✅ Enhanced refetch completed successfully');
+      
+      toast({
+        title: "מעולה",
+        description: "רשימת ההודעות עודכנה בהצלחה",
+      });
+    } catch (error) {
+      console.error('❌ Error during enhanced refetch:', error);
+      toast({
+        title: "שגיאה",
+        description: "אירעה שגיאה בעדכון רשימת ההודעות",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Delete announcement mutation
   const deleteAnnouncementMutation = useMutation({
     mutationFn: async (announcementId: string) => {
@@ -172,12 +205,13 @@ export const useMessagesData = () => {
         .eq('activity_type', 'announcement');
       if (activityError) throw activityError;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast({
         title: "הצלחה",
         description: "ההודעה נמחקה בהצלחה",
       });
-      queryClient.invalidateQueries({ queryKey: ['contractor-announcements'] });
+      // Use enhanced refetch for immediate updates
+      await refetchAnnouncements();
     },
     onError: (error) => {
       console.error('Error deleting announcement:', error);

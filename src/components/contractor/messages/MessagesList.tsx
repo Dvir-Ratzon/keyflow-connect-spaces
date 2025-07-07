@@ -33,6 +33,7 @@ interface MessagesListProps {
   selectedProject: string;
   onViewAnnouncement: (announcement: Announcement) => void;
   onDeleteAnnouncement: (announcement: Announcement) => void;
+  onRefresh?: () => void;
 }
 
 const MessagesList = ({
@@ -40,7 +41,8 @@ const MessagesList = ({
   searchTerm,
   selectedProject,
   onViewAnnouncement,
-  onDeleteAnnouncement
+  onDeleteAnnouncement,
+  onRefresh
 }: MessagesListProps) => {
   // שאילתא משופרת לספירת קבצים עם רענון אוטומטי
   const { data: fileCounts = {}, refetch: refetchFileCounts } = useQuery({
@@ -70,6 +72,14 @@ const MessagesList = ({
     staleTime: 5000,
     refetchInterval: 10000,
   });
+
+  const handleRefresh = () => {
+    console.log('🔄 Manual refresh triggered from MessagesList');
+    refetchFileCounts();
+    if (onRefresh) {
+      onRefresh();
+    }
+  };
 
   const renderRecipientInfo = (announcement: Announcement) => {
     console.log(`🎯 Rendering recipient info for announcement "${announcement.title}":`, {
@@ -116,9 +126,9 @@ const MessagesList = ({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => refetchFileCounts()}
+            onClick={handleRefresh}
             className="h-8 w-8 p-0"
-            title="רענן נתוני קבצים"
+            title="רענן רשימת הודעות וקבצים"
           >
             <RefreshCw className="h-4 w-4" />
           </Button>

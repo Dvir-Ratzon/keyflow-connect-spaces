@@ -54,8 +54,11 @@ const ContractorMessagesPage: React.FC = () => {
     setShowCreateDialog(true);
   };
 
-  const handleAnnouncementCreated = () => {
-    refetchAnnouncements();
+  const handleAnnouncementCreated = async () => {
+    console.log('🎯 Handling announcement creation completion...');
+    // Use the enhanced refetch function
+    await refetchAnnouncements();
+    console.log('✅ Announcement creation handling completed');
   };
 
   const handleViewAnnouncement = (announcement: Announcement) => {
@@ -66,11 +69,17 @@ const ContractorMessagesPage: React.FC = () => {
     setDeleteAnnouncement(announcement);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (deleteAnnouncement) {
+      console.log('🗑️ Starting announcement deletion...');
       deleteAnnouncementMutation.mutate(deleteAnnouncement.id);
       setDeleteAnnouncement(null);
     }
+  };
+
+  const handleRefresh = async () => {
+    console.log('🔄 Manual refresh triggered from header');
+    await refetchAnnouncements();
   };
 
   if (projectsLoading || announcementsLoading) {
@@ -108,6 +117,7 @@ const ContractorMessagesPage: React.FC = () => {
           selectedProject={selectedProject}
           onViewAnnouncement={handleViewAnnouncement}
           onDeleteAnnouncement={handleDeleteAnnouncement}
+          onRefresh={handleRefresh}
         />
       </div>
 

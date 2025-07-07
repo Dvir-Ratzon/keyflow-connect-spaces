@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface FormData {
   title: string;
@@ -22,6 +23,7 @@ const sanitizeFileName = (fileName: string): string => {
 
 export const useCreateAnnouncement = () => {
   const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -164,6 +166,27 @@ export const useCreateAnnouncement = () => {
             description: uploadResults.errors.slice(0, 2).join(', ')
           });
         }
+      }
+
+      // Enhanced cache invalidation after successful creation
+      console.log('🔄 Starting cache invalidation after announcement creation...');
+      try {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['contractor-announcements'] }),
+          queryClient.invalidateQueries({ queryKey: ['announcement-file-counts'] }),
+          queryClient.invalidateQueries({ queryKey: ['contractor-projects'] })
+        ]);
+        
+        // Force refetch to ensure immediate updates
+        await queryClient.refetchQueries({ 
+          queryKey: ['contractor-announcements', profile.id],
+          type: 'active' 
+        });
+        
+        console.log('✅ Cache invalidation completed successfully');
+      } catch (cacheError) {
+        console.error('❌ Error during cache invalidation:', cacheError);
+        // Don't fail the entire operation due to cache issues
       }
 
       // הודעת הצלחה
