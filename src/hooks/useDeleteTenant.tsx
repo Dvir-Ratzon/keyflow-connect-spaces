@@ -137,6 +137,8 @@ export const useDeleteTenant = () => {
 
         console.log('✅ Successfully deleted tenant from Auth:', deleteResult);
         console.log('🎉 Tenant deletion process completed successfully');
+        
+        return { success: true, deletedTenantId: tenantId };
       } catch (error) {
         console.error('❌ Exception during Auth deletion:', error);
         console.error('❌ Exception details:', {
@@ -147,17 +149,25 @@ export const useDeleteTenant = () => {
         throw new Error(`שגיאה במחיקת המשתמש מהמערכת: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     },
-    onSuccess: () => {
-      console.log('🎉 Tenant deletion mutation completed successfully');
+    onSuccess: (data) => {
+      console.log('🎉 Tenant deletion mutation completed successfully', data);
+      
+      // Show success message
       toast({
         title: "הצלחה",
         description: "הדייר נמחק בהצלחה מהמערכת",
+        duration: 4000,
       });
       
-      // Invalidate and refetch tenant data
+      // Invalidate and refetch all tenant-related queries immediately
       queryClient.invalidateQueries({ queryKey: ['contractor-all-tenants'] });
       queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
       queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-tenant-data'] });
+      
+      // Force immediate refetch to update UI
+      queryClient.refetchQueries({ queryKey: ['contractor-all-tenants'] });
+      queryClient.refetchQueries({ queryKey: ['contractor-tenant-data'] });
     },
     onError: (error: Error) => {
       console.error('❌ Tenant deletion mutation failed:', error);
@@ -166,10 +176,12 @@ export const useDeleteTenant = () => {
         message: error.message,
         stack: error.stack
       });
+      
       toast({
         title: "שגיאה במחיקת דייר",
-        description: error.message,
+        description: error.message || "אירעה שגיאה בלתי צפויה במחיקת הדייר",
         variant: "destructive",
+        duration: 6000,
       });
     },
   });

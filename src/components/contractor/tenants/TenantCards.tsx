@@ -1,18 +1,8 @@
+
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
 import {
   User,
@@ -21,12 +11,12 @@ import {
   MapPin,
   Building2,
   Trash2,
-  AlertTriangle,
   Pencil,
   Save,
   X
 } from 'lucide-react';
 import { TenantWithProjectData } from '@/hooks/contractor/types';
+import { DeleteTenantDialog } from './DeleteTenantDialog';
 
 interface TenantCardsProps {
   tenants: TenantWithProjectData[];
@@ -74,14 +64,28 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
     }
   };
 
+  const handleDialogClose = (open: boolean) => {
+    setIsDeleteDialogOpen(open);
+    if (!open) {
+      setSelectedTenant(null);
+      setDeleteTenant(null);
+    }
+  };
+
   return (
     <div className="md:hidden space-y-4">
       {tenants.map((tenant) => {
         const hasProfile = !!tenant.tenant?.full_name;
         const displayName = hasProfile ? tenant.tenant.full_name : 'דייר לא השלים רישום';
+        const isBeingDeleted = isDeleting && selectedTenant?.id === tenant.id;
         
         return (
-          <Card key={tenant.id} className="p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <Card 
+            key={tenant.id} 
+            className={`p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200 ${
+              isBeingDeleted ? 'opacity-50 animate-pulse' : ''
+            }`}
+          >
             <div className="space-y-3">
               {/* Header with name and actions */}
               <div className="flex items-start justify-between">
@@ -96,6 +100,7 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
                     title="ערוך מס' דירה" 
                     onClick={() => onEditApartmentNumber(tenant.tenant_id, tenant.tenant?.apartment_number)} 
                     className="h-8 w-8 p-0 hover:bg-blue-100 text-blue-600"
+                    disabled={isDeleting}
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -105,6 +110,7 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
                     title="מחק דייר" 
                     onClick={() => handleDeleteClick(tenant)} 
                     className="h-8 w-8 p-0 hover:bg-red-100 text-red-600"
+                    disabled={isDeleting}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -175,64 +181,14 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
         );
       })}
 
-      {/* Delete Confirmation Dialog - Enhanced with better messaging */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent dir="rtl" className="rounded-2xl border-0 shadow-2xl max-w-md w-full">
-          <div className="flex flex-col items-center text-center p-6">
-            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
-              <AlertTriangle className="w-8 h-8 text-red-500" />
-            </div>
-            <AlertDialogHeader className="text-center space-y-2">
-              <AlertDialogTitle className="text-2xl font-bold text-gray-900">
-                מחיקת דייר
-              </AlertDialogTitle>
-              <AlertDialogDescription className="text-gray-600 text-base leading-relaxed">
-                האם אתה בטוח שברצונך למחוק את הדייר{' '}
-                <span className="font-semibold text-gray-900">
-                  {selectedTenant?.tenant?.full_name || 'הזה'}
-                </span>
-                ?<br />
-                <br />
-                <span className="text-red-700 font-medium">
-                  פעולה זו תמחק לצמיתות:
-                </span>
-                <br />
-                • את החשבון של הדייר במערכת
-                <br />
-                • את כל פניות השירות שלו
-                <br />
-                • את כל ההודעות הקשורות אליו
-                <br />
-                <br />
-                <span className="text-red-800 font-bold">
-                  הדייר לא יוכל יותר להיכנס לחשבון שלו!
-                </span>
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="flex gap-3 mt-6 w-full">
-              <AlertDialogCancel asChild>
-                <Button
-                  variant="outline"
-                  className="flex-1 font-medium border-gray-200 hover:bg-gray-50"
-                  disabled={isDeleting}
-                >
-                  ביטול
-                </Button>
-              </AlertDialogCancel>
-              <AlertDialogAction asChild>
-                <Button
-                  variant="destructive"
-                  onClick={handleConfirmDelete}
-                  className="flex-1 font-medium bg-red-600 hover:bg-red-700"
-                  disabled={isDeleting}
-                >
-                  {isDeleting ? 'מוחק...' : 'מחק דייר'}
-                </Button>
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Enhanced Delete Confirmation Dialog */}
+      <DeleteTenantDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={handleDialogClose}
+        onConfirm={handleConfirmDelete}
+        tenant={selectedTenant}
+        isDeleting={isDeleting}
+      />
     </div>
   );
 };
