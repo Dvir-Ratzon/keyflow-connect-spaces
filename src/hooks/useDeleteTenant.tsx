@@ -9,43 +9,22 @@ export const useDeleteTenant = () => {
 
   return useMutation({
     mutationFn: async ({ tenantId, projectId }: { tenantId: string; projectId: string }) => {
-      console.log(`🗑️ Starting tenant deletion process for tenant: ${tenantId}`);
+      console.log(`🗑️ Starting tenant deletion process for tenant: ${tenantId} in project: ${projectId}`);
       
-      // First delete from database using raw SQL since the RPC is not in types yet
-      const { error: dbError } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', tenantId);
+      // Use the new delete_tenant_from_project function that handles both DB and profile deletion
+      const { data, error: dbError } = await supabase.rpc('delete_tenant_from_project', {
+        tenant_id_param: tenantId,
+        project_id_param: projectId
+      });
 
       if (dbError) {
         console.error('❌ Database deletion failed:', dbError);
         throw new Error(`שגיאה במחיקת הדייר מהמסד נתונים: ${dbError.message}`);
       }
 
-      // Also delete from project_tenants
-      await supabase
-        .from('project_tenants')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      // Delete service requests
-      await supabase
-        .from('service_requests')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      // Delete announcements targeted to this tenant
-      await supabase
-        .from('announcements')
-        .delete()
-        .eq('target_tenant_id', tenantId)
-        .eq('project_id', projectId);
-
       console.log('✅ Database deletion completed, now deleting from Auth...');
 
-      // Then delete from Supabase Auth using Edge Function
+      // Delete from Supabase Auth using Edge Function
       const { error: authError } = await supabase.functions.invoke('delete-user', {
         body: { userId: tenantId }
       });

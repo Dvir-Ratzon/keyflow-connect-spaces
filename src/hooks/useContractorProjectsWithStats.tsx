@@ -25,7 +25,7 @@ export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
 
-// Define the type for the RPC result
+// Define the type for the RPC result - updated to match the database function
 interface DeleteProjectResult {
   deleted_tenant_ids: string[];
 }
@@ -126,18 +126,18 @@ export const useDeleteProject = () => {
       // Call the updated stored procedure that returns tenant IDs
       const { data: result, error: dbError } = await supabase.rpc('delete_project_cascade', {
         project_id_param: projectId
-      }) as { data: DeleteProjectResult[] | null; error: any };
+      });
 
       if (dbError) {
         console.error('❌ Database deletion failed:', dbError);
         throw new Error(`שגיאה במחיקת הפרויקט: ${dbError.message}`);
       }
 
-      console.log('✅ Database deletion completed');
+      console.log('✅ Database deletion completed, RPC result:', result);
       
-      // Extract tenant IDs from the result - handle null case
-      const tenantIds = (result && Array.isArray(result) && result[0]?.deleted_tenant_ids) || [];
-      console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth`);
+      // Extract tenant IDs from the result - the function now returns an array directly
+      const tenantIds = (result && Array.isArray(result) && result.length > 0 && result[0].deleted_tenant_ids) || [];
+      console.log(`📋 Found ${tenantIds.length} tenants to delete from Auth:`, tenantIds);
 
       // Delete each tenant from Supabase Auth
       if (tenantIds.length > 0) {
