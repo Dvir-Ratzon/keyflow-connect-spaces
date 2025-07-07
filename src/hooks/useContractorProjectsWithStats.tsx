@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -136,9 +135,9 @@ export const useDeleteProject = () => {
       if (result && Array.isArray(result) && result.length > 0) {
         const firstResult = result[0] as { deleted_tenant_ids?: string[] };
         const extractedIds = firstResult?.deleted_tenant_ids;
-        // Explicitly check the type and assign with proper typing
-        if (extractedIds && Array.isArray(extractedIds)) {
-          tenantIds = extractedIds as string[];
+        // Safely assign the tenant IDs if they exist and are an array
+        if (Array.isArray(extractedIds)) {
+          tenantIds = extractedIds;
         }
       }
       
