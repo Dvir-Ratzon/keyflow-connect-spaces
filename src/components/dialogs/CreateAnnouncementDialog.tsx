@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,7 @@ const CreateAnnouncementDialog = ({
   });
   const [attachments, setAttachments] = useState<File[]>([]);
 
-  const { createAnnouncement, loading } = useCreateAnnouncement();
+  const { createAnnouncement, loading, uploadProgress } = useCreateAnnouncement();
   const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError } = useTenantsByProject(formData.project_id);
 
   console.log('🏠 CreateAnnouncementDialog Debug:', {
@@ -64,6 +65,7 @@ const CreateAnnouncementDialog = ({
     
     if (success) {
       console.log('✅ Announcement created successfully');
+      // איפוס הטופס
       setFormData({ 
         title: '', 
         content: '', 
@@ -72,7 +74,11 @@ const CreateAnnouncementDialog = ({
         selected_tenants: [] 
       });
       setAttachments([]);
+      
+      // סגירת החלון
       onOpenChange(false);
+      
+      // רענון הנתונים
       onAnnouncementCreated();
     }
   };
@@ -163,15 +169,36 @@ const CreateAnnouncementDialog = ({
               onUpdate={handleFormUpdate}
               attachments={attachments}
               onAttachmentsChange={setAttachments}
+              uploadProgress={uploadProgress}
+              isUploading={loading}
             />
           </div>
 
           <div className="flex justify-end gap-4 mt-8">
-            <Button type="button" variant="outline" size="lg" className="px-8 py-3 rounded-lg text-base" onClick={() => onOpenChange(false)}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="lg" 
+              className="px-8 py-3 rounded-lg text-base" 
+              onClick={() => onOpenChange(false)}
+              disabled={loading}
+            >
               ביטול
             </Button>
-            <Button type="submit" size="lg" className="px-8 py-3 rounded-lg text-base bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all duration-200" disabled={isSubmitDisabled}>
-              {loading ? 'שולח...' : 'שלח הודעה'}
+            <Button 
+              type="submit" 
+              size="lg" 
+              className="px-8 py-3 rounded-lg text-base bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all duration-200" 
+              disabled={isSubmitDisabled}
+            >
+              {loading ? (
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  {uploadProgress > 0 ? `מעלה קבצים ${Math.round(uploadProgress)}%` : 'שולח...'}
+                </div>
+              ) : (
+                'שלח הודעה'
+              )}
             </Button>
           </div>
         </form>

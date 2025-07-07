@@ -1,8 +1,9 @@
-import { useState } from 'react';
+
+import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { X } from 'lucide-react';
+import FileUploadSection from './FileUploadSection';
 
 interface CreateAnnouncementFormProps {
   formData: {
@@ -12,9 +13,18 @@ interface CreateAnnouncementFormProps {
   onUpdate: (data: { title: string; content: string }) => void;
   attachments: File[];
   onAttachmentsChange: (files: File[]) => void;
+  uploadProgress?: number;
+  isUploading?: boolean;
 }
 
-const CreateAnnouncementForm = ({ formData, onUpdate, attachments, onAttachmentsChange }: CreateAnnouncementFormProps) => {
+const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
+  formData,
+  onUpdate,
+  attachments,
+  onAttachmentsChange,
+  uploadProgress = 0,
+  isUploading = false
+}) => {
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onUpdate({ ...formData, title: e.target.value });
   };
@@ -23,71 +33,46 @@ const CreateAnnouncementForm = ({ formData, onUpdate, attachments, onAttachments
     onUpdate({ ...formData, content: e.target.value });
   };
 
-  const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const filesArray = Array.from(e.target.files);
-      onAttachmentsChange([...attachments, ...filesArray]);
-    }
-  };
-
-  const handleRemoveFile = (index: number) => {
-    onAttachmentsChange(attachments.filter((_, i) => i !== index));
-  };
-
   return (
-    <>
+    <div className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="title">כותרת ההודעה</Label>
+        <Label htmlFor="title" className="text-sm font-medium text-gray-700">
+          כותרת ההודעה *
+        </Label>
         <Input
           id="title"
+          type="text"
           value={formData.title}
           onChange={handleTitleChange}
-          placeholder="הזן כותרת..."
+          placeholder="הזן כותרת להודעה..."
+          className="text-right"
           required
+          disabled={isUploading}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="content">תוכן ההודעה</Label>
+        <Label htmlFor="content" className="text-sm font-medium text-gray-700">
+          תוכן ההודעה *
+        </Label>
         <Textarea
           id="content"
           value={formData.content}
           onChange={handleContentChange}
           placeholder="הזן את תוכן ההודעה..."
-          className="min-h-[100px]"
+          className="min-h-[120px] text-right resize-none"
           required
+          disabled={isUploading}
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="attachments">העלאת קבצים (מסמכים או תמונות)</Label>
-        <label htmlFor="attachments" className="block cursor-pointer w-full">
-          <div className="flex items-center justify-center w-full h-12 bg-blue-50 hover:bg-blue-100 text-blue-700 border-2 border-dashed border-blue-300 rounded-lg transition-colors font-bold text-base cursor-pointer">
-            בחר קבצים
-          </div>
-          <Input
-            id="attachments"
-            type="file"
-            multiple
-            accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip,application/vnd.rar,application/x-7z-compressed,application/x-rar-compressed,application/x-zip-compressed"
-            className="hidden"
-            onChange={handleFilesChange}
-          />
-        </label>
-        {attachments.length > 0 && (
-          <ul className="mt-2 space-y-2">
-            {attachments.map((file, idx) => (
-              <li key={idx} className="flex items-center justify-between bg-gray-100 rounded px-3 py-2 text-sm">
-                <span className="truncate max-w-xs" title={file.name}>{file.name}</span>
-                <button type="button" onClick={() => handleRemoveFile(idx)} className="ml-2 text-red-500 hover:text-red-700">
-                  <X className="w-4 h-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
+      <FileUploadSection
+        attachments={attachments}
+        onAttachmentsChange={onAttachmentsChange}
+        uploadProgress={uploadProgress}
+        isUploading={isUploading}
+      />
+    </div>
   );
 };
 
