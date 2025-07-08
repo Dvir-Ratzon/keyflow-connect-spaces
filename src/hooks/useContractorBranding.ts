@@ -13,6 +13,7 @@ export interface ContractorBranding {
   company_phone?: string;
   company_address?: string;
   company_email?: string;
+  favicon_url?: string;
   email?: string; // Add email field as fallback
 }
 
@@ -27,7 +28,7 @@ export const useContractorBranding = () => {
 
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, email, company_name, company_logo_url, company_website, company_description, company_phone, company_address, company_email')
+        .select('id, email, company_name, company_logo_url, company_website, company_description, company_phone, company_address, company_email, favicon_url')
         .eq('id', profile.id)
         .single();
 
@@ -144,6 +145,80 @@ export const useContractorBranding = () => {
     },
   });
 
+  const uploadFavicon = useMutation({
+    mutationFn: async (file: File) => {
+      if (!profile?.id) throw new Error('User not authenticated');
+
+      // Create unique file path
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${profile.id}/favicon.${fileExt}`;
+
+      // Upload file to storage
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('company-logos')
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: urlData } = supabase.storage
+        .from('company-logos')
+        .getPublicUrl(fileName);
+
+      // Update profile with favicon URL
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ favicon_url: urlData.publicUrl })
+        .eq('id', profile.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contractor-branding'] });
+      toast.success('פיקון החברה הועלה בהצלחה');
+    },
+    onError: (error) => {
+      console.error('Error uploading favicon:', error);
+      toast.error('שגיאה בהעלאת פיקון החברה');
+    },
+  });
+
+  const deleteFavicon = useMutation({
+    mutationFn: async () => {
+      if (!profile?.id) throw new Error('User not authenticated');
+
+      // Delete from storage - try common extensions
+      const extensions = ['jpg', 'png', 'gif', 'webp', 'jpeg', 'ico'];
+      for (const ext of extensions) {
+        await supabase.storage
+          .from('company-logos')
+          .remove([`${profile.id}/favicon.${ext}`]);
+      }
+
+      // Update profile to remove favicon URL
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ favicon_url: null })
+        .eq('id', profile.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contractor-branding'] });
+      toast.success('פיקון החברה נמחק בהצלחה');
+    },
+    onError: (error) => {
+      console.error('Error deleting favicon:', error);
+      toast.error('שגיאה במחיקת פיקון החברה');
+    },
+  });
+
   return {
     branding,
     isLoading,
@@ -151,5 +226,7 @@ export const useContractorBranding = () => {
     updateBranding,
     uploadLogo,
     deleteLogo,
+    uploadFavicon,
+    deleteFavicon,
   };
 };

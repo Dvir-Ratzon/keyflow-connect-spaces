@@ -1,126 +1,82 @@
 
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/hooks/useAuth";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import ContractorLogin from "./pages/ContractorLogin";
+import ContractorSignup from "./pages/ContractorSignup";
+import ForgotPassword from "./pages/ForgotPassword";
+import UpdatePassword from "./pages/UpdatePassword";
+import NotFound from "./pages/NotFound";
+import { useDynamicFavicon } from "@/hooks/useDynamicFavicon";
 
-import React from 'react';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider, useAuth } from './hooks/useAuth';
-import Auth from './pages/Auth';
-import ContractorLogin from './pages/ContractorLogin';
-import ContractorSignup from './pages/ContractorSignup';
-import ForgotPassword from './pages/ForgotPassword';
-import UpdatePassword from './pages/UpdatePassword';
-import ChangePassword from './pages/ChangePassword';
-import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import ContractorDashboard from './components/dashboards/ContractorDashboard';
-import TenantDashboard from './components/dashboards/TenantDashboard';
-import AdminDashboard from './components/dashboards/AdminDashboard';
-
-// Create a client
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
       retry: 1,
+      refetchOnWindowFocus: false,
     },
   },
 });
 
-// Root redirect component
-const RootRedirect = () => {
-  const { user, profile, loading, authChecked } = useAuth();
-
-  console.log('🏠 RootRedirect - Auth state:', {
-    loading,
-    authChecked,
-    hasUser: !!user,
-    profileRole: profile?.role
-  });
-
-  if (!authChecked || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-gray-600">טוען...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user || !profile) {
-    console.log('🔄 RootRedirect: No user, redirecting to auth');
-    return <Navigate to="/auth" replace />;
-  }
-
-  // Redirect based on user role
-  const redirectPath = profile.role === 'contractor' ? '/contractor' : 
-                      profile.role === 'admin' ? '/admin' : '/tenant';
+const AppContent = () => {
+  useDynamicFavicon();
   
-  console.log('🔄 RootRedirect: Redirecting to', redirectPath);
-  return <Navigate to={redirectPath} replace />;
+  return (
+    <>
+      <TooltipProvider>
+        <Toaster />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/contractor/login" element={<ContractorLogin />} />
+            <Route path="/contractor/signup" element={<ContractorSignup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/update-password" element={<UpdatePassword />} />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Index />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/contractor"
+              element={
+                <ProtectedRoute>
+                  <Index />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tenant"
+              element={
+                <ProtectedRoute>
+                  <Index />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </>
+  );
 };
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Router>
-          <div className="min-h-screen bg-gray-50">
-            <Routes>
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/login" element={<Auth />} />
-              <Route path="/register" element={<Auth />} />
-              <Route path="/login-contractor" element={<ContractorLogin />} />
-              <Route path="/signup-contractor" element={<ContractorSignup />} />
-              
-              {/* Public password update routes */}
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/update-password" element={<UpdatePassword />} />
-              
-              {/* Protected change password route */}
-              <Route 
-                path="/change-password" 
-                element={
-                  <ProtectedRoute>
-                    <ChangePassword />
-                  </ProtectedRoute>
-                } 
-              />
-
-              <Route
-                path="/contractor/*"
-                element={
-                  <ProtectedRoute requiredRole="contractor">
-                    <ContractorDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/tenant/*"
-                element={
-                  <ProtectedRoute requiredRole="tenant">
-                    <TenantDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/*"
-                element={
-                  <ProtectedRoute requiredRole="admin">
-                    <AdminDashboard />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Root path with smart redirect */}
-              <Route path="/" element={<RootRedirect />} />
-            </Routes>
-          </div>
-        </Router>
+        <AppContent />
       </AuthProvider>
     </QueryClientProvider>
   );
 }
 
 export default App;
-

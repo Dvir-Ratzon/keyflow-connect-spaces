@@ -9,35 +9,37 @@ export const useTenantProject = () => {
   return useQuery({
     queryKey: ['tenant-project', profile?.id],
     queryFn: async () => {
-      if (!profile?.id) return null;
+      if (!profile?.id || profile.role !== 'tenant') return null;
 
-      const { data: projectTenant, error } = await supabase
+      const { data: projectTenant, error: ptError } = await supabase
         .from('project_tenants')
         .select(`
-          project:project_id (
-            id,
-            name,
-            address,
-            contractor:contractor_id (
+          *,
+          project:projects!inner(
+            *,
+            contractor:profiles!projects_contractor_id_fkey(
               id,
+              full_name,
               company_name,
               company_logo_url,
-              full_name
+              favicon_url,
+              company_email,
+              company_phone,
+              company_website,
+              company_address
             )
           )
         `)
         .eq('tenant_id', profile.id)
-        .limit(1)
         .single();
 
-      if (error) {
-        console.error('Error fetching tenant project:', error);
+      if (ptError) {
+        console.error('Error fetching tenant project:', ptError);
         return null;
       }
 
-      return projectTenant?.project || null;
+      return projectTenant;
     },
-    enabled: !!profile?.id,
-    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!profile?.id && profile.role === 'tenant',
   });
 };
