@@ -76,7 +76,8 @@ const TenantChatWindow = () => {
       {/* Chat Header */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100 flex-shrink-0">
         <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
-        <p className="text-blue-700 text-sm">שלח הודעה וקבל מענה מהיר</p>
+        <p className="text-gray-600 text-xs mt-1 text-right">זהו צ'אט אוטומטי מבוסס בינה מלאכותית – ניתן לשאול שאלות ולקבל מענה מיידי על נושאים נפוצים</p>
+        <p className="text-blue-700 text-sm mt-2">שלח הודעה וקבל מענה מהיר</p>
       </div>
 
       {/* Messages Area */}
