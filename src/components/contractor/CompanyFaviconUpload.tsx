@@ -80,16 +80,16 @@ const CompanyFaviconUpload = () => {
           {/* Current Favicon Display */}
           <div className="flex items-center justify-center">
             <div className="relative">
-              <div className="h-16 w-16 rounded-lg bg-white border shadow flex items-center justify-center overflow-hidden">
+              <div className="h-24 w-24 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
                 {branding?.favicon_url ? (
                   <img
                     src={branding.favicon_url}
                     alt="פאביקון החברה"
-                    className="object-contain h-12 w-12"
+                    className="object-contain h-20 w-20"
                   />
                 ) : (
-                  <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white text-sm font-bold h-full w-full flex items-center justify-center rounded-lg">
-                    <Star className="h-6 w-6" />
+                  <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white text-xl font-bold h-full w-full flex items-center justify-center rounded-xl">
+                    <Star className="h-8 w-8" />
                   </div>
                 )}
               </div>
@@ -161,7 +161,7 @@ const CompanyFaviconUpload = () => {
           <div className="bg-gray-50 rounded-lg p-4">
             <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 text-amber-500" />
-              דרישות הקובץ לפאביקון
+              דרישות הקובץ
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600">
               <div className="flex items-center gap-2">
