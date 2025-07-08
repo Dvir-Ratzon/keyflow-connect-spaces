@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Send } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Send, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -20,6 +20,7 @@ const TenantChatWindow = () => {
     }
   ]);
   const [inputMessage, setInputMessage] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,8 +48,21 @@ const TenantChatWindow = () => {
     }, 1000);
   };
 
+  const handleFileUpload = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      // Handle file upload logic here
+      console.log('Files selected:', files);
+      // You can add file upload functionality here
+    }
+  };
+
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm max-w-4xl mx-auto" dir="rtl">
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full" dir="rtl">
       {/* Chat Header */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100">
         <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם הקבלן</h3>
@@ -87,18 +101,41 @@ const TenantChatWindow = () => {
 
       {/* Input Area */}
       <div className="border-t border-gray-200 p-4">
-        <form onSubmit={handleSendMessage} className="flex gap-2">
+        <form onSubmit={handleSendMessage} className="flex gap-2 items-center" dir="rtl">
+          {/* File Upload Button - Left side in RTL */}
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+            multiple
+            accept="image/*,video/*,audio/*,.pdf,.doc,.docx"
+          />
+          <Button
+            type="button"
+            onClick={handleFileUpload}
+            variant="outline"
+            size="icon"
+            className="shrink-0 border-gray-300 hover:bg-gray-50"
+          >
+            <Paperclip className="h-4 w-4" />
+          </Button>
+          
+          {/* Message Input */}
           <Input
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
             placeholder="הקלד הודעה..."
-            className="flex-1 text-right"
+            className="flex-1 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             dir="rtl"
           />
+          
+          {/* Send Button - Right side in RTL */}
           <Button
             type="submit"
             disabled={!inputMessage.trim()}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4"
+            size="icon"
+            className="bg-blue-600 hover:bg-blue-700 text-white shrink-0"
           >
             <Send className="h-4 w-4" />
           </Button>
