@@ -76,11 +76,11 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
           <Table className="table-fixed w-full">
             <colgroup>
               <col className="w-1/4" />
-              <col className="w-3/10" />
+              <col className="w-1/4" />
               <col className="w-1/6" />
-              <col className="w-1/12" />
+              <col className="w-1/8" />
               <col className="w-1/6" />
-              <col className="w-1/12" />
+              <col className="w-1/8" />
             </colgroup>
             <TableHeader>
               <TableRow className="bg-gray-50/50">
@@ -131,14 +131,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                   }`}
                 >
                   <TableCell className="text-right">
-                    <div className="space-y-1">
-                      <div className="font-semibold text-gray-900 flex items-center gap-2 justify-end">
-                        <span>{project.name}</span>
-                        <Building2 className="h-4 w-4 text-gray-400" />
-                      </div>
-                      <div className="text-xs text-gray-500 text-right">
-                        {project.total_requests} קריאות שירות
-                      </div>
+                    <div className="font-semibold text-gray-900 flex items-center gap-2 justify-end">
+                      <span>{project.name}</span>
+                      <Building2 className="h-4 w-4 text-gray-400" />
                     </div>
                   </TableCell>
                   <TableCell className="text-center text-gray-600">
