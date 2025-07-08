@@ -72,15 +72,15 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full" dir="rtl">
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full flex flex-col" style={{ height: 'calc(100vh - 280px)' }} dir="rtl">
       {/* Chat Header */}
-      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100">
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100 flex-shrink-0">
         <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
         <p className="text-blue-700 text-sm">שלח הודעה וקבל מענה מהיר</p>
       </div>
 
       {/* Messages Area */}
-      <div className="h-64 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
         {messages.map((message) => (
           <div
             key={message.id}
@@ -111,7 +111,7 @@ const TenantChatWindow = () => {
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-gray-200 p-4">
+      <div className="border-t border-gray-200 p-4 flex-shrink-0">
         <form onSubmit={handleSendMessage} className="flex gap-2 items-center" dir="rtl">
           {/* File Upload Button - Left side in RTL */}
           <input
