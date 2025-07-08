@@ -1,3 +1,4 @@
+
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useTokenManager } from './useTokenManager';
@@ -77,9 +78,11 @@ export const useAuthActions = () => {
     }
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (userRole?: 'contractor' | 'tenant' | 'admin') => {
     try {
       console.log('useAuthActions - signOut - Starting sign out process...');
+      
+      // Clean up auth storage first
       clearAuthStorage();
       
       try {
@@ -88,9 +91,16 @@ export const useAuthActions = () => {
         console.log('useAuthActions - signOut - Signout error (expected):', err);
       }
       
-      window.location.href = '/auth';
+      // Wait a bit for the auth state to clear
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Redirect based on user role
+      const redirectUrl = userRole === 'contractor' ? '/login-contractor' : '/auth';
+      window.location.href = redirectUrl;
     } catch (error) {
       console.error('useAuthActions - signOut - Error signing out:', error);
+      // Fallback redirect
+      window.location.href = '/auth';
     }
   }, [clearAuthStorage]);
 

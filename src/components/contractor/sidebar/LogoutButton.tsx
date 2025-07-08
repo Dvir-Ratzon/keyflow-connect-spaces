@@ -1,22 +1,26 @@
 
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { LogOut, Loader2 } from 'lucide-react';
 
 interface LogoutButtonProps {
   isMobile?: boolean;
 }
 
 const LogoutButton = ({ isMobile = false }: LogoutButtonProps) => {
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogout = async () => {
     try {
-      await signOut();
+      setIsLoading(true);
+      await signOut(profile?.role);
       toast.success('התנתקת בהצלחה');
     } catch (error) {
       toast.error('שגיאה בהתנתקות');
+      setIsLoading(false);
     }
   };
 
@@ -29,9 +33,16 @@ const LogoutButton = ({ isMobile = false }: LogoutButtonProps) => {
       onClick={handleLogout}
       variant="ghost"
       className={buttonClass}
+      disabled={isLoading}
     >
-      <LogOut className="h-5 w-5 ml-3" />
-      <span className="font-medium">התנתק</span>
+      {isLoading ? (
+        <Loader2 className="h-5 w-5 ml-3 animate-spin" />
+      ) : (
+        <LogOut className="h-5 w-5 ml-3" />
+      )}
+      <span className="font-medium">
+        {isLoading ? 'מתנתק...' : 'התנתק'}
+      </span>
     </Button>
   );
 };
