@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -61,7 +60,7 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" dir="rtl">
+      <DialogContent className="max-w-md" dir="rtl" hideDefaultCloseButton>
         <DialogHeader>
           <DialogTitle className="text-right">עריכת פרויקט</DialogTitle>
         </DialogHeader>
@@ -85,26 +84,6 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
               required
               className="text-right"
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1 text-right">סטטוס</label>
-            <Select 
-              value={formData.status} 
-              onValueChange={(value: 'planning' | 'active' | 'completed' | 'paused') => 
-                setFormData(prev => ({ ...prev, status: value }))
-              }
-            >
-              <SelectTrigger className="text-right">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="planning">תכנון</SelectItem>
-                <SelectItem value="active">פעיל</SelectItem>
-                <SelectItem value="completed">הושלם</SelectItem>
-                <SelectItem value="paused">מושהה</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           <div>
