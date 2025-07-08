@@ -24,7 +24,7 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
         <div className="text-center space-y-4" dir="rtl">
           <div className="animate-pulse">
-            <div className="h-20 bg-gradient-to-r from-gray-200 to-gray-300 rounded-lg w-40 mx-auto"></div>
+            <div className="h-14 md:h-20 bg-gradient-to-r from-gray-200 to-gray-300 rounded-lg w-32 md:w-40 mx-auto"></div>
           </div>
         </div>
       </div>
@@ -40,12 +40,11 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
             <img
               src={branding.company_logo_url}
               alt={`לוגו ${getDisplayName()}`}
-              className="h-20 object-contain"
-              style={{ maxWidth: '320px' }}
+              className="h-14 md:h-20 object-contain max-w-[240px] md:max-w-[320px]"
             />
           ) : (
-            <div className="flex items-center justify-center h-20">
-              <h1 className="text-2xl font-bold text-gray-900">{getDisplayName()}</h1>
+            <div className="flex items-center justify-center h-14 md:h-20">
+              <h1 className="text-xl md:text-2xl font-bold text-gray-900">{getDisplayName()}</h1>
             </div>
           )}
         </div>
