@@ -1,10 +1,12 @@
+
 import React, { useState } from 'react';
+import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { MessageSquare, Image, FileText, Download, Edit, User, Building2, Trash } from 'lucide-react';
+import { MessageSquare, Image, FileText, Download, Edit, User, Building2, Trash, ClipboardList } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDeleteServiceRequest } from '@/hooks/useDeleteServiceRequest';
@@ -181,193 +183,208 @@ const ContractorServiceRequestsTable = ({
 
   if (requests.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
-        <div className="flex flex-col items-center gap-6">
-          <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center">
-            <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+      <div dir="rtl">
+        <Card className="border-0 shadow-md">
+          <div className="p-12 text-center">
+            <div className="flex flex-col items-center gap-6">
+              <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center">
+                <ClipboardList className="w-8 h-8 text-blue-500" />
+              </div>
+              <div className="text-center space-y-2">
+                <h3 className="text-xl font-bold text-gray-900">לא נמצאו בקשות</h3>
+                <p className="text-gray-500 max-w-md">
+                  לא נמצאו בקשות התואמות את החיפוש או הסינון שלך. נסה לשנות את הקריטריונים או לנקות את הפילטרים.
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="text-center space-y-2">
-            <h3 className="text-xl font-bold text-gray-900">לא נמצאו בקשות</h3>
-            <p className="text-gray-500 max-w-md">
-              לא נמצאו בקשות התואמות את החיפוש או הסינון שלך. נסה לשנות את הקריטריונים או לנקות את הפילטרים.
-            </p>
-          </div>
-        </div>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-gray-50">
-              <TableHead className="text-center font-semibold">דייר</TableHead>
-              <TableHead className="text-right font-semibold">כותרת</TableHead>
-              <TableHead className="text-center font-semibold">סטטוס</TableHead>
-              <TableHead className="text-center font-semibold">עדיפות</TableHead>
-              <TableHead className="text-right font-semibold">נוצר</TableHead>
-              <TableHead className="text-center font-semibold">פעולות</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {requests.map((request) => {
-              const statusInfo = getStatusInfo(request.status);
-              const priorityInfo = getPriorityInfo(request.priority);
-              
-              console.log('=== TENANT NAME DEBUG ===');
-              console.log('Request ID:', request.id);
-              console.log('Tenant ID:', request.tenant_id);
-              
-              const tenantName = getTenantName(request.tenant_id);
-              console.log('Resolved tenant name:', tenantName);
-              console.log('========================');
-              
-              const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
+    <div dir="rtl">
+      <Card className="border-0 shadow-md">
+        <div className="flex items-center justify-between px-6 pt-6 pb-4">
+          <h2 className="text-xl font-bold flex items-center gap-2">
+            <ClipboardList className="h-5 w-5 text-blue-600" />
+            בקשות שירות ({requests.length})
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50/50">
+                <TableHead className="text-right font-bold px-6 py-4">דייר</TableHead>
+                <TableHead className="text-right font-bold px-6 py-4">כותרת</TableHead>
+                <TableHead className="text-center font-bold px-6 py-4">סטטוס</TableHead>
+                <TableHead className="text-center font-bold px-6 py-4">עדיפות</TableHead>
+                <TableHead className="text-center font-bold px-6 py-4">נוצר</TableHead>
+                <TableHead className="text-center font-bold px-6 py-4">פעולות</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {requests.map((request, index) => {
+                const statusInfo = getStatusInfo(request.status);
+                const priorityInfo = getPriorityInfo(request.priority);
+                
+                console.log('=== TENANT NAME DEBUG ===');
+                console.log('Request ID:', request.id);
+                console.log('Tenant ID:', request.tenant_id);
+                
+                const tenantName = getTenantName(request.tenant_id);
+                console.log('Resolved tenant name:', tenantName);
+                console.log('========================');
+                
+                const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 
-              return (
-                <TableRow key={request.id} className="hover:bg-gray-50">
-                  <TableCell>
-                    <div className="flex items-center gap-2 justify-center">
-                      <User className="h-4 w-4 text-gray-500" />
-                      <div>
-                        <div className="font-medium">{tenantName}</div>
-                        {unitNumber !== 'לא צוין' && (
-                          <div className="text-sm text-gray-500 flex items-center gap-1">
-                            <Building2 className="h-3 w-3" />
-                            דירה {unitNumber}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="font-medium max-w-48 truncate">
-                      {request.title}
-                    </div>
-                  </TableCell>
-
-                  <TableCell>
-                    {editingStatus === request.id ? (
-                      <Select
-                        value={request.status}
-                        onValueChange={(value) => handleStatusUpdate(request.id, value)}
-                        onOpenChange={(open) => !open && setEditingStatus(null)}
-                        disabled={updating}
-                        dir="rtl"
-                      >
-                        <SelectTrigger className="w-32 h-8 text-right" dir="rtl">
-                          <SelectValue className="text-right" dir="rtl" />
-                        </SelectTrigger>
-                        <SelectContent side="bottom" className="text-right" dir="rtl">
-                          <SelectItem value="pending" className="text-right" dir="rtl">ממתין</SelectItem>
-                          <SelectItem value="in_progress" className="text-right" dir="rtl">בטיפול</SelectItem>
-                          <SelectItem value="completed" className="text-right" dir="rtl">הושלם</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex flex-row-reverse items-center gap-1 justify-center">
-                        <Badge 
-                          className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
-                        >
-                          {statusInfo.label}
-                        </Badge>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 w-6 p-0"
-                          onClick={() => setEditingStatus(request.id)}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    )}
-                  </TableCell>
-
-                  <TableCell>
-                    {editingPriority === request.id ? (
-                      <Select
-                        value={request.priority}
-                        onValueChange={(value) => handlePriorityUpdate(request.id, value)}
-                        onOpenChange={(open) => !open && setEditingPriority(null)}
-                        disabled={updating}
-                        dir="rtl"
-                      >
-                        <SelectTrigger className="w-32 h-8 text-right" dir="rtl">
-                          <SelectValue className="text-right" dir="rtl" />
-                        </SelectTrigger>
-                        <SelectContent side="bottom" className="text-right" dir="rtl">
-                          {/* Only show appropriate priority options based on status */}
-                          {request.status === 'completed' ? (
-                            <>
-                              <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
-                              <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
-                            </>
-                          ) : (
-                            <>
-                              <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
-                              <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
-                              <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
-                            </>
+                return (
+                  <TableRow 
+                    key={request.id} 
+                    className={`hover:bg-gray-50/50 transition-all duration-200 ${
+                      index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
+                    }`}
+                  >
+                    <TableCell className="text-right px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-gray-500" />
+                        <div>
+                          <div className="font-medium">{tenantName}</div>
+                          {unitNumber !== 'לא צוין' && (
+                            <div className="text-sm text-gray-500 flex items-center gap-1">
+                              <Building2 className="h-3 w-3" />
+                              דירה {unitNumber}
+                            </div>
                           )}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex flex-row-reverse items-center gap-1 justify-center">
-                        <Badge 
-                          className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="text-right px-6 py-4">
+                      <div className="font-medium max-w-48 truncate">
+                        {request.title}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="text-center px-6 py-4">
+                      {editingStatus === request.id ? (
+                        <Select
+                          value={request.status}
+                          onValueChange={(value) => handleStatusUpdate(request.id, value)}
+                          onOpenChange={(open) => !open && setEditingStatus(null)}
+                          disabled={updating}
+                          dir="rtl"
                         >
-                          {priorityInfo.label}
-                        </Badge>
+                          <SelectTrigger className="w-32 h-8 text-right" dir="rtl">
+                            <SelectValue className="text-right" dir="rtl" />
+                          </SelectTrigger>
+                          <SelectContent side="bottom" className="text-right" dir="rtl">
+                            <SelectItem value="pending" className="text-right" dir="rtl">ממתין</SelectItem>
+                            <SelectItem value="in_progress" className="text-right" dir="rtl">בטיפול</SelectItem>
+                            <SelectItem value="completed" className="text-right" dir="rtl">הושלם</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <div className="flex items-center gap-1 justify-center">
+                          <Badge 
+                            className={`${statusInfo.color} border cursor-pointer hover:opacity-80`}
+                          >
+                            {statusInfo.label}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => setEditingStatus(request.id)}
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+
+                    <TableCell className="text-center px-6 py-4">
+                      {editingPriority === request.id ? (
+                        <Select
+                          value={request.priority}
+                          onValueChange={(value) => handlePriorityUpdate(request.id, value)}
+                          onOpenChange={(open) => !open && setEditingPriority(null)}
+                          disabled={updating}
+                          dir="rtl"
+                        >
+                          <SelectTrigger className="w-32 h-8 text-right" dir="rtl">
+                            <SelectValue className="text-right" dir="rtl" />
+                          </SelectTrigger>
+                          <SelectContent side="bottom" className="text-right" dir="rtl">
+                            {/* Only show appropriate priority options based on status */}
+                            {request.status === 'completed' ? (
+                              <>
+                                <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
+                                <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
+                              </>
+                            ) : (
+                              <>
+                                <SelectItem value="high" className="text-right" dir="rtl">גבוהה</SelectItem>
+                                <SelectItem value="medium" className="text-right" dir="rtl">בינונית</SelectItem>
+                                <SelectItem value="low" className="text-right" dir="rtl">נמוכה</SelectItem>
+                              </>
+                            )}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <div className="flex items-center gap-1 justify-center">
+                          <Badge 
+                            className={`${priorityInfo.color} border cursor-pointer hover:opacity-80`}
+                          >
+                            {priorityInfo.label}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => setEditingPriority(request.id)}
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+
+                    <TableCell className="text-center px-6 py-4">
+                      <div className="text-sm text-gray-600">
+                        {formatDateTime(request.created_at)}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="text-center px-6 py-4">
+                      <div className="flex items-center gap-1 justify-center">
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-6 w-6 p-0"
-                          onClick={() => setEditingPriority(request.id)}
+                          onClick={() => onOpenResponses(request.id)}
+                          className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-medium"
                         >
-                          <Edit className="h-3 w-3" />
+                          <MessageSquare className="h-4 w-4 ml-1" />
+                          צפה והגב
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openDeleteDialog(request.id, request.title)}
+                          className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </div>
-                    )}
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="text-sm text-gray-600">
-                      {formatDateTime(request.created_at)}
-                    </div>
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-1 justify-center">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onOpenResponses(request.id)}
-                        className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-medium"
-                      >
-                        <MessageSquare className="h-4 w-4 ml-1" />
-                        צפה והגב
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openDeleteDialog(request.id, request.title)}
-                        className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
-                      >
-                        <Trash className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
 
       {/* Image Preview Modal */}
       <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>

@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
@@ -164,7 +165,7 @@ const ContractorServiceRequestsPage = () => {
       />
 
       {/* Service Requests Table */}
-      <div className="mt-6">
+      <div className="mt-6 max-w-7xl mx-auto px-4 sm:px-6">
         {/* Show loading indicator specifically for profiles if needed */}
         {profilesLoading && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
