@@ -16,17 +16,13 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
   onChatSelect,
   onNewChat
 }) => {
-  const { chats, isLoading, createChat, createChatAsync, updateChatTitle, deleteChat, isCreating } = useTenantChats();
+  const { chats, isLoading, createChat, updateChatTitle, deleteChat, isCreating } = useTenantChats();
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
 
-  const handleCreateNewChat = async () => {
-    try {
-      const newChat = await createChatAsync();
-      onChatSelect(newChat.id); // Switch to the new chat immediately
-    } catch (error) {
-      console.error('Error creating new chat:', error);
-    }
+  const handleCreateNewChat = () => {
+    createChat();
+    onNewChat();
   };
 
   const handleStartEdit = (chat: Chat) => {
