@@ -5,12 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { createProjectCode } from '@/utils/projectCodeUtils';
-
-interface ProjectFormData {
-  name: string;
-  address: string;
-  start_date: Date;
-}
+import { ProjectFormData } from '@/lib/formSchemas';
 
 export const useProjectCreation = () => {
   const { profile } = useAuth();
