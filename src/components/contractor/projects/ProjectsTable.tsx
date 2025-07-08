@@ -62,7 +62,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
   };
 
   return (
-    <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6">
+    <div dir="rtl">
       <Card className="border-0 shadow-md">
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <h2 className="text-xl font-bold flex items-center gap-2">
@@ -112,9 +112,8 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                   }`}
                 >
                   <TableCell className="text-right px-6 py-4">
-                    <div className="font-semibold text-gray-900 flex items-center gap-2 justify-end">
-                      <span>{project.name}</span>
-                      <Building2 className="h-4 w-4 text-gray-400" />
+                    <div className="font-semibold text-gray-900">
+                      {project.name}
                     </div>
                   </TableCell>
                   <TableCell className="text-right px-6 py-4">
