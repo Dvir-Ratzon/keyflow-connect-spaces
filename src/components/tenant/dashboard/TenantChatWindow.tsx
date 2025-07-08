@@ -109,11 +109,11 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-170px)] md:h-[calc(100vh-170px)]" dir="rtl">
-      {/* Mobile Sidebar Overlay */}
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-170px)] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
+      {/* Mobile Sidebar Overlay - Only covers chat area */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          className="absolute inset-0 bg-black bg-opacity-50 z-40 md:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -122,7 +122,7 @@ const TenantChatWindow = () => {
       <div className={`
         ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
         md:translate-x-0 
-        fixed md:relative 
+        absolute md:relative 
         right-0 md:right-auto 
         top-0 md:top-auto 
         h-full md:h-auto 
@@ -147,20 +147,22 @@ const TenantChatWindow = () => {
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center justify-between">
-          <div className="flex-1">
-            <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
-            <p className="text-blue-700 text-xs md:text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
-          </div>
-          {/* Mobile Menu Button */}
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
+          {/* Mobile Menu Button - Right side first in RTL */}
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsSidebarOpen(true)}
-            className="md:hidden ml-2 text-blue-700 hover:bg-blue-100"
+            className="md:hidden text-blue-700 hover:bg-blue-100 shrink-0"
           >
             <Menu className="h-5 w-5" />
           </Button>
+          
+          {/* Header Content */}
+          <div className="flex-1">
+            <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
+            <p className="text-blue-700 text-xs md:text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
+          </div>
         </div>
 
         {/* Messages Area */}
