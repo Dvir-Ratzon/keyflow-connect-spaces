@@ -44,6 +44,10 @@ const Layout = ({ children, title }: LayoutProps) => {
     }
   };
 
+  const handleSignOut = async () => {
+    await signOut(profile?.role);
+  };
+
   // Show appropriate sidebar based on role
   const showSidebar = profile?.role === 'contractor' || profile?.role === 'tenant';
 
@@ -107,7 +111,7 @@ const Layout = ({ children, title }: LayoutProps) => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56 bg-white" align="end">
-                  <DropdownMenuItem onClick={signOut} className="text-right">
+                  <DropdownMenuItem onClick={handleSignOut} className="text-right">
                     <LogOut className="ml-2 h-4 w-4" />
                     <span className="text-right">התנתק</span>
                   </DropdownMenuItem>
