@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Edit, Trash2, Copy, Check, Filter, SortAsc, SortDesc, Building2, Users } from 'lucide-react';
+import { Edit, Trash2, Copy, Check, Filter, SortAsc, SortDesc, Users } from 'lucide-react';
 import { ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
 import { toast } from 'sonner';
 
@@ -77,7 +77,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
             <TableHeader>
               <TableRow className="bg-gray-50/50">
                 <TableHead 
-                  className="cursor-pointer text-right font-bold px-6 py-4 hover:bg-gray-100 transition-colors" 
+                  className="cursor-pointer text-right font-bold px-4 py-3 hover:bg-gray-100 transition-colors w-[25%]" 
                   onClick={() => handleSort('name')}
                 >
                   <div className="flex items-center gap-2 justify-end">
@@ -87,9 +87,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center px-6 py-4">כתובת</TableHead>
+                <TableHead className="text-center px-4 py-3 w-[25%]">כתובת</TableHead>
                 <TableHead 
-                  className="cursor-pointer text-center px-6 py-4 hover:bg-gray-100 transition-colors" 
+                  className="cursor-pointer text-center px-4 py-3 hover:bg-gray-100 transition-colors w-[15%]" 
                   onClick={() => handleSort('start_date')}
                 >
                   <div className="flex items-center gap-2 justify-center">
@@ -100,7 +100,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                   </div>
                 </TableHead>
                 <TableHead 
-                  className="cursor-pointer text-center px-6 py-4 hover:bg-gray-100 transition-colors" 
+                  className="cursor-pointer text-center px-4 py-3 hover:bg-gray-100 transition-colors w-[10%]" 
                   onClick={() => handleSort('tenants_count')}
                 >
                   <div className="flex items-center gap-2 justify-center">
@@ -110,8 +110,8 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center px-6 py-4">קוד פרויקט</TableHead>
-                <TableHead className="text-center px-6 py-4">פעולות</TableHead>
+                <TableHead className="text-center px-4 py-3 w-[15%]">קוד פרויקט</TableHead>
+                <TableHead className="text-center px-4 py-3 w-[10%]">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -122,30 +122,31 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
                   }`}
                 >
-                  <TableCell className="font-bold text-right px-6 py-4">
-                    <div className="flex items-center gap-3 justify-end">
-                      <div>
-                        <div className="font-semibold text-gray-900">{project.name}</div>
-                        <div className="text-xs text-gray-500">
-                          {project.total_requests} קריאות שירות
-                        </div>
+                  <TableCell className="px-4 py-4 text-right">
+                    <div className="space-y-1">
+                      <div className="font-semibold text-gray-900 text-base leading-tight">
+                        {project.name}
                       </div>
-                      <Building2 className="h-5 w-5 text-gray-400" />
+                      <div className="text-xs text-gray-500">
+                        {project.total_requests} קריאות שירות
+                      </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4 text-gray-600 max-w-64 truncate">
-                    {project.address}
+                  <TableCell className="px-4 py-4 text-center">
+                    <div className="text-gray-600 leading-tight break-words">
+                      {project.address}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4 text-gray-600">
+                  <TableCell className="px-4 py-4 text-center text-gray-600">
                     {formatDate(project.start_date)}
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4">
+                  <TableCell className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Users className="h-4 w-4 text-gray-400" />
                       <span className="font-medium">{project.tenants_count}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4">
+                  <TableCell className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
                       <div className="font-mono text-sm bg-gray-100 border rounded-md px-3 py-2 tracking-wider">
                         {project.active_code || '------'}
@@ -167,7 +168,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4">
+                  <TableCell className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Button 
                         size="sm" 

@@ -1,9 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProjectWithStats, useUpdateProject } from '@/hooks/useContractorProjectsWithStats';
 
 interface EditProjectDialogProps {
@@ -20,7 +19,6 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
   const [formData, setFormData] = useState({
     name: '',
     address: '',
-    status: 'planning' as 'planning' | 'active' | 'completed' | 'paused',
     start_date: ''
   });
 
@@ -31,7 +29,6 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
       setFormData({
         name: project.name,
         address: project.address,
-        status: project.status || 'planning',
         start_date: project.start_date || ''
       });
     }
@@ -47,7 +44,6 @@ const EditProjectDialog: React.FC<EditProjectDialogProps> = ({
         id: project.id,
         name: formData.name.trim(),
         address: formData.address.trim(),
-        status: formData.status,
         start_date: formData.start_date || null,
         contractor_id: project.contractor_id
       });
