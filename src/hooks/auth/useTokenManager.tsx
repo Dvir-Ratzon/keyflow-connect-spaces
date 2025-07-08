@@ -4,19 +4,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 export const useTokenManager = () => {
-  const handleTokenExpiry = useCallback(async () => {
-    console.log('useTokenManager - Token expired, signing out user');
+  const handleTokenExpiry = useCallback(async (userRole?: 'contractor' | 'tenant' | 'admin') => {
+    console.log('useTokenManager - Token expired, signing out user with role:', userRole);
     try {
       await supabase.auth.signOut();
       toast.error('תקופת ההתחברות פגה. אנא התחבר מחדש.');
-      window.location.href = '/auth';
+      
+      // Role-based redirect for token expiry
+      const redirectUrl = userRole === 'contractor' ? '/login-contractor' : '/auth';
+      console.log('🔄 useTokenManager - Redirecting to:', redirectUrl);
+      window.location.href = redirectUrl;
     } catch (error) {
       console.error('useTokenManager - Error handling token expiry:', error);
+      // Fallback redirect
       window.location.href = '/auth';
     }
   }, []);
 
-  const setupTokenRefresh = useCallback((session: any) => {
+  const setupTokenRefresh = useCallback((session: any, userRole?: 'contractor' | 'tenant' | 'admin') => {
     let refreshTimer: NodeJS.Timeout;
     
     if (session?.expires_at) {
@@ -30,13 +35,13 @@ export const useTokenManager = () => {
             const { data, error } = await supabase.auth.refreshSession();
             if (error) {
               console.error('useTokenManager - Token refresh failed:', error);
-              handleTokenExpiry();
+              handleTokenExpiry(userRole);
             } else {
               console.log('useTokenManager - Token refresh successful');
             }
           } catch (error) {
             console.error('useTokenManager - Token refresh error:', error);
-            handleTokenExpiry();
+            handleTokenExpiry(userRole);
           }
         }, refreshTime);
       }
