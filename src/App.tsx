@@ -96,9 +96,9 @@ const RootRedirect = () => {
     isSigningOut
   });
 
-  // Don't redirect during sign out - let signOut handle it
+  // Show loading during sign out - let signOut handle the redirect completely
   if (isSigningOut) {
-    console.log('🚪 RootRedirect: Sign out in progress...');
+    console.log('🚪 RootRedirect: Sign out in progress, showing loading...');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
@@ -120,6 +120,7 @@ const RootRedirect = () => {
     );
   }
 
+  // Only redirect to /auth if NOT in sign out process
   if (!user || !profile) {
     console.log('🔄 RootRedirect: No user, redirecting to auth');
     return <Navigate to="/auth" replace />;
