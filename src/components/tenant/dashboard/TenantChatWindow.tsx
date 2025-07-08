@@ -108,7 +108,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full flex" style={{ height: 'calc(100vh - 170px)' }} dir="rtl">
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex" style={{ height: 'calc(100vh - 170px)' }} dir="rtl">
       {/* Chat Sidebar */}
       <TenantChatSidebar
         selectedChatId={selectedChatId}
