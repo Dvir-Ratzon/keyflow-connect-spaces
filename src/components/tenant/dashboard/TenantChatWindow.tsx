@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Paperclip } from 'lucide-react';
+import { Send, Paperclip, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenantProject } from '@/hooks/useTenantProject';
@@ -23,6 +23,7 @@ const TenantChatWindow = () => {
   const { chats } = useTenantChats();
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -108,24 +109,62 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex" style={{ height: 'calc(100vh - 170px)' }} dir="rtl">
-      {/* Chat Sidebar */}
-      <TenantChatSidebar
-        selectedChatId={selectedChatId}
-        onChatSelect={handleChatSelect}
-        onNewChat={handleNewChat}
-      />
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-170px)] md:h-[calc(100vh-170px)]" dir="rtl">
+      {/* Mobile Sidebar Overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+      
+      {/* Chat Sidebar - Responsive */}
+      <div className={`
+        ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
+        md:translate-x-0 
+        fixed md:relative 
+        right-0 md:right-auto 
+        top-0 md:top-auto 
+        h-full md:h-auto 
+        w-64 md:w-64 
+        z-50 md:z-auto 
+        transition-transform duration-300 ease-in-out
+        md:transition-none
+      `}>
+        <TenantChatSidebar
+          selectedChatId={selectedChatId}
+          onChatSelect={(chatId) => {
+            handleChatSelect(chatId);
+            setIsSidebarOpen(false); // Close sidebar on mobile after selection
+          }}
+          onNewChat={() => {
+            handleNewChat();
+            setIsSidebarOpen(false); // Close sidebar on mobile after creation
+          }}
+        />
+      </div>
       
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-4 border-b border-blue-100 flex-shrink-0">
-          <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
-          <p className="text-blue-700 text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center justify-between">
+          <div className="flex-1">
+            <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
+            <p className="text-blue-700 text-xs md:text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
+          </div>
+          {/* Mobile Menu Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsSidebarOpen(true)}
+            className="md:hidden ml-2 text-blue-700 hover:bg-blue-100"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -137,13 +176,13 @@ const TenantChatWindow = () => {
                 className={`flex ${message.isUser ? 'justify-start' : 'justify-end'}`}
               >
                 <div
-                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                  className={`max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg ${
                     message.isUser
                       ? 'bg-blue-500 text-white rounded-br-sm'
                       : 'bg-gray-100 text-gray-800 rounded-bl-sm'
                   }`}
                 >
-                  <p className="text-sm">{message.content}</p>
+                  <p className="text-sm leading-relaxed">{message.content}</p>
                   <p
                     className={`text-xs mt-1 ${
                       message.isUser ? 'text-blue-100' : 'text-gray-500'
@@ -162,7 +201,7 @@ const TenantChatWindow = () => {
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-gray-200 p-4 flex-shrink-0">
+        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
           <form onSubmit={handleSendMessage} className="flex gap-2 items-center" dir="rtl">
             {/* File Upload Button - Left side in RTL */}
             <input

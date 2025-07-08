@@ -9,8 +9,8 @@ const TenantHomePage = () => {
     window.scrollTo(0, 0);
   }, []);
   return (
-    <div className="min-h-screen bg-gray-50 p-4" dir="rtl">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50 p-2 md:p-4" dir="rtl">
+      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Welcome Header */}
         <TenantWelcomeHeader />
         
