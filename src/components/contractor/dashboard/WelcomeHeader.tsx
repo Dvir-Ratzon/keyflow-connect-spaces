@@ -1,5 +1,4 @@
 
-import { Building2, Sparkles, BarChart3 } from 'lucide-react';
 import { ReactNode } from 'react';
 import { useContractorBranding } from '@/hooks/useContractorBranding';
 
@@ -12,7 +11,7 @@ interface WelcomeHeaderProps {
 const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeaderProps) => {
   const { branding } = useContractorBranding();
   
-  // Get display name - prefer company name over contractor name
+  // Get display name as fallback if no logo
   const getDisplayName = () => {
     if (branding?.company_name) {
       return branding.company_name;
@@ -23,10 +22,9 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
   if (isLoading) {
     return (
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
-        <div className="text-right space-y-4" dir="rtl">
+        <div className="text-center space-y-4" dir="rtl">
           <div className="animate-pulse">
-            <div className="h-8 bg-gradient-to-r from-gray-200 to-gray-300 rounded-lg w-80 mb-3 mr-auto"></div>
-            <div className="h-6 bg-gradient-to-r from-gray-200 to-gray-300 rounded-lg w-96 mr-auto"></div>
+            <div className="h-20 bg-gradient-to-r from-gray-200 to-gray-300 rounded-lg w-40 mx-auto"></div>
           </div>
         </div>
       </div>
@@ -36,16 +34,20 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
   return (
     <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100" dir="rtl">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <Building2 className="h-8 w-8 text-blue-600" />
-            שלום, {getDisplayName()}!
-          </h1>
-          <p className="text-gray-600 mb-2">הנה מבט מהיר על הפרויקטים והפעילות שלך</p>
-          <div className="flex items-center gap-2 text-gray-600">
-            <BarChart3 className="h-5 w-5 text-blue-500" />
-            <span className="text-sm font-medium">נתונים מעודכנים בזמן אמת</span>
-          </div>
+        {/* Logo Section */}
+        <div className="flex justify-center lg:justify-start flex-1">
+          {branding?.company_logo_url ? (
+            <img
+              src={branding.company_logo_url}
+              alt={`לוגו ${getDisplayName()}`}
+              className="h-20 object-contain"
+              style={{ maxWidth: '300px' }}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-20">
+              <h1 className="text-2xl font-bold text-gray-900">{getDisplayName()}</h1>
+            </div>
+          )}
         </div>
         
         {leftActions && (
