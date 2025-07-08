@@ -56,15 +56,15 @@ const ContractorProjectsPage: React.FC = () => {
 
   if (error) {
     return (
-      <div dir="rtl" className="w-full px-4 sm:px-6">
+      <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6">
         <ProjectsErrorState onRetry={() => refetch()} />
       </div>
     );
   }
 
   return (
-    <div dir="rtl" className="w-full space-y-6">
-      <div className="px-4 sm:px-6">
+    <div dir="rtl" className="space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <ProjectsHeader
           search={search}
           onSearchChange={setSearch}
@@ -96,13 +96,13 @@ const ContractorProjectsPage: React.FC = () => {
       />
 
       {isLoading && (
-        <div className="px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <ProjectsLoadingState />
         </div>
       )}
 
       {!isLoading && projects.length === 0 && (
-        <div className="px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <ProjectsEmptyState onCreateProject={handleCreateProject} />
         </div>
       )}
