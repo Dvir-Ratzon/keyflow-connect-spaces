@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Send, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useTenantProject } from '@/hooks/useTenantProject';
 
 interface ChatMessage {
   id: string;
@@ -11,6 +12,7 @@ interface ChatMessage {
 }
 
 const TenantChatWindow = () => {
+  const { data: projectData } = useTenantProject();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
@@ -21,6 +23,14 @@ const TenantChatWindow = () => {
   ]);
   const [inputMessage, setInputMessage] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +75,7 @@ const TenantChatWindow = () => {
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full" dir="rtl">
       {/* Chat Header */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100">
-        <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם הקבלן</h3>
+        <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
         <p className="text-blue-700 text-sm">שלח הודעה וקבל מענה מהיר</p>
       </div>
 
@@ -97,6 +107,7 @@ const TenantChatWindow = () => {
             </div>
           </div>
         ))}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Input Area */}
