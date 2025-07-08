@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useProjectCreation } from '@/hooks/useProjectCreation';
 import { ProjectCreationForm } from '@/components/forms/ProjectCreationForm';
 import { ProjectCodeDisplay } from '@/components/ui/ProjectCodeDisplay';
+import { ProjectFormData } from '@/lib/formSchemas';
 
 interface CreateProjectDialogProps {
   open: boolean;
@@ -14,7 +15,7 @@ interface CreateProjectDialogProps {
 const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreateProjectDialogProps) => {
   const { loading, projectCode, createProject, resetProjectCode } = useProjectCreation();
 
-  const handleFormSubmit = async (formData: { name: string; description: string; address: string }) => {
+  const handleFormSubmit = async (formData: ProjectFormData) => {
     const result = await createProject(formData);
     if (result.success) {
       onProjectCreated();
