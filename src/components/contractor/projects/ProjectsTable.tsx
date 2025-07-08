@@ -71,12 +71,13 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <Table className="table-fixed w-full">
+          <Table className="w-full" style={{ tableLayout: 'fixed' }}>
             <TableHeader>
               <TableRow className="bg-gray-50/50 border-b">
                 <TableHead 
-                  className="cursor-pointer text-right font-bold px-3 py-4 hover:bg-gray-100 transition-colors w-[28%]" 
+                  className="cursor-pointer !text-right !font-bold !px-4 !py-3 hover:bg-gray-100 transition-colors w-[30%]" 
                   onClick={() => handleSort('name')}
+                  style={{ textAlign: 'right' }}
                 >
                   <div className="flex items-center gap-2 justify-end">
                     שם הפרויקט
@@ -85,12 +86,16 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center font-bold px-3 py-4 w-[25%]">
+                <TableHead 
+                  className="!text-center !font-bold !px-3 !py-3 w-[24%]"
+                  style={{ textAlign: 'center' }}
+                >
                   כתובת
                 </TableHead>
                 <TableHead 
-                  className="cursor-pointer text-center font-bold px-3 py-4 hover:bg-gray-100 transition-colors w-[15%]" 
+                  className="cursor-pointer !text-center !font-bold !px-3 !py-3 hover:bg-gray-100 transition-colors w-[15%]" 
                   onClick={() => handleSort('start_date')}
+                  style={{ textAlign: 'center' }}
                 >
                   <div className="flex items-center gap-2 justify-center">
                     תאריך התחלה
@@ -100,8 +105,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                   </div>
                 </TableHead>
                 <TableHead 
-                  className="cursor-pointer text-center font-bold px-3 py-4 hover:bg-gray-100 transition-colors w-[12%]" 
+                  className="cursor-pointer !text-center !font-bold !px-3 !py-3 hover:bg-gray-100 transition-colors w-[12%]" 
                   onClick={() => handleSort('tenants_count')}
+                  style={{ textAlign: 'center' }}
                 >
                   <div className="flex items-center gap-2 justify-center">
                     דיירים
@@ -110,10 +116,16 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center font-bold px-3 py-4 w-[12%]">
+                <TableHead 
+                  className="!text-center !font-bold !px-3 !py-3 w-[12%]"
+                  style={{ textAlign: 'center' }}
+                >
                   קוד פרויקט
                 </TableHead>
-                <TableHead className="text-center font-bold px-3 py-4 w-[8%]">
+                <TableHead 
+                  className="!text-center !font-bold !px-2 !py-3 w-[7%]"
+                  style={{ textAlign: 'center' }}
+                >
                   פעולות
                 </TableHead>
               </TableRow>
@@ -126,9 +138,12 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
                   }`}
                 >
-                  <TableCell className="px-3 py-4 text-right align-top">
+                  <TableCell 
+                    className="!px-4 !py-3 !text-right align-top"
+                    style={{ textAlign: 'right', padding: '12px 16px' }}
+                  >
                     <div className="space-y-1">
-                      <div className="font-semibold text-gray-900 text-sm leading-snug break-words">
+                      <div className="font-semibold text-gray-900 text-sm leading-tight break-words">
                         {project.name}
                       </div>
                       <div className="text-xs text-gray-500">
@@ -137,28 +152,40 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     </div>
                   </TableCell>
                   
-                  <TableCell className="px-3 py-4 text-center align-top">
-                    <div className="text-sm text-gray-600 leading-snug break-words">
+                  <TableCell 
+                    className="!px-3 !py-3 !text-center align-top"
+                    style={{ textAlign: 'center', padding: '12px' }}
+                  >
+                    <div className="text-sm text-gray-600 leading-tight break-words overflow-hidden">
                       {project.address}
                     </div>
                   </TableCell>
                   
-                  <TableCell className="px-3 py-4 text-center align-middle">
+                  <TableCell 
+                    className="!px-3 !py-3 !text-center align-middle"
+                    style={{ textAlign: 'center', padding: '12px' }}
+                  >
                     <span className="text-sm text-gray-600">
                       {formatDate(project.start_date)}
                     </span>
                   </TableCell>
                   
-                  <TableCell className="px-3 py-4 text-center align-middle">
+                  <TableCell 
+                    className="!px-3 !py-3 !text-center align-middle"
+                    style={{ textAlign: 'center', padding: '12px' }}
+                  >
                     <div className="flex items-center justify-center gap-1">
                       <Users className="h-4 w-4 text-gray-400" />
                       <span className="font-medium text-sm">{project.tenants_count}</span>
                     </div>
                   </TableCell>
                   
-                  <TableCell className="px-3 py-4 text-center align-middle">
+                  <TableCell 
+                    className="!px-3 !py-3 !text-center align-middle"
+                    style={{ textAlign: 'center', padding: '12px' }}
+                  >
                     <div className="flex items-center justify-center gap-1">
-                      <div className="font-mono text-xs bg-gray-100 border rounded px-2 py-1 tracking-wider min-w-0">
+                      <div className="font-mono text-xs bg-gray-100 border rounded px-2 py-1 tracking-wider">
                         {project.active_code || '------'}
                       </div>
                       {project.active_code && (
@@ -179,7 +206,10 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     </div>
                   </TableCell>
                   
-                  <TableCell className="px-3 py-4 text-center align-middle">
+                  <TableCell 
+                    className="!px-2 !py-3 !text-center align-middle"
+                    style={{ textAlign: 'center', padding: '12px 8px' }}
+                  >
                     <div className="flex items-center justify-center gap-1">
                       <Button 
                         size="sm" 
