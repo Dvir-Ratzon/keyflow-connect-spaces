@@ -1,61 +1,64 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenantProject } from '@/hooks/useTenantProject';
+import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTenantChat';
+import { useAuth } from '@/hooks/useAuth';
 
 interface ChatMessage {
   id: string;
   content: string;
   timestamp: Date;
   isUser: boolean;
+  isAiResponse?: boolean;
 }
 
 const TenantChatWindow = () => {
   const { data: projectData } = useTenantProject();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: '1',
-      content: 'היי! אני כאן כדי לעזור 😊 תוכל לשאול אותי על דברים שקשורים לפרויקט, לקבל הדרכה על שימוש באפליקציה ולפתור בעיות נפוצות. ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל.',
-      timestamp: new Date(),
-      isUser: false,
-    }
-  ]);
+  const { user } = useAuth();
+  const { messages: dbMessages, isLoading, sendMessage, isSending } = useTenantChat();
   const [inputMessage, setInputMessage] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // AI welcome message (always first)
+  const welcomeMessage: ChatMessage = {
+    id: 'welcome-ai',
+    content: 'היי! אני כאן כדי לעזור 😊 תוכל לשאול אותי על דברים שקשורים לפרויקט, לקבל הדרכה על שימוש באפליקציה ולפתור בעיות נפוצות. ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל.',
+    timestamp: new Date(),
+    isUser: false,
+    isAiResponse: true
+  };
+
+  // Convert DB messages to UI format and combine with welcome message
+  const allMessages = useMemo(() => {
+    const convertedDbMessages: ChatMessage[] = dbMessages.map((msg: DBChatMessage) => ({
+      id: msg.id,
+      content: msg.content,
+      timestamp: new Date(msg.created_at),
+      isUser: msg.user_id === user?.id && !msg.is_ai_response,
+      isAiResponse: msg.is_ai_response
+    }));
+
+    return [welcomeMessage, ...convertedDbMessages];
+  }, [dbMessages, user?.id]);
+
   // Auto-scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [allMessages]);
 
   const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputMessage.trim()) return;
+    if (!inputMessage.trim() || isSending) return;
 
-    const newMessage: ChatMessage = {
-      id: Date.now().toString(),
-      content: inputMessage,
-      timestamp: new Date(),
-      isUser: true,
-    };
-
-    setMessages(prev => [...prev, newMessage]);
+    const messageContent = inputMessage;
     setInputMessage('');
-
-    // Simulate bot response
-    setTimeout(() => {
-      const botResponse: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        content: 'תודה על הפנייה. אעביר את הבקשה לקבלן ואחזור אליך בהקדם.',
-        timestamp: new Date(),
-        isUser: false,
-      };
-      setMessages(prev => [...prev, botResponse]);
-    }, 1000);
+    
+    await sendMessage(messageContent);
   };
 
   const handleFileUpload = () => {
@@ -81,32 +84,38 @@ const TenantChatWindow = () => {
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`flex ${message.isUser ? 'justify-start' : 'justify-end'}`}
-          >
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        ) : (
+          allMessages.map((message) => (
             <div
-              className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                message.isUser
-                  ? 'bg-blue-500 text-white rounded-br-sm'
-                  : 'bg-gray-100 text-gray-800 rounded-bl-sm'
-              }`}
+              key={message.id}
+              className={`flex ${message.isUser ? 'justify-start' : 'justify-end'}`}
             >
-              <p className="text-sm">{message.content}</p>
-              <p
-                className={`text-xs mt-1 ${
-                  message.isUser ? 'text-blue-100' : 'text-gray-500'
+              <div
+                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                  message.isUser
+                    ? 'bg-blue-500 text-white rounded-br-sm'
+                    : 'bg-gray-100 text-gray-800 rounded-bl-sm'
                 }`}
               >
-                {message.timestamp.toLocaleTimeString('he-IL', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </p>
+                <p className="text-sm">{message.content}</p>
+                <p
+                  className={`text-xs mt-1 ${
+                    message.isUser ? 'text-blue-100' : 'text-gray-500'
+                  }`}
+                >
+                  {message.timestamp.toLocaleTimeString('he-IL', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
         <div ref={messagesEndRef} />
       </div>
 

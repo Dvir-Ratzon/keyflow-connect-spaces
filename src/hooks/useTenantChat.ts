@@ -1,0 +1,179 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useTenantProject } from './useTenantProject';
+import { useAuth } from './useAuth';
+import { toast } from 'sonner';
+
+export interface ChatMessage {
+  id: string;
+  content: string;
+  created_at: string;
+  is_ai_response: boolean;
+  user_id: string;
+  chat_id: string;
+}
+
+export interface Chat {
+  id: string;
+  title: string | null;
+  created_at: string;
+  updated_at: string;
+  last_message_at: string | null;
+  tenant_id: string;
+  contractor_id: string;
+  project_id: string;
+}
+
+export const useTenantChat = () => {
+  const { user } = useAuth();
+  const { data: projectData } = useTenantProject();
+  const queryClient = useQueryClient();
+  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+
+  // Get or create chat
+  const { data: chat, isLoading: chatLoading } = useQuery({
+    queryKey: ['tenant-chat', user?.id, projectData?.id],
+    queryFn: async () => {
+      if (!user?.id || !projectData?.id || !projectData?.contractor?.id) return null;
+
+      // First try to find existing chat
+      const { data: existingChat, error: chatError } = await supabase
+        .from('chats')
+        .select('*')
+        .eq('tenant_id', user.id)
+        .eq('project_id', projectData.id)
+        .single();
+
+      if (existingChat && !chatError) {
+        setCurrentChatId(existingChat.id);
+        return existingChat;
+      }
+
+      // Create new chat if none exists
+      const { data: newChat, error: createError } = await supabase
+        .from('chats')
+        .insert({
+          tenant_id: user.id,
+          contractor_id: projectData.contractor.id,
+          project_id: projectData.id,
+          title: `צ'אט עם ${projectData.contractor.company_name || 'הקבלן'}`
+        })
+        .select()
+        .single();
+
+      if (createError) throw createError;
+      
+      setCurrentChatId(newChat.id);
+      return newChat;
+    },
+    enabled: !!user?.id && !!projectData?.id && !!projectData?.contractor?.id
+  });
+
+  // Get messages for current chat
+  const { data: messages = [], isLoading: messagesLoading } = useQuery({
+    queryKey: ['chat-messages', currentChatId],
+    queryFn: async () => {
+      if (!currentChatId) return [];
+
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .select('*')
+        .eq('chat_id', currentChatId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+      return data as ChatMessage[];
+    },
+    enabled: !!currentChatId
+  });
+
+  // Send message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async ({ content, isAiResponse = false }: { content: string; isAiResponse?: boolean }) => {
+      if (!currentChatId || !user?.id) throw new Error('Chat not initialized');
+
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .insert({
+          chat_id: currentChatId,
+          user_id: user.id,
+          content,
+          is_ai_response: isAiResponse
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chat-messages', currentChatId] });
+    },
+    onError: (error) => {
+      console.error('Error sending message:', error);
+      toast.error('שגיאה בשליחת ההודעה');
+    }
+  });
+
+  const sendMessage = useCallback(async (content: string) => {
+    if (!content.trim()) return;
+
+    try {
+      // Send user message
+      await sendMessageMutation.mutateAsync({ content });
+
+      // Simulate AI response (you can integrate with OpenAI here later)
+      setTimeout(async () => {
+        const aiResponses = [
+          'תודה על הפנייה. אעביר את הבקשה לקבלן ואחזור אליך בהקדם.',
+          'קיבלתי את ההודעה שלך. הקבלן יטפל בבקשה בהקדם האפשרי.',
+          'ההודעה נשלחה בהצלחה לקבלן. תקבל עדכון כשיהיה תגובה.',
+          'אני רואה את הבקשה שלך. אעדכן את הקבלן ותקבל מענה בהקדם.'
+        ];
+        
+        const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+        
+        await sendMessageMutation.mutateAsync({ 
+          content: randomResponse, 
+          isAiResponse: true 
+        });
+      }, 1000 + Math.random() * 2000); // Random delay between 1-3 seconds
+    } catch (error) {
+      console.error('Error in sendMessage:', error);
+    }
+  }, [sendMessageMutation]);
+
+  // Subscribe to real-time updates
+  useEffect(() => {
+    if (!currentChatId) return;
+
+    const channel = supabase
+      .channel(`chat-messages-${currentChatId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_messages',
+          filter: `chat_id=eq.${currentChatId}`
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['chat-messages', currentChatId] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [currentChatId, queryClient]);
+
+  return {
+    chat,
+    messages,
+    isLoading: chatLoading || messagesLoading,
+    sendMessage,
+    isSending: sendMessageMutation.isPending
+  };
+};
