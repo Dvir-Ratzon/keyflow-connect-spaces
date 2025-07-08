@@ -29,7 +29,7 @@ export const ProtectedRoute = ({
     isSigningOut
   });
 
-  // Show loading during sign out process - don't redirect
+  // Don't redirect during sign out process
   if (isSigningOut) {
     console.log('🚪 ProtectedRoute: Sign out in progress, showing loading...');
     return (

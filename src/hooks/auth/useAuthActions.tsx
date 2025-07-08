@@ -82,7 +82,7 @@ export const useAuthActions = () => {
     try {
       console.log('useAuthActions - signOut - Starting sign out process for role:', userRole);
       
-      // Determine redirect URL before clearing everything
+      // Store role for redirect before clearing everything
       const redirectUrl = userRole === 'contractor' ? '/login-contractor' : '/auth';
       
       // Clean up auth storage first
@@ -95,8 +95,11 @@ export const useAuthActions = () => {
         console.log('useAuthActions - signOut - Signout error (expected):', err);
       }
       
-      // Immediate redirect - no delay to prevent race conditions
-      console.log('🔄 useAuthActions - Immediate redirect to:', redirectUrl);
+      // Wait a bit for the auth state to clear
+      await new Promise(resolve => setTimeout(resolve, 200));
+      
+      // Single redirect based on user role
+      console.log('🔄 useAuthActions - Final redirect to:', redirectUrl);
       window.location.href = redirectUrl;
     } catch (error) {
       console.error('useAuthActions - signOut - Error signing out:', error);

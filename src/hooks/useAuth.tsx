@@ -44,13 +44,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Enhanced signOut that manages state properly
   const signOut = async (userRole?: 'contractor' | 'tenant' | 'admin') => {
     startSignOut();
-    try {
-      await originalSignOut(userRole);
-    } finally {
-      // This will be called if user navigates back, but normally won't be reached
-      // due to window.location.href redirect
-      completeSignOut();
-    }
+    await originalSignOut(userRole);
+    completeSignOut();
   };
 
   useEffect(() => {
@@ -70,7 +65,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (!mounted) return;
 
         if (event === 'SIGNED_OUT') {
-          console.log('🚪 useAuth - User signed out - clearing state only');
+          console.log('🚪 useAuth - User signed out - clearing state only, no redirect');
           clearAuthState();
           // Don't redirect here - let signOut handle it
         } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
