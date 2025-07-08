@@ -73,11 +73,19 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="table-fixed w-full">
+            <colgroup>
+              <col className="w-1/4" />
+              <col className="w-3/10" />
+              <col className="w-1/6" />
+              <col className="w-1/12" />
+              <col className="w-1/6" />
+              <col className="w-1/12" />
+            </colgroup>
             <TableHeader>
               <TableRow className="bg-gray-50/50">
                 <TableHead 
-                  className="cursor-pointer text-right font-bold px-6 py-4 hover:bg-gray-100 transition-colors" 
+                  className="cursor-pointer text-right font-bold hover:bg-gray-100 transition-colors" 
                   onClick={() => handleSort('name')}
                 >
                   <div className="flex items-center gap-2 justify-end">
@@ -87,9 +95,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center px-6 py-4">כתובת</TableHead>
+                <TableHead className="text-center">כתובת</TableHead>
                 <TableHead 
-                  className="cursor-pointer text-center px-6 py-4 hover:bg-gray-100 transition-colors" 
+                  className="cursor-pointer text-center hover:bg-gray-100 transition-colors" 
                   onClick={() => handleSort('start_date')}
                 >
                   <div className="flex items-center gap-2 justify-center">
@@ -100,7 +108,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                   </div>
                 </TableHead>
                 <TableHead 
-                  className="cursor-pointer text-center px-6 py-4 hover:bg-gray-100 transition-colors" 
+                  className="cursor-pointer text-center hover:bg-gray-100 transition-colors" 
                   onClick={() => handleSort('tenants_count')}
                 >
                   <div className="flex items-center gap-2 justify-center">
@@ -110,8 +118,8 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center px-6 py-4">קוד פרויקט</TableHead>
-                <TableHead className="text-center px-6 py-4">פעולות</TableHead>
+                <TableHead className="text-center">קוד פרויקט</TableHead>
+                <TableHead className="text-center">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -122,32 +130,34 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
                   }`}
                 >
-                  <TableCell className="font-bold text-right px-6 py-4">
-                    <div className="flex items-center gap-3 justify-end">
-                      <div>
-                        <div className="font-semibold text-gray-900">{project.name}</div>
-                        <div className="text-xs text-gray-500">
-                          {project.total_requests} קריאות שירות
-                        </div>
+                  <TableCell className="text-right">
+                    <div className="space-y-1">
+                      <div className="font-semibold text-gray-900 flex items-center gap-2 justify-end">
+                        <span>{project.name}</span>
+                        <Building2 className="h-4 w-4 text-gray-400" />
                       </div>
-                      <Building2 className="h-5 w-5 text-gray-400" />
+                      <div className="text-xs text-gray-500 text-right">
+                        {project.total_requests} קריאות שירות
+                      </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4 text-gray-600 max-w-64 truncate">
-                    {project.address}
+                  <TableCell className="text-center text-gray-600">
+                    <div className="truncate max-w-48">
+                      {project.address}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4 text-gray-600">
+                  <TableCell className="text-center text-gray-600">
                     {formatDate(project.start_date)}
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4">
+                  <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Users className="h-4 w-4 text-gray-400" />
                       <span className="font-medium">{project.tenants_count}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4">
+                  <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <div className="font-mono text-sm bg-gray-100 border rounded-md px-3 py-2 tracking-wider">
+                      <div className="font-mono text-sm bg-gray-100 border rounded-md px-2 py-1">
                         {project.active_code || '------'}
                       </div>
                       {project.active_code && (
@@ -155,37 +165,37 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                           size="sm"
                           variant="ghost"
                           onClick={() => copyProjectCode(project.active_code!)}
-                          className="h-8 w-8 p-0 hover:bg-blue-100 transition-colors"
+                          className="h-6 w-6 p-0 hover:bg-blue-100"
                           title="העתק קוד"
                         >
                           {copiedCode === project.active_code ? (
-                            <Check className="h-4 w-4 text-green-600" />
+                            <Check className="h-3 w-3 text-green-600" />
                           ) : (
-                            <Copy className="h-4 w-4 text-gray-500" />
+                            <Copy className="h-3 w-3 text-gray-500" />
                           )}
                         </Button>
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-center px-6 py-4">
+                  <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Button 
                         size="sm" 
                         variant="ghost" 
                         title="עריכה" 
                         onClick={() => onEdit(project)}
-                        className="h-8 w-8 p-0 hover:bg-yellow-100 hover:text-yellow-600 transition-colors"
+                        className="h-6 w-6 p-0 hover:bg-yellow-100 hover:text-yellow-600"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-3 w-3" />
                       </Button>
                       <Button 
                         size="sm" 
                         variant="ghost" 
                         title="מחיקה" 
                         onClick={() => onDelete(project)}
-                        className="h-8 w-8 p-0 hover:bg-red-100 hover:text-red-600 transition-colors"
+                        className="h-6 w-6 p-0 hover:bg-red-100 hover:text-red-600"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   </TableCell>
