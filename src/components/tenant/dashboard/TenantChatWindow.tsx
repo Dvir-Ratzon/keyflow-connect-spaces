@@ -85,15 +85,6 @@ const TenantChatWindow = () => {
     }
   }, [chats, selectedChatId]);
 
-  // Send pending message when selectedChatId changes
-  useEffect(() => {
-    const pendingMessage = localStorage.getItem('pendingMessage');
-    if (selectedChatId && pendingMessage && sendMessage) {
-      sendMessage(pendingMessage);
-      localStorage.removeItem('pendingMessage');
-    }
-  }, [selectedChatId, sendMessage]);
-
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputMessage.trim() || isSending) return;
@@ -106,8 +97,13 @@ const TenantChatWindow = () => {
       try {
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
-        // Store the message to send after chat creation
-        localStorage.setItem('pendingMessage', messageContent);
+        
+        // Wait a moment for the chat hook to be ready, then send the message
+        setTimeout(async () => {
+          if (chatSendMessage) {
+            await chatSendMessage(messageContent);
+          }
+        }, 100);
       } catch (error) {
         console.error('Error creating chat:', error);
         setInputMessage(messageContent); // Restore the message
