@@ -20,7 +20,7 @@ interface ChatMessage {
 const TenantChatWindow = () => {
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
-  const { chats } = useTenantChats();
+  const { chats, createChatAndReturnId } = useTenantChats();
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -85,6 +85,15 @@ const TenantChatWindow = () => {
     }
   }, [chats, selectedChatId]);
 
+  // Send pending message when selectedChatId changes
+  useEffect(() => {
+    const pendingMessage = localStorage.getItem('pendingMessage');
+    if (selectedChatId && pendingMessage && sendMessage) {
+      sendMessage(pendingMessage);
+      localStorage.removeItem('pendingMessage');
+    }
+  }, [selectedChatId, sendMessage]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputMessage.trim() || isSending) return;
@@ -92,7 +101,20 @@ const TenantChatWindow = () => {
     const messageContent = inputMessage;
     setInputMessage('');
     
-    await sendMessage(messageContent);
+    // If no chats exist, create one first
+    if (chats.length === 0) {
+      try {
+        const newChatId = await createChatAndReturnId();
+        setSelectedChatId(newChatId);
+        // Store the message to send after chat creation
+        localStorage.setItem('pendingMessage', messageContent);
+      } catch (error) {
+        console.error('Error creating chat:', error);
+        setInputMessage(messageContent); // Restore the message
+      }
+    } else {
+      await sendMessage(messageContent);
+    }
   };
 
   const handleFileUpload = () => {

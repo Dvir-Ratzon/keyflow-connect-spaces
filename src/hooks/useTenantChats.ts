@@ -61,6 +61,12 @@ export const useTenantChats = () => {
     }
   });
 
+  // Create chat and return its ID
+  const createChatAndReturnId = async () => {
+    const newChat = await createChatMutation.mutateAsync();
+    return newChat.id;
+  };
+
   // Update chat title mutation
   const updateChatTitleMutation = useMutation({
     mutationFn: async ({ chatId, title }: { chatId: string; title: string }) => {
@@ -140,6 +146,7 @@ export const useTenantChats = () => {
     chats,
     isLoading,
     createChat: createChatMutation.mutate,
+    createChatAndReturnId,
     updateChatTitle: updateChatTitleMutation.mutate,
     deleteChat: deleteChatMutation.mutate,
     isCreating: createChatMutation.isPending,
