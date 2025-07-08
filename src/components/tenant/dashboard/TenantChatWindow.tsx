@@ -119,7 +119,7 @@ const TenantChatWindow = () => {
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-tl-xl p-4 border-b border-blue-100 flex-shrink-0">
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-4 border-b border-blue-100 flex-shrink-0">
           <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
           <p className="text-blue-700 text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
         </div>

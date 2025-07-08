@@ -72,7 +72,7 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
   return (
     <div className="w-64 bg-white border-l border-gray-100 rounded-r-xl flex flex-col h-full" dir="rtl">
       {/* Header */}
-      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-tr-xl p-4 border-b border-blue-100">
+      <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-4 border-b border-blue-100 flex-shrink-0">
         <Button
           onClick={handleCreateNewChat}
           disabled={isCreating}
