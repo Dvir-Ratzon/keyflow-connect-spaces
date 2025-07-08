@@ -16,18 +16,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onProjectCreated }: CreatePro
   const { loading, projectCode, createProject, resetProjectCode } = useProjectCreation();
 
   const handleFormSubmit = async (formData: ProjectFormData) => {
-    // Ensure all required fields are present
-    if (!formData.name || !formData.address || !formData.start_date) {
-      console.error('Missing required form data');
-      return;
-    }
-    
-    const result = await createProject({
-      name: formData.name,
-      address: formData.address,
-      start_date: formData.start_date
-    });
-    
+    const result = await createProject(formData);
     if (result.success) {
       onProjectCreated();
     }
