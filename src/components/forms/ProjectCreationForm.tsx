@@ -25,8 +25,15 @@ export const ProjectCreationForm = ({ onSubmit, loading, onCancel }: ProjectCrea
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Ensure all required fields are filled before submitting
+    if (!formData.name.trim() || !formData.address.trim()) {
+      return;
+    }
+    
     await onSubmit(formData);
     
+    // Reset form after successful submission
     setFormData({
       name: '',
       address: '',
@@ -105,7 +112,7 @@ export const ProjectCreationForm = ({ onSubmit, loading, onCancel }: ProjectCrea
         </Button>
         <Button 
           type="submit" 
-          disabled={loading}
+          disabled={loading || !formData.name.trim() || !formData.address.trim()}
           className="min-w-[100px]"
         >
           {loading ? 'יוצר...' : 'צור פרויקט'}
