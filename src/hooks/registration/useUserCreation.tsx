@@ -30,7 +30,7 @@ export const useUserCreation = () => {
           project_id: data.projectId,
           contractor_id: data.contractorId,
           unit_number: data.unitNumber?.trim() || null,
-          phone: data.phone.trim(), // וידוא ששדה הטלפון נשלח
+          phone: data.phone.trim(),
           registration_source: 'enhanced_signup'
         }
       }
@@ -53,8 +53,8 @@ export const useUserCreation = () => {
 
     console.log('User created successfully, ID:', authData.user.id);
 
-    // Wait longer for the trigger to complete
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    // הפחתת זמן המתנה מ-3 שניות לשנייה אחת
+    await new Promise(resolve => setTimeout(resolve, 1000));
     
     // Verify profile was created with phone number
     try {

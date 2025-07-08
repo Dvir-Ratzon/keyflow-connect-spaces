@@ -3,8 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 export const useRegistrationVerification = () => {
   const verifyRegistration = async (userId: string, projectId: string, contractorId: string) => {
-    // Wait for trigger to complete
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // הפחתת זמן המתנה מ-2 שניות ל-1 שנייה
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
     // Verify profile was created
     const { data: profileData, error: profileError } = await supabase

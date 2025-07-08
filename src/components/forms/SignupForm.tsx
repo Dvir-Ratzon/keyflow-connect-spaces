@@ -10,6 +10,7 @@ import { FormField } from './signup/FormField';
 import { ProjectCodeField } from './signup/ProjectCodeField';
 import { PasswordField } from './signup/PasswordField';
 import { PhoneField } from './signup/PhoneField';
+import { RegistrationProgress } from './signup/RegistrationProgress';
 
 interface SignupFormProps {
   onSubmit: (data: {
@@ -27,7 +28,7 @@ interface SignupFormProps {
 
 export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
   const navigate = useNavigate();
-  const { registerTenant, isRegistering } = useEnhancedTenantRegistration();
+  const { registerTenant, isRegistering, getProgress } = useEnhancedTenantRegistration();
   const { validatePhoneNumber } = useFormValidation();
   
   const {
@@ -106,7 +107,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         password,
         fullName: fullName.trim(),
         projectCode: projectCode.toUpperCase().trim(),
-        unitNumber: undefined, // Can be added later if needed
+        unitNumber: undefined,
         phone: phone.trim()
       });
 
@@ -155,74 +156,85 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
 
   const isFormLoading = loading || isRegistering;
   const isSubmitDisabled = isFormLoading || !projectCode.trim() || !!codeError || !codeValidated || !phone.trim();
+  const progress = getProgress();
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="space-y-4">
-        <FormField
-          id="fullName"
-          label="שם מלא"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          required
-          placeholder="הקלד את השם שלך כאן..."
-          disabled={isFormLoading}
-        />
+    <div className="space-y-6">
+      {/* Registration Progress */}
+      <RegistrationProgress 
+        progress={progress}
+        isVisible={isRegistering}
+      />
 
-        <FormField
-          id="email"
-          label="כתובת אימייל"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          placeholder="הקלד את האימייל שלך כאן..."
-          disabled={isFormLoading}
-        />
+      {/* Registration Form */}
+      <form onSubmit={handleSubmit} className={`space-y-6 ${isRegistering ? 'opacity-50 pointer-events-none' : ''}`}>
+        <div className="space-y-4">
+          <FormField
+            id="fullName"
+            label="שם מלא"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+            placeholder="הקלד את השם שלך כאן..."
+            disabled={isFormLoading}
+          />
 
-        <PhoneField
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          disabled={isFormLoading}
-        />
+          <FormField
+            id="email"
+            label="כתובת אימייל"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            placeholder="הקלד את האימייל שלך כאן..."
+            disabled={isFormLoading}
+          />
 
-        <PasswordField
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={isFormLoading}
-        />
+          <PhoneField
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            disabled={isFormLoading}
+          />
 
-        <ProjectCodeField
-          value={projectCode}
-          onChange={setProjectCode}
-          isLoading={isFormLoading}
-          onValidationChange={handleProjectCodeValidation}
-        />
-      </div>
+          <PasswordField
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={isFormLoading}
+          />
 
-      {error && (
-        <Alert variant="destructive" className="text-right">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+          <ProjectCodeField
+            value={projectCode}
+            onChange={setProjectCode}
+            isLoading={isFormLoading}
+            onValidationChange={handleProjectCodeValidation}
+          />
+        </div>
 
-      <Button
-        type="submit"
-        className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg disabled:opacity-50"
-        disabled={isSubmitDisabled}
-      >
-        {isFormLoading ? 'נרשם...' : 'התחבר כדייר'}
-      </Button>
+        {error && (
+          <Alert variant="destructive" className="text-right">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={handleContractorSignup}
-          className="text-sm text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
+        <Button
+          type="submit"
+          className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg disabled:opacity-50"
+          disabled={isSubmitDisabled}
         >
-          אתה קבלן? לחץ כאן להרשמה
-        </button>
-      </div>
-    </form>
+          {isFormLoading ? 'נרשם...' : 'התחבר כדייר'}
+        </Button>
+
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={handleContractorSignup}
+            className="text-sm text-blue-600 hover:text-blue-500 underline mr-1 font-medium"
+            disabled={isRegistering}
+          >
+            אתה קבלן? לחץ כאן להרשמה
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
