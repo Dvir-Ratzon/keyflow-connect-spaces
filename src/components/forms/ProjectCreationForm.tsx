@@ -8,12 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-
-interface ProjectFormData {
-  name: string;
-  address: string;
-  start_date: Date;
-}
+import { ProjectFormData } from '@/lib/formSchemas';
 
 interface ProjectCreationFormProps {
   onSubmit: (data: ProjectFormData) => Promise<void>;
