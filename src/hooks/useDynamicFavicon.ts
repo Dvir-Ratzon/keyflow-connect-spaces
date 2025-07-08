@@ -7,7 +7,7 @@ import { useTenantProject } from '@/hooks/useTenantProject';
 export const useDynamicFavicon = () => {
   const { profile } = useAuth();
   const { branding } = useContractorBranding();
-  const { data: project } = useTenantProject();
+  const { data: projectTenant } = useTenantProject();
 
   useEffect(() => {
     const updateFavicon = (faviconUrl: string | null) => {
@@ -36,12 +36,12 @@ export const useDynamicFavicon = () => {
       updateFavicon(branding.favicon_url);
     }
     // For tenants, use their contractor's favicon
-    else if (profile?.role === 'tenant' && project?.contractor?.favicon_url) {
-      updateFavicon(project.contractor.favicon_url);
+    else if (profile?.role === 'tenant' && projectTenant?.project?.contractor?.favicon_url) {
+      updateFavicon(projectTenant.project.contractor.favicon_url);
     }
     // Use default favicon
     else {
       updateFavicon(null);
     }
-  }, [profile?.role, branding?.favicon_url, project?.contractor?.favicon_url]);
+  }, [profile?.role, branding?.favicon_url, projectTenant?.project?.contractor?.favicon_url]);
 };

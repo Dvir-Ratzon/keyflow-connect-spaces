@@ -1,17 +1,18 @@
+
 import { Wrench } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useTenantProject } from '@/hooks/useTenantProject';
 
 const TenantWelcomeHeader = () => {
   const { profile } = useAuth();
-  const { data: project } = useTenantProject();
+  const { data: projectTenant } = useTenantProject();
 
   const getDisplayName = () => {
     return profile?.full_name || 'דייר';
   };
 
   const getCompanyName = () => {
-    return project?.contractor?.company_name || project?.contractor?.full_name || 'הקבלן';
+    return projectTenant?.project?.contractor?.company_name || projectTenant?.project?.contractor?.full_name || 'הקבלן';
   };
 
   const getInitials = (name: string) => {
@@ -25,9 +26,9 @@ const TenantWelcomeHeader = () => {
         {/* Company Info - לוגו, שם חברה, ברכה (מובייל בלבד) */}
         <div className="flex flex-col items-center w-full lg:hidden order-1">
           <div className="h-12 w-12 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden mx-auto mb-2">
-            {project?.contractor?.company_logo_url ? (
+            {projectTenant?.project?.contractor?.company_logo_url ? (
               <img
-                src={project.contractor.company_logo_url}
+                src={projectTenant.project.contractor.company_logo_url}
                 alt={`לוגו ${getCompanyName()}`}
                 className="object-contain h-10 w-10"
               />
@@ -49,9 +50,9 @@ const TenantWelcomeHeader = () => {
         {/* Company Info - דסקטופ בלבד */}
         <div className="hidden lg:flex flex-row items-center gap-4 order-1 lg:order-2 w-auto">
           <div className="h-12 w-12 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
-            {project?.contractor?.company_logo_url ? (
+            {projectTenant?.project?.contractor?.company_logo_url ? (
               <img
-                src={project.contractor.company_logo_url}
+                src={projectTenant.project.contractor.company_logo_url}
                 alt={`לוגו ${getCompanyName()}`}
                 className="object-contain h-10 w-10"
               />
