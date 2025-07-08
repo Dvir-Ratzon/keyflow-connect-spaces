@@ -70,7 +70,7 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
   };
 
   return (
-    <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full" dir="rtl">
+    <div className="w-64 bg-white border-r border-gray-200 flex flex-col h-full" dir="rtl">
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <Button
