@@ -56,19 +56,21 @@ const ContractorProjectsPage: React.FC = () => {
 
   if (error) {
     return (
-      <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div dir="rtl" className="w-full px-4 sm:px-6">
         <ProjectsErrorState onRetry={() => refetch()} />
       </div>
     );
   }
 
   return (
-    <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-      <ProjectsHeader
-        search={search}
-        onSearchChange={setSearch}
-        onCreateProject={handleCreateProject}
-      />
+    <div dir="rtl" className="w-full space-y-6">
+      <div className="px-4 sm:px-6">
+        <ProjectsHeader
+          search={search}
+          onSearchChange={setSearch}
+          onCreateProject={handleCreateProject}
+        />
+      </div>
 
       <CreateProjectDialog
         open={createDialogOpen}
@@ -93,10 +95,16 @@ const ContractorProjectsPage: React.FC = () => {
         isDeleting={deleteProject.isPending}
       />
 
-      {isLoading && <ProjectsLoadingState />}
+      {isLoading && (
+        <div className="px-4 sm:px-6">
+          <ProjectsLoadingState />
+        </div>
+      )}
 
       {!isLoading && projects.length === 0 && (
-        <ProjectsEmptyState onCreateProject={handleCreateProject} />
+        <div className="px-4 sm:px-6">
+          <ProjectsEmptyState onCreateProject={handleCreateProject} />
+        </div>
       )}
 
       {!isLoading && filteredProjects.length > 0 && (

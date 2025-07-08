@@ -62,155 +62,157 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
   };
 
   return (
-    <Card className="border-0 shadow-md">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-right flex items-center gap-2">
-            <Filter className="h-5 w-5 text-gray-500" />
-            רשימת הפרויקטים ({projects.length})
-          </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <Table className="w-full border-separate border-spacing-0">
-            <colgroup>
-              <col style={{ width: '30%' }} />
-              <col style={{ width: '25%' }} />
-              <col style={{ width: '15%' }} />
-              <col style={{ width: '10%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '8%' }} />
-            </colgroup>
-            <TableHeader>
-              <TableRow className="bg-gray-50/50 border-b">
-                <TableHead 
-                  className="cursor-pointer text-right font-bold hover:bg-gray-100 transition-colors px-6 py-4 border-l border-gray-200/50" 
-                  onClick={() => handleSort('name')}
-                >
-                  <div className="flex items-center gap-2 justify-end">
-                    שם הפרויקט
-                    {sortBy === 'name' && (
-                      sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />
-                    )}
-                  </div>
-                </TableHead>
-                <TableHead className="text-center px-4 py-4 border-l border-gray-200/50">
-                  כתובת
-                </TableHead>
-                <TableHead 
-                  className="cursor-pointer text-center hover:bg-gray-100 transition-colors px-3 py-4 border-l border-gray-200/50" 
-                  onClick={() => handleSort('start_date')}
-                >
-                  <div className="flex items-center gap-2 justify-center">
-                    תאריך התחלה
-                    {sortBy === 'start_date' && (
-                      sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />
-                    )}
-                  </div>
-                </TableHead>
-                <TableHead 
-                  className="cursor-pointer text-center hover:bg-gray-100 transition-colors px-2 py-4 border-l border-gray-200/50" 
-                  onClick={() => handleSort('tenants_count')}
-                >
-                  <div className="flex items-center gap-1 justify-center">
-                    דיירים
-                    {sortBy === 'tenants_count' && (
-                      sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />
-                    )}
-                  </div>
-                </TableHead>
-                <TableHead className="text-center px-3 py-4 border-l border-gray-200/50">
-                  קוד פרויקט
-                </TableHead>
-                <TableHead className="text-center px-2 py-4">
-                  פעולות
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {projects.map((project, index) => (
-                <TableRow 
-                  key={project.id} 
-                  className={`hover:bg-gray-50/50 transition-colors border-b ${
-                    index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
-                  }`}
-                >
-                  <TableCell className="text-right px-6 py-4 border-l border-gray-200/30">
-                    <div className="font-semibold text-gray-900 flex items-center gap-3 justify-end">
-                      <div className="flex flex-col items-end">
-                        <span className="text-base leading-tight">{project.name}</span>
-                      </div>
-                      <Building2 className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center px-4 py-4 border-l border-gray-200/30">
-                    <div className="text-gray-600 text-sm leading-relaxed max-w-[200px] mx-auto truncate" title={project.address}>
-                      {project.address}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center px-3 py-4 border-l border-gray-200/30">
-                    <span className="text-gray-600 text-sm font-medium">
-                      {formatDate(project.start_date)}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-center px-2 py-4 border-l border-gray-200/30">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-gray-400" />
-                      <span className="font-semibold text-gray-900 text-sm">{project.tenants_count}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center px-3 py-4 border-l border-gray-200/30">
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="font-mono text-xs bg-gray-100 border rounded-md px-2.5 py-1.5 text-gray-700 font-medium">
-                        {project.active_code || '------'}
-                      </div>
-                      {project.active_code && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => copyProjectCode(project.active_code!)}
-                          className="h-7 w-7 p-0 hover:bg-blue-100 rounded-md"
-                          title="העתק קוד"
-                        >
-                          {copiedCode === project.active_code ? (
-                            <Check className="h-3 w-3 text-green-600" />
-                          ) : (
-                            <Copy className="h-3 w-3 text-gray-500" />
-                          )}
-                        </Button>
+    <div className="w-full">
+      <Card className="border-0 shadow-md w-full">
+        <CardHeader className="px-6">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-right flex items-center gap-2">
+              <Filter className="h-5 w-5 text-gray-500" />
+              רשימת הפרויקטים ({projects.length})
+            </CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="w-full">
+            <Table className="w-full table-fixed">
+              <colgroup>
+                <col className="w-[30%]" />
+                <col className="w-[25%]" />
+                <col className="w-[15%]" />
+                <col className="w-[10%]" />
+                <col className="w-[12%]" />
+                <col className="w-[8%]" />
+              </colgroup>
+              <TableHeader>
+                <TableRow className="bg-gray-50/50 border-b">
+                  <TableHead 
+                    className="cursor-pointer text-right font-bold hover:bg-gray-100 transition-colors px-4 py-3 border-l border-gray-200/50" 
+                    onClick={() => handleSort('name')}
+                  >
+                    <div className="flex items-center gap-2 justify-end">
+                      שם הפרויקט
+                      {sortBy === 'name' && (
+                        sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />
                       )}
                     </div>
-                  </TableCell>
-                  <TableCell className="text-center px-2 py-4">
-                    <div className="flex items-center justify-center gap-1">
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        title="עריכה" 
-                        onClick={() => onEdit(project)}
-                        className="h-7 w-7 p-0 hover:bg-yellow-100 hover:text-yellow-600 rounded-md"
-                      >
-                        <Edit className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        title="מחיקה" 
-                        onClick={() => onDelete(project)}
-                        className="h-7 w-7 p-0 hover:bg-red-100 hover:text-red-600 rounded-md"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                  </TableHead>
+                  <TableHead className="text-center px-3 py-3 border-l border-gray-200/50">
+                    כתובת
+                  </TableHead>
+                  <TableHead 
+                    className="cursor-pointer text-center hover:bg-gray-100 transition-colors px-2 py-3 border-l border-gray-200/50" 
+                    onClick={() => handleSort('start_date')}
+                  >
+                    <div className="flex items-center gap-2 justify-center">
+                      תאריך התחלה
+                      {sortBy === 'start_date' && (
+                        sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />
+                      )}
                     </div>
-                  </TableCell>
+                  </TableHead>
+                  <TableHead 
+                    className="cursor-pointer text-center hover:bg-gray-100 transition-colors px-1 py-3 border-l border-gray-200/50" 
+                    onClick={() => handleSort('tenants_count')}
+                  >
+                    <div className="flex items-center gap-1 justify-center">
+                      דיירים
+                      {sortBy === 'tenants_count' && (
+                        sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />
+                      )}
+                    </div>
+                  </TableHead>
+                  <TableHead className="text-center px-2 py-3 border-l border-gray-200/50">
+                    קוד פרויקט
+                  </TableHead>
+                  <TableHead className="text-center px-1 py-3">
+                    פעולות
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
+              </TableHeader>
+              <TableBody>
+                {sorted.map((project, index) => (
+                  <TableRow 
+                    key={project.id} 
+                    className={`hover:bg-gray-50/50 transition-colors border-b ${
+                      index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
+                    }`}
+                  >
+                    <TableCell className="text-right px-4 py-3 border-l border-gray-200/30">
+                      <div className="font-semibold text-gray-900 flex items-center gap-2 justify-end">
+                        <div className="flex flex-col items-end">
+                          <span className="text-sm leading-tight truncate max-w-full">{project.name}</span>
+                        </div>
+                        <Building2 className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center px-3 py-3 border-l border-gray-200/30">
+                      <div className="text-gray-600 text-xs leading-relaxed truncate" title={project.address}>
+                        {project.address}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center px-2 py-3 border-l border-gray-200/30">
+                      <span className="text-gray-600 text-xs font-medium">
+                        {formatDate(project.start_date)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-center px-1 py-3 border-l border-gray-200/30">
+                      <div className="flex items-center justify-center gap-1">
+                        <Users className="h-3 w-3 text-gray-400" />
+                        <span className="font-semibold text-gray-900 text-xs">{project.tenants_count}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center px-2 py-3 border-l border-gray-200/30">
+                      <div className="flex items-center justify-center gap-1">
+                        <div className="font-mono text-xs bg-gray-100 border rounded px-2 py-1 text-gray-700 font-medium">
+                          {project.active_code || '------'}
+                        </div>
+                        {project.active_code && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyProjectCode(project.active_code!)}
+                            className="h-6 w-6 p-0 hover:bg-blue-100 rounded"
+                            title="העתק קוד"
+                          >
+                            {copiedCode === project.active_code ? (
+                              <Check className="h-3 w-3 text-green-600" />
+                            ) : (
+                              <Copy className="h-3 w-3 text-gray-500" />
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center px-1 py-3">
+                      <div className="flex items-center justify-center gap-0.5">
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          title="עריכה" 
+                          onClick={() => onEdit(project)}
+                          className="h-6 w-6 p-0 hover:bg-yellow-100 hover:text-yellow-600 rounded"
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          title="מחיקה" 
+                          onClick={() => onDelete(project)}
+                          className="h-6 w-6 p-0 hover:bg-red-100 hover:text-red-600 rounded"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 
