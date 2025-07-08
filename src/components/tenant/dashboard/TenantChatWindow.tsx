@@ -16,7 +16,7 @@ const TenantChatWindow = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
-      content: 'שלום! איך אוכל לעזור לך היום?',
+      content: 'היי! אני כאן כדי לעזור 😊 תוכל לשאול אותי על דברים שקשורים לפרויקט, לקבל הדרכה על שימוש באפליקציה ולפתור בעיות נפוצות. ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל.',
       timestamp: new Date(),
       isUser: false,
     }
@@ -76,7 +76,7 @@ const TenantChatWindow = () => {
       {/* Chat Header */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100 flex-shrink-0">
         <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
-        <p className="text-blue-700 text-sm">צ'אט אוטומטי מבוסס AI – שאל ותקבל מענה מיידי על נושאים נפוצים</p>
+        <p className="text-blue-700 text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
       </div>
 
       {/* Messages Area */}
