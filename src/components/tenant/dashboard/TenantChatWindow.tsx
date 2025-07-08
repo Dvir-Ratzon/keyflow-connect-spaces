@@ -72,7 +72,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full flex flex-col" style={{ height: 'calc(100vh - 200px)' }} dir="rtl">
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full flex flex-col" style={{ height: 'calc(100vh - 180px)' }} dir="rtl">
       {/* Chat Header */}
       <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-t-xl p-4 border-b border-blue-100 flex-shrink-0">
         <h3 className="font-semibold text-blue-900 text-lg">צ'אט עם {contractorName}</h3>
