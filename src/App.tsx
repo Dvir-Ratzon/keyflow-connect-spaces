@@ -1,9 +1,9 @@
 
-
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './hooks/useAuth';
+import { useDynamicFavicon } from './hooks/useDynamicFavicon';
 import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
 import ContractorSignup from './pages/ContractorSignup';
@@ -24,6 +24,65 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// App content component that uses the favicon hook
+const AppContent = () => {
+  useDynamicFavicon(); // Apply dynamic favicon based on user context
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/login" element={<Auth />} />
+        <Route path="/register" element={<Auth />} />
+        <Route path="/login-contractor" element={<ContractorLogin />} />
+        <Route path="/signup-contractor" element={<ContractorSignup />} />
+        
+        {/* Public password update routes */}
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/update-password" element={<UpdatePassword />} />
+        
+        {/* Protected change password route */}
+        <Route 
+          path="/change-password" 
+          element={
+            <ProtectedRoute>
+              <ChangePassword />
+            </ProtectedRoute>
+          } 
+        />
+
+        <Route
+          path="/contractor/*"
+          element={
+            <ProtectedRoute requiredRole="contractor">
+              <ContractorDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tenant/*"
+          element={
+            <ProtectedRoute requiredRole="tenant">
+              <TenantDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/*"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Root path with smart redirect */}
+        <Route path="/" element={<RootRedirect />} />
+      </Routes>
+    </div>
+  );
+};
 
 // Root redirect component
 const RootRedirect = () => {
@@ -65,57 +124,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Router>
-          <div className="min-h-screen bg-gray-50">
-            <Routes>
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/login" element={<Auth />} />
-              <Route path="/register" element={<Auth />} />
-              <Route path="/login-contractor" element={<ContractorLogin />} />
-              <Route path="/signup-contractor" element={<ContractorSignup />} />
-              
-              {/* Public password update routes */}
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/update-password" element={<UpdatePassword />} />
-              
-              {/* Protected change password route */}
-              <Route 
-                path="/change-password" 
-                element={
-                  <ProtectedRoute>
-                    <ChangePassword />
-                  </ProtectedRoute>
-                } 
-              />
-
-              <Route
-                path="/contractor/*"
-                element={
-                  <ProtectedRoute requiredRole="contractor">
-                    <ContractorDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/tenant/*"
-                element={
-                  <ProtectedRoute requiredRole="tenant">
-                    <TenantDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/*"
-                element={
-                  <ProtectedRoute requiredRole="admin">
-                    <AdminDashboard />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Root path with smart redirect */}
-              <Route path="/" element={<RootRedirect />} />
-            </Routes>
-          </div>
+          <AppContent />
         </Router>
       </AuthProvider>
     </QueryClientProvider>
@@ -123,4 +132,3 @@ function App() {
 }
 
 export default App;
-

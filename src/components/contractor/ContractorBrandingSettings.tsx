@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Palette, Edit, Save, X, Globe, Phone, MapPin, Mail } from 'lucide-react';
 import { useContractorBranding } from '@/hooks/useContractorBranding';
 import CompanyLogoUpload from './CompanyLogoUpload';
+import CompanyFaviconUpload from './CompanyFaviconUpload';
 
 const ContractorBrandingSettings = () => {
   const { branding, updateBranding, isLoading, error } = useContractorBranding();
@@ -117,10 +119,6 @@ const ContractorBrandingSettings = () => {
             <p className="text-gray-600 mt-1">נהל את המיתוג והמראה של החברה שלך</p>
           </div>
         </div>
-      </div>
-
-      <div className="flex flex-col gap-6">
-        {/* הלוגו יועבר למטה */}
       </div>
 
       {/* Company Details Form */}
@@ -295,9 +293,11 @@ const ContractorBrandingSettings = () => {
           )}
         </CardContent>
       </Card>
-      {/* הצגת הלוגו אחרי פרטי החברה */}
-      <div className="flex flex-col gap-6 mt-6">
+
+      {/* Logo and Favicon Upload Components */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CompanyLogoUpload />
+        <CompanyFaviconUpload />
       </div>
     </div>
   );

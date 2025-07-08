@@ -22,6 +22,7 @@ export const useTenantProject = () => {
               id,
               company_name,
               company_logo_url,
+              favicon_url,
               full_name
             )
           )
