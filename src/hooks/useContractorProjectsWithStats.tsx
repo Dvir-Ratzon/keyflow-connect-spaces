@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -333,12 +334,16 @@ export const useUpdateProject = () => {
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "הצלחה",
         description: "הפרויקט עודכן בהצלחה",
       });
+      // Invalidate both query keys to ensure all related data is refreshed
       queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects', data.contractor_id] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats', data.contractor_id] });
     },
     onError: (error: any) => {
       toast({
@@ -376,12 +381,16 @@ export const useCreateProject = () => {
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "הצלחה",
         description: "הפרויקט נוצר בהצלחה",
       });
+      // Invalidate both query keys to ensure all related data is refreshed
       queryClient.invalidateQueries({ queryKey: ['contractor-projects'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects', data.contractor_id] });
+      queryClient.invalidateQueries({ queryKey: ['contractor-projects-with-stats', data.contractor_id] });
     },
     onError: (error: any) => {
       toast({
