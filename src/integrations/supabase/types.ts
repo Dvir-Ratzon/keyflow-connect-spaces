@@ -236,7 +236,7 @@ export type Database = {
           last_message_at: string | null
           project_id: string
           tenant_id: string
-          title: string | null
+          title: string
           updated_at: string
         }
         Insert: {
@@ -246,7 +246,7 @@ export type Database = {
           last_message_at?: string | null
           project_id: string
           tenant_id: string
-          title?: string | null
+          title: string
           updated_at?: string
         }
         Update: {
@@ -256,7 +256,7 @@ export type Database = {
           last_message_at?: string | null
           project_id?: string
           tenant_id?: string
-          title?: string | null
+          title?: string
           updated_at?: string
         }
         Relationships: [
