@@ -145,10 +145,10 @@ const ContractorServiceRequestsPage = () => {
       {/* Statistics Cards */}
       <div className="mt-6 mb-6">
         <ServiceRequestStats
-          total={stats.total}
           pending={stats.pending}
           in_progress={stats.in_progress}
           completed={stats.completed}
+          high_priority={stats.high_priority}
         />
       </div>
 

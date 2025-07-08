@@ -176,14 +176,14 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     return serviceRequests.filter(request => request.project_id === selectedProject);
   }, [serviceRequests, selectedProject]);
 
-  // Memoized statistics
+  // Memoized statistics with high priority count
   const stats = useMemo(() => {
-    const total = filteredRequests.length;
     const pending = filteredRequests.filter(r => r.status === 'pending').length;
     const in_progress = filteredRequests.filter(r => r.status === 'in_progress').length;
     const completed = filteredRequests.filter(r => r.status === 'completed').length;
+    const high_priority = filteredRequests.filter(r => r.priority === 'high' || r.priority === 'urgent').length;
     
-    return { total, pending, in_progress, completed };
+    return { pending, in_progress, completed, high_priority };
   }, [filteredRequests]);
 
   // Updated loading state to include profiles loading

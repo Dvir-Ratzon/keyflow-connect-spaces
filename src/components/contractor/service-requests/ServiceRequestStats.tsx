@@ -1,23 +1,16 @@
 
 import { Card, CardContent } from '@/components/ui/card';
-import { Clock, AlertCircle, CheckCircle, FileText } from 'lucide-react';
+import { Clock, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
 
 interface ServiceRequestStatsProps {
-  total: number;
   pending: number;
   in_progress: number;
   completed: number;
+  high_priority: number;
 }
 
-const ServiceRequestStats = ({ total, pending, in_progress, completed }: ServiceRequestStatsProps) => {
+const ServiceRequestStats = ({ pending, in_progress, completed, high_priority }: ServiceRequestStatsProps) => {
   const statsData = [
-    {
-      title: 'סה״כ בקשות',
-      value: total,
-      icon: FileText,
-      color: 'text-purple-700',
-      bgColor: 'bg-gradient-to-br from-purple-50 to-violet-50'
-    },
     {
       title: 'בהמתנה',
       value: pending,
@@ -31,6 +24,13 @@ const ServiceRequestStats = ({ total, pending, in_progress, completed }: Service
       icon: AlertCircle,
       color: 'text-red-700',
       bgColor: 'bg-gradient-to-br from-red-50 to-pink-50'
+    },
+    {
+      title: 'בעדיפות גבוהה',
+      value: high_priority,
+      icon: AlertTriangle,
+      color: 'text-orange-700',
+      bgColor: 'bg-gradient-to-br from-orange-50 to-amber-50'
     },
     {
       title: 'הושלמו',
