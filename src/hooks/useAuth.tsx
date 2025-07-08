@@ -36,14 +36,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     clearAuthState,
     setInitialLoadingComplete,
     startSignOut,
-    completeSignOut
+    completeSignOut,
+    getLogoutTargetRole
   } = useAuthState();
   const { fetchProfile } = useProfileFetcher();
   const { signIn, signUp, signOut: originalSignOut } = useAuthActions();
 
   // Enhanced signOut that manages state properly
   const signOut = async (userRole?: 'contractor' | 'tenant' | 'admin') => {
-    startSignOut();
+    startSignOut(userRole);
     try {
       await originalSignOut(userRole);
     } finally {
@@ -57,6 +58,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     console.log('🔧 useAuth - Setting up auth state management...');
     
     let mounted = true;
+
+    // Check if we're in the middle of a logout process
+    const logoutRole = getLogoutTargetRole();
+    if (isSigningOut && logoutRole) {
+      console.log('🚪 useAuth - Logout in progress, completing redirect to:', logoutRole === 'contractor' ? '/login-contractor' : '/auth');
+      // Complete the logout process by redirecting
+      const redirectUrl = logoutRole === 'contractor' ? '/login-contractor' : '/auth';
+      
+      // Clean up and redirect
+      setTimeout(() => {
+        completeSignOut();
+        if (window.location.pathname !== redirectUrl.replace('/', '')) {
+          window.location.href = redirectUrl;
+        }
+      }, 100);
+      return;
+    }
 
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -174,7 +192,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [isSigningOut]);
+  }, [isSigningOut, getLogoutTargetRole]);
 
   const value = {
     user,
