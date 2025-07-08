@@ -76,7 +76,7 @@ const CompanyFaviconUpload = () => {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Current Favicon Display */}
           <div className="flex items-center justify-center">
             <div className="relative">
@@ -103,23 +103,6 @@ const CompanyFaviconUpload = () => {
               )}
             </div>
           </div>
-
-          {/* Preview Section */}
-          {branding?.favicon_url && (
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h4 className="font-medium text-gray-900 mb-3">תצוגה מקדימה של הפאביקון</h4>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <img src={branding.favicon_url} alt="פאביקון 16x16" className="w-4 h-4" />
-                  <span className="text-sm text-gray-600">16x16 פיקסלים</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <img src={branding.favicon_url} alt="פאביקון 32x32" className="w-8 h-8" />
-                  <span className="text-sm text-gray-600">32x32 פיקסלים</span>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Upload Area */}
           <div
