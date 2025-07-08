@@ -11,20 +11,18 @@ export const useAuthState = () => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const updateAuthState = useCallback((newSession: Session | null) => {
     console.log('🔄 useAuthState - Updating auth state:', {
       hasSession: !!newSession,
-      userId: newSession?.user?.id,
-      isSigningOut
+      userId: newSession?.user?.id
     });
     
     setSession(newSession);
     setUser(newSession?.user ?? null);
     setLoading(false);
     setAuthChecked(true);
-  }, [isSigningOut]);
+  }, []);
 
   const clearAuthState = useCallback(() => {
     console.log('🧹 useAuthState - Clearing auth state');
@@ -33,7 +31,6 @@ export const useAuthState = () => {
     setProfile(null);
     setLoading(false);
     setAuthChecked(true);
-    // Don't clear isSigningOut here - let the signOut process handle it
   }, []);
 
   const setInitialLoadingComplete = useCallback(() => {
@@ -42,28 +39,15 @@ export const useAuthState = () => {
     setAuthChecked(true);
   }, []);
 
-  const startSignOut = useCallback(() => {
-    console.log('🚪 useAuthState - Starting sign out process');
-    setIsSigningOut(true);
-  }, []);
-
-  const completeSignOut = useCallback(() => {
-    console.log('✅ useAuthState - Sign out process completed');
-    setIsSigningOut(false);
-  }, []);
-
   return {
     user,
     session,
     profile,
     loading,
     authChecked,
-    isSigningOut,
     setProfile,
     updateAuthState,
     clearAuthState,
     setInitialLoadingComplete,
-    startSignOut,
-    completeSignOut,
   };
 };

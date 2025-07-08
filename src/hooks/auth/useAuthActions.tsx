@@ -80,32 +80,27 @@ export const useAuthActions = () => {
 
   const signOut = useCallback(async (userRole?: 'contractor' | 'tenant' | 'admin') => {
     try {
-      console.log('useAuthActions - signOut - Starting sign out process for role:', userRole);
-      
-      // Store role for redirect before clearing everything
-      const redirectUrl = userRole === 'contractor' ? '/login-contractor' : '/auth';
+      console.log('useAuthActions - signOut - Starting sign out process...');
       
       // Clean up auth storage first
       clearAuthStorage();
       
       try {
         await supabase.auth.signOut({ scope: 'global' });
-        console.log('useAuthActions - signOut - Supabase signOut completed');
       } catch (err) {
         console.log('useAuthActions - signOut - Signout error (expected):', err);
       }
       
       // Wait a bit for the auth state to clear
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Single redirect based on user role
-      console.log('🔄 useAuthActions - Final redirect to:', redirectUrl);
+      // Redirect based on user role
+      const redirectUrl = userRole === 'contractor' ? '/login-contractor' : '/auth';
       window.location.href = redirectUrl;
     } catch (error) {
       console.error('useAuthActions - signOut - Error signing out:', error);
       // Fallback redirect
-      const fallbackUrl = userRole === 'contractor' ? '/login-contractor' : '/auth';
-      window.location.href = fallbackUrl;
+      window.location.href = '/auth';
     }
   }, [clearAuthStorage]);
 

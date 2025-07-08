@@ -15,7 +15,6 @@ interface AuthContextType {
   profile: Profile | null;
   loading: boolean;
   authChecked: boolean;
-  isSigningOut: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string, fullName: string, role: 'contractor' | 'tenant', additionalData?: any) => Promise<{ error: any }>;
   signOut: (userRole?: 'contractor' | 'tenant' | 'admin') => Promise<void>;
@@ -30,23 +29,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     profile, 
     loading, 
     authChecked, 
-    isSigningOut,
     setProfile, 
     updateAuthState, 
     clearAuthState,
-    setInitialLoadingComplete,
-    startSignOut,
-    completeSignOut
+    setInitialLoadingComplete
   } = useAuthState();
   const { fetchProfile } = useProfileFetcher();
-  const { signIn, signUp, signOut: originalSignOut } = useAuthActions();
-
-  // Enhanced signOut that manages state properly
-  const signOut = async (userRole?: 'contractor' | 'tenant' | 'admin') => {
-    startSignOut();
-    await originalSignOut(userRole);
-    completeSignOut();
-  };
+  const { signIn, signUp, signOut } = useAuthActions();
 
   useEffect(() => {
     console.log('🔧 useAuth - Setting up auth state management...');
@@ -58,25 +47,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       async (event, session) => {
         console.log('🔄 useAuth - Auth state changed:', event, {
           userId: session?.user?.id,
-          hasSession: !!session,
-          isSigningOut
+          hasSession: !!session
         });
 
         if (!mounted) return;
 
         if (event === 'SIGNED_OUT') {
-          console.log('🚪 useAuth - User signed out - clearing state only, no redirect');
+          console.log('🚪 useAuth - User signed out');
           clearAuthState();
-          // Don't redirect here - let signOut handle it
         } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           console.log('👤 useAuth - User signed in or token refreshed');
           updateAuthState(session);
 
-          if (session?.user && !isSigningOut) {
+          if (session?.user) {
             setTimeout(async () => {
               try {
                 const profileData = await fetchProfile(session.user.id);
-                if (profileData && mounted && !isSigningOut) {
+                if (profileData && mounted) {
                   console.log('✅ useAuth - Profile loaded for auth event:', {
                     role: profileData.role,
                     email: profileData.email
@@ -131,17 +118,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         });
         if (mounted) {
           updateAuthState(currentSession);
-          if (currentSession?.user && !isSigningOut) {
+          if (currentSession?.user) {
             console.log('👤 useAuth - Session found, fetching profile...');
             try {
               const profileData = await fetchProfile(currentSession.user.id);
-              if (profileData && mounted && !isSigningOut) {
+              if (profileData && mounted) {
                 console.log('✅ useAuth - Profile loaded:', {
                   role: profileData.role,
                   email: profileData.email
                 });
                 setProfile(profileData);
               } else if (mounted) {
+                // Even if profile not found, mark loading complete
                 setInitialLoadingComplete();
               }
             } catch (error) {
@@ -169,7 +157,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [isSigningOut]);
+  }, []);
 
   const value = {
     user,
@@ -177,7 +165,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     profile,
     loading,
     authChecked,
-    isSigningOut,
     signIn,
     signUp,
     signOut,

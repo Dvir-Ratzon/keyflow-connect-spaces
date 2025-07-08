@@ -86,28 +86,14 @@ const AppContent = () => {
 
 // Root redirect component
 const RootRedirect = () => {
-  const { user, profile, loading, authChecked, isSigningOut } = useAuth();
+  const { user, profile, loading, authChecked } = useAuth();
 
   console.log('🏠 RootRedirect - Auth state:', {
     loading,
     authChecked,
     hasUser: !!user,
-    profileRole: profile?.role,
-    isSigningOut
+    profileRole: profile?.role
   });
-
-  // Don't redirect during sign out - let signOut handle it
-  if (isSigningOut) {
-    console.log('🚪 RootRedirect: Sign out in progress...');
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-gray-600">מתנתק...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (!authChecked || loading) {
     return (

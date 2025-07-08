@@ -1,4 +1,3 @@
-
 import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -15,7 +14,7 @@ export const ProtectedRoute = ({
   requiredRole, 
   fallbackPath 
 }: ProtectedRouteProps) => {
-  const { user, profile, loading, authChecked, isSigningOut } = useAuth();
+  const { user, profile, loading, authChecked } = useAuth();
   const location = useLocation();
 
   console.log('🛡️ ProtectedRoute check:', {
@@ -25,21 +24,8 @@ export const ProtectedRoute = ({
     hasProfile: !!profile,
     profileRole: profile?.role,
     requiredRole,
-    currentPath: location.pathname,
-    isSigningOut
+    currentPath: location.pathname
   });
-
-  // Don't redirect during sign out process
-  if (isSigningOut) {
-    console.log('🚪 ProtectedRoute: Sign out in progress, showing loading...');
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingOverlay isLoading={true} message="מתנתק...">
-          <div className="w-64 h-32 bg-white rounded-lg shadow-sm"></div>
-        </LoadingOverlay>
-      </div>
-    );
-  }
 
   // Show loading while auth is being checked - this prevents blank screens
   if (!authChecked || loading || (user && !profile)) {
