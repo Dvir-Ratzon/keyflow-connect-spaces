@@ -22,9 +22,9 @@ export const serviceRequestSchema = z.object({
 export const projectSchema = z.object({
   name: z.string().min(1, 'שם הפרויקט נדרש'),
   address: z.string().min(1, 'כתובת נדרשת'),
-  description: z.string().optional(),
-  start_date: z.date().optional(),
-  end_date: z.date().optional(),
+  start_date: z.date({
+    required_error: 'תאריך התחלה נדרש',
+  }),
 });
 
 export const announcementSchema = z.object({

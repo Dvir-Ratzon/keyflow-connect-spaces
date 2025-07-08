@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,8 +8,8 @@ import { createProjectCode } from '@/utils/projectCodeUtils';
 
 interface ProjectFormData {
   name: string;
-  description: string;
   address: string;
+  start_date: Date;
 }
 
 export const useProjectCreation = () => {
@@ -37,8 +38,8 @@ export const useProjectCreation = () => {
         .from('projects')
         .insert({
           name: formData.name.trim(),
-          description: formData.description.trim() || null,
           address: formData.address.trim(),
+          start_date: formData.start_date.toISOString().split('T')[0],
           contractor_id: profile.id,
           status: 'planning',
         })
@@ -68,32 +69,9 @@ export const useProjectCreation = () => {
       console.log('Project code created successfully');
 
       // Invalidate and update queries
-      await queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-codes", profile.id] });
+      await queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-stats", profile.id] });
       await queryClient.invalidateQueries({ queryKey: ["contractor-projects", profile.id] });
       await queryClient.invalidateQueries({ queryKey: ["contractor-dashboard-stats", profile.id] });
-      
-      queryClient.setQueryData(
-        ["contractor-projects-with-codes", profile.id],
-        (oldData: any[] = []) => {
-          const newProject = {
-            id: projectData.id,
-            name: formData.name.trim(),
-            description: formData.description.trim() || null,
-            address: formData.address.trim(),
-            contractor_id: profile.id,
-            status: 'planning',
-            active_code: accessCode,
-            code_exists: true,
-            created_at: projectData.created_at || new Date().toISOString(),
-            updated_at: projectData.created_at || new Date().toISOString(),
-            start_date: null,
-            end_date: null,
-            project_code: null
-          };
-          
-          return [newProject, ...oldData];
-        }
-      );
 
       setProjectCode(accessCode);
       toast.success('הפרויקט נוצר בהצלחה!');

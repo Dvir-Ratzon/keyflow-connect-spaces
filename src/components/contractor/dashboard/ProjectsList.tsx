@@ -1,7 +1,6 @@
 
 // Projects list component for contractor dashboard
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Building2, MapPin, Calendar, Wrench, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +10,7 @@ interface Project {
   name: string;
   address: string;
   created_at: string;
-  status: 'planning' | 'active' | 'completed' | 'paused';
+  start_date: string | null;
   service_requests_count?: number;
 }
 
@@ -24,22 +23,8 @@ interface ProjectsListProps {
 const ProjectsList = ({ projects, isLoading, onCreateProject }: ProjectsListProps) => {
   const navigate = useNavigate();
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'active':
-        return <Badge className="bg-green-100 text-green-800">פעיל</Badge>;
-      case 'planning':
-        return <Badge variant="secondary">בתכנון</Badge>;
-      case 'completed':
-        return <Badge className="bg-blue-100 text-blue-800">הושלם</Badge>;
-      case 'paused':
-        return <Badge variant="outline">מושהה</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
-
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return 'לא הוגדר';
     const date = new Date(dateString);
     return new Intl.DateTimeFormat("he-IL", {
       year: "numeric",
@@ -105,14 +90,13 @@ const ProjectsList = ({ projects, isLoading, onCreateProject }: ProjectsListProp
                       <span>{project.address}</span>
                     </div>
                   </div>
-                  {getStatusBadge(project.status)}
                 </div>
                 
                 <div className="flex items-center justify-between text-sm text-gray-500">
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-1">
                       <Calendar className="h-4 w-4" />
-                      <span>נוצר: {formatDate(project.created_at)}</span>
+                      <span>התחלה: {formatDate(project.start_date)}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Wrench className="h-4 w-4" />

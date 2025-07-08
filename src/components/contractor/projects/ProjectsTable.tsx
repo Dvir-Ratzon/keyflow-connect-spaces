@@ -1,7 +1,6 @@
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Edit, Trash2, Copy, Check, Filter, SortAsc, SortDesc, Building2, Users } from 'lucide-react';
@@ -62,22 +61,6 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const statusConfig: Record<string, { text: string; className: string }> = {
-      planning: { text: 'תכנון', className: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
-      active: { text: 'פעיל', className: 'bg-green-100 text-green-800 border-green-200' },
-      completed: { text: 'הושלם', className: 'bg-blue-100 text-blue-800 border-blue-200' },
-      paused: { text: 'מושהה', className: 'bg-gray-100 text-gray-800 border-gray-200' }
-    };
-    
-    const config = statusConfig[status] || { text: status, className: 'bg-gray-100 text-gray-800 border-gray-200' };
-    return (
-      <Badge className={`${config.className} border font-medium`}>
-        {config.text}
-      </Badge>
-    );
-  };
-
   return (
     <Card className="border-0 shadow-md">
       <CardHeader>
@@ -104,6 +87,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
+                <TableHead className="text-center px-6 py-4">כתובת</TableHead>
                 <TableHead 
                   className="cursor-pointer text-center px-6 py-4 hover:bg-gray-100 transition-colors" 
                   onClick={() => handleSort('start_date')}
@@ -115,7 +99,6 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center px-6 py-4">כתובת</TableHead>
                 <TableHead 
                   className="cursor-pointer text-center px-6 py-4 hover:bg-gray-100 transition-colors" 
                   onClick={() => handleSort('tenants_count')}
@@ -127,7 +110,6 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                     )}
                   </div>
                 </TableHead>
-                <TableHead className="text-center px-6 py-4">סטטוס</TableHead>
                 <TableHead className="text-center px-6 py-4">קוד פרויקט</TableHead>
                 <TableHead className="text-center px-6 py-4">פעולות</TableHead>
               </TableRow>
@@ -151,20 +133,17 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({ projects, onEdit, onDelet
                       <Building2 className="h-5 w-5 text-gray-400" />
                     </div>
                   </TableCell>
+                  <TableCell className="text-center px-6 py-4 text-gray-600 max-w-64 truncate">
+                    {project.address}
+                  </TableCell>
                   <TableCell className="text-center px-6 py-4 text-gray-600">
                     {formatDate(project.start_date)}
-                  </TableCell>
-                  <TableCell className="text-center px-6 py-4 text-gray-600 max-w-48 truncate">
-                    {project.address}
                   </TableCell>
                   <TableCell className="text-center px-6 py-4">
                     <div className="flex items-center justify-center gap-1">
                       <Users className="h-4 w-4 text-gray-400" />
                       <span className="font-medium">{project.tenants_count}</span>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-center px-6 py-4">
-                    {getStatusBadge(project.status)}
                   </TableCell>
                   <TableCell className="text-center px-6 py-4">
                     <div className="flex items-center justify-center gap-2">
