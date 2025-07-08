@@ -51,7 +51,7 @@ export const useTenantChats = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (newChat) => {
       queryClient.invalidateQueries({ queryKey: ['tenant-chats', user?.id, projectData?.id] });
       toast.success('צ׳אט חדש נוצר בהצלחה');
     },
@@ -140,6 +140,7 @@ export const useTenantChats = () => {
     chats,
     isLoading,
     createChat: createChatMutation.mutate,
+    createChatAsync: createChatMutation.mutateAsync,
     updateChatTitle: updateChatTitleMutation.mutate,
     deleteChat: deleteChatMutation.mutate,
     isCreating: createChatMutation.isPending,

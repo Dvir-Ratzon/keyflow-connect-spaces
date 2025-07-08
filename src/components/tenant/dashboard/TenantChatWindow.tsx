@@ -28,7 +28,7 @@ const TenantChatWindow = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Use the original hook for backwards compatibility when no chat is selected
-  const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, isSending: fallbackSending } = useTenantChat();
+  const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, isSending: fallbackSending, currentChatId: fallbackChatId } = useTenantChat();
   
   // Use the new hook for specific chat when one is selected
   const { messages: chatMessages, isLoading: chatLoading, sendMessage: chatSendMessage, isSending: chatSending } = useTenantChatById(selectedChatId);
@@ -36,7 +36,6 @@ const TenantChatWindow = () => {
   // Determine which data to use
   const dbMessages = selectedChatId ? chatMessages : fallbackMessages;
   const isLoading = selectedChatId ? chatLoading : fallbackLoading;
-  const sendMessage = selectedChatId ? chatSendMessage : fallbackSendMessage;
   const isSending = selectedChatId ? chatSending : fallbackSending;
 
   // AI welcome message (always first)
@@ -85,6 +84,13 @@ const TenantChatWindow = () => {
     }
   }, [chats, selectedChatId]);
 
+  // Auto-select fallback chat if it gets created when no chats exist
+  useEffect(() => {
+    if (!selectedChatId && fallbackChatId && chats.length === 0) {
+      setSelectedChatId(fallbackChatId);
+    }
+  }, [selectedChatId, fallbackChatId, chats.length]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputMessage.trim() || isSending) return;
@@ -92,7 +98,12 @@ const TenantChatWindow = () => {
     const messageContent = inputMessage;
     setInputMessage('');
     
-    await sendMessage(messageContent);
+    // If no chat is selected and no chats exist, use fallback which will create a new chat
+    if (!selectedChatId && chats.length === 0) {
+      await fallbackSendMessage(messageContent);
+    } else if (selectedChatId) {
+      await chatSendMessage(messageContent);
+    }
   };
 
   const handleFileUpload = () => {

@@ -174,6 +174,7 @@ export const useTenantChat = () => {
     messages,
     isLoading: chatLoading || messagesLoading,
     sendMessage,
-    isSending: sendMessageMutation.isPending
+    isSending: sendMessageMutation.isPending,
+    currentChatId
   };
 };
