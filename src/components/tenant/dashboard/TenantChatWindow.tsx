@@ -80,7 +80,7 @@ const TenantChatWindow = () => {
       </div>
 
       {/* Messages Area */}
-      <div className="h-96 overflow-y-auto p-4 space-y-4">
+      <div className="h-64 overflow-y-auto p-4 space-y-4">
         {messages.map((message) => (
           <div
             key={message.id}
