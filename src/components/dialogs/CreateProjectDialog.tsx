@@ -4,7 +4,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useProjectCreation } from '@/hooks/useProjectCreation';
 import { ProjectCreationForm } from '@/components/forms/ProjectCreationForm';
 import { ProjectCodeDisplay } from '@/components/ui/ProjectCodeDisplay';
-import { ProjectFormData } from '@/lib/formSchemas';
+
+interface ProjectFormData {
+  name: string;
+  address: string;
+  start_date: Date;
+}
 
 interface CreateProjectDialogProps {
   open: boolean;
