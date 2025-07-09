@@ -155,26 +155,24 @@ const TenantChatWindow = () => {
 
   return (
     <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
-      {/* Mobile Sidebar Overlay - Only covers chat area */}
+      {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
-          className="absolute inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          className="absolute inset-0 bg-black bg-opacity-50 z-40"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
       
-      {/* Chat Sidebar - Responsive */}
+      {/* Chat Sidebar - Always hidden by default, opened by menu button */}
       <div className={`
         ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
-        md:translate-x-0 
-        absolute md:relative 
-        right-0 md:right-auto 
-        top-0 md:top-auto 
-        h-full md:h-auto 
-        w-64 md:w-64 
-        z-50 md:z-auto 
+        absolute 
+        right-0 
+        top-0 
+        h-full 
+        w-64 
+        z-50 
         transition-transform duration-300 ease-in-out
-        md:transition-none
       `}>
         <TenantChatSidebar
           selectedChatId={selectedChatId}
@@ -193,12 +191,12 @@ const TenantChatWindow = () => {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
         <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
-          {/* Mobile Menu Button - Right side first in RTL */}
+          {/* Menu Button - Always visible */}
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsSidebarOpen(true)}
-            className="md:hidden text-blue-700 hover:bg-blue-100 shrink-0"
+            className="text-blue-700 hover:bg-blue-100 shrink-0"
           >
             <Menu className="h-5 w-5" />
           </Button>
