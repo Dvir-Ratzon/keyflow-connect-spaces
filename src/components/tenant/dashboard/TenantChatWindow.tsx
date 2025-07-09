@@ -268,13 +268,13 @@ const TenantChatWindow = () => {
               {allMessages.map((message) => (
                 <div
                   key={message.id}
-                  className={`flex ${message.isUser ? 'justify-start' : 'justify-end'}`}
+                  className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
                     className={`max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg ${
                       message.isUser
-                        ? 'bg-blue-500 text-white rounded-br-sm'
-                        : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                        ? 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                        : 'bg-blue-500 text-white rounded-br-sm'
                     }`}
                   >
                     {message.isAiResponse || !message.isUser ? (
@@ -290,7 +290,7 @@ const TenantChatWindow = () => {
                     
                     <p
                       className={`text-xs mt-2 ${
-                        message.isUser ? 'text-blue-100' : 'text-gray-500'
+                        message.isUser ? 'text-gray-500' : 'text-blue-100'
                       }`}
                     >
                       {message.timestamp.toLocaleTimeString('he-IL', {
@@ -304,15 +304,15 @@ const TenantChatWindow = () => {
               
               {/* AI Typing Indicator */}
               {isAiTyping && (
-                <div className="flex justify-end">
-                  <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-gray-100 text-gray-800 rounded-bl-sm">
+                <div className="flex justify-start">
+                  <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-blue-500 text-white rounded-br-sm">
                     <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <div className="flex space-x-1 rtl:space-x-reverse">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                       </div>
-                      <span className="text-sm text-gray-500">מקליד...</span>
+                      <span className="text-sm text-blue-100">מקליד...</span>
                     </div>
                   </div>
                 </div>
