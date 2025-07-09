@@ -172,7 +172,7 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
                   </div>
                   
                   {editingChatId !== chat.id && (
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 transition-opacity opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                       <Button
                         size="sm"
                         variant="ghost"
