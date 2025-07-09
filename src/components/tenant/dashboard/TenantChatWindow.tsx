@@ -142,7 +142,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-200px)] md:h-[600px] overflow-hidden rounded-lg" dir="rtl">
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-170px)] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
       {/* Mobile Sidebar Overlay - Only covers chat area */}
       {isSidebarOpen && (
         <div 
