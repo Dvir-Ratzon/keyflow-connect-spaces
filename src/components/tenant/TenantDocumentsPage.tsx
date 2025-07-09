@@ -276,14 +276,14 @@ const TenantDocumentsPage = () => {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6" dir="rtl">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8 pr-12 sm:pr-0">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">המסמכים שלי</h1>
-            <p className="text-sm sm:text-base text-gray-600">נהל את המסמכים שלך בצורה מסודרת ונוחה</p>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8 pr-12 sm:pr-0 mt-10 sm:mt-0">
+          <div className="w-full">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 text-right">המסמכים שלי</h1>
+            <p className="text-sm sm:text-base text-gray-600 text-right">נהל את המסמכים שלך בצורה מסודרת ונוחה</p>
           </div>
           <Button
             onClick={() => setShowCreateFolder(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto"
+            className="bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto mt-4 sm:mt-0"
             size="sm"
           >
             <FolderPlus className="h-4 w-4 mr-2" />
