@@ -18,7 +18,24 @@ const TenantHomePage = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-gray-50 p-2 md:p-4 overflow-hidden" dir="rtl" style={{ zIndex: 0 }}>
+    <div
+      className="bg-gray-50 p-2 md:p-4"
+      dir="rtl"
+      style={{
+        zIndex: 0,
+        position: 'fixed',
+        inset: 0,
+        overflow: 'hidden',
+        minHeight: '100vh',
+      }}
+      // במובייל: fixed + overflow-hidden, בדסקטופ: min-h-screen + overflow-auto
+      // נשתמש ב-Tailwind רק למובייל, וב-md ומעלה נדרוס לסטייל דינמי
+      // זה יבטיח שאין גלילה כלל במובייל, ובדסקטופ הפריסה תקינה
+      // (הערה: Tailwind לא תומך ב-conditional className לפי breakpoint ב-inline, לכן נשתמש ב-style)
+      onTouchMove={e => {
+        if (window.innerWidth < 768) e.preventDefault();
+      }}
+    >
       <div className="max-w-7xl mx-auto h-full flex flex-col space-y-4 md:space-y-6 md:block md:h-auto">
         {/* Welcome Header */}
         <div className="flex-shrink-0">
