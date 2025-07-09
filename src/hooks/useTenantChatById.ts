@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import type { ChatMessage, Chat } from './useTenantChat';
 
 export const useTenantChatById = (chatId: string | null) => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { data: projectData } = useTenantProject();
   const queryClient = useQueryClient();
   const [isAiTyping, setIsAiTyping] = useState(false);
@@ -85,7 +85,7 @@ export const useTenantChatById = (chatId: string | null) => {
       const { data, error } = await supabase.functions.invoke('ai-chat', {
         body: {
           message: userMessage,
-          tenantName: user?.full_name,
+          tenantName: profile?.full_name,
           contractorName: projectData?.contractor?.company_name,
           projectName: projectData?.name
         }
@@ -108,7 +108,7 @@ export const useTenantChatById = (chatId: string | null) => {
     } finally {
       setIsAiTyping(false);
     }
-  }, [user, projectData]);
+  }, [profile, projectData]);
 
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim()) return;

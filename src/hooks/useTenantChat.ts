@@ -27,7 +27,7 @@ export interface Chat {
 }
 
 export const useTenantChat = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { data: projectData } = useTenantProject();
   const queryClient = useQueryClient();
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
@@ -126,7 +126,7 @@ export const useTenantChat = () => {
       const { data, error } = await supabase.functions.invoke('ai-chat', {
         body: {
           message: userMessage,
-          tenantName: user?.full_name,
+          tenantName: profile?.full_name,
           contractorName: projectData?.contractor?.company_name,
           projectName: projectData?.name
         }
@@ -149,7 +149,7 @@ export const useTenantChat = () => {
     } finally {
       setIsAiTyping(false);
     }
-  }, [user, projectData]);
+  }, [profile, projectData]);
 
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim()) return;
