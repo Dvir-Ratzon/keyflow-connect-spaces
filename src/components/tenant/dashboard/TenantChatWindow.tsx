@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -141,7 +142,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-full md:h-[calc(100vh-170px)] overflow-hidden m-2 md:m-0" dir="rtl">
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-full overflow-hidden m-2 md:m-0 md:h-[calc(100vh-170px)]" dir="rtl">
       {/* Mobile Sidebar Overlay - Only covers chat area */}
       {isSidebarOpen && (
         <div 
