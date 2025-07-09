@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
@@ -11,6 +12,25 @@ import ContractorContactPage from '@/components/contractor/ContractorContactPage
 import ContractorTenantsPageNew from '@/components/contractor/ContractorTenantsPageNew';
 
 const ContractorDashboard = () => {
+  const location = useLocation();
+  
+  // Scroll to top when dashboard loads (initial mount) and when navigating between pages
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
+  
+  // Additional scroll to top on component mount to handle login/logout cases
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    
+    // Additional scroll after short delay to handle any loading delays
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <ContractorSidebarNew />
