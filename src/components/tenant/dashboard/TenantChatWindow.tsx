@@ -151,8 +151,11 @@ const TenantChatWindow = () => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
+    console.log('📁 Files selected:', files?.length || 0);
     if (files && files.length > 0) {
-      setSelectedFiles(Array.from(files));
+      const fileArray = Array.from(files);
+      console.log('📁 Setting selected files:', fileArray.map(f => f.name));
+      setSelectedFiles(fileArray);
     }
   };
 
@@ -161,7 +164,15 @@ const TenantChatWindow = () => {
   };
 
   const sendFilesWithMessage = async () => {
-    if (!inputMessage.trim() && selectedFiles.length === 0) return;
+    console.log('🚀 sendFilesWithMessage called with:', { 
+      messageContent: inputMessage, 
+      filesCount: selectedFiles.length 
+    });
+    
+    if (!inputMessage.trim() && selectedFiles.length === 0) {
+      console.log('❌ No content to send');
+      return;
+    }
 
     const messageContent = inputMessage;
     const filesToSend = [...selectedFiles];
@@ -170,17 +181,21 @@ const TenantChatWindow = () => {
     setSelectedFiles([]);
 
     try {
+      console.log('📤 Sending message with files...');
       // If no chats exist, create one first
       if (chats.length === 0) {
+        console.log('📝 Creating new chat first...');
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
         // For new chat, use the specific chat function
         await chatSendFiles(messageContent, filesToSend);
       } else {
+        console.log('📤 Using existing chat...');
         await sendMessageWithFiles(messageContent, filesToSend);
       }
+      console.log('✅ Message sent successfully');
     } catch (error) {
-      console.error('Error sending message with files:', error);
+      console.error('❌ Error sending message with files:', error);
       // Restore content on error
       setInputMessage(messageContent);
       setSelectedFiles(filesToSend);
@@ -389,14 +404,21 @@ const TenantChatWindow = () => {
             
             {/* Send Button - Right side in RTL */}
             <Button
-              type="submit"
+              type="button"
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
               size="icon"
               className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 mb-1"
               onClick={(e) => {
+                e.preventDefault();
+                console.log('🎯 Send button clicked', { 
+                  hasFiles: selectedFiles.length > 0, 
+                  hasMessage: inputMessage.trim().length > 0 
+                });
+                
                 if (selectedFiles.length > 0) {
-                  e.preventDefault();
                   sendFilesWithMessage();
+                } else if (inputMessage.trim()) {
+                  handleSendMessage(e);
                 }
               }}
             >
