@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ const TenantChatWindow = () => {
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -61,10 +63,22 @@ const TenantChatWindow = () => {
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
 
-  // Auto-scroll to bottom when messages change
+  // Handle initial load - prevent auto-scroll on first load
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [allMessages]);
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 500); // Give enough time for initial page load and scroll-to-top
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Auto-scroll to bottom when messages change - but NOT on initial load
+  useEffect(() => {
+    if (!isInitialLoad && allMessages.length > 1) {
+      // Only scroll if we have more than just the welcome message and it's not initial load
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [allMessages, isInitialLoad]);
 
   const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 

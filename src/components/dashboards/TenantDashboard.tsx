@@ -17,17 +17,27 @@ const TenantDashboard = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [location.pathname]);
   
-  // Additional scroll to top on component mount to handle login/logout cases
+  // Enhanced scroll to top on component mount to handle login/logout cases - especially for mobile
   useEffect(() => {
+    // Immediate scroll
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     
-    // Additional scroll after short delay to handle any loading delays
-    const timer = setTimeout(() => {
+    // Additional scroll with longer delay for mobile - wait for chat component to load
+    const timer1 = setTimeout(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }, 100);
     
-    return () => clearTimeout(timer);
+    // Extra scroll for mobile with even longer delay to override any chat auto-scroll
+    const timer2 = setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, 600);
+    
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
   }, []);
+
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <TenantSidebar />
