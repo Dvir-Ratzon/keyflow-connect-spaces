@@ -123,7 +123,7 @@ const TenantDocumentsPage = () => {
                 <div className="text-center py-12 px-4">
                   <Folder className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 mb-2">התיקייה ריקה</h3>
-                  <p className="text-gray-600 mb-4">טרם הועלו מסמכים לתיקייה זו</p>
+                  <p className="text-gray-600 mb-4">טרם הועלו מסמכים לתיקיה זו</p>
                   <Button onClick={() => setShowUploadDialog(true)} variant="outline" size="sm">
                     <Upload className="h-4 w-4 mr-2" />
                     העלה מסמך ראשון
@@ -290,20 +290,18 @@ const TenantDocumentsPage = () => {
               key={folder.name}
               className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 relative group"
             >
-              {/* Delete button for non-default folders */}
-              {!folder.isDefault && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 h-auto w-auto text-red-600 hover:text-red-700 hover:bg-red-50 z-10"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteFolder(folder.name);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
+              {/* Delete button for all folders */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 h-auto w-auto text-red-600 hover:text-red-700 hover:bg-red-50 z-10"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteFolder(folder.name);
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
               
               <div onClick={() => setSelectedFolder(folder.name)}>
                 <CardHeader className="pb-3">

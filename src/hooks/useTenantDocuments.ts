@@ -113,6 +113,7 @@ export const useTenantDocuments = (folderName?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+      queryClient.invalidateQueries({ queryKey: ['tenant-folders'] });
       toast.success('המסמך הועלה בהצלחה');
     },
     onError: (error: any) => {
@@ -249,6 +250,7 @@ export const useTenantDocuments = (folderName?: string) => {
 export const useTenantFolders = () => {
   const { profile } = useAuth();
   const { data: projectData } = useTenantProject();
+  const queryClient = useQueryClient();
 
   const foldersQuery = useQuery({
     queryKey: ['tenant-folders', profile?.id, projectData?.id],
@@ -272,7 +274,7 @@ export const useTenantFolders = () => {
         return acc;
       }, {});
 
-      // Add default folders if they don't exist (removed "הוראות שימוש")
+      // Add default folders if they don't exist
       const defaultFolders = ['חוזים', 'אחריות', 'קבלות', 'מסמכים אישיים'];
       defaultFolders.forEach(folder => {
         if (!(folder in folderCounts)) {
@@ -289,10 +291,62 @@ export const useTenantFolders = () => {
     enabled: !!profile?.id && !!projectData?.id,
   });
 
+  const createFolder = useMutation({
+    mutationFn: async (folderName: string) => {
+      if (!profile?.id || !projectData?.id) {
+        throw new Error('Missing user or project data');
+      }
+
+      // Check if folder already exists
+      const existingFolders = foldersQuery.data || [];
+      const existingFolder = existingFolders.find(folder => 
+        folder.name.toLowerCase() === folderName.trim().toLowerCase()
+      );
+      
+      if (existingFolder) {
+        throw new Error('תיקייה עם השם הזה כבר קיימת');
+      }
+
+      // Create a placeholder document to create the folder
+      const { data, error } = await supabase
+        .from('tenant_documents')
+        .insert({
+          tenant_id: profile.id,
+          project_id: projectData.id,
+          folder_name: folderName,
+          title: '.folder_placeholder',
+          description: 'Placeholder document to create folder',
+          file_url: 'placeholder',
+          file_type: 'placeholder',
+          file_size: 0,
+          original_filename: '.folder_placeholder',
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Database error:', error);
+        throw error;
+      }
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenant-folders'] });
+      toast.success('התיקיה נוצרה בהצלחה');
+    },
+    onError: (error: any) => {
+      console.error('Create folder failed:', error);
+      toast.error('שגיאה ביצירת התיקיה: ' + (error.message || 'שגיאה לא ידועה'));
+    },
+  });
+
   return {
     folders: foldersQuery.data || [],
     isLoading: foldersQuery.isLoading,
     error: foldersQuery.error,
     refetch: foldersQuery.refetch,
+    createFolder: createFolder.mutate,
+    isCreatingFolder: createFolder.isPending,
   };
 };

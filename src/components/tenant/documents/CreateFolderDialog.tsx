@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FolderPlus } from 'lucide-react';
 import { useTenantFolders } from '@/hooks/useTenantDocuments';
-import { toast } from 'sonner';
 
 interface CreateFolderDialogProps {
   open: boolean;
@@ -15,42 +14,21 @@ interface CreateFolderDialogProps {
 
 export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogProps) => {
   const [folderName, setFolderName] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
-  const { folders, refetch } = useTenantFolders();
+  const { folders, createFolder, isCreatingFolder } = useTenantFolders();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!folderName.trim()) {
-      toast.error('אנא הכנס שם תיקייה');
       return;
     }
 
-    // Check if folder already exists
-    const existingFolder = folders.find(folder => 
-      folder.name.toLowerCase() === folderName.trim().toLowerCase()
-    );
-    
-    if (existingFolder) {
-      toast.error('תיקייה עם השם הזה כבר קיימת');
-      return;
-    }
-
-    setIsCreating(true);
-    
-    try {
-      // Since we're using folder_name as a field in documents, we just need to refetch
-      // The folder will be created when the first document is uploaded to it
-      await refetch();
-      toast.success('התיקייה תיווצר עם העלאת המסמך הראשון');
-      onOpenChange(false);
-      setFolderName('');
-    } catch (error) {
-      console.error('Error creating folder:', error);
-      toast.error('שגיאה ביצירת התיקייה');
-    } finally {
-      setIsCreating(false);
-    }
+    createFolder(folderName.trim(), {
+      onSuccess: () => {
+        onOpenChange(false);
+        setFolderName('');
+      },
+    });
   };
 
   const handleClose = () => {
@@ -58,7 +36,6 @@ export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogPro
     setFolderName('');
   };
 
-  // Removed "הוראות שימוש" from default folders
   const defaultFolders = ['חוזים', 'אחריות', 'קבלות', 'מסמכים אישיים'];
   const suggestedFolders = defaultFolders.filter(folder => 
     !folders.some(existingFolder => existingFolder.name === folder)
@@ -86,7 +63,7 @@ export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogPro
               placeholder="הכנס שם תיקייה..."
               className="text-right"
               dir="rtl"
-              disabled={isCreating}
+              disabled={isCreatingFolder}
             />
           </div>
 
@@ -104,7 +81,7 @@ export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogPro
                     size="sm"
                     onClick={() => setFolderName(folder)}
                     className="text-sm"
-                    disabled={isCreating}
+                    disabled={isCreatingFolder}
                   >
                     {folder}
                   </Button>
@@ -118,17 +95,17 @@ export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogPro
               type="button"
               variant="outline"
               onClick={handleClose}
-              disabled={isCreating}
+              disabled={isCreatingFolder}
               className="flex-1"
             >
               ביטול
             </Button>
             <Button
               type="submit"
-              disabled={isCreating || !folderName.trim()}
+              disabled={isCreatingFolder || !folderName.trim()}
               className="flex-1 bg-blue-600 hover:bg-blue-700"
             >
-              {isCreating ? 'יוצר...' : 'צור תיקיה'}
+              {isCreatingFolder ? 'יוצר...' : 'צור תיקיה'}
             </Button>
           </div>
         </form>
