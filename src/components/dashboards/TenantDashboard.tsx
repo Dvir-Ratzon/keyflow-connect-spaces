@@ -1,5 +1,6 @@
 
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 import TenantHomePage from '@/components/tenant/TenantHomePage';  
 import TenantServiceRequestsPage from '@/components/tenant/TenantServiceRequestsPage';
 import TenantAnnouncementsPage from '@/components/tenant/TenantAnnouncementsPage';
@@ -9,6 +10,10 @@ import TenantSidebar from '@/components/ui/TenantSidebar';
 import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPage';
 
 const TenantDashboard = () => {
+  const location = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <TenantSidebar />
