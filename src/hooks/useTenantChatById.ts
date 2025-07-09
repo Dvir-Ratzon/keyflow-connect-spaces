@@ -31,20 +31,36 @@ export const useTenantChatById = (chatId: string | null) => {
     enabled: !!chatId
   });
 
-  // Get messages for specific chat
+  // Get messages for specific chat with files
   const { data: messages = [], isLoading: messagesLoading } = useQuery({
     queryKey: ['chat-messages', chatId],
     queryFn: async () => {
       if (!chatId) return [];
 
-      const { data, error } = await supabase
+      // Get messages
+      const { data: messagesData, error: messagesError } = await supabase
         .from('chat_messages')
         .select('*')
         .eq('chat_id', chatId)
         .order('created_at', { ascending: true });
 
-      if (error) throw error;
-      return data as ChatMessage[];
+      if (messagesError) throw messagesError;
+
+      // Get files for all messages
+      const { data: filesData, error: filesError } = await supabase
+        .from('chat_message_files')
+        .select('*')
+        .eq('chat_id', chatId);
+
+      if (filesError) throw filesError;
+
+      // Combine messages with their files
+      const messagesWithFiles = messagesData.map(message => ({
+        ...message,
+        files: filesData.filter(file => file.message_id === message.id)
+      }));
+
+      return messagesWithFiles as ChatMessage[];
     },
     enabled: !!chatId
   });
@@ -110,23 +126,83 @@ export const useTenantChatById = (chatId: string | null) => {
     }
   }, [profile, projectData]);
 
-  const sendMessage = useCallback(async (content: string) => {
-    if (!content.trim()) return;
+  // Upload file to storage
+  const uploadFile = useCallback(async (file: File) => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `${user?.id}/${fileName}`;
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('chat-files')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('chat-files')
+        .getPublicUrl(filePath);
+
+      return {
+        file_name: file.name,
+        file_url: publicUrl,
+        file_type: file.type,
+        file_size: file.size,
+        storage_path: filePath
+      };
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      throw error;
+    }
+  }, [user?.id]);
+
+  // Send message with files
+  const sendMessageWithFiles = useCallback(async (content: string, files: File[] = []) => {
+    if (!content.trim() && files.length === 0) return;
 
     try {
-      // Send user message
-      await sendMessageMutation.mutateAsync({ content });
+      // Upload files first
+      let uploadedFiles: any[] = [];
+      if (files.length > 0) {
+        uploadedFiles = await Promise.all(files.map(uploadFile));
+      }
 
-      // Get and send AI response
-      const aiResponse = await getAiResponse(content);
-      await sendMessageMutation.mutateAsync({ 
-        content: aiResponse, 
-        isAiResponse: true 
-      });
+      // Send user message
+      const messageData = await sendMessageMutation.mutateAsync({ content: content || 'קובץ' });
+
+      // Save file references to database
+      if (uploadedFiles.length > 0) {
+        for (const fileData of uploadedFiles) {
+          await supabase
+            .from('chat_message_files')
+            .insert({
+              chat_id: chatId,
+              message_id: messageData.id,
+              file_name: fileData.file_name,
+              file_url: fileData.file_url,
+              file_type: fileData.file_type,
+              file_size: fileData.file_size
+            });
+        }
+      }
+
+      // Get and send AI response only for text messages
+      if (content.trim()) {
+        const aiResponse = await getAiResponse(content);
+        await sendMessageMutation.mutateAsync({ 
+          content: aiResponse, 
+          isAiResponse: true 
+        });
+      }
     } catch (error) {
-      console.error('Error in sendMessage:', error);
+      console.error('Error in sendMessageWithFiles:', error);
+      toast.error('שגיאה בשליחת ההודעה או העלאת הקבצים');
     }
-  }, [sendMessageMutation, getAiResponse]);
+  }, [sendMessageMutation, getAiResponse, uploadFile, chatId]);
+
+  const sendMessage = useCallback(async (content: string) => {
+    await sendMessageWithFiles(content, []);
+  }, [sendMessageWithFiles]);
 
   // Subscribe to real-time updates for this specific chat
   useEffect(() => {
@@ -158,6 +234,7 @@ export const useTenantChatById = (chatId: string | null) => {
     messages,
     isLoading: chatLoading || messagesLoading,
     sendMessage,
+    sendMessageWithFiles,
     isSending: sendMessageMutation.isPending,
     isAiTyping
   };

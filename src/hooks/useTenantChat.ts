@@ -6,6 +6,14 @@ import { useTenantProject } from './useTenantProject';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 
+export interface ChatFile {
+  id: string;
+  file_name: string;
+  file_url: string;
+  file_type: string | null;
+  file_size: number | null;
+}
+
 export interface ChatMessage {
   id: string;
   content: string;
@@ -13,6 +21,7 @@ export interface ChatMessage {
   is_ai_response: boolean;
   user_id: string;
   chat_id: string;
+  files?: ChatFile[];
 }
 
 export interface Chat {
@@ -72,20 +81,36 @@ export const useTenantChat = () => {
     enabled: !!user?.id && !!projectData?.id && !!projectData?.contractor?.id
   });
 
-  // Get messages for current chat
+  // Get messages for current chat with files
   const { data: messages = [], isLoading: messagesLoading } = useQuery({
     queryKey: ['chat-messages', currentChatId],
     queryFn: async () => {
       if (!currentChatId) return [];
 
-      const { data, error } = await supabase
+      // Get messages
+      const { data: messagesData, error: messagesError } = await supabase
         .from('chat_messages')
         .select('*')
         .eq('chat_id', currentChatId)
         .order('created_at', { ascending: true });
 
-      if (error) throw error;
-      return data as ChatMessage[];
+      if (messagesError) throw messagesError;
+
+      // Get files for all messages
+      const { data: filesData, error: filesError } = await supabase
+        .from('chat_message_files')
+        .select('*')
+        .eq('chat_id', currentChatId);
+
+      if (filesError) throw filesError;
+
+      // Combine messages with their files
+      const messagesWithFiles = messagesData.map(message => ({
+        ...message,
+        files: filesData.filter(file => file.message_id === message.id)
+      }));
+
+      return messagesWithFiles as ChatMessage[];
     },
     enabled: !!currentChatId
   });
@@ -151,23 +176,83 @@ export const useTenantChat = () => {
     }
   }, [profile, projectData]);
 
-  const sendMessage = useCallback(async (content: string) => {
-    if (!content.trim()) return;
+  // Upload file to storage
+  const uploadFile = useCallback(async (file: File) => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `${user?.id}/${fileName}`;
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('chat-files')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('chat-files')
+        .getPublicUrl(filePath);
+
+      return {
+        file_name: file.name,
+        file_url: publicUrl,
+        file_type: file.type,
+        file_size: file.size,
+        storage_path: filePath
+      };
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      throw error;
+    }
+  }, [user?.id]);
+
+  // Send message with files
+  const sendMessageWithFiles = useCallback(async (content: string, files: File[] = []) => {
+    if (!content.trim() && files.length === 0) return;
 
     try {
-      // Send user message
-      await sendMessageMutation.mutateAsync({ content });
+      // Upload files first
+      let uploadedFiles: any[] = [];
+      if (files.length > 0) {
+        uploadedFiles = await Promise.all(files.map(uploadFile));
+      }
 
-      // Get and send AI response
-      const aiResponse = await getAiResponse(content);
-      await sendMessageMutation.mutateAsync({ 
-        content: aiResponse, 
-        isAiResponse: true 
-      });
+      // Send user message
+      const messageData = await sendMessageMutation.mutateAsync({ content: content || 'קובץ' });
+
+      // Save file references to database
+      if (uploadedFiles.length > 0) {
+        for (const fileData of uploadedFiles) {
+          await supabase
+            .from('chat_message_files')
+            .insert({
+              chat_id: currentChatId,
+              message_id: messageData.id,
+              file_name: fileData.file_name,
+              file_url: fileData.file_url,
+              file_type: fileData.file_type,
+              file_size: fileData.file_size
+            });
+        }
+      }
+
+      // Get and send AI response only for text messages
+      if (content.trim()) {
+        const aiResponse = await getAiResponse(content);
+        await sendMessageMutation.mutateAsync({ 
+          content: aiResponse, 
+          isAiResponse: true 
+        });
+      }
     } catch (error) {
-      console.error('Error in sendMessage:', error);
+      console.error('Error in sendMessageWithFiles:', error);
+      toast.error('שגיאה בשליחת ההודעה או העלאת הקבצים');
     }
-  }, [sendMessageMutation, getAiResponse]);
+  }, [sendMessageMutation, getAiResponse, uploadFile, currentChatId]);
+
+  const sendMessage = useCallback(async (content: string) => {
+    await sendMessageWithFiles(content, []);
+  }, [sendMessageWithFiles]);
 
   // Subscribe to real-time updates
   useEffect(() => {
@@ -199,6 +284,7 @@ export const useTenantChat = () => {
     messages,
     isLoading: chatLoading || messagesLoading,
     sendMessage,
+    sendMessageWithFiles,
     isSending: sendMessageMutation.isPending,
     isAiTyping
   };

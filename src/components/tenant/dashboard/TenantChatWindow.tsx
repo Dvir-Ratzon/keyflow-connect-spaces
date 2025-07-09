@@ -1,9 +1,10 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Paperclip, Menu } from 'lucide-react';
+import { Send, Paperclip, Menu, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer';
+import ChatFileDisplay from '@/components/chat/ChatFileDisplay';
 import { useTenantProject } from '@/hooks/useTenantProject';
 import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTenantChat';
 import { useTenantChatById } from '@/hooks/useTenantChatById';
@@ -17,6 +18,7 @@ interface ChatMessage {
   timestamp: Date;
   isUser: boolean;
   isAiResponse?: boolean;
+  files?: any[];
 }
 
 const TenantChatWindow = () => {
@@ -27,20 +29,22 @@ const TenantChatWindow = () => {
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Use the original hook for backwards compatibility when no chat is selected
-  const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, isSending: fallbackSending, isAiTyping: fallbackAiTyping } = useTenantChat();
+  const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, sendMessageWithFiles: fallbackSendFiles, isSending: fallbackSending, isAiTyping: fallbackAiTyping } = useTenantChat();
   
   // Use the new hook for specific chat when one is selected
-  const { messages: chatMessages, isLoading: chatLoading, sendMessage: chatSendMessage, isSending: chatSending, isAiTyping: chatAiTyping } = useTenantChatById(selectedChatId);
+  const { messages: chatMessages, isLoading: chatLoading, sendMessage: chatSendMessage, sendMessageWithFiles: chatSendFiles, isSending: chatSending, isAiTyping: chatAiTyping } = useTenantChatById(selectedChatId);
 
   // Determine which data to use
   const dbMessages = selectedChatId ? chatMessages : fallbackMessages;
   const isLoading = selectedChatId ? chatLoading : fallbackLoading;
   const sendMessage = selectedChatId ? chatSendMessage : fallbackSendMessage;
+  const sendMessageWithFiles = selectedChatId ? chatSendFiles : fallbackSendFiles;
   const isSending = selectedChatId ? chatSending : fallbackSending;
   const isAiTyping = selectedChatId ? chatAiTyping : fallbackAiTyping;
 
@@ -59,12 +63,13 @@ const TenantChatWindow = () => {
 
   // Convert DB messages to UI format and combine with welcome message
   const allMessages = useMemo(() => {
-    const convertedDbMessages: ChatMessage[] = dbMessages.map((msg: DBChatMessage) => ({
+    const convertedDbMessages = dbMessages.map((msg: DBChatMessage) => ({
       id: msg.id,
       content: msg.content,
       timestamp: new Date(msg.created_at),
       isUser: msg.user_id === user?.id && !msg.is_ai_response,
-      isAiResponse: msg.is_ai_response
+      isAiResponse: msg.is_ai_response,
+      files: msg.files || []
     }));
 
     return [welcomeMessage, ...convertedDbMessages];
@@ -147,9 +152,38 @@ const TenantChatWindow = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
-      // Handle file upload logic here
-      console.log('Files selected:', files);
-      // You can add file upload functionality here
+      setSelectedFiles(Array.from(files));
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const sendFilesWithMessage = async () => {
+    if (!inputMessage.trim() && selectedFiles.length === 0) return;
+
+    const messageContent = inputMessage;
+    const filesToSend = [...selectedFiles];
+    
+    setInputMessage('');
+    setSelectedFiles([]);
+
+    try {
+      // If no chats exist, create one first
+      if (chats.length === 0) {
+        const newChatId = await createChatAndReturnId();
+        setSelectedChatId(newChatId);
+        // For new chat, use the specific chat function
+        await chatSendFiles(messageContent, filesToSend);
+      } else {
+        await sendMessageWithFiles(messageContent, filesToSend);
+      }
+    } catch (error) {
+      console.error('Error sending message with files:', error);
+      // Restore content on error
+      setInputMessage(messageContent);
+      setSelectedFiles(filesToSend);
     }
   };
 
@@ -233,6 +267,12 @@ const TenantChatWindow = () => {
                     ) : (
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                     )}
+                    
+                    {/* Display files if any */}
+                    {message.files && message.files.length > 0 && (
+                      <ChatFileDisplay files={message.files} isUserMessage={message.isUser} />
+                    )}
+                    
                     <p
                       className={`text-xs mt-2 ${
                         message.isUser ? 'text-blue-100' : 'text-gray-500'
@@ -269,6 +309,49 @@ const TenantChatWindow = () => {
 
         {/* Input Area */}
         <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
+          {/* Selected Files Preview */}
+          {selectedFiles.length > 0 && (
+            <div className="mb-3 p-3 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-gray-700">קבצים נבחרו:</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedFiles([])}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  נקה הכל
+                </Button>
+              </div>
+              <div className="space-y-2">
+                {selectedFiles.map((file, index) => (
+                  <div key={index} className="flex items-center justify-between bg-white p-2 rounded border">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      {file.type.startsWith('image/') && <Image className="h-4 w-4 text-blue-500" />}
+                      {file.type.startsWith('video/') && <Video className="h-4 w-4 text-purple-500" />}
+                      {file.type.includes('pdf') && <FileText className="h-4 w-4 text-red-500" />}
+                      {!file.type.startsWith('image/') && !file.type.startsWith('video/') && !file.type.includes('pdf') && (
+                        <FileText className="h-4 w-4 text-gray-500" />
+                      )}
+                      <span className="text-sm text-gray-700 truncate">{file.name}</span>
+                      <span className="text-xs text-gray-500">({(file.size / 1024 / 1024).toFixed(1)} MB)</span>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                      className="text-red-500 hover:text-red-700 ml-2"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
           <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
             {/* File Upload Button - Left side in RTL */}
             <input
@@ -307,14 +390,19 @@ const TenantChatWindow = () => {
             {/* Send Button - Right side in RTL */}
             <Button
               type="submit"
-              disabled={!inputMessage.trim() || isSending || isAiTyping}
+              disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
               size="icon"
               className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 mb-1"
+              onClick={(e) => {
+                if (selectedFiles.length > 0) {
+                  e.preventDefault();
+                  sendFilesWithMessage();
+                }
+              }}
             >
               <Send className="h-4 w-4" />
             </Button>
           </form>
-          
         </div>
       </div>
     </div>
