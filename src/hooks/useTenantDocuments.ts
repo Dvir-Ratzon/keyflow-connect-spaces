@@ -1,0 +1,245 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import { useTenantProject } from '@/hooks/useTenantProject';
+import { toast } from 'sonner';
+
+export interface TenantDocument {
+  id: string;
+  tenant_id: string;
+  project_id: string;
+  folder_name: string;
+  title: string;
+  description?: string;
+  file_url: string;
+  file_type?: string;
+  file_size?: number;
+  original_filename?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const useTenantDocuments = (folderName?: string) => {
+  const { profile } = useAuth();
+  const { data: projectData } = useTenantProject();
+  const queryClient = useQueryClient();
+
+  const documentsQuery = useQuery({
+    queryKey: ['tenant-documents', profile?.id, projectData?.id, folderName],
+    queryFn: async () => {
+      if (!profile?.id || !projectData?.id) return [];
+
+      let query = supabase
+        .from('tenant_documents')
+        .select('*')
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id);
+
+      if (folderName) {
+        query = query.eq('folder_name', folderName);
+      }
+
+      const { data, error } = await query.order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching documents:', error);
+        throw error;
+      }
+
+      return data as TenantDocument[];
+    },
+    enabled: !!profile?.id && !!projectData?.id,
+  });
+
+  const uploadDocument = useMutation({
+    mutationFn: async ({
+      file,
+      folderName,
+      title,
+      description,
+    }: {
+      file: File;
+      folderName: string;
+      title: string;
+      description?: string;
+    }) => {
+      if (!profile?.id || !projectData?.id) {
+        throw new Error('Missing user or project data');
+      }
+
+      // Create unique filename with tenant ID prefix
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${profile.id}/${folderName}/${Date.now()}.${fileExt}`;
+
+      // Upload file to storage
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('tenant-documents')
+        .upload(fileName, file);
+
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw uploadError;
+      }
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('tenant-documents')
+        .getPublicUrl(fileName);
+
+      // Save document metadata to database
+      const { data, error } = await supabase
+        .from('tenant_documents')
+        .insert({
+          tenant_id: profile.id,
+          project_id: projectData.id,
+          folder_name: folderName,
+          title: title,
+          description: description,
+          file_url: publicUrl,
+          file_type: file.type,
+          file_size: file.size,
+          original_filename: file.name,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Database error:', error);
+        throw error;
+      }
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+      toast.success('המסמך הועלה בהצלחה');
+    },
+    onError: (error: any) => {
+      console.error('Upload failed:', error);
+      toast.error('שגיאה בהעלאת המסמך: ' + (error.message || 'שגיאה לא ידועה'));
+    },
+  });
+
+  const deleteDocument = useMutation({
+    mutationFn: async (documentId: string) => {
+      // First get the document to find the file path
+      const { data: document, error: fetchError } = await supabase
+        .from('tenant_documents')
+        .select('file_url')
+        .eq('id', documentId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Extract file path from URL
+      const filePath = document.file_url.split('/').slice(-3).join('/');
+
+      // Delete from storage
+      const { error: storageError } = await supabase.storage
+        .from('tenant-documents')
+        .remove([filePath]);
+
+      if (storageError) {
+        console.error('Storage deletion error:', storageError);
+      }
+
+      // Delete from database
+      const { error } = await supabase
+        .from('tenant_documents')
+        .delete()
+        .eq('id', documentId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+      toast.success('המסמך נמחק בהצלחה');
+    },
+    onError: (error: any) => {
+      console.error('Delete failed:', error);
+      toast.error('שגיאה במחיקת המסמך: ' + (error.message || 'שגיאה לא ידועה'));
+    },
+  });
+
+  const downloadDocument = async (fileUrl: string, filename: string) => {
+    try {
+      const response = await fetch(fileUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('הורדת המסמך החלה');
+    } catch (error) {
+      console.error('Download failed:', error);
+      toast.error('שגיאה בהורדת המסמך');
+    }
+  };
+
+  return {
+    documents: documentsQuery.data || [],
+    isLoading: documentsQuery.isLoading,
+    error: documentsQuery.error,
+    uploadDocument: uploadDocument.mutate,
+    isUploading: uploadDocument.isPending,
+    deleteDocument: deleteDocument.mutate,
+    isDeleting: deleteDocument.isPending,
+    downloadDocument,
+    refetch: documentsQuery.refetch,
+  };
+};
+
+export const useTenantFolders = () => {
+  const { profile } = useAuth();
+  const { data: projectData } = useTenantProject();
+
+  const foldersQuery = useQuery({
+    queryKey: ['tenant-folders', profile?.id, projectData?.id],
+    queryFn: async () => {
+      if (!profile?.id || !projectData?.id) return [];
+
+      const { data, error } = await supabase
+        .from('tenant_documents')
+        .select('folder_name')
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id);
+
+      if (error) {
+        console.error('Error fetching folders:', error);
+        throw error;
+      }
+
+      // Get unique folder names and count documents in each
+      const folderCounts = data.reduce((acc: Record<string, number>, doc) => {
+        acc[doc.folder_name] = (acc[doc.folder_name] || 0) + 1;
+        return acc;
+      }, {});
+
+      // Add default folders if they don't exist
+      const defaultFolders = ['חוזים', 'אחריות', 'הוראות שימוש', 'קבלות', 'מסמכים אישיים'];
+      defaultFolders.forEach(folder => {
+        if (!(folder in folderCounts)) {
+          folderCounts[folder] = 0;
+        }
+      });
+
+      return Object.entries(folderCounts).map(([name, count]) => ({
+        name,
+        count,
+        isDefault: defaultFolders.includes(name),
+      }));
+    },
+    enabled: !!profile?.id && !!projectData?.id,
+  });
+
+  return {
+    folders: foldersQuery.data || [],
+    isLoading: foldersQuery.isLoading,
+    error: foldersQuery.error,
+    refetch: foldersQuery.refetch,
+  };
+};
