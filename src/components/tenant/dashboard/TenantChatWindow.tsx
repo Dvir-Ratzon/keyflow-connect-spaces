@@ -74,8 +74,8 @@ const TenantChatWindow = () => {
   };
 
   // Handle new chat creation
-  const handleNewChat = () => {
-    setSelectedChatId(null);
+  const handleNewChat = (newChatId: string) => {
+    setSelectedChatId(newChatId);
   };
 
   // Auto-select first chat if available and none is selected
@@ -155,8 +155,8 @@ const TenantChatWindow = () => {
             handleChatSelect(chatId);
             setIsSidebarOpen(false); // Close sidebar on mobile after selection
           }}
-          onNewChat={() => {
-            handleNewChat();
+          onNewChat={(newChatId) => {
+            handleNewChat(newChatId);
             setIsSidebarOpen(false); // Close sidebar on mobile after creation
           }}
         />

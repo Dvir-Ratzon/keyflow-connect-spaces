@@ -8,7 +8,7 @@ import type { Chat } from '@/hooks/useTenantChat';
 interface TenantChatSidebarProps {
   selectedChatId: string | null;
   onChatSelect: (chatId: string) => void;
-  onNewChat: () => void;
+  onNewChat: (newChatId: string) => void;
 }
 
 const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
@@ -16,13 +16,17 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
   onChatSelect,
   onNewChat
 }) => {
-  const { chats, isLoading, createChat, updateChatTitle, deleteChat, isCreating } = useTenantChats();
+  const { chats, isLoading, createChat, createChatAndReturnId, updateChatTitle, deleteChat, isCreating } = useTenantChats();
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
 
-  const handleCreateNewChat = () => {
-    createChat();
-    onNewChat();
+  const handleCreateNewChat = async () => {
+    try {
+      const newChatId = await createChatAndReturnId();
+      onNewChat(newChatId);
+    } catch (error) {
+      console.error('Error creating new chat:', error);
+    }
   };
 
   const handleStartEdit = (chat: Chat) => {
@@ -47,7 +51,12 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
     if (window.confirm('האם אתה בטוח שברצונך למחוק את הצ׳אט הזה?')) {
       deleteChat(chatId);
       if (selectedChatId === chatId) {
-        onNewChat();
+        // We need to handle this differently - maybe reset to first available chat or null
+        // For now, we'll create a new chat if there are other chats available
+        const remainingChats = chats.filter(chat => chat.id !== chatId);
+        if (remainingChats.length > 0) {
+          onNewChat(remainingChats[0].id);
+        }
       }
     }
   };
