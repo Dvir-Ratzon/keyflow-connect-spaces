@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { ArrowRight, FolderPlus, FileText, Download, Trash2, Upload, Folder } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,8 @@ import { useTenantDocuments, useTenantFolders } from '@/hooks/useTenantDocuments
 import { CreateFolderDialog } from './documents/CreateFolderDialog';
 import { UploadDocumentDialog } from './documents/UploadDocumentDialog';
 import { DeleteFolderDialog } from './documents/DeleteFolderDialog';
+import FolderActionsMenu from './documents/FolderActionsMenu';
+import EditFolderDialog from './documents/EditFolderDialog';
 import { formatDistanceToNow } from 'date-fns';
 import { he } from 'date-fns/locale';
 
@@ -18,6 +19,8 @@ const TenantDocumentsPage = () => {
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [folderToDelete, setFolderToDelete] = useState<string>('');
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [folderToEdit, setFolderToEdit] = useState<string>('');
 
   const { folders } = useTenantFolders();
   const { documents, isLoading, deleteDocument, downloadDocument, deleteFolder, isDeletingFolder } = useTenantDocuments(selectedFolder || undefined);
@@ -31,6 +34,11 @@ const TenantDocumentsPage = () => {
   const handleDeleteFolder = (folderName: string) => {
     setFolderToDelete(folderName);
     setDeleteDialogOpen(true);
+  };
+
+  const handleEditFolder = (folderName: string) => {
+    setFolderToEdit(folderName);
+    setEditDialogOpen(true);
   };
 
   const confirmDeleteFolder = () => {
@@ -268,7 +276,7 @@ const TenantDocumentsPage = () => {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6" dir="rtl">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8 pr-12 sm:pr-0">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">המסמכים שלי</h1>
             <p className="text-sm sm:text-base text-gray-600">נהל את המסמכים שלך בצורה מסודרת ונוחה</p>
@@ -290,18 +298,11 @@ const TenantDocumentsPage = () => {
               key={folder.name}
               className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 relative group"
             >
-              {/* Delete button - always visible on mobile, hover on desktop */}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="absolute top-2 left-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1 h-auto w-auto text-red-600 hover:text-red-700 hover:bg-red-50 z-10"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDeleteFolder(folder.name);
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              {/* Actions menu - always visible on mobile, hover on desktop */}
+              <FolderActionsMenu
+                onEdit={() => handleEditFolder(folder.name)}
+                onDelete={() => handleDeleteFolder(folder.name)}
+              />
               
               <div onClick={() => setSelectedFolder(folder.name)}>
                 <CardHeader className="pb-3">
@@ -354,6 +355,12 @@ const TenantDocumentsPage = () => {
         folderName={folderToDelete}
         onConfirm={confirmDeleteFolder}
         isDeleting={isDeletingFolder}
+      />
+
+      <EditFolderDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        folderName={folderToEdit}
       />
     </div>
   );

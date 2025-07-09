@@ -356,6 +356,37 @@ export const useTenantFolders = () => {
     },
   });
 
+  const updateFolder = useMutation({
+    mutationFn: async ({ oldName, newName }: { oldName: string; newName: string }) => {
+      if (!profile?.id || !projectData?.id) {
+        throw new Error('Missing user or project data');
+      }
+
+      const { error: folderError } = await supabase
+        .from('tenant_folders')
+        .update({ name: newName })
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id)
+        .eq('name', oldName);
+
+      if (folderError) throw folderError;
+
+      // Update documents in this folder
+      const { error: documentsError } = await supabase
+        .from('tenant_documents')
+        .update({ folder_name: newName })
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id)
+        .eq('folder_name', oldName);
+
+      if (documentsError) throw documentsError;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenant-folders'] });
+      queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+    },
+  });
+
   return {
     folders: foldersQuery.data || [],
     isLoading: foldersQuery.isLoading,
@@ -363,5 +394,6 @@ export const useTenantFolders = () => {
     refetch: foldersQuery.refetch,
     createFolder: createFolder.mutate,
     isCreatingFolder: createFolder.isPending,
+    updateFolder,
   };
 };
