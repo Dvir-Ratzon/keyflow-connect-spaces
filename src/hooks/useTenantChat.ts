@@ -144,16 +144,22 @@ export const useTenantChat = () => {
   });
 
   // Get AI response from Edge Function
-  const getAiResponse = useCallback(async (userMessage: string) => {
+  const getAiResponse = useCallback(async (userMessage: string, providedHistory?: any[]): Promise<string> => {
     try {
       setIsAiTyping(true);
       
-      // Prepare conversation history for AI context
-      const conversationHistory = messages.map(msg => ({
+      // Use provided history or fall back to current messages state
+      const conversationHistory = providedHistory || messages.map(msg => ({
         content: msg.content,
         is_ai_response: msg.is_ai_response,
         created_at: msg.created_at
       }));
+      
+      console.log('getAiResponse called:', {
+        userMessage,
+        historyLength: conversationHistory.length,
+        usingProvidedHistory: !!providedHistory
+      });
       
       const { data, error } = await supabase.functions.invoke('ai-chat', {
         body: {
@@ -258,7 +264,24 @@ export const useTenantChat = () => {
           }
         }
         
-        const aiResponse = await getAiResponse(messageForAI);
+        // Build complete conversation history including the new user message
+        const conversationHistory = [...messages.map(msg => ({
+          content: msg.content,
+          is_ai_response: msg.is_ai_response,
+          created_at: msg.created_at
+        })), {
+          content: messageForAI,
+          is_ai_response: false,
+          created_at: new Date().toISOString()
+        }];
+        
+        console.log('Sending conversation history to AI:', {
+          totalMessages: conversationHistory.length,
+          lastMessage: conversationHistory[conversationHistory.length - 1],
+          previousMessages: conversationHistory.slice(-3, -1) // Show last 2 messages before current
+        });
+        
+        const aiResponse = await getAiResponse(messageForAI, conversationHistory);
         await sendMessageMutation.mutateAsync({ 
           content: aiResponse, 
           isAiResponse: true 
@@ -268,7 +291,7 @@ export const useTenantChat = () => {
       console.error('Error in sendMessageWithFiles:', error);
       toast.error('שגיאה בשליחת ההודעה או העלאת הקבצים');
     }
-  }, [sendMessageMutation, getAiResponse, uploadFile, currentChatId]);
+  }, [sendMessageMutation, getAiResponse, uploadFile, currentChatId, messages]);
 
   const sendMessage = useCallback(async (content: string) => {
     await sendMessageWithFiles(content, []);
