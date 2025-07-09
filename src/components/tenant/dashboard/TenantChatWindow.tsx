@@ -1,5 +1,6 @@
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Paperclip, Menu, X, FileText, Image, Video, Download, MessageSquare, AlertTriangle } from 'lucide-react';
+import { Send, Paperclip, Menu, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer';
@@ -9,10 +10,7 @@ import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTen
 import { useTenantChatById } from '@/hooks/useTenantChatById';
 import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAuth } from '@/hooks/useAuth';
-import { useIssueTracking, type ChatIssue } from '@/hooks/useIssueTracking';
 import TenantChatSidebar from './TenantChatSidebar';
-import IssuesSummaryPanel from './IssuesSummaryPanel';
-import { toast } from 'sonner';
 
 interface ChatMessage {
   id: string;
@@ -27,15 +25,11 @@ const TenantChatWindow = () => {
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
-  const { extractIssuesFromChat, convertIssueToServiceRequest, isExtracting } = useIssueTracking();
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [chatIssues, setChatIssues] = useState<ChatIssue[]>([]);
-  const [showIssuesSummary, setShowIssuesSummary] = useState(false);
-  const [isConvertingIssue, setIsConvertingIssue] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -59,15 +53,9 @@ const TenantChatWindow = () => {
     id: 'welcome-ai',
     content: `**ברוך הבא למערכת הדיירים!**
 
-אני כאן לעזור לך עם כל שאלה או בעיה שיש לך בדירה.
+אם יש לך שאלה, בעיה, או סתם צריך עזרה – אני כאן בשבילך.
 
-**מה אני יכול לעזור בו:**
-- מעקב אחר בעיות ותקלות שאתה מדווח
-- סיכום כל הבעיות שהוזכרו בשיחה
-- המרה של בעיות לפניות שירות פורמליות
-- מענה מיידי לשאלות כלליות
-
-אם יש לך בעיה או שאלה - פשוט כתב לי!`,
+תוכל לקבל מידע על הפרויקט, לעקוב אחרי פניות שירות ולקבל הדרכה על השימוש באפליקציה.`,
     timestamp: new Date(),
     isUser: false,
     isAiResponse: true
@@ -86,18 +74,6 @@ const TenantChatWindow = () => {
 
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
-
-  // Extract issues from messages when they change
-  useEffect(() => {
-    if (dbMessages && dbMessages.length > 0) {
-      extractIssuesFromChat(dbMessages).then(issues => {
-        setChatIssues(issues);
-        if (issues.length > 0 && !showIssuesSummary) {
-          setShowIssuesSummary(true);
-        }
-      });
-    }
-  }, [dbMessages, extractIssuesFromChat]);
 
   // Handle initial load - prevent auto-scroll on first load
   useEffect(() => {
@@ -137,44 +113,6 @@ const TenantChatWindow = () => {
       setSelectedChatId(chats[0].id);
     }
   }, [chats, selectedChatId]);
-
-  // Handle converting issue to service request
-  const handleConvertIssueToServiceRequest = async (issue: ChatIssue) => {
-    if (!projectData?.id || !projectData?.contractor?.id) {
-      toast.error('לא ניתן ליצור פנייה כרגע');
-      return;
-    }
-
-    try {
-      setIsConvertingIssue(true);
-      await convertIssueToServiceRequest(issue, projectData.id, projectData.contractor.id);
-      toast.success('פנייה נוצרה בהצלחה מהבעיה שדווחה');
-      
-      // Update issue status
-      setChatIssues(prev => prev.map(i => 
-        i.id === issue.id ? { ...i, status: 'addressed' as const } : i
-      ));
-    } catch (error) {
-      console.error('Error converting issue:', error);
-      toast.error('שגיאה ביצירת הפנייה');
-    } finally {
-      setIsConvertingIssue(false);
-    }
-  };
-
-  // Handle extracting issues on demand
-  const handleExtractIssues = async () => {
-    if (dbMessages && dbMessages.length > 0) {
-      const issues = await extractIssuesFromChat(dbMessages);
-      setChatIssues(issues);
-      setShowIssuesSummary(true);
-      if (issues.length > 0) {
-        toast.success(`נמצאו ${issues.length} בעיות בשיחה`);
-      } else {
-        toast.info('לא נמצאו בעיות בשיחה הנוכחית');
-      }
-    }
-  };
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -265,7 +203,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex flex-col relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
@@ -298,7 +236,7 @@ const TenantChatWindow = () => {
         />
       </div>
       
-      {/* Main Chat Container */}
+      {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
         <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
@@ -317,30 +255,7 @@ const TenantChatWindow = () => {
             <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
             <p className="text-blue-700 text-xs md:text-sm">עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה</p>
           </div>
-
-          {/* Issue tracking button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExtractIssues}
-            disabled={isExtracting}
-            className="text-blue-700 border-blue-300 hover:bg-blue-100 shrink-0"
-          >
-            <AlertTriangle className="h-4 w-4 ml-1" />
-            {isExtracting ? 'מחלץ...' : 'חלץ בעיות'}
-          </Button>
         </div>
-
-        {/* Issues Summary Panel */}
-        {showIssuesSummary && chatIssues.length > 0 && (
-          <div className="p-4 border-b border-gray-200 bg-gray-50">
-            <IssuesSummaryPanel 
-              issues={chatIssues}
-              onConvertToServiceRequest={handleConvertIssueToServiceRequest}
-              isConverting={isConvertingIssue}
-            />
-          </div>
-        )}
 
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
