@@ -47,15 +47,26 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
     setEditingTitle('');
   };
 
-  const handleDeleteChat = (chatId: string) => {
+  const handleDeleteChat = async (chatId: string) => {
     if (window.confirm('האם אתה בטוח שברצונך למחוק את הצ׳אט הזה?')) {
       deleteChat(chatId);
+      
       if (selectedChatId === chatId) {
-        // We need to handle this differently - maybe reset to first available chat or null
-        // For now, we'll create a new chat if there are other chats available
         const remainingChats = chats.filter(chat => chat.id !== chatId);
+        
         if (remainingChats.length > 0) {
+          // יש עוד צ'אטים - עבור לראשון
           onNewChat(remainingChats[0].id);
+        } else {
+          // אין יותר צ'אטים - צור צ'אט חדש
+          try {
+            const newChatId = await createChatAndReturnId();
+            onNewChat(newChatId);
+          } catch (error) {
+            console.error('Error creating new chat after deletion:', error);
+            // אם נכשל ביצירת צ'אט חדש, אפס את הבחירה
+            onNewChat('');
+          }
         }
       }
     }

@@ -75,7 +75,12 @@ const TenantChatWindow = () => {
 
   // Handle new chat creation
   const handleNewChat = (newChatId: string) => {
-    setSelectedChatId(newChatId);
+    if (newChatId === '') {
+      // אפס את הבחירה כשאין צ'אטים
+      setSelectedChatId(null);
+    } else {
+      setSelectedChatId(newChatId);
+    }
   };
 
   // Auto-select first chat if available and none is selected
