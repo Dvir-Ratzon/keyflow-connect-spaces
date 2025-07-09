@@ -148,9 +148,17 @@ export const useTenantChat = () => {
     try {
       setIsAiTyping(true);
       
+      // Prepare conversation history for AI context
+      const conversationHistory = messages.map(msg => ({
+        content: msg.content,
+        is_ai_response: msg.is_ai_response,
+        created_at: msg.created_at
+      }));
+      
       const { data, error } = await supabase.functions.invoke('ai-chat', {
         body: {
           message: userMessage,
+          messages: conversationHistory,
           tenantName: profile?.full_name,
           contractorName: projectData?.contractor?.company_name,
           projectName: projectData?.name
@@ -174,7 +182,7 @@ export const useTenantChat = () => {
     } finally {
       setIsAiTyping(false);
     }
-  }, [profile, projectData]);
+  }, [profile, projectData, messages]);
 
   // Upload file to storage
   const uploadFile = useCallback(async (file: File) => {

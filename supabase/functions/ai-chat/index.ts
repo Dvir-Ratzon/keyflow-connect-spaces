@@ -14,10 +14,10 @@ serve(async (req) => {
   }
 
   try {
-    const { message, tenantName, contractorName, projectName } = await req.json();
+    const { message, messages, tenantName, contractorName, projectName } = await req.json();
 
-    if (!message) {
-      throw new Error('Message is required');
+    if (!message && (!messages || messages.length === 0)) {
+      throw new Error('Message or messages array is required');
     }
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
@@ -25,21 +25,13 @@ serve(async (req) => {
       throw new Error('OpenAI API key not configured');
     }
 
-    console.log('Processing AI chat request:', { message, tenantName, contractorName, projectName });
+    console.log('Processing AI chat request:', { message, messages: messages?.length, tenantName, contractorName, projectName });
 
-    // Call OpenAI API
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openAIApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: `אתה עוזר דיגיטלי ידידותי ומקצועי של חברת קבלנות שעוזר לדיירים. 
+    // Build conversation messages for OpenAI
+    let conversationMessages = [
+      {
+        role: 'system',
+        content: `אתה עוזר דיגיטלי ידידותי ומקצועי של חברת קבלנות שעוזר לדיירים. 
 
 תפקידך:
 - לענות על שאלות של דיירים בנוגע לפרויקט שלהם
@@ -77,12 +69,40 @@ serve(async (req) => {
 ${contractorName ? `- שם הקבלן: ${contractorName}` : ''}
 ${projectName ? `- שם הפרויקט: ${projectName}` : ''}
 ${tenantName ? `- שם הדייר: ${tenantName}` : ''}`
-          },
-          {
-            role: 'user',
-            content: message
-          }
-        ],
+      }
+    ];
+
+    // Add conversation history if provided
+    if (messages && messages.length > 0) {
+      // Limit to last 20 messages to avoid token limit
+      const recentMessages = messages.slice(-20);
+      
+      for (const msg of recentMessages) {
+        conversationMessages.push({
+          role: msg.is_ai_response ? 'assistant' : 'user',
+          content: msg.content
+        });
+      }
+    }
+
+    // Add current message if provided
+    if (message) {
+      conversationMessages.push({
+        role: 'user',
+        content: message
+      });
+    }
+
+    // Call OpenAI API
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: conversationMessages,
         max_tokens: 1000,
         temperature: 0.7,
       }),
