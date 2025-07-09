@@ -2,7 +2,8 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import MarkdownRenderer from '@/components/chat/MarkdownRenderer';
 import { useTenantProject } from '@/hooks/useTenantProject';
 import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTenantChat';
 import { useTenantChatById } from '@/hooks/useTenantChatById';
@@ -28,6 +29,7 @@ const TenantChatWindow = () => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Use the original hook for backwards compatibility when no chat is selected
   const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, isSending: fallbackSending, isAiTyping: fallbackAiTyping } = useTenantChat();
@@ -45,7 +47,17 @@ const TenantChatWindow = () => {
   // AI welcome message (always first)
   const welcomeMessage: ChatMessage = {
     id: 'welcome-ai',
-    content: 'היי! אני כאן כדי לעזור 😊 תוכל לשאול אותי על דברים שקשורים לפרויקט, לקבל הדרכה על שימוש באפליקציה ולפתור בעיות נפוצות. ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל.',
+    content: `היי! אני כאן כדי לעזור 😊 
+
+**תוכל לשאול אותי על:**
+- דברים שקשורים לפרויקט
+- הדרכה על שימוש באפליקציה  
+- פתרון בעיות נפוצות
+
+**טיפים לשימוש:**
+- השתמש ב-Shift+Enter למעבר שורה
+- אני תומך בעיצוב טקסט בסיסי
+- ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל`,
     timestamp: new Date(),
     isUser: false,
     isAiResponse: true
@@ -124,6 +136,13 @@ const TenantChatWindow = () => {
       }
     } else {
       await sendMessage(messageContent);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !isSending && !isAiTyping) {
+      e.preventDefault();
+      handleSendMessage(e);
     }
   };
 
@@ -217,9 +236,13 @@ const TenantChatWindow = () => {
                         : 'bg-gray-100 text-gray-800 rounded-bl-sm'
                     }`}
                   >
-                    <p className="text-sm leading-relaxed">{message.content}</p>
+                    {message.isAiResponse || !message.isUser ? (
+                      <MarkdownRenderer content={message.content} />
+                    ) : (
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                    )}
                     <p
-                      className={`text-xs mt-1 ${
+                      className={`text-xs mt-2 ${
                         message.isUser ? 'text-blue-100' : 'text-gray-500'
                       }`}
                     >
@@ -254,7 +277,7 @@ const TenantChatWindow = () => {
 
         {/* Input Area */}
         <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
-          <form onSubmit={handleSendMessage} className="flex gap-2 items-center" dir="rtl">
+          <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
             {/* File Upload Button - Left side in RTL */}
             <input
               type="file"
@@ -269,31 +292,42 @@ const TenantChatWindow = () => {
               onClick={handleFileUpload}
               variant="outline"
               size="icon"
-              className="shrink-0 border-gray-300 hover:bg-gray-50"
+              className="shrink-0 border-gray-300 hover:bg-gray-50 mb-1"
             >
               <Paperclip className="h-4 w-4" />
             </Button>
             
             {/* Message Input */}
-            <Input
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
-              placeholder="הקלד הודעה..."
-              className="flex-1 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              dir="rtl"
-              disabled={isSending || isAiTyping}
-            />
+            <div className="flex-1">
+              <Textarea
+                ref={textareaRef}
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="הקלד הודעה... (Shift+Enter למעבר שורה)"
+                className="min-h-[44px] max-h-32 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+                dir="rtl"
+                disabled={isSending || isAiTyping}
+                rows={1}
+                style={{ fieldSizing: 'content' }}
+              />
+            </div>
             
             {/* Send Button - Right side in RTL */}
             <Button
               type="submit"
               disabled={!inputMessage.trim() || isSending || isAiTyping}
               size="icon"
-              className="bg-blue-600 hover:bg-blue-700 text-white shrink-0"
+              className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 mb-1"
             >
               <Send className="h-4 w-4" />
             </Button>
           </form>
+          
+          {/* Helper text */}
+          <div className="text-xs text-gray-500 mt-2 text-center">
+            Enter לשליחה • Shift+Enter למעבר שורה • תמיכה בעיצוב בסיסי
+          </div>
         </div>
       </div>
     </div>
