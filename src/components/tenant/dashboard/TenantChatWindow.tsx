@@ -47,8 +47,10 @@ const TenantChatWindow = () => {
   // AI welcome message (always first)
   const welcomeMessage: ChatMessage = {
     id: 'welcome-ai',
-    content: `ברוך הבא למערכת הדיירים!
+    content: `**ברוך הבא למערכת הדיירים!**
+
 אם יש לך שאלה, בעיה, או סתם צריך עזרה – אני כאן בשבילך.
+
 תוכל לקבל מידע על הפרויקט, לעקוב אחרי פניות שירות ולקבל הדרכה על השימוש באפליקציה.`,
     timestamp: new Date(),
     isUser: false,
@@ -257,7 +259,7 @@ const TenantChatWindow = () => {
                         <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
                         <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                       </div>
-                      <span className="text-sm text-gray-500">AI מקליד...</span>
+                      <span className="text-sm text-gray-500">מקליד...</span>
                     </div>
                   </div>
                 </div>
