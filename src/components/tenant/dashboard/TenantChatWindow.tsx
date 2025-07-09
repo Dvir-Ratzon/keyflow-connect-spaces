@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -142,7 +141,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-170px)] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-full md:h-[calc(100vh-170px)] overflow-hidden m-2 md:m-0" dir="rtl">
       {/* Mobile Sidebar Overlay - Only covers chat area */}
       {isSidebarOpen && (
         <div 
@@ -178,7 +177,7 @@ const TenantChatWindow = () => {
       </div>
       
       {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Chat Header */}
         <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
           {/* Mobile Menu Button - Right side first in RTL */}
