@@ -290,11 +290,11 @@ const TenantDocumentsPage = () => {
               key={folder.name}
               className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 relative group"
             >
-              {/* Delete button for all folders */}
+              {/* Delete button - always visible on mobile, hover on desktop */}
               <Button
                 variant="ghost"
                 size="sm"
-                className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 h-auto w-auto text-red-600 hover:text-red-700 hover:bg-red-50 z-10"
+                className="absolute top-2 left-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1 h-auto w-auto text-red-600 hover:text-red-700 hover:bg-red-50 z-10"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleDeleteFolder(folder.name);
@@ -313,11 +313,6 @@ const TenantDocumentsPage = () => {
                       <CardTitle className="text-base sm:text-lg font-medium text-gray-900 text-right truncate">
                         {folder.name}
                       </CardTitle>
-                      {folder.isDefault && (
-                        <Badge variant="secondary" className="text-xs mt-1">
-                          תיקיה ברירת מחדל
-                        </Badge>
-                      )}
                     </div>
                   </div>
                 </CardHeader>

@@ -193,14 +193,24 @@ export const useTenantDocuments = (folderName?: string) => {
       }
 
       // Delete all documents from database
-      const { error } = await supabase
+      const { error: documentsError } = await supabase
         .from('tenant_documents')
         .delete()
         .eq('tenant_id', profile.id)
         .eq('project_id', projectData.id)
         .eq('folder_name', folderName);
 
-      if (error) throw error;
+      if (documentsError) throw documentsError;
+
+      // Delete folder from tenant_folders table
+      const { error: folderError } = await supabase
+        .from('tenant_folders')
+        .delete()
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id)
+        .eq('name', folderName);
+
+      if (folderError) throw folderError;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
@@ -257,35 +267,46 @@ export const useTenantFolders = () => {
     queryFn: async () => {
       if (!profile?.id || !projectData?.id) return [];
 
-      const { data, error } = await supabase
+      // Get existing folders from tenant_folders table
+      const { data: existingFolders, error: foldersError } = await supabase
+        .from('tenant_folders')
+        .select('name')
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id);
+
+      if (foldersError) {
+        console.error('Error fetching folders:', foldersError);
+        throw foldersError;
+      }
+
+      // Get document counts for each folder
+      const { data: documents, error: documentsError } = await supabase
         .from('tenant_documents')
         .select('folder_name')
         .eq('tenant_id', profile.id)
         .eq('project_id', projectData.id);
 
-      if (error) {
-        console.error('Error fetching folders:', error);
-        throw error;
+      if (documentsError) {
+        console.error('Error fetching documents:', documentsError);
+        throw documentsError;
       }
 
-      // Get unique folder names and count documents in each
-      const folderCounts = data.reduce((acc: Record<string, number>, doc) => {
+      // Count documents in each folder
+      const documentCounts = documents.reduce((acc: Record<string, number>, doc) => {
         acc[doc.folder_name] = (acc[doc.folder_name] || 0) + 1;
         return acc;
       }, {});
 
       // Add default folders if they don't exist
       const defaultFolders = ['חוזים', 'אחריות', 'קבלות', 'מסמכים אישיים'];
-      defaultFolders.forEach(folder => {
-        if (!(folder in folderCounts)) {
-          folderCounts[folder] = 0;
-        }
-      });
+      const allFolderNames = new Set([
+        ...existingFolders.map(f => f.name),
+        ...defaultFolders
+      ]);
 
-      return Object.entries(folderCounts).map(([name, count]) => ({
+      return Array.from(allFolderNames).map(name => ({
         name,
-        count,
-        isDefault: defaultFolders.includes(name),
+        count: documentCounts[name] || 0,
       }));
     },
     enabled: !!profile?.id && !!projectData?.id,
@@ -307,19 +328,13 @@ export const useTenantFolders = () => {
         throw new Error('תיקייה עם השם הזה כבר קיימת');
       }
 
-      // Create a placeholder document to create the folder
+      // Create folder in tenant_folders table
       const { data, error } = await supabase
-        .from('tenant_documents')
+        .from('tenant_folders')
         .insert({
           tenant_id: profile.id,
           project_id: projectData.id,
-          folder_name: folderName,
-          title: '.folder_placeholder',
-          description: 'Placeholder document to create folder',
-          file_url: 'placeholder',
-          file_type: 'placeholder',
-          file_size: 0,
-          original_filename: '.folder_placeholder',
+          name: folderName,
         })
         .select()
         .single();
