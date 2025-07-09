@@ -47,22 +47,9 @@ const TenantChatWindow = () => {
   // AI welcome message (always first)
   const welcomeMessage: ChatMessage = {
     id: 'welcome-ai',
-    content: `היי! אני כאן כדי לעזור 😊 
-
-**תוכל לשאול אותי על:**
-- דברים שקשורים לפרויקט
-- הדרכה על שימוש באפליקציה  
-- פתרון בעיות נפוצות
-
-**טיפים לשימוש:**
-- השתמש ב-Shift+Enter למעבר שורה
-- אני תומך בעיצוב טקסט בסיסי
-- ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל
-
-**אפשרויות עיצוב זמינות:**
-- **בולד** עם כפולה כוכביות
-- רשימות עם מקף בתחילת השורה
-- כותרות עם ## בתחילת השורה`,
+    content: `ברוך הבא למערכת הדיירים!
+אם יש לך שאלה, בעיה, או סתם צריך עזרה – אני כאן בשבילך.
+תוכל לקבל מידע על הפרויקט, לעקוב אחרי פניות שירות ולקבל הדרכה על השימוש באפליקציה.`,
     timestamp: new Date(),
     isUser: false,
     isAiResponse: true
@@ -309,7 +296,7 @@ const TenantChatWindow = () => {
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="הקלד הודעה... (Shift+Enter למעבר שורה)"
+                placeholder="הקלד הודעה..."
                 className="min-h-[44px] max-h-32 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
                 dir="rtl"
                 disabled={isSending || isAiTyping}
@@ -328,10 +315,6 @@ const TenantChatWindow = () => {
             </Button>
           </form>
           
-          {/* Helper text */}
-          <div className="text-xs text-gray-500 mt-2 text-center">
-            Enter לשליחה • Shift+Enter למעבר שורה • תמיכה בעיצוב בסיסי (**בולד**, רשימות)
-          </div>
         </div>
       </div>
     </div>
