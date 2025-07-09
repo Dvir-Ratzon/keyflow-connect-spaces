@@ -57,12 +57,7 @@ const TenantChatWindow = () => {
 **טיפים לשימוש:**
 - השתמש ב-Shift+Enter למעבר שורה
 - אני תומך בעיצוב טקסט בסיסי
-- ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל
-
-**אפשרויות עיצוב זמינות:**
-- **בולד** עם כפולה כוכביות
-- רשימות עם מקף בתחילת השורה
-- כותרות עם ## בתחילת השורה`,
+- ייתכן שלא אדע לענות על הכל – אבל תמיד אנסה לעזור הכי טוב שאוכל`,
     timestamp: new Date(),
     isUser: false,
     isAiResponse: true
@@ -314,6 +309,7 @@ const TenantChatWindow = () => {
                 dir="rtl"
                 disabled={isSending || isAiTyping}
                 rows={1}
+                style={{ fieldSizing: 'content' }}
               />
             </div>
             
@@ -330,7 +326,7 @@ const TenantChatWindow = () => {
           
           {/* Helper text */}
           <div className="text-xs text-gray-500 mt-2 text-center">
-            Enter לשליחה • Shift+Enter למעבר שורה • תמיכה בעיצוב בסיסי (**בולד**, רשימות)
+            Enter לשליחה • Shift+Enter למעבר שורה • תמיכה בעיצוב בסיסי
           </div>
         </div>
       </div>
