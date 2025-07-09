@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, FolderPlus, FileText, Download, Trash2, Upload, Folder } from 'lucide-react';
+import { ArrowRight, FolderPlus, FileText, Download, Trash2, Upload, Folder, Files } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -276,19 +276,23 @@ const TenantDocumentsPage = () => {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6" dir="rtl">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8 pr-12 sm:pr-0 mt-10 sm:mt-0">
-          <div className="w-full">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 text-right">המסמכים שלי</h1>
-            <p className="text-sm sm:text-base text-gray-600 text-right">נהל את המסמכים שלך בצורה מסודרת ונוחה</p>
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100 mb-6" dir="rtl">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="w-full lg:w-auto">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2 flex flex-row-reverse items-center gap-3 text-center lg:text-right justify-center lg:justify-end">
+                <Files className="h-8 w-8 text-blue-600" />
+                המסמכים שלי
+              </h1>
+              <p className="text-gray-600 text-center lg:text-right">נהל את המסמכים שלך בצורה מסודרת ונוחה</p>
+            </div>
+            <Button 
+              onClick={() => setShowCreateFolder(true)} 
+              className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200 mx-auto lg:mx-0"
+            >
+              <FolderPlus className="h-4 w-4 ml-2" />
+              צור תיקיה חדשה
+            </Button>
           </div>
-          <Button
-            onClick={() => setShowCreateFolder(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto mt-4 sm:mt-0"
-            size="sm"
-          >
-            <FolderPlus className="h-4 w-4 mr-2" />
-            <span className="text-sm sm:text-base">צור תיקיה חדשה</span>
-          </Button>
         </div>
 
         {/* Folders Grid */}
