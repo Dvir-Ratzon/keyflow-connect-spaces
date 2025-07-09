@@ -3,7 +3,6 @@ import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Lock } from 'lucide-react';
 import MessageFiles from '@/components/shared/MessageFiles';
-import MarkdownRenderer from './MarkdownRenderer';
 import { ServiceRequestResponse, ServiceRequestData } from '@/types/serviceRequests';
 
 interface ChatMessageProps {
@@ -55,10 +54,9 @@ const ChatMessage = ({
           {isOriginalRequest ? (
             <div>
               <div className="font-semibold text-sm mb-2">{(message as ServiceRequestData).title}</div>
-              <MarkdownRenderer 
-                content={(message as ServiceRequestData).description}
-                className="whitespace-pre-wrap break-words"
-              />
+              <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                {(message as ServiceRequestData).description}
+              </p>
               {(message as ServiceRequestData).service_request_files && (
                 <MessageFiles files={(message as ServiceRequestData).service_request_files.map(file => ({
                   ...file,
@@ -68,10 +66,9 @@ const ChatMessage = ({
             </div>
           ) : (
             <div>
-              <MarkdownRenderer 
-                content={(message as ServiceRequestResponse).message}
-                className="whitespace-pre-wrap break-words"
-              />
+              <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                {(message as ServiceRequestResponse).message}
+              </p>
               <MessageFiles files={(message as ServiceRequestResponse).service_request_response_files || []} />
             </div>
           )}
