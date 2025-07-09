@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -57,7 +58,8 @@ export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogPro
     setFolderName('');
   };
 
-  const defaultFolders = ['חוזים', 'אחריות', 'הוראות שימוש', 'קבלות', 'מסמכים אישיים'];
+  // Removed "הוראות שימוש" from default folders
+  const defaultFolders = ['חוזים', 'אחריות', 'קבלות', 'מסמכים אישיים'];
   const suggestedFolders = defaultFolders.filter(folder => 
     !folders.some(existingFolder => existingFolder.name === folder)
   );
@@ -126,7 +128,7 @@ export const CreateFolderDialog = ({ open, onOpenChange }: CreateFolderDialogPro
               disabled={isCreating || !folderName.trim()}
               className="flex-1 bg-blue-600 hover:bg-blue-700"
             >
-              {isCreating ? 'יוצר...' : 'צור תיקייה'}
+              {isCreating ? 'יוצר...' : 'צור תיקיה'}
             </Button>
           </div>
         </form>

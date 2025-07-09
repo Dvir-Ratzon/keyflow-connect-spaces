@@ -1,3 +1,4 @@
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -161,6 +162,56 @@ export const useTenantDocuments = (folderName?: string) => {
     },
   });
 
+  const deleteFolder = useMutation({
+    mutationFn: async (folderName: string) => {
+      if (!profile?.id || !projectData?.id) {
+        throw new Error('Missing user or project data');
+      }
+
+      // Get all documents in the folder
+      const { data: documents, error: fetchError } = await supabase
+        .from('tenant_documents')
+        .select('file_url')
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id)
+        .eq('folder_name', folderName);
+
+      if (fetchError) throw fetchError;
+
+      // Delete all files from storage
+      if (documents.length > 0) {
+        const filePaths = documents.map(doc => doc.file_url.split('/').slice(-3).join('/'));
+        
+        const { error: storageError } = await supabase.storage
+          .from('tenant-documents')
+          .remove(filePaths);
+
+        if (storageError) {
+          console.error('Storage deletion error:', storageError);
+        }
+      }
+
+      // Delete all documents from database
+      const { error } = await supabase
+        .from('tenant_documents')
+        .delete()
+        .eq('tenant_id', profile.id)
+        .eq('project_id', projectData.id)
+        .eq('folder_name', folderName);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+      queryClient.invalidateQueries({ queryKey: ['tenant-folders'] });
+      toast.success('התיקיה נמחקה בהצלחה');
+    },
+    onError: (error: any) => {
+      console.error('Delete folder failed:', error);
+      toast.error('שגיאה במחיקת התיקיה: ' + (error.message || 'שגיאה לא ידועה'));
+    },
+  });
+
   const downloadDocument = async (fileUrl: string, filename: string) => {
     try {
       const response = await fetch(fileUrl);
@@ -188,6 +239,8 @@ export const useTenantDocuments = (folderName?: string) => {
     isUploading: uploadDocument.isPending,
     deleteDocument: deleteDocument.mutate,
     isDeleting: deleteDocument.isPending,
+    deleteFolder: deleteFolder.mutate,
+    isDeletingFolder: deleteFolder.isPending,
     downloadDocument,
     refetch: documentsQuery.refetch,
   };
@@ -219,8 +272,8 @@ export const useTenantFolders = () => {
         return acc;
       }, {});
 
-      // Add default folders if they don't exist
-      const defaultFolders = ['חוזים', 'אחריות', 'הוראות שימוש', 'קבלות', 'מסמכים אישיים'];
+      // Add default folders if they don't exist (removed "הוראות שימוש")
+      const defaultFolders = ['חוזים', 'אחריות', 'קבלות', 'מסמכים אישיים'];
       defaultFolders.forEach(folder => {
         if (!(folder in folderCounts)) {
           folderCounts[folder] = 0;
