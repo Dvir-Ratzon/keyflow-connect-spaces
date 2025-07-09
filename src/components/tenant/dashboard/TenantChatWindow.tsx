@@ -98,12 +98,8 @@ const TenantChatWindow = () => {
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
         
-        // Wait a moment for the chat hook to be ready, then send the message
-        setTimeout(async () => {
-          if (chatSendMessage) {
-            await chatSendMessage(messageContent);
-          }
-        }, 100);
+        // Send the message directly using the new chat ID
+        await chatSendMessage(messageContent);
       } catch (error) {
         console.error('Error creating chat:', error);
         setInputMessage(messageContent); // Restore the message
