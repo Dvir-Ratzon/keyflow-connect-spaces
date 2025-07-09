@@ -18,15 +18,15 @@ const TenantHomePage = () => {
   }, []);
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 md:min-h-screen md:overflow-auto md:p-4" dir="rtl">
-      <div className="max-w-7xl mx-auto h-full flex flex-col md:space-y-6 md:block md:h-auto">
+    <div className="fixed inset-0 bg-gray-50 p-2 md:p-4 overflow-hidden" dir="rtl" style={{ zIndex: 0 }}>
+      <div className="max-w-7xl mx-auto h-full flex flex-col space-y-4 md:space-y-6 md:block md:h-auto">
         {/* Welcome Header */}
-        <div className="flex-shrink-0 p-2 md:p-0">
+        <div className="flex-shrink-0">
           <TenantWelcomeHeader />
         </div>
         
         {/* Chat Window Section */}
-        <div className="flex-1 min-h-0 md:flex-none md:min-h-full">
+        <div className="w-full flex-1 min-h-0 md:flex-none md:min-h-full">
           <TenantChatWindow />
         </div>
       </div>
