@@ -11,9 +11,23 @@ import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPa
 
 const TenantDashboard = () => {
   const location = useLocation();
+  
+  // Scroll to top when dashboard loads (initial mount) and when navigating between pages
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [location.pathname]);
+  
+  // Additional scroll to top on component mount to handle login/logout cases
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    
+    // Additional scroll after short delay to handle any loading delays
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <TenantSidebar />
