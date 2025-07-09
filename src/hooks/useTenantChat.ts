@@ -236,9 +236,21 @@ export const useTenantChat = () => {
         }
       }
 
-      // Get and send AI response only for text messages
-      if (content.trim()) {
-        const aiResponse = await getAiResponse(content);
+      // Get and send AI response for text messages or file uploads
+      if (content.trim() || uploadedFiles.length > 0) {
+        let messageForAI = content.trim();
+        
+        // If files were uploaded, add context about them
+        if (uploadedFiles.length > 0) {
+          const fileInfo = uploadedFiles.map(file => `${file.file_name} (${file.file_type})`).join(', ');
+          if (!messageForAI) {
+            messageForAI = `המשתמש העלה קבצים: ${fileInfo}`;
+          } else {
+            messageForAI += `\n\nקבצים מצורפים: ${fileInfo}`;
+          }
+        }
+        
+        const aiResponse = await getAiResponse(messageForAI);
         await sendMessageMutation.mutateAsync({ 
           content: aiResponse, 
           isAiResponse: true 
