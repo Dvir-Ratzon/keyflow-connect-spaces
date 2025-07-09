@@ -18,7 +18,7 @@ const TenantHomePage = () => {
   }, []);
 
   return (
-    <div className="h-screen overflow-hidden md:min-h-screen md:overflow-auto bg-gray-50 p-2 md:p-4" dir="rtl">
+    <div className="h-screen overflow-hidden bg-gray-50 p-2 md:p-4 md:min-h-screen md:overflow-auto" dir="rtl">
       <div className="max-w-7xl mx-auto h-full flex flex-col space-y-4 md:space-y-6 md:block md:h-auto">
         {/* Welcome Header */}
         <div className="flex-shrink-0">
