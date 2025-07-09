@@ -30,16 +30,17 @@ const TenantChatWindow = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Use the original hook for backwards compatibility when no chat is selected
-  const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, isSending: fallbackSending } = useTenantChat();
+  const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, isSending: fallbackSending, isAiTyping: fallbackAiTyping } = useTenantChat();
   
   // Use the new hook for specific chat when one is selected
-  const { messages: chatMessages, isLoading: chatLoading, sendMessage: chatSendMessage, isSending: chatSending } = useTenantChatById(selectedChatId);
+  const { messages: chatMessages, isLoading: chatLoading, sendMessage: chatSendMessage, isSending: chatSending, isAiTyping: chatAiTyping } = useTenantChatById(selectedChatId);
 
   // Determine which data to use
   const dbMessages = selectedChatId ? chatMessages : fallbackMessages;
   const isLoading = selectedChatId ? chatLoading : fallbackLoading;
   const sendMessage = selectedChatId ? chatSendMessage : fallbackSendMessage;
   const isSending = selectedChatId ? chatSending : fallbackSending;
+  const isAiTyping = selectedChatId ? chatAiTyping : fallbackAiTyping;
 
   // AI welcome message (always first)
   const welcomeMessage: ChatMessage = {
@@ -67,18 +68,17 @@ const TenantChatWindow = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsInitialLoad(false);
-    }, 500); // Give enough time for initial page load and scroll-to-top
+    }, 500);
 
     return () => clearTimeout(timer);
   }, []);
 
   // Auto-scroll to bottom when messages change - but NOT on initial load
   useEffect(() => {
-    if (!isInitialLoad && allMessages.length > 1) {
-      // Only scroll if we have more than just the welcome message and it's not initial load
+    if (!isInitialLoad && (allMessages.length > 1 || isAiTyping)) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [allMessages, isInitialLoad]);
+  }, [allMessages, isInitialLoad, isAiTyping]);
 
   const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 
@@ -90,7 +90,6 @@ const TenantChatWindow = () => {
   // Handle new chat creation
   const handleNewChat = (newChatId: string) => {
     if (newChatId === '') {
-      // אפס את הבחירה כשאין צ'אטים
       setSelectedChatId(null);
     } else {
       setSelectedChatId(newChatId);
@@ -142,7 +141,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[calc(100vh-170px)] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
       {/* Mobile Sidebar Overlay - Only covers chat area */}
       {isSidebarOpen && (
         <div 
@@ -168,11 +167,11 @@ const TenantChatWindow = () => {
           selectedChatId={selectedChatId}
           onChatSelect={(chatId) => {
             handleChatSelect(chatId);
-            setIsSidebarOpen(false); // Close sidebar on mobile after selection
+            setIsSidebarOpen(false);
           }}
           onNewChat={(newChatId) => {
             handleNewChat(newChatId);
-            setIsSidebarOpen(false); // Close sidebar on mobile after creation
+            setIsSidebarOpen(false);
           }}
         />
       </div>
@@ -194,7 +193,7 @@ const TenantChatWindow = () => {
           {/* Header Content */}
           <div className="flex-1">
             <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
-            <p className="text-blue-700 text-xs md:text-sm">צ'אט AI אוטומטי – מענה מיידי לשאלות נפוצות</p>
+            <p className="text-blue-700 text-xs md:text-sm">עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה</p>
           </div>
         </div>
 
@@ -205,32 +204,50 @@ const TenantChatWindow = () => {
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : (
-            allMessages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex ${message.isUser ? 'justify-start' : 'justify-end'}`}
-              >
+            <>
+              {allMessages.map((message) => (
                 <div
-                  className={`max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg ${
-                    message.isUser
-                      ? 'bg-blue-500 text-white rounded-br-sm'
-                      : 'bg-gray-100 text-gray-800 rounded-bl-sm'
-                  }`}
+                  key={message.id}
+                  className={`flex ${message.isUser ? 'justify-start' : 'justify-end'}`}
                 >
-                  <p className="text-sm leading-relaxed">{message.content}</p>
-                  <p
-                    className={`text-xs mt-1 ${
-                      message.isUser ? 'text-blue-100' : 'text-gray-500'
+                  <div
+                    className={`max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg ${
+                      message.isUser
+                        ? 'bg-blue-500 text-white rounded-br-sm'
+                        : 'bg-gray-100 text-gray-800 rounded-bl-sm'
                     }`}
                   >
-                    {message.timestamp.toLocaleTimeString('he-IL', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </p>
+                    <p className="text-sm leading-relaxed">{message.content}</p>
+                    <p
+                      className={`text-xs mt-1 ${
+                        message.isUser ? 'text-blue-100' : 'text-gray-500'
+                      }`}
+                    >
+                      {message.timestamp.toLocaleTimeString('he-IL', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))
+              ))}
+              
+              {/* AI Typing Indicator */}
+              {isAiTyping && (
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-gray-100 text-gray-800 rounded-bl-sm">
+                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                      <div className="flex space-x-1 rtl:space-x-reverse">
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      </div>
+                      <span className="text-sm text-gray-500">AI מקליד...</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
           <div ref={messagesEndRef} />
         </div>
@@ -264,12 +281,13 @@ const TenantChatWindow = () => {
               placeholder="הקלד הודעה..."
               className="flex-1 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               dir="rtl"
+              disabled={isSending || isAiTyping}
             />
             
             {/* Send Button - Right side in RTL */}
             <Button
               type="submit"
-              disabled={!inputMessage.trim()}
+              disabled={!inputMessage.trim() || isSending || isAiTyping}
               size="icon"
               className="bg-blue-600 hover:bg-blue-700 text-white shrink-0"
             >
@@ -278,7 +296,6 @@ const TenantChatWindow = () => {
           </form>
         </div>
       </div>
-
     </div>
   );
 };

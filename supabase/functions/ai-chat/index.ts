@@ -1,0 +1,106 @@
+
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { message, tenantName, contractorName, projectName } = await req.json();
+
+    if (!message) {
+      throw new Error('Message is required');
+    }
+
+    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openAIApiKey) {
+      throw new Error('OpenAI API key not configured');
+    }
+
+    console.log('Processing AI chat request:', { message, tenantName, contractorName, projectName });
+
+    // Call OpenAI API
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `אתה עוזר דיגיטלי ידידותי ומקצועי של חברת קבלנות שעוזר לדיירים. 
+            
+תפקידך:
+- לענות על שאלות של דיירים בנוגע לפרויקט שלהם
+- לעזור עם בעיות נפוצות בדיור
+- לתת הנחיות כלליות לתחזוקה ושימוש
+- להפנות לקבלן כשצריך טיפול מקצועי
+- להיות תמיד מנומס, עוזר ופתרון-מוכוון
+
+חשוב:
+- תמיד תענה בעברית
+- תהיה חמים ואנושי בתגובות שלך
+- אם אתה לא בטוח במשהו, אמור שתעביר לקבלן
+- אל תתן עצות רפואיות או משפטיות
+- תמיד תדגיש בטיחות כשמדובר בחשמל, גז או מים
+
+הקשר נוכחי:
+${contractorName ? `- שם הקבלן: ${contractorName}` : ''}
+${projectName ? `- שם הפרויקט: ${projectName}` : ''}
+${tenantName ? `- שם הדייר: ${tenantName}` : ''}`
+          },
+          {
+            role: 'user',
+            content: message
+          }
+        ],
+        max_tokens: 1000,
+        temperature: 0.7,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('OpenAI API error:', data);
+      throw new Error(data.error?.message || 'OpenAI API error');
+    }
+
+    const aiResponse = data.choices[0]?.message?.content;
+
+    if (!aiResponse) {
+      throw new Error('No response from OpenAI');
+    }
+
+    console.log('AI response generated successfully');
+
+    return new Response(JSON.stringify({ 
+      success: true, 
+      response: aiResponse 
+    }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+
+  } catch (error) {
+    console.error('Error in ai-chat function:', error);
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: error.message || 'Internal server error',
+      response: 'מצטער, אני נתקל בבעיה טכנית. אנא נסה שוב או פנה לקבלן לעזרה.'
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+});

@@ -1,13 +1,17 @@
+
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { useTenantProject } from './useTenantProject';
 import { toast } from 'sonner';
 import type { ChatMessage, Chat } from './useTenantChat';
 
 export const useTenantChatById = (chatId: string | null) => {
   const { user } = useAuth();
+  const { data: projectData } = useTenantProject();
   const queryClient = useQueryClient();
+  const [isAiTyping, setIsAiTyping] = useState(false);
 
   // Get specific chat
   const { data: chat, isLoading: chatLoading } = useQuery({
@@ -73,6 +77,39 @@ export const useTenantChatById = (chatId: string | null) => {
     }
   });
 
+  // Get AI response from Edge Function
+  const getAiResponse = useCallback(async (userMessage: string) => {
+    try {
+      setIsAiTyping(true);
+      
+      const { data, error } = await supabase.functions.invoke('ai-chat', {
+        body: {
+          message: userMessage,
+          tenantName: user?.full_name,
+          contractorName: projectData?.contractor?.company_name,
+          projectName: projectData?.name
+        }
+      });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw error;
+      }
+
+      if (!data.success) {
+        console.error('AI chat error:', data.error);
+        throw new Error(data.error || 'AI response failed');
+      }
+
+      return data.response;
+    } catch (error) {
+      console.error('Error getting AI response:', error);
+      return 'מצטער, אני נתקל בבעיה טכנית. אנא נסה שוב או פנה לקבלן לעזרה.';
+    } finally {
+      setIsAiTyping(false);
+    }
+  }, [user, projectData]);
+
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim()) return;
 
@@ -80,26 +117,16 @@ export const useTenantChatById = (chatId: string | null) => {
       // Send user message
       await sendMessageMutation.mutateAsync({ content });
 
-      // Simulate AI response
-      setTimeout(async () => {
-        const aiResponses = [
-          'תודה על הפנייה. אעביר את הבקשה לקבלן ואחזור אליך בהקדם.',
-          'קיבלתי את ההודעה שלך. הקבלן יטפל בבקשה בהקדם האפשרי.',
-          'ההודעה נשלחה בהצלחה לקבלן. תקבל עדכון כשיהיה תגובה.',
-          'אני רואה את הבקשה שלך. אעדכן את הקבלן ותקבל מענה בהקדם.'
-        ];
-        
-        const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
-        
-        await sendMessageMutation.mutateAsync({ 
-          content: randomResponse, 
-          isAiResponse: true 
-        });
-      }, 1000 + Math.random() * 2000);
+      // Get and send AI response
+      const aiResponse = await getAiResponse(content);
+      await sendMessageMutation.mutateAsync({ 
+        content: aiResponse, 
+        isAiResponse: true 
+      });
     } catch (error) {
       console.error('Error in sendMessage:', error);
     }
-  }, [sendMessageMutation]);
+  }, [sendMessageMutation, getAiResponse]);
 
   // Subscribe to real-time updates for this specific chat
   useEffect(() => {
@@ -131,6 +158,7 @@ export const useTenantChatById = (chatId: string | null) => {
     messages,
     isLoading: chatLoading || messagesLoading,
     sendMessage,
-    isSending: sendMessageMutation.isPending
+    isSending: sendMessageMutation.isPending,
+    isAiTyping
   };
 };
