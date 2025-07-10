@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { FolderPlus, Files, Search, Filter, Grid3X3, List, Folder } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -72,7 +71,6 @@ const TenantDocumentsPage = () => {
             <FolderHeader
               folderName={selectedFolder}
               documentCount={documents.length}
-              onBack={handleBackToFolders}
               onUpload={() => setShowUploadDialog(true)}
             />
 
