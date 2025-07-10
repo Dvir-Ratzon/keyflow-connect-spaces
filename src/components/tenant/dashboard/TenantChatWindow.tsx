@@ -206,14 +206,10 @@ const TenantChatWindow = () => {
     }
   };
 
-  // Calculate dynamic height based on device and keyboard state
+  // Fixed height - let keyboard overlay naturally without changing chat height
   const getChatHeight = () => {
     if (device.isMobile) {
-      if (isKeyboardOpen) {
-        // Use actual viewport height with minimal padding to prevent white space
-        return `${Math.max(viewportHeight - 40, 200)}px`; // Keep input area visible with small padding
-      }
-      return 'calc(100dvh - 120px)'; // Account for welcome header
+      return 'calc(100dvh - 120px)'; // Always constant height on mobile
     }
     return 'calc(100vh - 170px)'; // Desktop fallback
   };
@@ -233,8 +229,6 @@ const TenantChatWindow = () => {
       `}
       style={{ 
         height: getChatHeight(),
-        // Remove transition for immediate keyboard response
-        ...(device.isMobile && isKeyboardOpen ? {} : { transition: 'height 0.2s ease-out' }),
       }}
       dir="rtl"
     >
@@ -314,7 +308,7 @@ const TenantChatWindow = () => {
           </div>
         </div>
 
-        {/* Messages Area - Mobile optimized scrolling */}
+        {/* Messages Area - Mobile optimized scrolling with padding for keyboard */}
         <div className={`
           flex-1 
           overflow-y-auto 
@@ -322,6 +316,7 @@ const TenantChatWindow = () => {
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
           ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
           ${device.isIOS ? 'webkit-overflow-scrolling-touch' : ''}
+          ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
         `}
         style={{
           // Smooth scrolling for all devices
@@ -400,17 +395,17 @@ const TenantChatWindow = () => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area - Mobile keyboard optimized */}
+        {/* Input Area - Fixed at bottom, keyboard overlays naturally */}
         <div className={`
           border-t border-border 
           flex-shrink-0
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
           ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
-          ${isKeyboardOpen ? 'pb-2' : ''}
+          bg-card
         `}
         style={{
-          // Prevent input from jumping when keyboard opens
-          position: 'relative',
+          position: device.isMobile ? 'sticky' : 'relative',
+          bottom: 0,
           zIndex: 10,
         }}
         >
