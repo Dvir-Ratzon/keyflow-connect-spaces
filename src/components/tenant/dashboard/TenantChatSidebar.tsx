@@ -298,33 +298,26 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent className="max-w-md mx-4" dir="rtl">
-          <AlertDialogHeader className="text-right">
-            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+          <AlertDialogHeader className="text-right items-end">
+            <AlertDialogTitle className="flex flex-row-reverse items-center gap-2 text-destructive text-right w-full justify-end">
               <Trash2 className="h-5 w-5" />
               מחיקת צ'אט
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-right leading-relaxed">
-              האם אתה בטוח שברצונך למחוק את הצ'אט{' '}
-              <span className="font-semibold text-foreground">
-                "{chatToDelete?.title || 'ללא שם'}"
-              </span>
-              ?
+            <AlertDialogDescription className="text-right leading-relaxed w-full">
+              האם אתה בטוח שברצונך למחוק את הצ'אט
+              <span className="font-semibold text-foreground"> "{chatToDelete?.title || 'ללא שם'}"</span>?
               <br />
-              <span className="text-sm text-muted-foreground">
-                פעולה זו לא ניתנת לביטול.
-              </span>
+              <span className="text-sm text-muted-foreground block mt-2">פעולה זו לא ניתנת לביטול.</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row-reverse gap-2 sm:gap-2">
+          <AlertDialogFooter className="flex flex-row-reverse gap-2 sm:gap-2 w-full justify-start">
             <AlertDialogAction
               onClick={handleConfirmDelete}
               className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
             >
               מחק
             </AlertDialogAction>
-            <AlertDialogCancel onClick={handleCancelDelete}>
-              ביטול
-            </AlertDialogCancel>
+            <AlertDialogCancel className="order-2">ביטול</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
