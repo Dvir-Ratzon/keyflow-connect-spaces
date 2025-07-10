@@ -297,7 +297,10 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="max-w-md mx-4" dir="rtl">
+        <AlertDialogContent
+          className={`max-w-md mx-4 ${device.isMobile ? 'rounded-2xl p-6 w-[90vw] max-w-xs' : ''}`}
+          dir="rtl"
+        >
           <AlertDialogHeader className="text-right items-end">
             <AlertDialogTitle className="flex flex-row-reverse items-center gap-2 text-destructive text-right w-full justify-end">
               <Trash2 className="h-5 w-5" />
@@ -310,14 +313,14 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
               <span className="text-sm text-muted-foreground block mt-2">פעולה זו לא ניתנת לביטול.</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex flex-row-reverse gap-2 sm:gap-2 w-full justify-start">
+          <AlertDialogFooter className={`flex flex-row-reverse gap-2 w-full ${device.isMobile ? 'mt-4' : ''}`}>
             <AlertDialogAction
               onClick={handleConfirmDelete}
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              className={`bg-destructive hover:bg-destructive/90 text-destructive-foreground ${device.isMobile ? 'w-full text-base py-3 rounded-xl' : ''}`}
             >
               מחק
             </AlertDialogAction>
-            <AlertDialogCancel className="order-2">ביטול</AlertDialogCancel>
+            <AlertDialogCancel className={`order-2 ${device.isMobile ? 'w-full text-base py-3 rounded-xl' : ''}`}>ביטול</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
