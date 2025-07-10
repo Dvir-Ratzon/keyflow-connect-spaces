@@ -79,8 +79,9 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
   };
 
   const updateDimensions = () => {
-    const viewport = window.visualViewport || window;
-    const viewportHeight = viewport.height || window.innerHeight;
+    // Fix the viewport height calculation to handle both window and visualViewport
+    const visualViewport = window.visualViewport;
+    const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
     const headerHeight = measureHeaderHeight();
     const { safeAreaTop, safeAreaBottom } = calculateSafeAreas();
     
