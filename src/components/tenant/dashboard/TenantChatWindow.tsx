@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,22 +21,7 @@ interface ChatMessage {
   files?: any[];
 }
 
-interface TenantChatWindowProps {
-  style?: React.CSSProperties;
-  isKeyboardVisible?: boolean;
-  deviceInfo?: {
-    type: string;
-    model: string;
-    hasNotch: boolean;
-    hasSafeArea: boolean;
-  };
-}
-
-const TenantChatWindow: React.FC<TenantChatWindowProps> = ({ 
-  style = {}, 
-  isKeyboardVisible = false,
-  deviceInfo 
-}) => {
+const TenantChatWindow = () => {
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
@@ -216,20 +202,8 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
     }
   };
 
-  // Calculate responsive dimensions for different sections
-  const chatHeaderHeight = deviceInfo?.type === 'iPhone' ? 60 : deviceInfo?.type === 'iPad' ? 70 : 65;
-  const inputAreaHeight = isKeyboardVisible ? 120 : deviceInfo?.type === 'iPad' ? 100 : 90;
-  const messagesAreaHeight = (style.height as number || 600) - chatHeaderHeight - inputAreaHeight;
-
   return (
-    <div 
-      className="bg-white border border-gray-200 shadow-sm w-full flex relative overflow-hidden" 
-      dir="rtl"
-      style={{
-        ...style,
-        borderRadius: deviceInfo?.type === 'iPhone' ? '12px' : '8px',
-      }}
-    >
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
@@ -248,7 +222,6 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
         w-64 
         z-50 
         transition-transform duration-300 ease-in-out
-        ${deviceInfo?.type === 'iPad' ? 'w-80' : 'w-64'}
       `}>
         <TenantChatSidebar
           selectedChatId={selectedChatId}
@@ -265,56 +238,27 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
       
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Chat Header - Responsive height */}
-        <div 
-          className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3"
-          style={{ 
-            height: chatHeaderHeight,
-            padding: deviceInfo?.type === 'iPad' ? '16px' : '12px',
-          }}
-        >
+        {/* Chat Header */}
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
           {/* Menu Button - Always visible */}
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsSidebarOpen(true)}
             className="text-blue-700 hover:bg-blue-100 shrink-0"
-            style={{
-              fontSize: deviceInfo?.type === 'iPad' ? '16px' : '14px',
-            }}
           >
-            <Menu className={deviceInfo?.type === 'iPad' ? 'h-6 w-6' : 'h-5 w-5'} />
+            <Menu className="h-5 w-5" />
           </Button>
           
           {/* Header Content */}
           <div className="flex-1">
-            <h3 
-              className="font-semibold text-blue-900"
-              style={{
-                fontSize: deviceInfo?.type === 'iPad' ? '20px' : deviceInfo?.type === 'iPhone' ? '16px' : '18px',
-              }}
-            >
-              צ'אט עם {contractorName}
-            </h3>
-            <p 
-              className="text-blue-700"
-              style={{
-                fontSize: deviceInfo?.type === 'iPad' ? '14px' : '12px',
-              }}
-            >
-              עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
-            </p>
+            <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
+            <p className="text-blue-700 text-xs md:text-sm">עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה</p>
           </div>
         </div>
 
-        {/* Messages Area - Calculated height */}
-        <div 
-          className="overflow-y-auto space-y-3 md:space-y-4 min-h-0"
-          style={{ 
-            height: messagesAreaHeight,
-            padding: deviceInfo?.type === 'iPad' ? '16px' : '8px 12px',
-          }}
-        >
+        {/* Messages Area */}
+        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -327,20 +271,16 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
                   className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`px-3 md:px-4 py-2 md:py-3 rounded-lg ${
+                    className={`max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg ${
                       message.isUser
                         ? 'bg-blue-500 text-white rounded-bl-sm'
                         : 'bg-gray-100 text-gray-800 rounded-br-sm'
                     }`}
-                    style={{
-                      maxWidth: deviceInfo?.type === 'iPad' ? '60%' : '85%',
-                      fontSize: deviceInfo?.type === 'iPad' ? '16px' : '14px',
-                    }}
                   >
                     {message.isAiResponse || !message.isUser ? (
                       <MarkdownRenderer content={message.content} />
                     ) : (
-                      <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                     )}
                     
                     {/* Display files if any */}
@@ -382,14 +322,8 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area - Responsive height and keyboard handling */}
-        <div 
-          className={`border-t border-gray-200 flex-shrink-0 ${isKeyboardVisible ? 'chat-input-area' : ''}`}
-          style={{ 
-            height: inputAreaHeight,
-            padding: deviceInfo?.type === 'iPad' ? '16px' : '8px 12px',
-          }}
-        >
+        {/* Input Area */}
+        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
           {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
@@ -449,12 +383,8 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
               variant="outline"
               size="icon"
               className="shrink-0 border-gray-300 hover:bg-gray-50 mb-1"
-              style={{
-                width: deviceInfo?.type === 'iPad' ? '48px' : '44px',
-                height: deviceInfo?.type === 'iPad' ? '48px' : '44px',
-              }}
             >
-              <Paperclip className={deviceInfo?.type === 'iPad' ? 'h-5 w-5' : 'h-4 w-4'} />
+              <Paperclip className="h-4 w-4" />
             </Button>
             
             {/* Message Input */}
@@ -465,15 +395,10 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="הקלד הודעה..."
-                className="text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+                className="min-h-[44px] max-h-32 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
                 dir="rtl"
                 disabled={isSending || isAiTyping}
                 rows={1}
-                style={{
-                  minHeight: deviceInfo?.type === 'iPad' ? '48px' : '44px',
-                  maxHeight: '128px',
-                  fontSize: deviceInfo?.type === 'iPad' ? '16px' : '14px',
-                }}
               />
             </div>
             
@@ -483,10 +408,6 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
               size="icon"
               className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 mb-1"
-              style={{
-                width: deviceInfo?.type === 'iPad' ? '48px' : '44px',
-                height: deviceInfo?.type === 'iPad' ? '48px' : '44px',
-              }}
               onClick={(e) => {
                 e.preventDefault();
                 console.log('🎯 Send button clicked', { 
@@ -501,7 +422,7 @@ const TenantChatWindow: React.FC<TenantChatWindowProps> = ({
                 }
               }}
             >
-              <Send className={deviceInfo?.type === 'iPad' ? 'h-5 w-5' : 'h-4 w-4'} />
+              <Send className="h-4 w-4" />
             </Button>
           </form>
         </div>
