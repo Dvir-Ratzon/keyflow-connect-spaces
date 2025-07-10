@@ -86,7 +86,7 @@ const DocumentCard = ({ document, onDownload, onDelete }: DocumentCardProps) => 
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48" dir="rtl">
+            <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem 
                 onClick={() => onDownload(document.file_url, document.original_filename || document.title)}
                 className="flex items-center gap-2 cursor-pointer"
