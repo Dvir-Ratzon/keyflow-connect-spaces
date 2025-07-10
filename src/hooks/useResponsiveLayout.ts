@@ -11,6 +11,8 @@ interface LayoutDimensions {
   isKeyboardVisible: boolean;
   containerStyles: React.CSSProperties;
   chatStyles: React.CSSProperties;
+  isLandscape: boolean;
+  scaleFactor: number;
 }
 
 export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutDimensions => {
@@ -29,14 +31,22 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
       isKeyboardVisible: false,
       containerStyles: {},
       chatStyles: {},
+      isLandscape: false,
+      scaleFactor: 1,
     };
   });
 
-  const measureHeaderHeight = () => {
+  const measureHeaderHeight = (): number => {
     if (headerRef?.current) {
-      return headerRef.current.getBoundingClientRect().height;
+      const rect = headerRef.current.getBoundingClientRect();
+      return rect.height;
     }
-    // Fallback estimates based on device
+    
+    // Enhanced fallback based on device type and orientation
+    if (deviceInfo.isLandscape) {
+      return deviceInfo.type === 'iPad' ? 80 : 60;
+    }
+    
     switch (deviceInfo.type) {
       case 'iPhone':
         return deviceInfo.hasNotch ? 120 : 100;
@@ -51,27 +61,36 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
   };
 
   const calculateSafeAreas = () => {
-    let safeAreaTop = 0;
-    let safeAreaBottom = 0;
+    let safeAreaTop = deviceInfo.statusBarHeight;
+    let safeAreaBottom = deviceInfo.homeIndicatorHeight;
 
-    if (deviceInfo.hasSafeArea) {
-      // Use CSS env() values if available, otherwise use device-specific values
-      if (typeof window !== 'undefined' && 'CSS' in window && 'supports' in window.CSS) {
-        try {
-          const rootStyle = getComputedStyle(document.documentElement);
-          const envTop = rootStyle.getPropertyValue('env(safe-area-inset-top)');
-          const envBottom = rootStyle.getPropertyValue('env(safe-area-inset-bottom)');
-          
-          if (envTop) safeAreaTop = parseInt(envTop.replace('px', '')) || deviceInfo.statusBarHeight;
-          if (envBottom) safeAreaBottom = parseInt(envBottom.replace('px', '')) || deviceInfo.homeIndicatorHeight;
-        } catch (e) {
-          // Fallback to device-specific values
-          safeAreaTop = deviceInfo.statusBarHeight;
-          safeAreaBottom = deviceInfo.homeIndicatorHeight;
-        }
-      } else {
-        safeAreaTop = deviceInfo.statusBarHeight;
-        safeAreaBottom = deviceInfo.homeIndicatorHeight;
+    // Use CSS env() values if available (more accurate)
+    if (typeof window !== 'undefined' && CSS.supports('padding-top', 'env(safe-area-inset-top)')) {
+      try {
+        const testElement = document.createElement('div');
+        testElement.style.position = 'fixed';
+        testElement.style.top = '0';
+        testElement.style.left = '0';
+        testElement.style.width = '1px';
+        testElement.style.height = '1px';
+        testElement.style.paddingTop = 'env(safe-area-inset-top)';
+        testElement.style.paddingBottom = 'env(safe-area-inset-bottom)';
+        testElement.style.visibility = 'hidden';
+        testElement.style.pointerEvents = 'none';
+        
+        document.body.appendChild(testElement);
+        
+        const computedStyle = window.getComputedStyle(testElement);
+        const topPadding = parseInt(computedStyle.paddingTop) || safeAreaTop;
+        const bottomPadding = parseInt(computedStyle.paddingBottom) || safeAreaBottom;
+        
+        document.body.removeChild(testElement);
+        
+        safeAreaTop = topPadding;
+        safeAreaBottom = bottomPadding;
+      } catch (e) {
+        // Fallback to device-specific values
+        console.warn('Could not measure safe areas, using fallback values');
       }
     }
 
@@ -79,42 +98,65 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
   };
 
   const updateDimensions = () => {
-    // Fix the viewport height calculation to handle both window and visualViewport
     const visualViewport = window.visualViewport;
     const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
     const headerHeight = measureHeaderHeight();
     const { safeAreaTop, safeAreaBottom } = calculateSafeAreas();
     
-    // Detect virtual keyboard
-    const isKeyboardVisible = viewportHeight < window.innerHeight * 0.75;
+    // Enhanced keyboard detection
+    const originalHeight = window.innerHeight;
+    const isKeyboardVisible = viewportHeight < originalHeight * 0.75;
+    
+    // Calculate scale factor for responsive scaling
+    const baseWidth = 375; // iPhone reference width
+    const currentWidth = deviceInfo.viewportWidth;
+    const scaleFactor = Math.min(Math.max(currentWidth / baseWidth, 0.8), 1.5);
     
     const availableHeight = Math.max(
       viewportHeight - headerHeight - safeAreaTop - safeAreaBottom,
       200 // Minimum height
     );
 
-    // Generate container styles
+    // Enhanced container styles with better positioning
     const containerStyles: React.CSSProperties = {
-      position: deviceInfo.type !== 'Desktop' ? 'fixed' : 'static',
-      inset: deviceInfo.type !== 'Desktop' ? 0 : undefined,
-      height: deviceInfo.type !== 'Desktop' ? viewportHeight : undefined,
+      position: deviceInfo.type !== 'Desktop' ? 'fixed' : 'relative',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      width: '100%',
+      height: deviceInfo.type !== 'Desktop' ? viewportHeight : '100vh',
+      maxHeight: deviceInfo.type !== 'Desktop' ? viewportHeight : '100vh',
       overflow: 'hidden',
       paddingTop: safeAreaTop,
       paddingBottom: safeAreaBottom,
-      ...(deviceInfo.type === 'iPhone' && deviceInfo.hasNotch && {
-        paddingTop: Math.max(safeAreaTop, 44),
-        paddingBottom: Math.max(safeAreaBottom, 34),
+      touchAction: 'pan-y',
+      overscrollBehavior: 'none',
+      WebkitOverflowScrolling: 'touch',
+      // Force hardware acceleration
+      transform: 'translate3d(0, 0, 0)',
+      backfaceVisibility: 'hidden',
+      // Prevent bouncing on iOS
+      ...(deviceInfo.type === 'iPhone' && {
+        WebkitTouchCallout: 'none',
+        WebkitUserSelect: 'none',
       }),
     };
 
-    // Generate chat styles
+    // Enhanced chat styles with keyboard consideration
     const chatStyles: React.CSSProperties = {
       height: availableHeight,
       maxHeight: availableHeight,
       overflow: 'hidden',
+      display: 'flex',
+      flexDirection: 'column',
+      // Adjust for keyboard
       ...(isKeyboardVisible && {
         height: Math.max(availableHeight - 50, 150),
+        maxHeight: Math.max(availableHeight - 50, 150),
       }),
+      // Smooth transitions
+      transition: 'height 0.2s ease-out, max-height 0.2s ease-out',
     };
 
     setDimensions({
@@ -126,28 +168,46 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
       isKeyboardVisible,
       containerStyles,
       chatStyles,
+      isLandscape: deviceInfo.isLandscape,
+      scaleFactor,
     });
   };
 
   useEffect(() => {
+    // Initial measurement
     updateDimensions();
 
-    const handleResize = () => updateDimensions();
-    const handleOrientationChange = () => {
-      // Delay to ensure orientation change is complete
-      setTimeout(updateDimensions, 100);
+    let rafId: number;
+    let debounceTimer: NodeJS.Timeout;
+
+    const debouncedUpdate = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(updateDimensions);
+      }, 100);
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleOrientationChange);
+    const immediateUpdate = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateDimensions);
+    };
+
+    // Event listeners with passive option for better performance
+    window.addEventListener('resize', debouncedUpdate, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      // Delay for orientation change completion
+      setTimeout(immediateUpdate, 200);
+    }, { passive: true });
     
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', handleResize);
+      window.visualViewport.addEventListener('resize', immediateUpdate, { passive: true });
+      window.visualViewport.addEventListener('scroll', immediateUpdate, { passive: true });
     }
 
-    // Update when header height might change
+    // Header size observer
     const observer = new ResizeObserver(() => {
-      updateDimensions();
+      debouncedUpdate();
     });
 
     if (headerRef?.current) {
@@ -155,11 +215,14 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
     }
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleOrientationChange);
+      clearTimeout(debounceTimer);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', debouncedUpdate);
+      window.removeEventListener('orientationchange', immediateUpdate);
       
       if (window.visualViewport) {
-        window.visualViewport.removeEventListener('resize', handleResize);
+        window.visualViewport.removeEventListener('resize', immediateUpdate);
+        window.visualViewport.removeEventListener('scroll', immediateUpdate);
       }
       
       observer.disconnect();

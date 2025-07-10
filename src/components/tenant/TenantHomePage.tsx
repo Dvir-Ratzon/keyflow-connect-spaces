@@ -11,90 +11,185 @@ const TenantHomePage = () => {
   const deviceInfo = useDeviceDetection();
   const layout = useResponsiveLayout(headerRef);
 
-  // Ensure page always starts at top and prevent any unwanted scrolling
+  // Enhanced scroll prevention and page positioning
   useEffect(() => {
-    // Force scroll to top immediately
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    
-    // Prevent any browser attempts to restore scroll position
+    // Immediate CSS injection to prevent any initial scrolling
+    const style = document.createElement('style');
+    style.textContent = `
+      html, body {
+        overflow: hidden !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        touch-action: none !important;
+        overscroll-behavior: none !important;
+        -webkit-overflow-scrolling: auto !important;
+        scroll-behavior: auto !important;
+      }
+      
+      #root {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Disable scroll restoration
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
-    
-    // Additional safety - ensure container starts at top
+
+    // Multiple immediate scroll locks
+    const scrollToTop = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0;
+      }
+    };
+
+    // Immediate scroll lock
+    scrollToTop();
+
+    // Prevent any scroll events
+    const preventScroll = (e: Event) => {
+      if (e.target === document || e.target === document.body || e.target === document.documentElement) {
+        e.preventDefault();
+        e.stopPropagation();
+        scrollToTop();
+      }
+    };
+
+    const preventWheel = (e: WheelEvent) => {
+      if (e.target === document || e.target === document.body || e.target === document.documentElement) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    const preventTouch = (e: TouchEvent) => {
+      if (e.target === document || e.target === document.body || e.target === document.documentElement) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    // Add event listeners with options
+    document.addEventListener('scroll', preventScroll, { passive: false, capture: true });
+    document.addEventListener('wheel', preventWheel, { passive: false, capture: true });
+    document.addEventListener('touchmove', preventTouch, { passive: false, capture: true });
+    window.addEventListener('scroll', preventScroll, { passive: false, capture: true });
+
+    // Use Intersection Observer to monitor page position
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || entry.boundingClientRect.top !== 0) {
+            scrollToTop();
+          }
+        });
+      },
+      { threshold: 1.0, rootMargin: '0px' }
+    );
+
     if (containerRef.current) {
-      containerRef.current.scrollTop = 0;
+      observer.observe(containerRef.current);
     }
-    
-    // Multiple attempts to ensure scroll stays at top
-    const timeouts = [50, 100, 200, 500];
-    const cleanup: NodeJS.Timeout[] = [];
-    
-    timeouts.forEach(delay => {
-      const timer = setTimeout(() => {
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-        if (containerRef.current) {
-          containerRef.current.scrollTop = 0;
-        }
-      }, delay);
-      cleanup.push(timer);
-    });
-    
-    return () => cleanup.forEach(timer => clearTimeout(timer));
+
+    // Continuous monitoring with RAF
+    let animationFrame: number;
+    const monitorPosition = () => {
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        scrollToTop();
+      }
+      animationFrame = requestAnimationFrame(monitorPosition);
+    };
+    monitorPosition();
+
+    // Cleanup function
+    return () => {
+      document.head.removeChild(style);
+      document.removeEventListener('scroll', preventScroll, { capture: true } as any);
+      document.removeEventListener('wheel', preventWheel, { capture: true } as any);
+      document.removeEventListener('touchmove', preventTouch, { capture: true } as any);
+      window.removeEventListener('scroll', preventScroll, { capture: true } as any);
+      observer.disconnect();
+      cancelAnimationFrame(animationFrame);
+    };
   }, []);
 
-  // Prevent any touch scrolling on the main container for mobile
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (deviceInfo.type !== 'Desktop') {
+  // Prevent default touch behaviors on the container
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (deviceInfo.type !== 'Desktop' && e.target === e.currentTarget) {
       e.preventDefault();
     }
   };
 
-  // Prevent wheel scrolling on desktop
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (deviceInfo.type !== 'Desktop' && e.target === e.currentTarget) {
+      e.preventDefault();
+    }
   };
 
   return (
     <div
       ref={containerRef}
-      className="bg-gray-50 w-full relative"
+      className="bg-gray-50 w-full h-full"
       dir="rtl"
-      style={{
-        ...layout.containerStyles,
-        minHeight: deviceInfo.type === 'Desktop' ? '100vh' : undefined,
-        maxWidth: '100vw',
-        zIndex: 0,
-        position: deviceInfo.type !== 'Desktop' ? 'fixed' : 'relative',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        overflow: 'hidden',
-      }}
+      style={layout.containerStyles}
+      onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      onWheel={handleWheel}
     >
-      {/* CSS Grid Layout for perfect responsive control */}
+      {/* Enhanced CSS Grid Layout with responsive calculations */}
       <div 
-        className="h-full w-full grid grid-rows-[auto_1fr] gap-2 md:gap-4 max-w-7xl mx-auto p-2 md:p-4"
+        className="h-full w-full grid max-w-7xl mx-auto"
         style={{
-          gridTemplateRows: `auto ${layout.availableHeight}px`,
+          gridTemplateRows: `auto 1fr`,
+          gridTemplateAreas: `
+            "header"
+            "chat"
+          `,
           height: '100%',
           overflow: 'hidden',
+          padding: deviceInfo.type === 'Desktop' ? '16px' : 
+                   deviceInfo.type === 'iPad' ? '12px' : '8px',
+          gap: deviceInfo.type === 'Desktop' ? '16px' : 
+               deviceInfo.type === 'iPad' ? '12px' : '8px',
         }}
       >
-        {/* Header Section - Dynamic height */}
-        <div ref={headerRef} className="flex-shrink-0 w-full">
+        {/* Header Section - Responsive sizing */}
+        <div 
+          ref={headerRef} 
+          style={{ 
+            gridArea: 'header',
+            minHeight: 'fit-content',
+            maxHeight: deviceInfo.isLandscape ? '60px' : 'auto',
+          }}
+        >
           <TenantWelcomeHeader />
         </div>
         
-        {/* Chat Section - Calculated available height */}
-        <div className="w-full min-h-0 overflow-hidden">
+        {/* Chat Section - Responsive height calculation */}
+        <div 
+          style={{ 
+            gridArea: 'chat',
+            minHeight: 0,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           <TenantChatWindow 
             style={layout.chatStyles}
             isKeyboardVisible={layout.isKeyboardVisible}

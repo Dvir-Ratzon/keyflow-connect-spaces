@@ -9,6 +9,11 @@ interface DeviceInfo {
   statusBarHeight: number;
   homeIndicatorHeight: number;
   isLandscape: boolean;
+  screenWidth: number;
+  screenHeight: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  devicePixelRatio: number;
 }
 
 export const useDeviceDetection = (): DeviceInfo => {
@@ -22,14 +27,27 @@ export const useDeviceDetection = (): DeviceInfo => {
         statusBarHeight: 0,
         homeIndicatorHeight: 0,
         isLandscape: false,
+        screenWidth: 0,
+        screenHeight: 0,
+        viewportWidth: 0,
+        viewportHeight: 0,
+        devicePixelRatio: 1,
       };
     }
 
+    return getDeviceInfo();
+  });
+
+  const getDeviceInfo = (): DeviceInfo => {
     const userAgent = navigator.userAgent;
     const viewport = window.visualViewport || window;
     const isLandscape = window.innerWidth > window.innerHeight;
+    const screenWidth = window.screen.width;
+    const screenHeight = window.screen.height;
+    const viewportWidth = viewport.width || window.innerWidth;
+    const viewportHeight = viewport.height || window.innerHeight;
+    const devicePixelRatio = window.devicePixelRatio || 1;
 
-    // Detect device type and model
     let type: DeviceInfo['type'] = 'Unknown';
     let model = 'Unknown';
     let hasNotch = false;
@@ -37,54 +55,78 @@ export const useDeviceDetection = (): DeviceInfo => {
     let statusBarHeight = 0;
     let homeIndicatorHeight = 0;
 
+    // Enhanced iPhone detection
     if (/iPhone/i.test(userAgent)) {
       type = 'iPhone';
-      // iPhone detection with notch support
-      const screenHeight = window.screen.height;
-      const screenWidth = window.screen.width;
       
-      if (screenHeight === 926 || screenHeight === 844) { // iPhone 14 Pro Max, 14 Pro, 13 Pro Max, 13 Pro, 12 Pro Max, 12 Pro
-        model = 'iPhone Pro';
+      // More precise iPhone model detection
+      const screenSize = Math.max(screenWidth, screenHeight);
+      const screenMin = Math.min(screenWidth, screenHeight);
+      
+      if (screenSize === 932 && screenMin === 430) { // iPhone 14 Pro Max, 15 Pro Max
+        model = 'iPhone Pro Max';
         hasNotch = true;
         hasSafeArea = true;
-        statusBarHeight = 47;
-        homeIndicatorHeight = 34;
-      } else if (screenHeight === 852 || screenHeight === 780) { // iPhone 14 Plus, 14, 13, 12
+        statusBarHeight = isLandscape ? 0 : 54;
+        homeIndicatorHeight = isLandscape ? 21 : 34;
+      } else if (screenSize === 926 && screenMin === 428) { // iPhone 14 Plus, 15 Plus
+        model = 'iPhone Plus';
+        hasNotch = true;
+        hasSafeArea = true;
+        statusBarHeight = isLandscape ? 0 : 47;
+        homeIndicatorHeight = isLandscape ? 21 : 34;
+      } else if (screenSize === 852 && screenMin === 393) { // iPhone 14, 15
         model = 'iPhone Standard';
         hasNotch = true;
         hasSafeArea = true;
-        statusBarHeight = 47;
-        homeIndicatorHeight = 34;
-      } else if (screenHeight === 812) { // iPhone X, XS, 11 Pro
+        statusBarHeight = isLandscape ? 0 : 47;
+        homeIndicatorHeight = isLandscape ? 21 : 34;
+      } else if (screenSize === 844 && screenMin === 390) { // iPhone 12/13 Pro
+        model = 'iPhone Pro';
+        hasNotch = true;
+        hasSafeArea = true;
+        statusBarHeight = isLandscape ? 0 : 47;
+        homeIndicatorHeight = isLandscape ? 21 : 34;
+      } else if (screenSize === 812 && screenMin === 375) { // iPhone X, XS, 11 Pro
         model = 'iPhone X Series';
         hasNotch = true;
         hasSafeArea = true;
-        statusBarHeight = 44;
-        homeIndicatorHeight = 34;
+        statusBarHeight = isLandscape ? 0 : 44;
+        homeIndicatorHeight = isLandscape ? 21 : 34;
+      } else if (screenSize === 896) { // iPhone XR, 11, XS Max, 11 Pro Max
+        model = 'iPhone XR/11 Series';
+        hasNotch = true;
+        hasSafeArea = true;
+        statusBarHeight = isLandscape ? 0 : 44;
+        homeIndicatorHeight = isLandscape ? 21 : 34;
       } else {
-        model = 'iPhone Classic';
-        statusBarHeight = 20;
+        model = 'iPhone Legacy';
+        statusBarHeight = isLandscape ? 0 : 20;
       }
     } else if (/iPad/i.test(userAgent)) {
       type = 'iPad';
       model = 'iPad';
-      statusBarHeight = 24;
+      statusBarHeight = isLandscape ? 0 : 24;
       hasSafeArea = true;
+      homeIndicatorHeight = isLandscape ? 0 : 20;
     } else if (/Samsung/i.test(userAgent) || /SM-/i.test(userAgent)) {
       type = 'Samsung';
       model = 'Galaxy Series';
-      statusBarHeight = 24;
+      statusBarHeight = isLandscape ? 0 : 24;
       hasSafeArea = true;
+      homeIndicatorHeight = isLandscape ? 0 : 20;
     } else if (/Xiaomi/i.test(userAgent) || /Mi /i.test(userAgent)) {
       type = 'Xiaomi';
       model = 'Mi Series';
-      statusBarHeight = 24;
+      statusBarHeight = isLandscape ? 0 : 24;
       hasSafeArea = true;
+      homeIndicatorHeight = isLandscape ? 0 : 20;
     } else if (/Android/i.test(userAgent)) {
       type = 'Android';
       model = 'Android Device';
-      statusBarHeight = 24;
+      statusBarHeight = isLandscape ? 0 : 24;
       hasSafeArea = true;
+      homeIndicatorHeight = isLandscape ? 0 : 20;
     } else if (!/Mobi/i.test(userAgent)) {
       type = 'Desktop';
       model = 'Desktop';
@@ -98,25 +140,53 @@ export const useDeviceDetection = (): DeviceInfo => {
       statusBarHeight,
       homeIndicatorHeight,
       isLandscape,
+      screenWidth,
+      screenHeight,
+      viewportWidth,
+      viewportHeight,
+      devicePixelRatio,
     };
-  });
+  };
 
   useEffect(() => {
+    let debounceTimer: NodeJS.Timeout;
+
     const handleOrientationChange = () => {
-      const isLandscape = window.innerWidth > window.innerHeight;
-      setDeviceInfo(prev => ({ ...prev, isLandscape }));
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        setDeviceInfo(getDeviceInfo());
+      }, 150);
     };
 
     const handleResize = () => {
-      handleOrientationChange();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        setDeviceInfo(getDeviceInfo());
+      }, 50);
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleOrientationChange);
+    const handleVisualViewportChange = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        setDeviceInfo(getDeviceInfo());
+      }, 100);
+    };
+
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('orientationchange', handleOrientationChange, { passive: true });
     
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleVisualViewportChange, { passive: true });
+    }
+
     return () => {
+      clearTimeout(debounceTimer);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleOrientationChange);
+      
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', handleVisualViewportChange);
+      }
     };
   }, []);
 
