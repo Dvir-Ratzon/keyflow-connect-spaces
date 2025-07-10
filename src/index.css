@@ -168,6 +168,12 @@
   display: none;
 }
 
+/* Virtual keyboard variables */
+:root {
+  --keyboard-height: 0px;
+  --available-height: 100vh;
+}
+
 /* For Firefox */
 * {
   scrollbar-width: none;

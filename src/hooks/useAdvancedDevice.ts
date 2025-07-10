@@ -143,37 +143,56 @@ export const useAdvancedDevice = () => {
 export const useVirtualKeyboard = () => {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(0);
 
   useEffect(() => {
-    let initialViewportHeight = window.visualViewport?.height || window.innerHeight;
+    // Update CSS custom property for real-time height adjustments
+    const updateCSSVars = (height: number) => {
+      document.documentElement.style.setProperty('--keyboard-height', `${height}px`);
+      document.documentElement.style.setProperty('--available-height', `${window.visualViewport?.height || window.innerHeight}px`);
+    };
+
+    const initialHeight = window.visualViewport?.height || window.innerHeight;
+    setViewportHeight(initialHeight);
+    updateCSSVars(0);
     
     const handleViewportChange = () => {
-      if (!window.visualViewport) return;
-      
-      const currentHeight = window.visualViewport.height;
-      const heightDifference = initialViewportHeight - currentHeight;
-      
-      // Keyboard is considered open if viewport shrinks by more than 150px
-      const keyboardOpen = heightDifference > 150;
-      
-      setIsKeyboardOpen(keyboardOpen);
-      setKeyboardHeight(keyboardOpen ? heightDifference : 0);
+      if (window.visualViewport) {
+        const currentHeight = window.visualViewport.height;
+        const heightDifference = initialHeight - currentHeight;
+        
+        // More precise keyboard detection for different devices
+        const keyboardOpen = heightDifference > (window.screen.height * 0.15); // 15% of screen height
+        const finalKeyboardHeight = keyboardOpen ? heightDifference : 0;
+        
+        setIsKeyboardOpen(keyboardOpen);
+        setKeyboardHeight(finalKeyboardHeight);
+        setViewportHeight(currentHeight);
+        updateCSSVars(finalKeyboardHeight);
+      }
     };
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleViewportChange);
+      // Also listen for scroll events to handle iOS Safari address bar
+      window.visualViewport.addEventListener('scroll', handleViewportChange);
+      
       return () => {
         window.visualViewport?.removeEventListener('resize', handleViewportChange);
+        window.visualViewport?.removeEventListener('scroll', handleViewportChange);
       };
     } else {
-      // Fallback for browsers without Visual Viewport API
+      // Enhanced fallback for older browsers
       const handleResize = () => {
         const currentHeight = window.innerHeight;
-        const heightDifference = initialViewportHeight - currentHeight;
-        const keyboardOpen = heightDifference > 150;
+        const heightDifference = initialHeight - currentHeight;
+        const keyboardOpen = heightDifference > (window.screen.height * 0.15);
+        const finalKeyboardHeight = keyboardOpen ? heightDifference : 0;
         
         setIsKeyboardOpen(keyboardOpen);
-        setKeyboardHeight(keyboardOpen ? heightDifference : 0);
+        setKeyboardHeight(finalKeyboardHeight);
+        setViewportHeight(currentHeight);
+        updateCSSVars(finalKeyboardHeight);
       };
 
       window.addEventListener('resize', handleResize);
@@ -181,5 +200,5 @@ export const useVirtualKeyboard = () => {
     }
   }, []);
 
-  return { isKeyboardOpen, keyboardHeight };
+  return { isKeyboardOpen, keyboardHeight, viewportHeight };
 };

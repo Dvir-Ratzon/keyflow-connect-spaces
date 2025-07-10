@@ -24,7 +24,7 @@ interface ChatMessage {
 
 const TenantChatWindow = () => {
   const device = useAdvancedDevice();
-  const { isKeyboardOpen, keyboardHeight } = useVirtualKeyboard();
+  const { isKeyboardOpen, keyboardHeight, viewportHeight } = useVirtualKeyboard();
   
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
@@ -210,7 +210,8 @@ const TenantChatWindow = () => {
   const getChatHeight = () => {
     if (device.isMobile) {
       if (isKeyboardOpen) {
-        return 'calc(100dvh - 120px - var(--keyboard-height, 0px))'; // Account for header + keyboard
+        // Use available viewport height minus fixed elements
+        return `${Math.max(viewportHeight - 160, 300)}px`; // Minimum 300px height
       }
       return 'calc(100dvh - 120px)'; // Account for welcome header
     }
@@ -403,12 +404,13 @@ const TenantChatWindow = () => {
           border-t border-border 
           flex-shrink-0
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
-          ${device.hasNotch ? 'pb-safe-bottom' : ''}
+          ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
           ${isKeyboardOpen ? 'pb-2' : ''}
         `}
         style={{
-          // Ensure input area stays above keyboard
-          transform: isKeyboardOpen && device.isMobile ? 'translateY(0)' : undefined,
+          // Prevent input from jumping when keyboard opens
+          position: 'relative',
+          zIndex: 10,
         }}
         >
           {/* Selected Files Preview */}
