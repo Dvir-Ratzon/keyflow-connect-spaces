@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,11 +21,7 @@ interface ChatMessage {
   files?: any[];
 }
 
-interface TenantChatWindowProps {
-  height?: number;
-}
-
-const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
+const TenantChatWindow = () => {
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
@@ -124,15 +121,17 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
     const messageContent = inputMessage;
     setInputMessage('');
     
+    // If no chats exist, create one first
     if (chats.length === 0) {
       try {
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
         
+        // Send the message directly using the new chat ID
         await chatSendMessage(messageContent);
       } catch (error) {
         console.error('Error creating chat:', error);
-        setInputMessage(messageContent);
+        setInputMessage(messageContent); // Restore the message
       }
     } else {
       await sendMessage(messageContent);
@@ -183,10 +182,12 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
 
     try {
       console.log('📤 Sending message with files...');
+      // If no chats exist, create one first
       if (chats.length === 0) {
         console.log('📝 Creating new chat first...');
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
+        // For new chat, use the specific chat function
         await chatSendFiles(messageContent, filesToSend);
       } else {
         console.log('📤 Using existing chat...');
@@ -195,22 +196,14 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
       console.log('✅ Message sent successfully');
     } catch (error) {
       console.error('❌ Error sending message with files:', error);
+      // Restore content on error
       setInputMessage(messageContent);
       setSelectedFiles(filesToSend);
     }
   };
 
-  // Calculate heights for different sections
-  const headerHeight = 64; // Fixed height for chat header
-  const inputAreaHeight = selectedFiles.length > 0 ? 160 : 80; // Variable based on files
-  const messagesHeight = height - headerHeight - inputAreaHeight;
-
   return (
-    <div 
-      className="bg-white border border-gray-200 shadow-sm w-full flex relative overflow-hidden" 
-      dir="rtl"
-      style={{ height: `${height}px` }}
-    >
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
@@ -246,10 +239,8 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
-        <div 
-          className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3"
-          style={{ height: `${headerHeight}px` }}
-        >
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
+          {/* Menu Button - Always visible */}
           <Button
             variant="ghost"
             size="sm"
@@ -259,6 +250,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
             <Menu className="h-5 w-5" />
           </Button>
           
+          {/* Header Content */}
           <div className="flex-1">
             <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
             <p className="text-blue-700 text-xs md:text-sm">עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה</p>
@@ -266,10 +258,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
         </div>
 
         {/* Messages Area */}
-        <div 
-          className="overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4"
-          style={{ height: `${messagesHeight}px` }}
-        >
+        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -294,6 +283,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                     )}
                     
+                    {/* Display files if any */}
                     {message.files && message.files.length > 0 && (
                       <ChatFileDisplay files={message.files} isUserMessage={message.isUser} />
                     )}
@@ -312,6 +302,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
                 </div>
               ))}
               
+              {/* AI Typing Indicator */}
               {isAiTyping && (
                 <div className="flex justify-start">
                   <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
@@ -332,10 +323,8 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
         </div>
 
         {/* Input Area */}
-        <div 
-          className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0"
-          style={{ minHeight: `${inputAreaHeight}px` }}
-        >
+        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
+          {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center justify-between mb-2">
@@ -379,6 +368,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
           )}
           
           <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
+            {/* File Upload Button - Left side in RTL */}
             <input
               type="file"
               ref={fileInputRef}
@@ -397,6 +387,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
               <Paperclip className="h-4 w-4" />
             </Button>
             
+            {/* Message Input */}
             <div className="flex-1">
               <Textarea
                 ref={textareaRef}
@@ -411,6 +402,7 @@ const TenantChatWindow = ({ height = 600 }: TenantChatWindowProps) => {
               />
             </div>
             
+            {/* Send Button - Right side in RTL */}
             <Button
               type="button"
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
