@@ -298,9 +298,9 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent
-          className={`max-w-md ${device.isMobile ? 'rounded-2xl p-6 w-[90vw] max-w-xs left-1/2 -translate-x-1/2 right-auto mx-0' : 'mx-4'}`}
+          className={`max-w-md ${device.isMobile ? 'rounded-2xl p-6 w-[90vw] max-w-xs left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 right-auto mx-0' : 'mx-4'}`}
           dir="rtl"
-          style={device.isMobile ? { marginLeft: 'auto', marginRight: 'auto', left: '50%', right: 'auto', transform: 'translateX(-50%)' } : {}}
+          style={device.isMobile ? { marginLeft: 'auto', marginRight: 'auto', left: '50%', right: 'auto', top: '50%', transform: 'translate(-50%, -50%)' } : {}}
         >
           <AlertDialogHeader className="text-right items-end">
             <AlertDialogTitle className="flex flex-row-reverse items-center gap-2 text-destructive text-right w-full justify-end">
@@ -314,15 +314,23 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
               <span className="text-sm text-muted-foreground block mt-2">פעולה זו לא ניתנת לביטול.</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className={`flex flex-row-reverse gap-2 w-full ${device.isMobile ? 'mt-4 items-stretch' : ''}`}>
-            <AlertDialogAction
+          {/* Custom footer for mobile and desktop */}
+          <div className={`flex flex-row-reverse gap-2 w-full ${device.isMobile ? 'mt-4 items-stretch' : ''}`}>
+            <button
               onClick={handleConfirmDelete}
-              className={`bg-destructive hover:bg-destructive/90 text-destructive-foreground ${device.isMobile ? 'w-full text-base py-3 rounded-xl' : ''}`}
+              className={`bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold transition w-full text-base py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-destructive/50 ${device.isMobile ? '' : 'max-w-[120px]'}`}
+              type="button"
             >
               מחק
-            </AlertDialogAction>
-            <AlertDialogCancel className={`${device.isMobile ? 'w-full text-base py-3 rounded-xl' : ''}`}>ביטול</AlertDialogCancel>
-          </AlertDialogFooter>
+            </button>
+            <button
+              onClick={handleCancelDelete}
+              className={`bg-white border border-border text-foreground font-bold transition w-full text-base py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-muted/50 ${device.isMobile ? '' : 'max-w-[120px]'}`}
+              type="button"
+            >
+              ביטול
+            </button>
+          </div>
         </AlertDialogContent>
       </AlertDialog>
     </>
