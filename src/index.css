@@ -207,9 +207,9 @@ div {
     right: auto !important;
     bottom: auto !important;
     transform: translate(-50%, -50%) !important;
-    max-width: 120vw !important;
+    width: 98vw !important;
+    max-width: 98vw !important;
     min-width: 0 !important;
-    width: auto !important;
     padding: 1.5rem !important;
     border-radius: 1.25rem !important;
   }
