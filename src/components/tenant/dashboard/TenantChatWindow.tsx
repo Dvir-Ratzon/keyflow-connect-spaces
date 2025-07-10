@@ -208,22 +208,21 @@ const TenantChatWindow = () => {
   const calculateChatHeights = () => {
     if (!deviceInfo.isMobile) {
       return {
-        container: 'calc(100vh - 170px)',
-        header: 'auto',
-        messages: 'auto',
-        input: 'auto',
+        container: '100%',
+        header: '70px',
+        messages: 'calc(100% - 170px)',
+        input: '100px',
       };
     }
 
-    // For mobile: ensure all parts fit within available space
+    // For mobile: use exact calculations with no extra space
     const headerHeight = deviceInfo.isSmallPhone ? 60 : 70;
-    const inputAreaHeight = deviceInfo.isSmallPhone ? 80 : 100; // Base height for input area
-    const messagesHeight = `calc(100% - ${headerHeight + inputAreaHeight}px)`;
-
+    const inputAreaHeight = deviceInfo.isSmallPhone ? 80 : 90;
+    
     return {
       container: '100%',
       header: `${headerHeight}px`,
-      messages: messagesHeight,
+      messages: `calc(100% - ${headerHeight + inputAreaHeight}px)`,
       input: `${inputAreaHeight}px`,
     };
   };
@@ -235,8 +234,9 @@ const TenantChatWindow = () => {
       className="bg-white border border-gray-200 shadow-sm w-full flex relative overflow-hidden" 
       dir="rtl"
       style={{
-        height: deviceInfo.isMobile ? '100%' : 'calc(100vh - 170px)',
-        minHeight: deviceInfo.isMobile ? '400px' : '600px',
+        height: chatHeights.container,
+        minHeight: chatHeights.container,
+        maxHeight: chatHeights.container,
       }}
     >
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
@@ -272,7 +272,7 @@ const TenantChatWindow = () => {
       </div>
       
       {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Chat Header */}
         <div 
           className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3"
@@ -300,9 +300,10 @@ const TenantChatWindow = () => {
 
         {/* Messages Area */}
         <div 
-          className="overflow-y-auto space-y-3 md:space-y-4"
+          className="flex-1 overflow-y-auto space-y-3 md:space-y-4"
           style={{
             height: chatHeights.messages,
+            maxHeight: chatHeights.messages,
             padding: deviceInfo.isSmallPhone ? '8px' : '16px',
             minHeight: 0,
           }}
@@ -375,6 +376,7 @@ const TenantChatWindow = () => {
           className="border-t border-gray-200 flex-shrink-0"
           style={{
             height: chatHeights.input,
+            maxHeight: chatHeights.input,
             padding: deviceInfo.isSmallPhone ? '8px' : '12px 16px',
             minHeight: chatHeights.input,
           }}

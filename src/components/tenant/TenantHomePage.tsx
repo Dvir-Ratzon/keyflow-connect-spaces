@@ -24,19 +24,15 @@ const TenantHomePage = () => {
   const calculateHeights = () => {
     if (!deviceInfo.isMobile) {
       return {
-        containerHeight: '100vh',
-        chatHeight: 'calc(100vh - 170px)',
+        containerHeight: '100dvh',
+        chatHeight: 'calc(100dvh - 140px)', // Reduced from 170px
       };
     }
 
-    // For mobile devices, use dynamic viewport height and safe areas
-    const headerHeight = deviceInfo.isSmallPhone ? 120 : 140; // Estimated header height
-    const paddingAndMargins = deviceInfo.isSmallPhone ? 16 : 32; // Padding adjustments
-    const availableHeight = deviceInfo.viewportHeight - headerHeight - paddingAndMargins;
-    
+    // For mobile devices, use dynamic viewport height
     return {
-      containerHeight: `${deviceInfo.height}px`,
-      chatHeight: `${Math.max(400, availableHeight)}px`, // Minimum 400px for usability
+      containerHeight: '100dvh',
+      chatHeight: 'calc(100dvh - 120px)', // Consistent header height
     };
   };
 
@@ -44,17 +40,15 @@ const TenantHomePage = () => {
 
   return (
     <div
-      className="bg-gray-50 w-full"
+      className="bg-gray-50 w-full flex flex-col"
       dir="rtl"
       style={{
-        zIndex: 0,
-        position: deviceInfo.isMobile ? 'fixed' : 'static',
-        inset: deviceInfo.isMobile ? 0 : undefined,
-        overflow: deviceInfo.isMobile ? 'hidden' : 'auto',
         height: heights.containerHeight,
+        minHeight: heights.containerHeight,
         maxWidth: '100vw',
-        paddingTop: `${deviceInfo.safeAreaTop}px`,
-        paddingBottom: `${deviceInfo.safeAreaBottom}px`,
+        paddingTop: deviceInfo.isMobile ? `${deviceInfo.safeAreaTop}px` : '0px',
+        paddingBottom: deviceInfo.isMobile ? `${deviceInfo.safeAreaBottom}px` : '0px',
+        overflow: 'hidden',
       }}
       onTouchMove={e => {
         if (deviceInfo.isMobile) e.preventDefault();
@@ -63,8 +57,8 @@ const TenantHomePage = () => {
       <div 
         className="max-w-7xl mx-auto h-full flex flex-col w-full"
         style={{
-          padding: deviceInfo.isSmallPhone ? '8px' : '16px',
-          gap: deviceInfo.isSmallPhone ? '12px' : '24px',
+          padding: deviceInfo.isSmallPhone ? '8px' : '12px',
+          gap: deviceInfo.isSmallPhone ? '8px' : '12px',
         }}
       >
         {/* Welcome Header */}
@@ -76,8 +70,9 @@ const TenantHomePage = () => {
         <div 
           className="w-full flex-1 min-h-0"
           style={{
-            height: deviceInfo.isMobile ? heights.chatHeight : 'auto',
-            minHeight: deviceInfo.isMobile ? heights.chatHeight : '600px',
+            height: heights.chatHeight,
+            minHeight: heights.chatHeight,
+            maxHeight: heights.chatHeight,
           }}
         >
           <TenantChatWindow />
