@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Paperclip, MoreHorizontal, X, FileText, Image, Video, Download } from 'lucide-react';
+import { Send, Paperclip, MoreVertical, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer';
@@ -279,7 +279,7 @@ const TenantChatWindow = () => {
               ${device.isMobile ? 'min-w-[44px] min-h-[44px]' : ''}
             `}
           >
-            <MoreHorizontal className={device.isMobile ? "h-6 w-6" : "h-5 w-5"} />
+            <MoreVertical className={device.isMobile ? "h-6 w-6" : "h-5 w-5"} />
           </Button>
         </div>
 
