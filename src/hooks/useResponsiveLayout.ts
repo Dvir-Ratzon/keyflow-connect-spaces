@@ -34,14 +34,9 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
 
   const measureHeaderHeight = () => {
     if (headerRef?.current) {
-      const rect = headerRef.current.getBoundingClientRect();
-      return Math.max(rect.height, getMinHeaderHeight());
+      return headerRef.current.getBoundingClientRect().height;
     }
-    return getMinHeaderHeight();
-  };
-
-  const getMinHeaderHeight = () => {
-    // Return minimum header heights to prevent layout shifts
+    // Fallback estimates based on device
     switch (deviceInfo.type) {
       case 'iPhone':
         return deviceInfo.hasNotch ? 120 : 100;
@@ -84,73 +79,41 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
   };
 
   const updateDimensions = () => {
-    // Enhanced viewport height calculation with fallbacks
+    // Fix the viewport height calculation to handle both window and visualViewport
     const visualViewport = window.visualViewport;
-    let viewportHeight: number;
-    
-    if (visualViewport) {
-      viewportHeight = visualViewport.height;
-    } else {
-      viewportHeight = window.innerHeight;
-    }
-    
-    // Ensure we have a valid height
-    viewportHeight = Math.max(viewportHeight, 400);
-    
+    const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
     const headerHeight = measureHeaderHeight();
     const { safeAreaTop, safeAreaBottom } = calculateSafeAreas();
     
-    // Enhanced keyboard detection
-    const standardHeight = window.screen?.height || window.innerHeight;
-    const isKeyboardVisible = viewportHeight < standardHeight * 0.7;
+    // Detect virtual keyboard
+    const isKeyboardVisible = viewportHeight < window.innerHeight * 0.75;
     
     const availableHeight = Math.max(
       viewportHeight - headerHeight - safeAreaTop - safeAreaBottom,
       200 // Minimum height
     );
 
-    // Generate container styles with enhanced positioning
+    // Generate container styles
     const containerStyles: React.CSSProperties = {
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      height: viewportHeight,
-      maxHeight: viewportHeight,
-      minHeight: viewportHeight,
+      position: deviceInfo.type !== 'Desktop' ? 'fixed' : 'static',
+      inset: deviceInfo.type !== 'Desktop' ? 0 : undefined,
+      height: deviceInfo.type !== 'Desktop' ? viewportHeight : undefined,
       overflow: 'hidden',
       paddingTop: safeAreaTop,
       paddingBottom: safeAreaBottom,
-      touchAction: 'none',
-      overscrollBehavior: 'none',
-      WebkitOverflowScrolling: 'auto',
-      willChange: 'transform',
-      backfaceVisibility: 'hidden',
-      WebkitBackfaceVisibility: 'hidden',
-      transform: 'translateZ(0)',
-      WebkitTransform: 'translateZ(0)',
-      contain: 'layout style paint',
       ...(deviceInfo.type === 'iPhone' && deviceInfo.hasNotch && {
         paddingTop: Math.max(safeAreaTop, 44),
         paddingBottom: Math.max(safeAreaBottom, 34),
       }),
     };
 
-    // Generate chat styles with enhanced stability
+    // Generate chat styles
     const chatStyles: React.CSSProperties = {
       height: availableHeight,
       maxHeight: availableHeight,
-      minHeight: Math.max(availableHeight, 200),
       overflow: 'hidden',
-      willChange: 'transform',
-      backfaceVisibility: 'hidden',
-      WebkitBackfaceVisibility: 'hidden',
-      transform: 'translateZ(0)',
-      WebkitTransform: 'translateZ(0)',
       ...(isKeyboardVisible && {
         height: Math.max(availableHeight - 50, 150),
-        maxHeight: Math.max(availableHeight - 50, 150),
       }),
     };
 
@@ -167,38 +130,24 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
   };
 
   useEffect(() => {
-    // Initial measurement with delay to ensure DOM is ready
-    const initialTimer = setTimeout(updateDimensions, 0);
-    
-    // Debounced update function to prevent excessive recalculations
-    let debounceTimer: NodeJS.Timeout;
-    const debouncedUpdate = () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(updateDimensions, 100);
-    };
+    updateDimensions();
 
-    const handleResize = () => debouncedUpdate();
+    const handleResize = () => updateDimensions();
     const handleOrientationChange = () => {
       // Delay to ensure orientation change is complete
-      setTimeout(debouncedUpdate, 200);
+      setTimeout(updateDimensions, 100);
     };
 
-    // Event listeners
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleOrientationChange);
     
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleResize);
-      window.visualViewport.addEventListener('scroll', () => {
-        // Prevent scroll but allow resize updates
-        window.scrollTo(0, 0);
-        debouncedUpdate();
-      });
     }
 
-    // ResizeObserver for header changes
+    // Update when header height might change
     const observer = new ResizeObserver(() => {
-      debouncedUpdate();
+      updateDimensions();
     });
 
     if (headerRef?.current) {
@@ -206,8 +155,6 @@ export const useResponsiveLayout = (headerRef?: RefObject<HTMLElement>): LayoutD
     }
 
     return () => {
-      clearTimeout(initialTimer);
-      clearTimeout(debounceTimer);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleOrientationChange);
       
