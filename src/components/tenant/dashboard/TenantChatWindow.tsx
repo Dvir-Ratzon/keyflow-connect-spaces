@@ -253,6 +253,19 @@ const TenantChatWindow = () => {
           ${device.isMobile ? 'p-3' : 'p-4'}
           ${device.hasNotch ? 'pt-safe-top' : ''}
         `}>
+          {/* Menu Button - Touch optimized - Moved to right */}
+          <Button
+            variant="ghost"
+            size={device.isMobile ? "default" : "sm"}
+            onClick={() => setIsSidebarOpen(true)}
+            className={`
+              text-blue-700 hover:bg-blue-100 shrink-0
+              ${device.isMobile ? 'min-w-[44px] min-h-[44px]' : ''}
+            `}
+          >
+            <MoreVertical className={device.isMobile ? "h-6 w-6" : "h-5 w-5"} />
+          </Button>
+
           {/* Header Content - Responsive text */}
           <div className="flex-1 min-w-0">
             <h3 className={`
@@ -268,19 +281,6 @@ const TenantChatWindow = () => {
               עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
             </p>
           </div>
-          
-          {/* Menu Button - Touch optimized - Moved to left */}
-          <Button
-            variant="ghost"
-            size={device.isMobile ? "default" : "sm"}
-            onClick={() => setIsSidebarOpen(true)}
-            className={`
-              text-blue-700 hover:bg-blue-100 shrink-0
-              ${device.isMobile ? 'min-w-[44px] min-h-[44px]' : ''}
-            `}
-          >
-            <MoreVertical className={device.isMobile ? "h-6 w-6" : "h-5 w-5"} />
-          </Button>
         </div>
 
         {/* Messages Area - Mobile optimized scrolling with padding for keyboard */}
