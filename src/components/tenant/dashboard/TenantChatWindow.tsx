@@ -124,17 +124,14 @@ const TenantChatWindow = () => {
     const messageContent = inputMessage;
     setInputMessage('');
     
-    // If no chats exist, create one first
     if (chats.length === 0) {
       try {
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
-        
-        // Send the message directly using the new chat ID
         await chatSendMessage(messageContent);
       } catch (error) {
         console.error('Error creating chat:', error);
-        setInputMessage(messageContent); // Restore the message
+        setInputMessage(messageContent);
       }
     } else {
       await sendMessage(messageContent);
@@ -185,12 +182,10 @@ const TenantChatWindow = () => {
 
     try {
       console.log('📤 Sending message with files...');
-      // If no chats exist, create one first
       if (chats.length === 0) {
         console.log('📝 Creating new chat first...');
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
-        // For new chat, use the specific chat function
         await chatSendFiles(messageContent, filesToSend);
       } else {
         console.log('📤 Using existing chat...');
@@ -199,18 +194,16 @@ const TenantChatWindow = () => {
       console.log('✅ Message sent successfully');
     } catch (error) {
       console.error('❌ Error sending message with files:', error);
-      // Restore content on error
       setInputMessage(messageContent);
       setSelectedFiles(filesToSend);
     }
   };
 
-  // Fixed height - let keyboard overlay naturally without changing chat height
   const getChatHeight = () => {
     if (device.isMobile) {
-      return 'calc(100dvh - 120px)'; // Always constant height on mobile
+      return 'calc(100dvh - 120px)';
     }
-    return 'calc(100vh - 170px)'; // Desktop fallback
+    return 'calc(100vh - 170px)';
   };
 
   return (
@@ -231,38 +224,14 @@ const TenantChatWindow = () => {
       }}
       dir="rtl"
     >
-      {/* Chat Sidebar - Smaller width, no overlay */}
-      <div className={`
-        ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
-        absolute 
-        right-0 
-        top-0 
-        h-full 
-        ${device.isMobile ? 'w-[75%] max-w-xs' : 'w-52'} 
-        z-50 
-        transition-transform duration-300 ease-in-out
-        ${device.isMobile ? 'shadow-2xl' : 'shadow-lg'}
-      `}>
-        <TenantChatSidebar
-          selectedChatId={selectedChatId}
-          onChatSelect={(chatId) => {
-            handleChatSelect(chatId);
-            setIsSidebarOpen(false);
-          }}
-          onNewChat={(newChatId) => {
-            handleNewChat(newChatId);
-            setIsSidebarOpen(false);
-          }}
-        />
-      </div>
-      
-      {/* Invisible click area to close sidebar when open */}
-      {isSidebarOpen && (
-        <div 
-          className="absolute inset-0 z-40"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
+      {/* New Redesigned Chat Sidebar */}
+      <TenantChatSidebar
+        selectedChatId={selectedChatId}
+        onChatSelect={handleChatSelect}
+        onNewChat={handleNewChat}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
       
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -318,12 +287,10 @@ const TenantChatWindow = () => {
           ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
         `}
         style={{
-          // Smooth scrolling for all devices
           scrollBehavior: 'smooth',
-          // iOS specific optimizations
           ...(device.isIOS && { 
             WebkitOverflowScrolling: 'touch',
-            transform: 'translate3d(0,0,0)', // Hardware acceleration
+            transform: 'translate3d(0,0,0)',
           }),
         }}
         >
@@ -355,7 +322,6 @@ const TenantChatWindow = () => {
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                     )}
                     
-                    {/* Display files if any */}
                     {message.files && message.files.length > 0 && (
                       <ChatFileDisplay files={message.files} isUserMessage={message.isUser} />
                     )}
@@ -374,7 +340,6 @@ const TenantChatWindow = () => {
                 </div>
               ))}
               
-              {/* AI Typing Indicator */}
               {isAiTyping && (
                 <div className="flex justify-start">
                   <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
