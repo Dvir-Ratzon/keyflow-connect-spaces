@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Paperclip, Menu, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -232,22 +231,14 @@ const TenantChatWindow = () => {
       }}
       dir="rtl"
     >
-      {/* Sidebar Overlay - covers chat area when sidebar is open */}
-      {isSidebarOpen && (
-        <div 
-          className="absolute inset-0 bg-black/50 z-40 backdrop-blur-sm"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
-      
-      {/* Chat Sidebar - Responsive width and improved mobile UX */}
+      {/* Chat Sidebar - Smaller width, no overlay */}
       <div className={`
         ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
         absolute 
         right-0 
         top-0 
         h-full 
-        ${device.isMobile ? 'w-[85%] max-w-sm' : 'w-64'} 
+        ${device.isMobile ? 'w-[75%] max-w-xs' : 'w-52'} 
         z-50 
         transition-transform duration-300 ease-in-out
         ${device.isMobile ? 'shadow-2xl' : 'shadow-lg'}
@@ -264,6 +255,14 @@ const TenantChatWindow = () => {
           }}
         />
       </div>
+      
+      {/* Invisible click area to close sidebar when open */}
+      {isSidebarOpen && (
+        <div 
+          className="absolute inset-0 z-40"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
       
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -409,7 +408,6 @@ const TenantChatWindow = () => {
           zIndex: 10,
         }}
         >
-          {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center justify-between mb-2">
@@ -453,7 +451,6 @@ const TenantChatWindow = () => {
           )}
           
           <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
-            {/* File Upload Button - Left side in RTL */}
             <input
               type="file"
               ref={fileInputRef}
@@ -475,7 +472,6 @@ const TenantChatWindow = () => {
               <Paperclip className={device.isMobile ? "h-5 w-5" : "h-4 w-4"} />
             </Button>
             
-            {/* Message Input */}
             <div className="flex-1">
               <Textarea
                 ref={textareaRef}
@@ -499,13 +495,11 @@ const TenantChatWindow = () => {
                 disabled={isSending || isAiTyping}
                 rows={1}
                 style={{
-                  // Prevent zoom on iOS
                   fontSize: device.isIOS && device.isMobile ? '16px' : undefined,
                 }}
               />
             </div>
             
-            {/* Send Button - Right side in RTL, mobile optimized */}
             <Button
               type="button"
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
