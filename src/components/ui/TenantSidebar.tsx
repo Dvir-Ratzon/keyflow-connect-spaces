@@ -196,7 +196,7 @@ const TenantSidebar = ({ showBackButton = false, onBackClick }: TenantSidebarPro
               onClick={onBackClick}
               variant="ghost"
               size="sm"
-              className="lg:hidden fixed top-4 right-4 z-40 bg-blue-600 hover:bg-blue-700 text-white shadow-md h-10 w-10 rounded-full p-0"
+              className="lg:hidden fixed top-4 right-4 z-40 bg-gray-700 hover:bg-gray-800 text-white shadow-md h-10 w-10 rounded-full p-0"
             >
               <ArrowRight className="h-5 w-5" />
             </Button>
