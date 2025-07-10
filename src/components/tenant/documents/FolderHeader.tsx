@@ -12,20 +12,8 @@ interface FolderHeaderProps {
 const FolderHeader = ({ folderName, documentCount, onBack, onUpload }: FolderHeaderProps) => {
   return (
     <div className="mb-6 space-y-4">
-      {/* Mobile Back Button */}
-      <div className="sm:hidden">
-        <Button
-          onClick={onBack}
-          variant="outline"
-          className="w-full justify-center bg-white"
-        >
-          <ArrowRight className="h-4 w-4 ml-2" />
-          חזרה לתיקיות
-        </Button>
-      </div>
-
       {/* Desktop Breadcrumb */}
-      <div className="hidden sm:flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors font-medium"

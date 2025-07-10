@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -5,12 +6,17 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { LogOut, Menu, Home, Wrench, MessageSquare, Settings, User, FileText } from 'lucide-react';
+import { LogOut, Menu, Home, Wrench, MessageSquare, Settings, User, FileText, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-const TenantSidebar = () => {
+interface TenantSidebarProps {
+  showBackButton?: boolean;
+  onBackClick?: () => void;
+}
+
+const TenantSidebar = ({ showBackButton = false, onBackClick }: TenantSidebarProps) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { signOut, profile } = useAuth();
   const location = useLocation();
@@ -185,13 +191,24 @@ const TenantSidebar = () => {
       {/* Mobile Sidebar */}
       <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
         <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="lg:hidden fixed top-4 right-4 z-40 bg-white shadow-md"
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
+          {showBackButton ? (
+            <Button
+              onClick={onBackClick}
+              variant="ghost"
+              size="sm"
+              className="lg:hidden fixed top-4 right-4 z-40 bg-blue-600 hover:bg-blue-700 text-white shadow-md h-10 w-10 rounded-full p-0"
+            >
+              <ArrowRight className="h-5 w-5" />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="lg:hidden fixed top-4 right-4 z-40 bg-white shadow-md"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+          )}
         </SheetTrigger>
         <SheetContent side="right" className="w-64 p-0 flex flex-col h-full" dir="rtl" hideDefaultCloseButton={true}>
           <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">

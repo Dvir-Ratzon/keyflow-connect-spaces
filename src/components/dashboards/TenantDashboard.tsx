@@ -38,12 +38,16 @@ const TenantDashboard = () => {
     };
   }, []);
 
+  // Check if we're on the documents page to conditionally render sidebar
+  const isDocumentsPage = location.pathname === '/tenant/documents';
+
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
-      <TenantSidebar />
+      {/* Only show sidebar for non-documents pages */}
+      {!isDocumentsPage && <TenantSidebar />}
       
-      {/* Main content with proper RTL padding for desktop sidebar - changed from md:pr-64 to lg:pr-64 */}
-      <div className="lg:pr-64">
+      {/* Main content with proper RTL padding for desktop sidebar - only when sidebar is shown */}
+      <div className={!isDocumentsPage ? "lg:pr-64" : ""}>
         <main className="min-h-screen">
           <Routes>
             <Route index element={<TenantHomePage />} />
