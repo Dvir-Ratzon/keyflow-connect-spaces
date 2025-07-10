@@ -204,40 +204,10 @@ const TenantChatWindow = () => {
     }
   };
 
-  // Calculate optimal heights based on device
-  const calculateChatHeights = () => {
-    if (!deviceInfo.isMobile) {
-      return {
-        container: '100%',
-        header: '70px',
-        messages: 'calc(100% - 170px)',
-        input: '100px',
-      };
-    }
-
-    // For mobile: use exact calculations with no extra space
-    const headerHeight = deviceInfo.isSmallPhone ? 60 : 70;
-    const inputAreaHeight = deviceInfo.isSmallPhone ? 80 : 90;
-    
-    return {
-      container: '100%',
-      header: `${headerHeight}px`,
-      messages: `calc(100% - ${headerHeight + inputAreaHeight}px)`,
-      input: `${inputAreaHeight}px`,
-    };
-  };
-
-  const chatHeights = calculateChatHeights();
-
   return (
     <div 
-      className="bg-white border border-gray-200 shadow-sm w-full flex relative overflow-hidden" 
+      className="bg-white border border-gray-200 shadow-sm w-full h-full flex flex-col relative overflow-hidden" 
       dir="rtl"
-      style={{
-        height: chatHeights.container,
-        minHeight: chatHeights.container,
-        maxHeight: chatHeights.container,
-      }}
     >
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
@@ -272,14 +242,10 @@ const TenantChatWindow = () => {
       </div>
       
       {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0 h-full">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Chat Header */}
         <div 
-          className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3"
-          style={{
-            height: chatHeights.header,
-            padding: deviceInfo.isSmallPhone ? '8px 12px' : '12px 16px',
-          }}
+          className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3 h-16 px-4"
         >
           {/* Menu Button - Always visible */}
           <Button
@@ -300,13 +266,7 @@ const TenantChatWindow = () => {
 
         {/* Messages Area */}
         <div 
-          className="flex-1 overflow-y-auto space-y-3 md:space-y-4"
-          style={{
-            height: chatHeights.messages,
-            maxHeight: chatHeights.messages,
-            padding: deviceInfo.isSmallPhone ? '8px' : '16px',
-            minHeight: 0,
-          }}
+          className="flex-1 overflow-y-auto space-y-3 md:space-y-4 p-4 min-h-0"
         >
           {isLoading ? (
             <div className="flex justify-center py-8">
@@ -373,13 +333,7 @@ const TenantChatWindow = () => {
 
         {/* Input Area */}
         <div 
-          className="border-t border-gray-200 flex-shrink-0"
-          style={{
-            height: chatHeights.input,
-            maxHeight: chatHeights.input,
-            padding: deviceInfo.isSmallPhone ? '8px' : '12px 16px',
-            minHeight: chatHeights.input,
-          }}
+          className="border-t border-gray-200 flex-shrink-0 p-4"
         >
           {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
