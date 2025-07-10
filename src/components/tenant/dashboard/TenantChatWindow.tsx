@@ -1,6 +1,5 @@
-
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Paperclip, Menu, X, FileText, Image, Video, Download } from 'lucide-react';
+import { Send, Paperclip, Menu, X, FileText, Image, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer';
@@ -10,6 +9,7 @@ import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTen
 import { useTenantChatById } from '@/hooks/useTenantChatById';
 import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAuth } from '@/hooks/useAuth';
+import { useChatHeight } from '@/hooks/useChatHeight';
 import TenantChatSidebar from './TenantChatSidebar';
 
 interface ChatMessage {
@@ -25,22 +25,18 @@ const TenantChatWindow = () => {
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
+  const { chatHeight, messagesHeight, inputAreaHeight } = useChatHeight();
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Use the original hook for backwards compatibility when no chat is selected
   const { messages: fallbackMessages, isLoading: fallbackLoading, sendMessage: fallbackSendMessage, sendMessageWithFiles: fallbackSendFiles, isSending: fallbackSending, isAiTyping: fallbackAiTyping } = useTenantChat();
-  
-  // Use the new hook for specific chat when one is selected
   const { messages: chatMessages, isLoading: chatLoading, sendMessage: chatSendMessage, sendMessageWithFiles: chatSendFiles, isSending: chatSending, isAiTyping: chatAiTyping } = useTenantChatById(selectedChatId);
 
-  // Determine which data to use
   const dbMessages = selectedChatId ? chatMessages : fallbackMessages;
   const isLoading = selectedChatId ? chatLoading : fallbackLoading;
   const sendMessage = selectedChatId ? chatSendMessage : fallbackSendMessage;
@@ -48,7 +44,6 @@ const TenantChatWindow = () => {
   const isSending = selectedChatId ? chatSending : fallbackSending;
   const isAiTyping = selectedChatId ? chatAiTyping : fallbackAiTyping;
 
-  // AI welcome message (always first)
   const welcomeMessage: ChatMessage = {
     id: 'welcome-ai',
     content: `**ברוך הבא למערכת הדיירים!**
@@ -61,7 +56,6 @@ const TenantChatWindow = () => {
     isAiResponse: true
   };
 
-  // Convert DB messages to UI format and combine with welcome message
   const allMessages = useMemo(() => {
     const convertedDbMessages = dbMessages.map((msg: DBChatMessage) => ({
       id: msg.id,
@@ -75,30 +69,18 @@ const TenantChatWindow = () => {
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
 
-  // Handle initial load - prevent auto-scroll on first load
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsInitialLoad(false);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Auto-scroll to bottom when messages change - but NOT on initial load
-  useEffect(() => {
-    if (!isInitialLoad && (allMessages.length > 1 || isAiTyping)) {
+    if (allMessages.length > 1 || isAiTyping) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [allMessages, isInitialLoad, isAiTyping]);
+  }, [allMessages.length, isAiTyping]);
 
   const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 
-  // Handle chat selection
   const handleChatSelect = (chatId: string) => {
     setSelectedChatId(chatId);
   };
 
-  // Handle new chat creation
   const handleNewChat = (newChatId: string) => {
     if (newChatId === '') {
       setSelectedChatId(null);
@@ -107,7 +89,6 @@ const TenantChatWindow = () => {
     }
   };
 
-  // Auto-select first chat if available and none is selected
   useEffect(() => {
     if (!selectedChatId && chats.length > 0) {
       setSelectedChatId(chats[0].id);
@@ -121,17 +102,14 @@ const TenantChatWindow = () => {
     const messageContent = inputMessage;
     setInputMessage('');
     
-    // If no chats exist, create one first
     if (chats.length === 0) {
       try {
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
-        
-        // Send the message directly using the new chat ID
         await chatSendMessage(messageContent);
       } catch (error) {
         console.error('Error creating chat:', error);
-        setInputMessage(messageContent); // Restore the message
+        setInputMessage(messageContent);
       }
     } else {
       await sendMessage(messageContent);
@@ -151,10 +129,8 @@ const TenantChatWindow = () => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    console.log('📁 Files selected:', files?.length || 0);
     if (files && files.length > 0) {
       const fileArray = Array.from(files);
-      console.log('📁 Setting selected files:', fileArray.map(f => f.name));
       setSelectedFiles(fileArray);
     }
   };
@@ -164,15 +140,7 @@ const TenantChatWindow = () => {
   };
 
   const sendFilesWithMessage = async () => {
-    console.log('🚀 sendFilesWithMessage called with:', { 
-      messageContent: inputMessage, 
-      filesCount: selectedFiles.length 
-    });
-    
-    if (!inputMessage.trim() && selectedFiles.length === 0) {
-      console.log('❌ No content to send');
-      return;
-    }
+    if (!inputMessage.trim() && selectedFiles.length === 0) return;
 
     const messageContent = inputMessage;
     const filesToSend = [...selectedFiles];
@@ -181,30 +149,26 @@ const TenantChatWindow = () => {
     setSelectedFiles([]);
 
     try {
-      console.log('📤 Sending message with files...');
-      // If no chats exist, create one first
       if (chats.length === 0) {
-        console.log('📝 Creating new chat first...');
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
-        // For new chat, use the specific chat function
         await chatSendFiles(messageContent, filesToSend);
       } else {
-        console.log('📤 Using existing chat...');
         await sendMessageWithFiles(messageContent, filesToSend);
       }
-      console.log('✅ Message sent successfully');
     } catch (error) {
-      console.error('❌ Error sending message with files:', error);
-      // Restore content on error
+      console.error('Error sending message with files:', error);
       setInputMessage(messageContent);
       setSelectedFiles(filesToSend);
     }
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
-      {/* Sidebar Overlay - covers chat area when sidebar is open */}
+    <div 
+      className="bg-white border border-gray-200 shadow-sm w-full flex relative overflow-hidden" 
+      dir="rtl"
+      style={{ height: `${chatHeight}px` }}
+    >
       {isSidebarOpen && (
         <div 
           className="absolute inset-0 bg-black bg-opacity-50 z-40"
@@ -212,7 +176,6 @@ const TenantChatWindow = () => {
         />
       )}
       
-      {/* Chat Sidebar - Always hidden by default, opened by menu button */}
       <div className={`
         ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
         absolute 
@@ -236,11 +199,8 @@ const TenantChatWindow = () => {
         />
       </div>
       
-      {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Chat Header */}
+      <div className="flex-1 flex flex-col min-w-0 h-full">
         <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
-          {/* Menu Button - Always visible */}
           <Button
             variant="ghost"
             size="sm"
@@ -250,15 +210,16 @@ const TenantChatWindow = () => {
             <Menu className="h-5 w-5" />
           </Button>
           
-          {/* Header Content */}
           <div className="flex-1">
             <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
             <p className="text-blue-700 text-xs md:text-sm">עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה</p>
           </div>
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
+        <div 
+          className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4"
+          style={{ height: `${messagesHeight}px` }}
+        >
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -283,7 +244,6 @@ const TenantChatWindow = () => {
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                     )}
                     
-                    {/* Display files if any */}
                     {message.files && message.files.length > 0 && (
                       <ChatFileDisplay files={message.files} isUserMessage={message.isUser} />
                     )}
@@ -302,7 +262,6 @@ const TenantChatWindow = () => {
                 </div>
               ))}
               
-              {/* AI Typing Indicator */}
               {isAiTyping && (
                 <div className="flex justify-start">
                   <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
@@ -322,9 +281,10 @@ const TenantChatWindow = () => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area */}
-        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
-          {/* Selected Files Preview */}
+        <div 
+          className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0"
+          style={{ height: `${inputAreaHeight}px` }}
+        >
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center justify-between mb-2">
@@ -368,7 +328,6 @@ const TenantChatWindow = () => {
           )}
           
           <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
-            {/* File Upload Button - Left side in RTL */}
             <input
               type="file"
               ref={fileInputRef}
@@ -387,7 +346,6 @@ const TenantChatWindow = () => {
               <Paperclip className="h-4 w-4" />
             </Button>
             
-            {/* Message Input */}
             <div className="flex-1">
               <Textarea
                 ref={textareaRef}
@@ -402,7 +360,6 @@ const TenantChatWindow = () => {
               />
             </div>
             
-            {/* Send Button - Right side in RTL */}
             <Button
               type="button"
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
@@ -410,11 +367,6 @@ const TenantChatWindow = () => {
               className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 mb-1"
               onClick={(e) => {
                 e.preventDefault();
-                console.log('🎯 Send button clicked', { 
-                  hasFiles: selectedFiles.length > 0, 
-                  hasMessage: inputMessage.trim().length > 0 
-                });
-                
                 if (selectedFiles.length > 0) {
                   sendFilesWithMessage();
                 } else if (inputMessage.trim()) {
