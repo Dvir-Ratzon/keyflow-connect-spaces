@@ -10,7 +10,6 @@ import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTen
 import { useTenantChatById } from '@/hooks/useTenantChatById';
 import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAuth } from '@/hooks/useAuth';
-import { useDeviceInfo } from '@/hooks/use-mobile';
 import TenantChatSidebar from './TenantChatSidebar';
 
 interface ChatMessage {
@@ -23,7 +22,6 @@ interface ChatMessage {
 }
 
 const TenantChatWindow = () => {
-  const deviceInfo = useDeviceInfo();
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
@@ -77,19 +75,23 @@ const TenantChatWindow = () => {
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
 
-  // Handle initial load - prevent auto-scroll on first load
+  // Handle initial load - wait for proper mounting before enabling auto-scroll
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsInitialLoad(false);
-    }, 500);
+    }, 1000); // Longer delay to ensure page is stable
 
     return () => clearTimeout(timer);
   }, []);
 
   // Auto-scroll to bottom when messages change - but NOT on initial load
   useEffect(() => {
-    if (!isInitialLoad && (allMessages.length > 1 || isAiTyping)) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!isInitialLoad && allMessages.length > 1 && messagesEndRef.current) {
+      // Only scroll if there are actual new messages (not just the welcome message)
+      const hasRealMessages = allMessages.length > 1;
+      if (hasRealMessages || isAiTyping) {
+        messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   }, [allMessages, isInitialLoad, isAiTyping]);
 
@@ -206,7 +208,7 @@ const TenantChatWindow = () => {
 
   return (
     <div 
-      className="bg-white border border-gray-200 shadow-sm w-full h-full flex flex-col relative overflow-hidden" 
+      className="bg-white border border-gray-200 shadow-sm w-full h-full flex flex-col relative overflow-hidden rounded-lg" 
       dir="rtl"
     >
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
@@ -266,7 +268,8 @@ const TenantChatWindow = () => {
 
         {/* Messages Area */}
         <div 
-          className="flex-1 overflow-y-auto space-y-3 md:space-y-4 p-4 min-h-0"
+          className="flex-1 overflow-y-auto space-y-3 md:space-y-4 p-4 min-h-0 scroll-smooth"
+          style={{ scrollBehavior: 'smooth' }}
         >
           {isLoading ? (
             <div className="flex justify-center py-8">
