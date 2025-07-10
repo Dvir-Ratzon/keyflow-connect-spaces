@@ -18,12 +18,6 @@ export default {
 				'2xl': '1400px'
 			}
 		},
-		screens: {
-			'xs': '375px',   // Small phones (iPhone SE, etc.)
-			'sm': '668px',   // Most smartphones
-			'md': '1024px',  // Large phones + tablets
-			'lg': '1280px',  // Desktop and up
-		},
 		extend: {
 			colors: {
 				border: 'hsl(var(--border))',
@@ -74,20 +68,6 @@ export default {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'
-			},
-			spacing: {
-				'safe-top': 'var(--safe-area-top)',
-				'safe-bottom': 'var(--safe-area-bottom)',
-				'safe-left': 'var(--safe-area-left)',
-				'safe-right': 'var(--safe-area-right)',
-			},
-			minHeight: {
-				'mobile-screen': '100dvh',
-				'keyboard-safe': 'calc(100dvh - var(--keyboard-height, 0px))',
-			},
-			height: {
-				'mobile-screen': '100dvh',
-				'keyboard-safe': 'calc(100dvh - var(--keyboard-height, 0px))',
 			},
 			keyframes: {
 				'accordion-down': {
