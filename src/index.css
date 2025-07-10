@@ -16,6 +16,7 @@
   
   /* Keyboard height for mobile adjustments */
   --keyboard-height: 0px;
+  --available-height: 100vh;
 }
 
 /* Mobile-specific optimizations */

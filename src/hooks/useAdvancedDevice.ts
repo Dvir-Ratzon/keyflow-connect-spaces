@@ -147,28 +147,28 @@ export const useVirtualKeyboard = () => {
 
   useEffect(() => {
     // Update CSS custom property for real-time height adjustments
-    const updateCSSVars = (height: number) => {
+    const updateCSSVars = (height: number, availableHeight: number) => {
       document.documentElement.style.setProperty('--keyboard-height', `${height}px`);
-      document.documentElement.style.setProperty('--available-height', `${window.visualViewport?.height || window.innerHeight}px`);
+      document.documentElement.style.setProperty('--available-height', `${availableHeight}px`);
     };
 
     const initialHeight = window.visualViewport?.height || window.innerHeight;
     setViewportHeight(initialHeight);
-    updateCSSVars(0);
+    updateCSSVars(0, initialHeight);
     
     const handleViewportChange = () => {
       if (window.visualViewport) {
         const currentHeight = window.visualViewport.height;
         const heightDifference = initialHeight - currentHeight;
         
-        // More precise keyboard detection for different devices
-        const keyboardOpen = heightDifference > (window.screen.height * 0.15); // 15% of screen height
+        // More precise keyboard detection with lower threshold for better responsiveness
+        const keyboardOpen = heightDifference > 120; // Fixed threshold for more consistent behavior
         const finalKeyboardHeight = keyboardOpen ? heightDifference : 0;
         
         setIsKeyboardOpen(keyboardOpen);
         setKeyboardHeight(finalKeyboardHeight);
         setViewportHeight(currentHeight);
-        updateCSSVars(finalKeyboardHeight);
+        updateCSSVars(finalKeyboardHeight, currentHeight);
       }
     };
 
@@ -186,13 +186,13 @@ export const useVirtualKeyboard = () => {
       const handleResize = () => {
         const currentHeight = window.innerHeight;
         const heightDifference = initialHeight - currentHeight;
-        const keyboardOpen = heightDifference > (window.screen.height * 0.15);
+        const keyboardOpen = heightDifference > 120; // Same threshold as visual viewport
         const finalKeyboardHeight = keyboardOpen ? heightDifference : 0;
         
         setIsKeyboardOpen(keyboardOpen);
         setKeyboardHeight(finalKeyboardHeight);
         setViewportHeight(currentHeight);
-        updateCSSVars(finalKeyboardHeight);
+        updateCSSVars(finalKeyboardHeight, currentHeight);
       };
 
       window.addEventListener('resize', handleResize);

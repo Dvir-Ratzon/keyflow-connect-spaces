@@ -210,8 +210,8 @@ const TenantChatWindow = () => {
   const getChatHeight = () => {
     if (device.isMobile) {
       if (isKeyboardOpen) {
-        // Use available viewport height minus fixed elements
-        return `${Math.max(viewportHeight - 160, 300)}px`; // Minimum 300px height
+        // Use actual viewport height with minimal padding to prevent white space
+        return `${Math.max(viewportHeight - 40, 200)}px`; // Keep input area visible with small padding
       }
       return 'calc(100dvh - 120px)'; // Account for welcome header
     }
@@ -233,7 +233,8 @@ const TenantChatWindow = () => {
       `}
       style={{ 
         height: getChatHeight(),
-        transition: 'height 0.3s ease-in-out',
+        // Remove transition for immediate keyboard response
+        ...(device.isMobile && isKeyboardOpen ? {} : { transition: 'height 0.2s ease-out' }),
       }}
       dir="rtl"
     >
