@@ -211,7 +211,7 @@ const TenantChatWindow = () => {
     if (device.isMobile) {
       if (isKeyboardOpen) {
         // Use actual viewport height with minimal padding to prevent white space
-        return `${Math.max(viewportHeight - 0, 200)}px`; // Keep input area visible with small padding
+        return `${Math.max(viewportHeight - 40, 200)}px`; // Keep input area visible with small padding
       }
       return 'calc(100dvh - 120px)'; // Account for welcome header
     }
