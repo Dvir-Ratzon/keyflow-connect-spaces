@@ -42,8 +42,8 @@ const TenantDashboard = () => {
     <div className="min-h-screen bg-gray-50" dir="rtl">
       <TenantSidebar />
       
-      {/* Main content with proper RTL padding for desktop sidebar */}
-      <div className="md:pr-64">
+      {/* Main content with proper RTL padding for desktop sidebar - changed from md:pr-64 to lg:pr-64 */}
+      <div className="lg:pr-64">
         <main className="min-h-screen">
           <Routes>
             <Route index element={<TenantHomePage />} />
