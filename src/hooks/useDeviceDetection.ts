@@ -40,12 +40,22 @@ export const useDeviceDetection = (): DeviceInfo => {
 
   const getDeviceInfo = (): DeviceInfo => {
     const userAgent = navigator.userAgent;
-    const viewport = window.visualViewport || window;
     const isLandscape = window.innerWidth > window.innerHeight;
     const screenWidth = window.screen.width;
     const screenHeight = window.screen.height;
-    const viewportWidth = viewport.width || window.innerWidth;
-    const viewportHeight = viewport.height || window.innerHeight;
+    
+    // Properly handle viewport dimensions
+    let viewportWidth: number;
+    let viewportHeight: number;
+    
+    if (window.visualViewport) {
+      viewportWidth = window.visualViewport.width;
+      viewportHeight = window.visualViewport.height;
+    } else {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+    }
+    
     const devicePixelRatio = window.devicePixelRatio || 1;
 
     let type: DeviceInfo['type'] = 'Unknown';
