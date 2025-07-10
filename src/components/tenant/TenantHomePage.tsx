@@ -9,9 +9,6 @@ const TenantHomePage = () => {
 
   // Prevent page scrolling but allow chat scrolling
   useEffect(() => {
-    // Force scroll to top without animation
-    window.scrollTo(0, 0);
-    
     // Prevent scrolling on the body only (not inside components)
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';

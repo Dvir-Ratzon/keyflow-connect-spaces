@@ -16,8 +16,8 @@ export function useHeaderHeight() {
   const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateDimensions = () => {
-      if (!headerRef.current) return;
+    const calculateDimensions = () => {
+      if (!headerRef.current || dimensions.isReady) return;
 
       const headerHeight = headerRef.current.offsetHeight;
       const viewportHeight = window.innerHeight;
@@ -30,30 +30,13 @@ export function useHeaderHeight() {
       });
     };
 
-    // Initial measurement after small delay to ensure DOM is ready
-    const initialTimer = setTimeout(updateDimensions, 100);
-
-    // Observer for header size changes
-    const resizeObserver = new ResizeObserver(updateDimensions);
-    
-    if (headerRef.current) {
-      resizeObserver.observe(headerRef.current);
-    }
-
-    // Window resize listener
-    window.addEventListener('resize', updateDimensions);
-    window.addEventListener('orientationchange', () => {
-      // Extra delay for orientation change to ensure proper measurement
-      setTimeout(updateDimensions, 200);
-    });
+    // Calculate once after DOM is ready
+    const initialTimer = setTimeout(calculateDimensions, 200);
 
     return () => {
       clearTimeout(initialTimer);
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', updateDimensions);
-      window.removeEventListener('orientationchange', updateDimensions);
     };
-  }, []);
+  }, [dimensions.isReady]);
 
   return { dimensions, headerRef };
 }

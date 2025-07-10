@@ -75,24 +75,19 @@ const TenantChatWindow = () => {
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
 
-  // Handle initial load - shorter delay
+  // Auto-scroll to bottom only for new messages (not on initial load)
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsInitialLoad(false);
-    }, 500); // Shorter delay
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Auto-scroll to bottom when messages change - but NOT on initial load
-  useEffect(() => {
-    if (!isInitialLoad && messagesEndRef.current) {
-      // Only auto-scroll for new messages or AI typing
-      if (allMessages.length > 1 || isAiTyping) {
-        messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
+    if (messagesEndRef.current && allMessages.length > 1) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [allMessages, isInitialLoad, isAiTyping]);
+  }, [allMessages.length]);
+
+  // Auto-scroll when AI is typing
+  useEffect(() => {
+    if (isAiTyping && messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [isAiTyping]);
 
   const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 
