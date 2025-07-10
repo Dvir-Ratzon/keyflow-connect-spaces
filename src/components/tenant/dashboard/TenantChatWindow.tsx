@@ -11,6 +11,7 @@ import { useTenantChatById } from '@/hooks/useTenantChatById';
 import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAuth } from '@/hooks/useAuth';
 import TenantChatSidebar from './TenantChatSidebar';
+import { useAdvancedDevice, useVirtualKeyboard } from '@/hooks/useAdvancedDevice';
 
 interface ChatMessage {
   id: string;
@@ -22,6 +23,9 @@ interface ChatMessage {
 }
 
 const TenantChatWindow = () => {
+  const device = useAdvancedDevice();
+  const { isKeyboardOpen, keyboardHeight, viewportHeight } = useVirtualKeyboard();
+  
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
@@ -202,26 +206,56 @@ const TenantChatWindow = () => {
     }
   };
 
+  // Calculate dynamic height based on device and keyboard state
+  const getChatHeight = () => {
+    if (device.isMobile) {
+      if (isKeyboardOpen) {
+        // Use available viewport height minus fixed elements
+        return `${Math.max(viewportHeight - 160, 300)}px`; // Minimum 300px height
+      }
+      return 'calc(100dvh - 120px)'; // Account for welcome header
+    }
+    return 'calc(100vh - 170px)'; // Desktop fallback
+  };
+
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
+    <div 
+      className={`
+        bg-card 
+        border 
+        border-border 
+        shadow-sm 
+        w-full 
+        flex 
+        relative 
+        overflow-hidden
+        ${device.isMobile ? 'rounded-lg' : 'rounded-xl'}
+      `}
+      style={{ 
+        height: getChatHeight(),
+        transition: 'height 0.3s ease-in-out',
+      }}
+      dir="rtl"
+    >
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
-          className="absolute inset-0 bg-black bg-opacity-50 z-40"
+          className="absolute inset-0 bg-black/50 z-40 backdrop-blur-sm"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
       
-      {/* Chat Sidebar - Always hidden by default, opened by menu button */}
+      {/* Chat Sidebar - Responsive width and improved mobile UX */}
       <div className={`
         ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
         absolute 
         right-0 
         top-0 
         h-full 
-        w-64 
+        ${device.isMobile ? 'w-[85%] max-w-sm' : 'w-64'} 
         z-50 
         transition-transform duration-300 ease-in-out
+        ${device.isMobile ? 'shadow-2xl' : 'shadow-lg'}
       `}>
         <TenantChatSidebar
           selectedChatId={selectedChatId}
@@ -238,27 +272,66 @@ const TenantChatWindow = () => {
       
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Chat Header */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
-          {/* Menu Button - Always visible */}
+        {/* Chat Header - Mobile optimized */}
+        <div className={`
+          bg-gradient-to-l from-blue-50 to-indigo-50 
+          border-b border-blue-100 
+          flex-shrink-0 
+          flex 
+          items-center 
+          gap-3
+          ${device.isMobile ? 'p-3' : 'p-4'}
+          ${device.hasNotch ? 'pt-safe-top' : ''}
+        `}>
+          {/* Menu Button - Touch optimized */}
           <Button
             variant="ghost"
-            size="sm"
+            size={device.isMobile ? "default" : "sm"}
             onClick={() => setIsSidebarOpen(true)}
-            className="text-blue-700 hover:bg-blue-100 shrink-0"
+            className={`
+              text-blue-700 hover:bg-blue-100 shrink-0
+              ${device.isMobile ? 'min-w-[44px] min-h-[44px]' : ''}
+            `}
           >
-            <Menu className="h-5 w-5" />
+            <Menu className={device.isMobile ? "h-6 w-6" : "h-5 w-5"} />
           </Button>
           
-          {/* Header Content */}
-          <div className="flex-1">
-            <h3 className="font-semibold text-blue-900 text-base md:text-lg">צ'אט עם {contractorName}</h3>
-            <p className="text-blue-700 text-xs md:text-sm">עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה</p>
+          {/* Header Content - Responsive text */}
+          <div className="flex-1 min-w-0">
+            <h3 className={`
+              font-semibold text-blue-900 truncate
+              ${device.isMobile ? 'text-base' : 'text-base md:text-lg'}
+            `}>
+              צ'אט עם {contractorName}
+            </h3>
+            <p className={`
+              text-blue-700 truncate
+              ${device.isMobile ? 'text-xs' : 'text-xs md:text-sm'}
+            `}>
+              עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
+            </p>
           </div>
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
+        {/* Messages Area - Mobile optimized scrolling */}
+        <div className={`
+          flex-1 
+          overflow-y-auto 
+          min-h-0
+          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
+          ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
+          ${device.isIOS ? 'webkit-overflow-scrolling-touch' : ''}
+        `}
+        style={{
+          // Smooth scrolling for all devices
+          scrollBehavior: 'smooth',
+          // iOS specific optimizations
+          ...(device.isIOS && { 
+            WebkitOverflowScrolling: 'touch',
+            transform: 'translate3d(0,0,0)', // Hardware acceleration
+          }),
+        }}
+        >
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -271,11 +344,15 @@ const TenantChatWindow = () => {
                   className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg ${
-                      message.isUser
-                        ? 'bg-blue-500 text-white rounded-bl-sm'
-                        : 'bg-gray-100 text-gray-800 rounded-br-sm'
-                    }`}
+                    className={`
+                      ${device.isMobile ? 'max-w-[85%]' : 'max-w-[85%] sm:max-w-xs lg:max-w-md'}
+                      ${device.isMobile ? 'px-3 py-2' : 'px-3 md:px-4 py-2 md:py-3'}
+                      rounded-lg
+                      ${message.isUser
+                        ? 'bg-primary text-primary-foreground rounded-bl-sm'
+                        : 'bg-muted text-muted-foreground rounded-br-sm'
+                      }
+                    `}
                   >
                     {message.isAiResponse || !message.isUser ? (
                       <MarkdownRenderer content={message.content} />
@@ -322,8 +399,20 @@ const TenantChatWindow = () => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area */}
-        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
+        {/* Input Area - Mobile keyboard optimized */}
+        <div className={`
+          border-t border-border 
+          flex-shrink-0
+          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
+          ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
+          ${isKeyboardOpen ? 'pb-2' : ''}
+        `}
+        style={{
+          // Prevent input from jumping when keyboard opens
+          position: 'relative',
+          zIndex: 10,
+        }}
+        >
           {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
@@ -381,10 +470,13 @@ const TenantChatWindow = () => {
               type="button"
               onClick={handleFileUpload}
               variant="outline"
-              size="icon"
-              className="shrink-0 border-gray-300 hover:bg-gray-50 mb-1"
+              size={device.isMobile ? "default" : "icon"}
+              className={`
+                shrink-0 border-border hover:bg-muted mb-1
+                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3' : ''}
+              `}
             >
-              <Paperclip className="h-4 w-4" />
+              <Paperclip className={device.isMobile ? "h-5 w-5" : "h-4 w-4"} />
             </Button>
             
             {/* Message Input */}
@@ -395,19 +487,37 @@ const TenantChatWindow = () => {
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="הקלד הודעה..."
-                className="min-h-[44px] max-h-32 text-right border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+                className={`
+                  ${device.isMobile ? 'min-h-[48px]' : 'min-h-[44px]'} 
+                  max-h-32 
+                  text-right 
+                  border-input 
+                  focus:border-ring 
+                  focus:ring-1 
+                  focus:ring-ring 
+                  resize-none 
+                  bg-background
+                  ${device.isMobile ? 'text-base' : 'text-sm'}
+                `}
                 dir="rtl"
                 disabled={isSending || isAiTyping}
                 rows={1}
+                style={{
+                  // Prevent zoom on iOS
+                  fontSize: device.isIOS && device.isMobile ? '16px' : undefined,
+                }}
               />
             </div>
             
-            {/* Send Button - Right side in RTL */}
+            {/* Send Button - Right side in RTL, mobile optimized */}
             <Button
               type="button"
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
-              size="icon"
-              className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 mb-1"
+              size={device.isMobile ? "default" : "icon"}
+              className={`
+                bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 mb-1
+                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3' : ''}
+              `}
               onClick={(e) => {
                 e.preventDefault();
                 console.log('🎯 Send button clicked', { 
@@ -422,7 +532,7 @@ const TenantChatWindow = () => {
                 }
               }}
             >
-              <Send className="h-4 w-4" />
+              <Send className={device.isMobile ? "h-5 w-5" : "h-4 w-4"} />
             </Button>
           </form>
         </div>
