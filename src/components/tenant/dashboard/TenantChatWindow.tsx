@@ -10,6 +10,7 @@ import { useTenantChat, type ChatMessage as DBChatMessage } from '@/hooks/useTen
 import { useTenantChatById } from '@/hooks/useTenantChatById';
 import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAuth } from '@/hooks/useAuth';
+import { useDeviceInfo } from '@/hooks/use-mobile';
 import TenantChatSidebar from './TenantChatSidebar';
 
 interface ChatMessage {
@@ -22,6 +23,7 @@ interface ChatMessage {
 }
 
 const TenantChatWindow = () => {
+  const deviceInfo = useDeviceInfo();
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
   const { chats, createChatAndReturnId } = useTenantChats();
@@ -202,8 +204,41 @@ const TenantChatWindow = () => {
     }
   };
 
+  // Calculate optimal heights based on device
+  const calculateChatHeights = () => {
+    if (!deviceInfo.isMobile) {
+      return {
+        container: 'calc(100vh - 170px)',
+        header: 'auto',
+        messages: 'auto',
+        input: 'auto',
+      };
+    }
+
+    // For mobile: ensure all parts fit within available space
+    const headerHeight = deviceInfo.isSmallPhone ? 60 : 70;
+    const inputAreaHeight = deviceInfo.isSmallPhone ? 80 : 100; // Base height for input area
+    const messagesHeight = `calc(100% - ${headerHeight + inputAreaHeight}px)`;
+
+    return {
+      container: '100%',
+      header: `${headerHeight}px`,
+      messages: messagesHeight,
+      input: `${inputAreaHeight}px`,
+    };
+  };
+
+  const chatHeights = calculateChatHeights();
+
   return (
-    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
+    <div 
+      className="bg-white border border-gray-200 shadow-sm w-full flex relative overflow-hidden" 
+      dir="rtl"
+      style={{
+        height: deviceInfo.isMobile ? '100%' : 'calc(100vh - 170px)',
+        minHeight: deviceInfo.isMobile ? '400px' : '600px',
+      }}
+    >
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
@@ -239,7 +274,13 @@ const TenantChatWindow = () => {
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
+        <div 
+          className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3"
+          style={{
+            height: chatHeights.header,
+            padding: deviceInfo.isSmallPhone ? '8px 12px' : '12px 16px',
+          }}
+        >
           {/* Menu Button - Always visible */}
           <Button
             variant="ghost"
@@ -258,7 +299,14 @@ const TenantChatWindow = () => {
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
+        <div 
+          className="overflow-y-auto space-y-3 md:space-y-4"
+          style={{
+            height: chatHeights.messages,
+            padding: deviceInfo.isSmallPhone ? '8px' : '16px',
+            minHeight: 0,
+          }}
+        >
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -323,7 +371,14 @@ const TenantChatWindow = () => {
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
+        <div 
+          className="border-t border-gray-200 flex-shrink-0"
+          style={{
+            height: chatHeights.input,
+            padding: deviceInfo.isSmallPhone ? '8px' : '12px 16px',
+            minHeight: chatHeights.input,
+          }}
+        >
           {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
