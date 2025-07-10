@@ -75,19 +75,21 @@ const TenantChatWindow = () => {
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
 
-  // Auto-scroll to bottom only for new messages (not on initial load)
+  // Handle initial load - prevent auto-scroll on first load
   useEffect(() => {
-    if (messagesEndRef.current && allMessages.length > 1) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [allMessages.length]);
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 500);
 
-  // Auto-scroll when AI is typing
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Auto-scroll to bottom when messages change - but NOT on initial load
   useEffect(() => {
-    if (isAiTyping && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (!isInitialLoad && (allMessages.length > 1 || isAiTyping)) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [isAiTyping]);
+  }, [allMessages, isInitialLoad, isAiTyping]);
 
   const contractorName = projectData?.contractor?.company_name || 'הקבלן';
 
@@ -201,10 +203,7 @@ const TenantChatWindow = () => {
   };
 
   return (
-    <div 
-      className="bg-white border border-gray-200 shadow-sm w-full h-full flex flex-col relative overflow-hidden rounded-lg" 
-      dir="rtl"
-    >
+    <div className="bg-white border border-gray-200 shadow-sm w-full flex relative h-[600px] md:h-[calc(100vh-170px)] overflow-hidden" dir="rtl">
       {/* Sidebar Overlay - covers chat area when sidebar is open */}
       {isSidebarOpen && (
         <div 
@@ -238,11 +237,9 @@ const TenantChatWindow = () => {
       </div>
       
       {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Chat Header */}
-        <div 
-          className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3 h-16 px-4"
-        >
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 p-3 md:p-4 border-b border-blue-100 flex-shrink-0 flex items-center gap-3">
           {/* Menu Button - Always visible */}
           <Button
             variant="ghost"
@@ -261,10 +258,7 @@ const TenantChatWindow = () => {
         </div>
 
         {/* Messages Area */}
-        <div 
-          className="flex-1 overflow-y-auto space-y-3 md:space-y-4 p-4 min-h-0 scroll-smooth"
-          style={{ scrollBehavior: 'smooth' }}
-        >
+        <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 min-h-0">
           {isLoading ? (
             <div className="flex justify-center py-8">
               <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
@@ -329,9 +323,7 @@ const TenantChatWindow = () => {
         </div>
 
         {/* Input Area */}
-        <div 
-          className="border-t border-gray-200 flex-shrink-0 p-4"
-        >
+        <div className="border-t border-gray-200 p-2 md:p-4 flex-shrink-0">
           {/* Selected Files Preview */}
           {selectedFiles.length > 0 && (
             <div className="mb-3 p-3 bg-gray-50 rounded-lg">
