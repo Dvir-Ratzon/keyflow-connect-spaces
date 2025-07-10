@@ -3,6 +3,66 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Safe area variables for mobile devices */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  
+/* Mobile-optimized viewport units */
+  --mobile-vh: 1vh;
+  --mobile-vw: 1vw;
+  
+  /* Keyboard height for mobile adjustments */
+  --keyboard-height: 0px;
+}
+
+/* Mobile-specific optimizations */
+@media (max-width: 667px) {
+  * {
+    /* Prevent text size adjustments on iOS */
+    -webkit-text-size-adjust: 100%;
+    /* Smooth scrolling */
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Optimize touch targets for mobile */
+  button, [role="button"], input, textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Prevent zoom on form inputs on iOS */
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* iOS specific fixes */
+@supports (-webkit-touch-callout: none) {
+  .ios-scroll-fix {
+    /* Fix momentum scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+    /* Hardware acceleration */
+    transform: translate3d(0, 0, 0);
+  }
+  
+  /* Fix for iOS safari viewport issues */
+  .ios-viewport-fix {
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
+}
+
+/* Webkit scrollbar styling for mobile */
+@media (max-width: 667px) {
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
 
 @layer base {
