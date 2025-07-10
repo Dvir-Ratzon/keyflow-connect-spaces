@@ -3,6 +3,16 @@ import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, MessageSquare, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAdvancedDevice } from '@/hooks/useAdvancedDevice';
 import type { Chat } from '@/hooks/useTenantChat';
@@ -26,6 +36,8 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
   const { chats, isLoading, createChat, createChatAndReturnId, updateChatTitle, deleteChat, isCreating } = useTenantChats();
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [chatToDelete, setChatToDelete] = useState<Chat | null>(null);
 
   const handleCreateNewChat = async () => {
     try {
@@ -55,26 +67,39 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
     setEditingTitle('');
   };
 
-  const handleDeleteChat = async (chatId: string) => {
-    if (window.confirm('האם אתה בטוח שברצונך למחוק את הצ׳אט הזה?')) {
-      deleteChat(chatId);
+  const handleDeleteClick = (chat: Chat) => {
+    setChatToDelete(chat);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!chatToDelete) return;
+    
+    deleteChat(chatToDelete.id);
+    
+    if (selectedChatId === chatToDelete.id) {
+      const remainingChats = chats.filter(chat => chat.id !== chatToDelete.id);
       
-      if (selectedChatId === chatId) {
-        const remainingChats = chats.filter(chat => chat.id !== chatId);
-        
-        if (remainingChats.length > 0) {
-          onNewChat(remainingChats[0].id);
-        } else {
-          try {
-            const newChatId = await createChatAndReturnId();
-            onNewChat(newChatId);
-          } catch (error) {
-            console.error('Error creating new chat after deletion:', error);
-            onNewChat('');
-          }
+      if (remainingChats.length > 0) {
+        onNewChat(remainingChats[0].id);
+      } else {
+        try {
+          const newChatId = await createChatAndReturnId();
+          onNewChat(newChatId);
+        } catch (error) {
+          console.error('Error creating new chat after deletion:', error);
+          onNewChat('');
         }
       }
     }
+    
+    setDeleteDialogOpen(false);
+    setChatToDelete(null);
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteDialogOpen(false);
+    setChatToDelete(null);
   };
 
   const handleChatSelect = (chatId: string) => {
@@ -254,7 +279,7 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
                           variant="ghost"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleDeleteChat(chat.id);
+                            handleDeleteClick(chat);
                           }}
                           className="h-8 w-8 p-0 hover:bg-red-100"
                         >
@@ -269,6 +294,40 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent className="max-w-md mx-4" dir="rtl">
+          <AlertDialogHeader className="text-right">
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+              <Trash2 className="h-5 w-5" />
+              מחיקת צ'אט
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-right leading-relaxed">
+              האם אתה בטוח שברצונך למחוק את הצ'אט{' '}
+              <span className="font-semibold text-foreground">
+                "{chatToDelete?.title || 'ללא שם'}"
+              </span>
+              ?
+              <br />
+              <span className="text-sm text-muted-foreground">
+                פעולה זו לא ניתנת לביטול.
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row-reverse gap-2 sm:gap-2">
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+            >
+              מחק
+            </AlertDialogAction>
+            <AlertDialogCancel onClick={handleCancelDelete}>
+              ביטול
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
