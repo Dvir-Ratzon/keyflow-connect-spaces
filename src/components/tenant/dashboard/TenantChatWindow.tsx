@@ -75,21 +75,20 @@ const TenantChatWindow = () => {
     return [welcomeMessage, ...convertedDbMessages];
   }, [dbMessages, user?.id]);
 
-  // Handle initial load - wait for proper mounting before enabling auto-scroll
+  // Handle initial load - shorter delay
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsInitialLoad(false);
-    }, 1000); // Longer delay to ensure page is stable
+    }, 500); // Shorter delay
 
     return () => clearTimeout(timer);
   }, []);
 
   // Auto-scroll to bottom when messages change - but NOT on initial load
   useEffect(() => {
-    if (!isInitialLoad && allMessages.length > 1 && messagesEndRef.current) {
-      // Only scroll if there are actual new messages (not just the welcome message)
-      const hasRealMessages = allMessages.length > 1;
-      if (hasRealMessages || isAiTyping) {
+    if (!isInitialLoad && messagesEndRef.current) {
+      // Only auto-scroll for new messages or AI typing
+      if (allMessages.length > 1 || isAiTyping) {
         messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
       }
     }

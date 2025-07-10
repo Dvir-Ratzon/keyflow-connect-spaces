@@ -7,35 +7,27 @@ import { useHeaderHeight } from '@/hooks/useHeaderHeight';
 const TenantHomePage = () => {
   const { dimensions, headerRef } = useHeaderHeight();
 
-  // Prevent scrolling and stay at top
+  // Prevent page scrolling but allow chat scrolling
   useEffect(() => {
     // Force scroll to top without animation
     window.scrollTo(0, 0);
     
-    // Prevent all scrolling on the main page
+    // Prevent scrolling on the body only (not inside components)
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
-    
-    // Prevent touch scrolling
-    const preventScroll = (e: TouchEvent) => {
-      e.preventDefault();
-    };
-    
-    document.addEventListener('touchmove', preventScroll, { passive: false });
     
     return () => {
       document.body.style.overflow = 'auto';
       document.documentElement.style.overflow = 'auto';
-      document.removeEventListener('touchmove', preventScroll);
     };
   }, []);
 
   return (
     <div
-      className="bg-gray-50 w-full h-screen flex flex-col overflow-hidden fixed inset-0"
+      className="bg-gray-50 min-h-screen flex flex-col overflow-hidden"
       dir="rtl"
     >
-      <div className="max-w-7xl mx-auto h-full flex flex-col w-full">
+      <div className="max-w-7xl mx-auto flex flex-col w-full min-h-screen">
         {/* Welcome Header */}
         <div ref={headerRef} className="flex-shrink-0 p-3 pb-0">
           <TenantWelcomeHeader />
@@ -43,9 +35,9 @@ const TenantHomePage = () => {
         
         {/* Chat Window Section */}
         <div 
-          className="w-full p-3 pt-3"
+          className="flex-1 w-full p-3 pt-3"
           style={{
-            height: dimensions.isReady ? `${dimensions.availableChatHeight}px` : '70vh'
+            height: dimensions.isReady ? `calc(100vh - ${dimensions.headerHeight}px)` : 'calc(100vh - 200px)'
           }}
         >
           <TenantChatWindow />
