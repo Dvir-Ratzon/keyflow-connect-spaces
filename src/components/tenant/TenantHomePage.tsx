@@ -1,47 +1,70 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import TenantWelcomeHeader from './dashboard/TenantWelcomeHeader';
 import TenantChatWindow from './dashboard/TenantChatWindow';
+import { useViewportHeight } from '@/hooks/useViewportHeight';
+import { useElementHeight } from '@/hooks/useElementHeight';
 
 const TenantHomePage = () => {
-  // Scroll to top when component mounts and after slight delay to ensure all content is loaded
+  const headerRef = useRef<HTMLDivElement>(null);
+  const viewportHeight = useViewportHeight();
+  const headerHeight = useElementHeight(headerRef);
+
+  // Calculate available height for chat (viewport - header - padding)
+  const chatHeight = Math.max(400, viewportHeight - headerHeight - 32); // 32px for padding (16px top + 16px bottom)
+
+  // Scroll to top when component mounts
   useEffect(() => {
-    // Immediate scroll
     window.scrollTo(0, 0);
     
-    // Additional scroll after a short delay to handle any loading delays
-    const timer = setTimeout(() => {
-      window.scrollTo(0, 0);
-    }, 100);
+    // Prevent scrolling on the main page for mobile
+    const preventScroll = (e: TouchEvent) => {
+      if (window.innerWidth < 768) {
+        e.preventDefault();
+      }
+    };
 
-    return () => clearTimeout(timer);
+    document.addEventListener('touchmove', preventScroll, { passive: false });
+    
+    return () => {
+      document.removeEventListener('touchmove', preventScroll);
+    };
   }, []);
 
   return (
     <div
-      className="bg-gray-50 p-2 md:p-4 w-full"
+      className="bg-gray-50 w-full overflow-hidden"
       dir="rtl"
       style={{
-        zIndex: 0,
-        position: window.innerWidth < 768 ? 'fixed' : 'static',
-        inset: window.innerWidth < 768 ? 0 : undefined,
-        overflow: window.innerWidth < 768 ? 'hidden' : 'auto',
-        minHeight: '100vh',
-        maxWidth: '100vw',
-      }}
-      onTouchMove={e => {
-        if (window.innerWidth < 768) e.preventDefault();
+        height: `${viewportHeight}px`,
+        maxHeight: `${viewportHeight}px`,
+        position: 'relative'
       }}
     >
-      <div className="max-w-7xl mx-auto h-full flex flex-col space-y-4 md:space-y-6 md:block md:h-auto w-full">
-        {/* Welcome Header */}
-        <div className="flex-shrink-0">
+      {/* Header - positioned at top */}
+      <div 
+        ref={headerRef}
+        className="absolute top-0 left-0 right-0 z-10 p-4"
+        style={{
+          maxWidth: '100vw'
+        }}
+      >
+        <div className="max-w-7xl mx-auto">
           <TenantWelcomeHeader />
         </div>
-        
-        {/* Chat Window Section */}
-        <div className="w-full flex-1 min-h-0 md:flex-none md:min-h-full">
-          <TenantChatWindow />
+      </div>
+      
+      {/* Chat Window - positioned below header */}
+      <div 
+        className="absolute left-0 right-0 p-4"
+        style={{
+          top: `${headerHeight + 16}px`, // Start below header + padding
+          height: `${chatHeight}px`,
+          maxWidth: '100vw'
+        }}
+      >
+        <div className="max-w-7xl mx-auto h-full">
+          <TenantChatWindow height={chatHeight} />
         </div>
       </div>
     </div>
