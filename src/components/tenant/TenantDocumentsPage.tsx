@@ -188,48 +188,11 @@ const TenantDocumentsPage = () => {
           </div>
         </div>
 
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <Card className="p-6 bg-white border border-gray-200">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <Folder className="h-6 w-6 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{folders.length}</p>
-                <p className="text-sm text-gray-600">תיקיות</p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-6 bg-white border border-gray-200">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <Files className="h-6 w-6 text-green-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-gray-900">
-                  {folders.reduce((sum, folder) => sum + folder.count, 0)}
-                </p>
-                <p className="text-sm text-gray-600">מסמכים</p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-6 bg-white border border-gray-200">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <Filter className="h-6 w-6 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-gray-900">מסודר</p>
-                <p className="text-sm text-gray-600">סטטוס</p>
-              </div>
-            </div>
-          </Card>
-        </div>
+        {/* Statistics Cards - REMOVED */}
 
         {/* Folders Grid */}
         {folders.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-0">
             {folders.map((folder) => (
               <Card
                 key={folder.name}
