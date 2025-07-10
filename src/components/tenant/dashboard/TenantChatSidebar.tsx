@@ -1,21 +1,28 @@
+
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, MessageSquare, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenantChats } from '@/hooks/useTenantChats';
+import { useAdvancedDevice } from '@/hooks/useAdvancedDevice';
 import type { Chat } from '@/hooks/useTenantChat';
 
 interface TenantChatSidebarProps {
   selectedChatId: string | null;
   onChatSelect: (chatId: string) => void;
   onNewChat: (newChatId: string) => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
   selectedChatId,
   onChatSelect,
-  onNewChat
+  onNewChat,
+  isOpen,
+  onClose
 }) => {
+  const device = useAdvancedDevice();
   const { chats, isLoading, createChat, createChatAndReturnId, updateChatTitle, deleteChat, isCreating } = useTenantChats();
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
@@ -24,6 +31,7 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
     try {
       const newChatId = await createChatAndReturnId();
       onNewChat(newChatId);
+      if (device.isMobile) onClose();
     } catch (error) {
       console.error('Error creating new chat:', error);
     }
@@ -55,21 +63,23 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
         const remainingChats = chats.filter(chat => chat.id !== chatId);
         
         if (remainingChats.length > 0) {
-          // יש עוד צ'אטים - עבור לראשון
           onNewChat(remainingChats[0].id);
         } else {
-          // אין יותר צ'אטים - צור צ'אט חדש
           try {
             const newChatId = await createChatAndReturnId();
             onNewChat(newChatId);
           } catch (error) {
             console.error('Error creating new chat after deletion:', error);
-            // אם נכשל ביצירת צ'אט חדש, אפס את הבחירה
             onNewChat('');
           }
         }
       }
     }
+  };
+
+  const handleChatSelect = (chatId: string) => {
+    onChatSelect(chatId);
+    if (device.isMobile) onClose();
   };
 
   const formatChatDate = (dateString: string) => {
@@ -89,121 +99,177 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
     }
   };
 
-  return (
-    <div className="w-64 bg-white border-l border-gray-100 flex flex-col h-full" dir="rtl">
-      {/* Header */}
-      <div className="p-5 border-b border-blue-100 flex-shrink-0" style={{ background: '#EFF5FF' }}>
-        <Button
-          onClick={handleCreateNewChat}
-          disabled={isCreating}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white justify-center gap-2"
-        >
-          <Plus className="h-4 w-4" />
-          צ׳אט חדש
-        </Button>
-      </div>
+  if (!isOpen) return null;
 
-      {/* Chats List */}
-      <div className="flex-1 overflow-y-auto">
-        {isLoading ? (
-          <div className="flex justify-center items-center h-32">
-            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        ) : chats.length === 0 ? (
-          <div className="p-4 text-center text-gray-500">
-            <MessageSquare className="h-12 w-12 mx-auto mb-2 text-gray-300" />
-            <p>אין צ׳אטים עדיין</p>
-            <p className="text-sm">לחץ על "צ׳אט חדש" כדי להתחיל</p>
-          </div>
-        ) : (
-          <div className="p-2">
-            {chats.map((chat) => (
-              <div
-                key={chat.id}
-                className={`p-3 rounded-lg mb-2 cursor-pointer transition-colors group ${
-                  selectedChatId === chat.id
-                    ? 'bg-blue-50 border border-blue-200'
-                    : 'hover:bg-gray-50 border border-transparent'
-                }`}
-                onClick={() => onChatSelect(chat.id)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    {editingChatId === chat.id ? (
-                      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                        <Input
-                          value={editingTitle}
-                          onChange={(e) => setEditingTitle(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveEdit();
-                            if (e.key === 'Escape') handleCancelEdit();
-                          }}
-                          className="text-sm h-8 flex-1"
-                          dir="rtl"
-                          autoFocus
-                        />
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={handleSaveEdit}
-                          className="h-8 w-8 p-0"
-                        >
-                          <Check className="h-3 w-3 text-green-600" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={handleCancelEdit}
-                          className="h-8 w-8 p-0"
-                        >
-                          <X className="h-3 w-3 text-red-600" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <>
-                        <h4 className="font-medium text-gray-900 truncate text-sm">
-                          {chat.title || 'צ׳אט ללא שם'}
-                        </h4>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {formatChatDate(chat.updated_at)}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                  
-                  {editingChatId !== chat.id && (
-                    <div className="flex items-center gap-1 transition-opacity opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartEdit(chat);
-                        }}
-                        className="h-8 w-8 p-0 hover:bg-blue-100"
-                      >
-                        <Edit2 className="h-3 w-3 text-blue-600" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteChat(chat.id);
-                        }}
-                        className="h-8 w-8 p-0 hover:bg-red-100"
-                      >
-                        <Trash2 className="h-3 w-3 text-red-600" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
+  return (
+    <>
+      {/* Mobile: Modal Background Overlay */}
+      {device.isMobile && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 backdrop-blur-sm transition-opacity duration-300"
+          onClick={onClose}
+        />
+      )}
+
+      {/* Sidebar Container */}
+      <div
+        className={`
+          fixed z-50 bg-background border-border shadow-xl
+          ${device.isMobile ? 
+            // Mobile: Bottom sheet style
+            `inset-x-0 bottom-0 top-1/3 rounded-t-2xl animate-in slide-in-from-bottom-full duration-300 ease-out` :
+            // Desktop: Right slide-in
+            `right-0 top-0 h-full w-80 border-l rounded-l-lg animate-in slide-in-from-right-full duration-300 ease-out`
+          }
+          ${device.hasNotch ? 'pb-safe-bottom' : ''}
+        `}
+        dir="rtl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Mobile: Drag Handle */}
+        {device.isMobile && (
+          <div className="flex justify-center pt-3 pb-2">
+            <div className="w-12 h-1 bg-muted rounded-full" />
           </div>
         )}
+
+        {/* Header */}
+        <div className={`
+          flex items-center justify-between border-b border-border
+          ${device.isMobile ? 'px-4 py-3' : 'p-4'}
+        `}>
+          <h2 className="text-lg font-semibold text-foreground">צ'אטים</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* New Chat Button */}
+        <div className={`border-b border-border ${device.isMobile ? 'p-4' : 'p-4'}`}>
+          <Button
+            onClick={handleCreateNewChat}
+            disabled={isCreating}
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground justify-center gap-2"
+            size={device.isMobile ? "default" : "sm"}
+          >
+            <Plus className="h-4 w-4" />
+            צ׳אט חדש
+          </Button>
+        </div>
+
+        {/* Chats List */}
+        <div className="flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="flex justify-center items-center py-8">
+              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          ) : chats.length === 0 ? (
+            <div className="p-6 text-center">
+              <MessageSquare className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
+              <p className="text-muted-foreground mb-1">אין צ׳אטים עדיין</p>
+              <p className="text-sm text-muted-foreground/70">לחץ על "צ׳אט חדש" כדי להתחיל</p>
+            </div>
+          ) : (
+            <div className={device.isMobile ? 'p-3 space-y-2' : 'p-3 space-y-1'}>
+              {chats.map((chat) => (
+                <div
+                  key={chat.id}
+                  className={`
+                    rounded-lg border transition-all duration-200 cursor-pointer group
+                    ${selectedChatId === chat.id
+                      ? 'bg-primary/10 border-primary/20 shadow-sm'
+                      : 'bg-card border-border hover:bg-muted/50 hover:border-muted-foreground/20'
+                    }
+                    ${device.isMobile ? 'p-4' : 'p-3'}
+                  `}
+                  onClick={() => handleChatSelect(chat.id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                      {editingChatId === chat.id ? (
+                        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                          <Input
+                            value={editingTitle}
+                            onChange={(e) => setEditingTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSaveEdit();
+                              if (e.key === 'Escape') handleCancelEdit();
+                            }}
+                            className="text-sm h-8 flex-1 bg-background"
+                            dir="rtl"
+                            autoFocus
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleSaveEdit}
+                            className="h-8 w-8 p-0 hover:bg-green-100"
+                          >
+                            <Check className="h-3 w-3 text-green-600" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleCancelEdit}
+                            className="h-8 w-8 p-0 hover:bg-red-100"
+                          >
+                            <X className="h-3 w-3 text-red-600" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <h4 className="font-medium text-foreground truncate text-sm leading-tight">
+                            {chat.title || 'צ׳אט ללא שם'}
+                          </h4>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {formatChatDate(chat.updated_at)}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                    
+                    {editingChatId !== chat.id && (
+                      <div className={`
+                        flex items-center gap-1 transition-opacity
+                        ${device.isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+                      `}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartEdit(chat);
+                          }}
+                          className="h-8 w-8 p-0 hover:bg-blue-100"
+                        >
+                          <Edit2 className="h-3 w-3 text-blue-600" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteChat(chat.id);
+                          }}
+                          className="h-8 w-8 p-0 hover:bg-red-100"
+                        >
+                          <Trash2 className="h-3 w-3 text-red-600" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

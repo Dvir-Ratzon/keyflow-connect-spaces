@@ -231,38 +231,14 @@ const TenantChatWindow = () => {
       }}
       dir="rtl"
     >
-      {/* Chat Sidebar - Smaller width, no overlay */}
-      <div className={`
-        ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'} 
-        absolute 
-        right-0 
-        top-0 
-        h-full 
-        ${device.isMobile ? 'w-[75%] max-w-xs' : 'w-52'} 
-        z-50 
-        transition-transform duration-300 ease-in-out
-        ${device.isMobile ? 'shadow-2xl' : 'shadow-lg'}
-      `}>
-        <TenantChatSidebar
-          selectedChatId={selectedChatId}
-          onChatSelect={(chatId) => {
-            handleChatSelect(chatId);
-            setIsSidebarOpen(false);
-          }}
-          onNewChat={(newChatId) => {
-            handleNewChat(newChatId);
-            setIsSidebarOpen(false);
-          }}
-        />
-      </div>
-      
-      {/* Invisible click area to close sidebar when open */}
-      {isSidebarOpen && (
-        <div 
-          className="absolute inset-0 z-40"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
+      {/* Chat Sidebar */}
+      <TenantChatSidebar
+        selectedChatId={selectedChatId}
+        onChatSelect={handleChatSelect}
+        onNewChat={handleNewChat}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
       
       {/* Chat Content */}
       <div className="flex-1 flex flex-col min-w-0">
