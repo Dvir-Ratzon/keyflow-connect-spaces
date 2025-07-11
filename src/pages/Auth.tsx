@@ -72,10 +72,6 @@ const Auth = () => {
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
-          <p className="text-gray-600">דיירים</p>
-          <p className="text-sm text-gray-500 mt-1">
-            התחבר לחשבון הדייר שלך
-          </p>
         </div>
 
         <Card className="shadow-xl border-0 bg-white">
