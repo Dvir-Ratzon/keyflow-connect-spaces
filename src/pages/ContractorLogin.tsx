@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Wrench } from 'lucide-react';
+import { Logo } from '@/components/ui/Logo';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { ContractorLoginForm } from '@/components/forms/ContractorLoginForm';
 import { ContractorSignupForm } from '@/components/forms/ContractorSignupForm';
@@ -39,8 +39,8 @@ const ContractorLogin = () => {
         {/* Header with branding */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-6">
-            <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
-              <Wrench className="h-10 w-10 text-white" />
+            <div className="bg-gradient-to-br from-blue-500 to-cyan-400 p-4 rounded-2xl shadow-lg">
+              <Logo size={40} />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
