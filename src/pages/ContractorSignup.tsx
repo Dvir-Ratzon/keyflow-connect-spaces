@@ -53,18 +53,18 @@ const ContractorSignup = () => {
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
-              <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg" style={{direction:'rtl'}}>
-                <TabsTrigger 
-                  value="login" 
-                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                >
-                  התחברות
-                </TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
                 <TabsTrigger 
                   value="signup"
                   className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
                   הרשמה
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="login" 
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  התחברות
                 </TabsTrigger>
               </TabsList>
 

@@ -36,7 +36,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
             onChange={(e) => setEmail(e.target.value)}
             required
             className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
-            placeholder="המייל שאיתו נרשמת"
+            placeholder="הקלד את האימייל שלך כאן..."
             disabled={loading}
             dir="rtl"
           />
@@ -54,7 +54,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
               onChange={(e) => setPassword(e.target.value)}
               required
               className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
-              placeholder={showPassword ? '' : '••••••••'}
+              placeholder="הקלד את הסיסמה שלך כאן..."
               disabled={loading}
               dir="rtl"
             />
