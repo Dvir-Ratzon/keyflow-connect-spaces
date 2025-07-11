@@ -107,6 +107,15 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
       >
         {loading ? 'מתחבר...' : 'התחבר'}
       </Button>
+
+      <div className="text-center space-y-2">
+        <Link
+          to="/auth"
+          className="text-sm text-blue-600 hover:text-blue-500 underline font-medium block"
+        >
+          דייר? התחבר כאן
+        </Link>
+      </div>
     </form>
   );
 };
