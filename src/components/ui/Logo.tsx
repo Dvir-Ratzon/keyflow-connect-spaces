@@ -21,12 +21,14 @@ export const Logo = ({ className = "" }: LogoProps) => {
     );
   }
 
-  // Fallback to default Keyflow logo
+  // Fallback to default Keyflow logo (blue logo for login/signup pages)
   return (
     <div className={`flex items-center justify-center ${className}`}>
-      <div className="bg-blue-600 text-white text-2xl h-16 w-16 flex items-center justify-center rounded-lg">
-        K
-      </div>
+      <img 
+        src="/lovable-uploads/b70cdb18-6361-4fc0-b8fe-844bb83543bb.png"
+        alt="Keyflow Logo"
+        className="h-16 w-auto object-contain"
+      />
     </div>
   );
 };
