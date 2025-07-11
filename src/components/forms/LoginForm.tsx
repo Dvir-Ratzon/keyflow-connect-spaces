@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
             onChange={(e) => setEmail(e.target.value)}
             required
             className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 placeholder:text-right"
-            placeholder="הקלד את האימייל שלך כאן..."
+            placeholder="המייל שאיתו נרשמת"
             disabled={loading}
             dir="rtl"
           />
@@ -54,7 +55,7 @@ export const LoginForm = ({ onSubmit, loading, error }: LoginFormProps) => {
               onChange={(e) => setPassword(e.target.value)}
               required
               className="text-right h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 pl-10 placeholder:text-right"
-              placeholder="הקלד את הסיסמה שלך כאן..."
+              placeholder="••••••••"
               disabled={loading}
               dir="rtl"
             />

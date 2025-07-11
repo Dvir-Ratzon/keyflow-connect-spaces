@@ -81,16 +81,16 @@ const Auth = () => {
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8 min-h-[440px]">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
-              <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg">
+              <TabsList className="grid w-full grid-cols-2 mb-8 bg-gray-100 p-1 rounded-lg h-auto">
                 <TabsTrigger 
                   value="signup"
-                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-sm sm:text-base py-2 px-2 sm:px-3"
                 >
                   הרשמה
                 </TabsTrigger>
                 <TabsTrigger 
                   value="login" 
-                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-sm sm:text-base py-2 px-2 sm:px-3"
                 >
                   התחברות
                 </TabsTrigger>

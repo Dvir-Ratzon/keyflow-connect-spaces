@@ -53,7 +53,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
             onChange={(e) => setEmail(e.target.value)}
             required
             className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
-            placeholder="הקלד את האימייל שלך כאן..."
+            placeholder="המייל שאיתו נרשמת"
             disabled={loading}
             dir="rtl"
           />
@@ -71,7 +71,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
               onChange={(e) => setPassword(e.target.value)}
               required
               className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
-              placeholder="הקלד את הסיסמה שלך כאן..."
+              placeholder="••••••••"
               disabled={loading}
               dir="rtl"
             />
