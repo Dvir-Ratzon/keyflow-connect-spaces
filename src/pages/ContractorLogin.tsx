@@ -8,6 +8,7 @@ import { Wrench } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { ContractorLoginForm } from '@/components/forms/ContractorLoginForm';
 import { ContractorSignupForm } from '@/components/forms/ContractorSignupForm';
+import { Logo } from '@/components/ui/Logo';
 
 const ContractorLogin = () => {
   const { loading } = useAuth();
@@ -38,6 +39,7 @@ const ContractorLogin = () => {
       <div className="w-full max-w-md">
         {/* Header with branding */}
         <div className="text-center mb-8">
+          <Logo size="lg" className="mb-6" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
         </div>
         <Card className="shadow-xl border-0 bg-white">
