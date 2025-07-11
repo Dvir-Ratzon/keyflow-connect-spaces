@@ -42,7 +42,7 @@ export const Logo = ({ size = 'md', className = '' }: LogoProps) => {
   return (
     <div className={`flex items-center justify-center ${className}`}>
       <img
-        src="/lovable-uploads/becc4534-f22f-4afe-b7c7-a8d4355479ac.png"
+        src="/lovable-uploads/105217db-e0d9-4c40-b829-b5ca79f1c901.png"
         alt="Keyflow Logo"
         className={`${sizeClasses[size]} object-contain transition-opacity duration-300 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
         onLoad={handleImageLoad}
