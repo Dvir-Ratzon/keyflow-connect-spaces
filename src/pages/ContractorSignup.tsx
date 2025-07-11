@@ -55,8 +55,8 @@ const ContractorSignup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex justify-start pt-8 p-4" dir="rtl">
+      <div className="w-full max-w-md mx-auto">
         {/* Header with branding */}
         <div className="text-center mb-2">
           <Logo size="lg" className="mb-1" />
