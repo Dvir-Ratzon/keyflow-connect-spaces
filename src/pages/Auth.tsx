@@ -14,6 +14,26 @@ const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
 
+  // Scroll to top and control page scrolling
+  useEffect(() => {
+    // Always scroll to top when component mounts
+    window.scrollTo(0, 0);
+    
+    // Control body overflow based on current tab
+    if (isLogin) {
+      // Disable scrolling for login tab
+      document.body.style.overflow = 'hidden';
+    } else {
+      // Enable scrolling for signup tab
+      document.body.style.overflow = 'auto';
+    }
+
+    // Cleanup function to restore scrolling when component unmounts
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isLogin]); // Re-run when tab changes
+
   // Debug logging for auth state
   useEffect(() => {
     console.log('🔍 Auth page - Current auth state:', {

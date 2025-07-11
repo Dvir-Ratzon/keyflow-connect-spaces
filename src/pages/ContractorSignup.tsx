@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,6 +14,26 @@ const ContractorSignup = () => {
   const { loading } = useAuth();
   const [isLogin, setIsLogin] = useState(false);
   const { error, isSubmitting, handleLogin, handleSignup, clearError } = useAuthForm();
+
+  // Scroll to top and control page scrolling
+  useEffect(() => {
+    // Always scroll to top when component mounts
+    window.scrollTo(0, 0);
+    
+    // Control body overflow based on current tab
+    if (isLogin) {
+      // Disable scrolling for login tab
+      document.body.style.overflow = 'hidden';
+    } else {
+      // Enable scrolling for signup tab
+      document.body.style.overflow = 'auto';
+    }
+
+    // Cleanup function to restore scrolling when component unmounts
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isLogin]); // Re-run when tab changes
 
   const onSignupSubmit = async (data: {
     email: string;
