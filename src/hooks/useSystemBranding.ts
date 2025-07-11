@@ -12,18 +12,23 @@ export const useSystemBranding = () => {
   const { data: branding, isLoading, error } = useQuery({
     queryKey: ['system-branding'],
     queryFn: async (): Promise<SystemBranding | null> => {
+      console.log('🔍 useSystemBranding - Fetching system branding...');
+      
       const { data, error } = await supabase
         .from('system_branding')
         .select('id, logo_url, favicon_url')
-        .single();
+        .maybeSingle(); // Changed from .single() to .maybeSingle()
 
       if (error) {
-        console.error('Error fetching system branding:', error);
+        console.error('❌ useSystemBranding - Error fetching system branding:', error);
         return null;
       }
 
+      console.log('✅ useSystemBranding - System branding data:', data);
       return data;
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 10 * 60 * 1000, // 10 minutes
   });
 
   return {
