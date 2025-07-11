@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Logo } from '@/components/ui/Logo';
+import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
@@ -67,8 +67,8 @@ const Auth = () => {
         {/* Header with logo and title */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-6">
-            <div className="bg-gradient-to-br from-blue-500 to-cyan-400 p-4 rounded-2xl shadow-lg">
-              <Logo size={40} />
+            <div className="bg-green-500 p-4 rounded-2xl shadow-lg">
+              <User className="h-10 w-10 text-white" />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
