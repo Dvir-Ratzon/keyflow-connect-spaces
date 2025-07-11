@@ -11,9 +11,9 @@ export const Logo = ({ size = 'md', className = '' }: LogoProps) => {
   const [imageError, setImageError] = useState(false);
 
   const sizeClasses = {
-    sm: 'h-20 w-auto',
-    md: 'h-32 w-auto', 
-    lg: 'h-40 w-auto'
+    sm: 'h-16 w-auto',
+    md: 'h-24 w-auto', 
+    lg: 'h-32 w-auto'
   };
 
   const handleImageLoad = () => {
