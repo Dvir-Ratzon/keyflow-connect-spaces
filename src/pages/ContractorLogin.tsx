@@ -38,9 +38,13 @@ const ContractorLogin = () => {
       <div className="w-full max-w-md">
         {/* Header with branding */}
         <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-6">
+            <div className="bg-blue-500 p-4 rounded-2xl shadow-lg">
+              <Wrench className="h-10 w-10 text-white" />
+            </div>
+          </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
         </div>
-        
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8 min-h-[440px]">
             <Tabs value={isLogin ? 'login' : 'signup'} onValueChange={handleTabChange}>
@@ -65,7 +69,6 @@ const ContractorLogin = () => {
                   loading={loading || isSubmitting}
                   error={error}
                 />
-                
               </TabsContent>
 
               <TabsContent value="signup">
@@ -74,7 +77,6 @@ const ContractorLogin = () => {
                   loading={loading || isSubmitting}
                   error={error}
                 />
-                
                 <div className="mt-8 text-center space-y-3">
                   <Link
                     to="/auth"
