@@ -67,7 +67,7 @@ const Auth = () => {
       <div className="w-full max-w-md">
         {/* Header with logo and title */}
         <div className="text-center mb-8">
-          <Logo size="lg" className="mb-3" />
+          <Logo size="lg" className="mb-1" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
         </div>
 
