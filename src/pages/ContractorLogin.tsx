@@ -71,14 +71,6 @@ const ContractorLogin = () => {
                   error={error}
                 />
                 
-                <div className="mt-8 text-center space-y-3">
-                  <Link
-                    to="/auth"
-                    className="text-sm text-green-600 hover:text-green-500 underline font-medium"
-                  >
-                    דייר? לחץ כאן להתחברות
-                  </Link>
-                </div>
               </TabsContent>
 
               <TabsContent value="signup">
