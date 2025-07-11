@@ -1,40 +1,36 @@
+
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useContractorBranding } from '@/hooks/useContractorBranding';
-import { useSystemBranding } from '@/hooks/useSystemBranding';
+import { useTenantProject } from '@/hooks/useTenantProject';
 
 export const useDynamicFavicon = () => {
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const { branding: contractorBranding } = useContractorBranding();
-  const { branding: systemBranding } = useSystemBranding();
+  const { data: tenantProject } = useTenantProject();
 
   useEffect(() => {
     let faviconUrl = '/favicon.ico'; // Default favicon
 
-    // For authenticated users - use contractor favicon if available
-    if (user && profile?.role === 'contractor' && contractorBranding?.favicon_url) {
+    // For contractors, use their own favicon
+    if (profile?.role === 'contractor' && contractorBranding?.favicon_url) {
       faviconUrl = contractorBranding.favicon_url;
     }
-    // For authenticated tenants - use their contractor's favicon if available  
-    else if (user && profile?.role === 'tenant') {
-      // Note: We would need tenant's contractor info for this
-      // For now, keep default
-    }
-    // For unauthenticated users - use system favicon if available
-    else if (!user && systemBranding?.favicon_url) {
-      faviconUrl = systemBranding.favicon_url;
+    // For tenants, use their contractor's favicon
+    else if (profile?.role === 'tenant' && tenantProject?.contractor?.favicon_url) {
+      faviconUrl = tenantProject.contractor.favicon_url;
     }
 
-    // Update favicon
-    const faviconLink = document.querySelector("link[rel*='icon']") as HTMLLinkElement;
-    if (faviconLink) {
-      faviconLink.href = faviconUrl;
+    // Update the favicon in the DOM
+    const existingFavicon = document.querySelector('link[rel="icon"]') as HTMLLinkElement;
+    if (existingFavicon) {
+      existingFavicon.href = faviconUrl;
     } else {
-      // Create favicon link if it doesn't exist
-      const newFaviconLink = document.createElement('link');
-      newFaviconLink.rel = 'icon';
-      newFaviconLink.href = faviconUrl;
-      document.head.appendChild(newFaviconLink);
+      // Create new favicon link if it doesn't exist
+      const newFavicon = document.createElement('link');
+      newFavicon.rel = 'icon';
+      newFavicon.href = faviconUrl;
+      document.head.appendChild(newFavicon);
     }
-  }, [user, profile, contractorBranding, systemBranding]);
+  }, [profile, contractorBranding, tenantProject]);
 };
