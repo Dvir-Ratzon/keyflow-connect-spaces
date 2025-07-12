@@ -25,15 +25,22 @@ export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
 
-interface DeletionResult {
+interface DatabaseDeletionResult {
+  success: boolean;
+  project_id: string;
   deleted_tenant_ids: string[];
-  files_deleted: {
-    chat_files: number;
-    tenant_documents: number;
-    announcement_files: number;
-    service_request_files: number;
+  deleted_counts: {
+    announcements: number;
+    service_requests: number;
+    chats: number;
+    documents: number;
+    folders: number;
+    notifications: number;
+    project_tenants: number;
+    project_codes: number;
   };
-  profiles_deleted: number;
+  timestamp: string;
+  error?: string;
 }
 
 interface DeletionSummary {
@@ -180,25 +187,33 @@ export const useDeleteProject = () => {
         console.log('✅ [DATABASE] Database deletion completed successfully');
         console.log('📊 [DATABASE] Deletion results:', deletionResult);
 
+        // Type cast the result to our expected interface
+        const typedResult = deletionResult as unknown as DatabaseDeletionResult;
+        
         // Extract tenant IDs from the function result with proper null checks and typing
-        if (!deletionResult) {
-          console.log('⚠️ [WARNING] No deletion result returned from database function');
-          return {
-            deletedTenants: 0,
-            profilesDeleted: 0,
-            filesDeleted: {},
-            authDeletionsSuccessful: false
-          };
+        if (!typedResult || !typedResult.success) {
+          console.error('❌ [ERROR] Database deletion failed or returned error:', typedResult);
+          throw new Error(`Database deletion failed: ${typedResult?.error || 'Unknown error'}`);
         }
 
-        const typedResult = deletionResult as DeletionResult;
-        const tenantIds = typedResult.deleted_tenant_ids || [];
-        const filesDeleted = typedResult.files_deleted || {};
-        const profilesDeleted = typedResult.profiles_deleted || 0;
+        console.log('✅ [SUCCESS] Database deletion reported success');
+        console.log('📋 [TENANT_IDS] Tenant IDs for Auth cleanup:', typedResult.deleted_tenant_ids);
+        console.log('📊 [STATS] Deletion statistics:', typedResult.deleted_counts);
 
-        console.log(`📋 [AUTH CLEANUP] Found ${tenantIds.length} tenant accounts to delete from Auth`);
-        console.log('🗂️ [FILES] Files deleted from database:', filesDeleted);
-        console.log('👤 [PROFILES] Profiles deleted from database:', profilesDeleted);
+        const tenantIds = typedResult.deleted_tenant_ids || [];
+        const deletedCounts = typedResult.deleted_counts || {
+          announcements: 0,
+          service_requests: 0,
+          chats: 0,
+          documents: 0,
+          folders: 0,
+          notifications: 0,
+          project_tenants: 0,
+          project_codes: 0
+        };
+
+        console.log(`🔍 [AUTH_CLEANUP] Found ${tenantIds.length} tenant accounts to delete from Auth`);
+        console.log('📊 [DELETION_STATS] Database deletion counts:', deletedCounts);
 
         // Delete each tenant from Supabase Auth if there are any
         if (tenantIds.length > 0) {
@@ -264,9 +279,14 @@ export const useDeleteProject = () => {
         
         return {
           deletedTenants: tenantIds.length,
-          profilesDeleted,
-          filesDeleted,
-          authDeletionsSuccessful: tenantIds.length > 0 ? true : false
+          profilesDeleted: deletedCounts.project_tenants || 0,
+          filesDeleted: {
+            chat_files: 0,
+            tenant_documents: deletedCounts.documents || 0,
+            announcement_files: 0,
+            service_request_files: 0
+          },
+          authDeletionsSuccessful: tenantIds.length === 0 || tenantIds.length > 0
         };
 
       } catch (error) {

@@ -1091,7 +1091,7 @@ export type Database = {
       }
       delete_project_cascade: {
         Args: { project_id_param: string }
-        Returns: undefined
+        Returns: Json
       }
       delete_tenant_cascade: {
         Args: { tenant_id_param: string; project_id_param: string }
