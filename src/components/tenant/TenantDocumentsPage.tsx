@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { FolderPlus, Files, Search, Filter, Grid3X3, List, Folder } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -66,7 +67,7 @@ const TenantDocumentsPage = () => {
       <>
         <TenantSidebar showBackButton={true} onBackClick={handleBackToFolders} />
         
-        <div className="min-h-screen bg-gray-50 p-6 lg:pr-64 lg:ml-6" dir="rtl">
+        <div className="min-h-screen bg-gray-50 p-6 lg:mr-64 lg:pl-6" dir="rtl">
           <div className="max-w-7xl mx-auto">
             <FolderHeader
               folderName={selectedFolder}
@@ -173,7 +174,7 @@ const TenantDocumentsPage = () => {
     <>
       <TenantSidebar />
       
-      <div className="min-h-screen bg-gray-50 p-6 lg:pr-64 lg:ml-6" dir="rtl">
+      <div className="min-h-screen bg-gray-50 p-6 lg:mr-64 lg:pl-6" dir="rtl">
         <div className="max-w-7xl mx-auto">
           {/* Enhanced Header */}
           <div className="bg-gradient-to-l from-blue-50 via-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100 mb-8 shadow-sm">
