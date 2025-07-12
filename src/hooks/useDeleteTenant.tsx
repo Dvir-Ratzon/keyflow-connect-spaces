@@ -5,7 +5,23 @@ import { useToast } from '@/hooks/use-toast';
 
 // Type for the delete tenant function response
 interface DeleteTenantResponse {
-  deleted_tenant_ids: string[];
+  tenant_id: string;
+  project_id: string;
+  tenant_name: string;
+  deleted_counts: {
+    chat_files: number;
+    chat_messages: number;
+    chats: number;
+    service_request_files: number;
+    service_request_responses: number;
+    service_requests: number;
+    announcement_files: number;
+    announcements: number;
+    tenant_documents: number;
+    notifications: number;
+    activity_logs: number;
+  };
+  timestamp: string;
 }
 
 export const useDeleteTenant = () => {
@@ -14,7 +30,7 @@ export const useDeleteTenant = () => {
 
   return useMutation({
     mutationFn: async ({ tenantId, projectId }: { tenantId: string; projectId: string }) => {
-      console.log(`🚀 Starting tenant deletion process for tenant: ${tenantId} in project: ${projectId}`);
+      console.log(`🚀 Starting comprehensive tenant deletion for tenant: ${tenantId} in project: ${projectId}`);
       
       // Detailed validation with extensive logging
       if (!tenantId || !projectId) {
@@ -35,86 +51,24 @@ export const useDeleteTenant = () => {
       }
 
       console.log('✅ Parameter validation passed');
-      console.log('📋 Calling SQL query to delete tenant from project with params:', {
+      console.log('📋 Calling comprehensive tenant deletion function with params:', {
         tenant_id: tenantId,
         project_id: projectId
       });
 
-      // Since the RPC function doesn't exist in types yet, we'll use a direct query approach
-      // First, let's check if the tenant exists and get authorization
-      const { data: authCheck, error: authError } = await supabase
-        .from('project_tenants')
-        .select(`
-          id,
-          tenant_id,
-          project_id,
-          projects!inner(contractor_id)
-        `)
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId)
-        .single();
+      // Call the comprehensive deletion function
+      const { data: deletionResult, error: deletionError } = await supabase
+        .rpc('delete_tenant_cascade', {
+          tenant_id_param: tenantId,
+          project_id_param: projectId
+        });
 
-      if (authError || !authCheck) {
-        console.error('❌ Tenant not found or unauthorized:', authError);
-        throw new Error('הדייר לא נמצא במערכת או שאין הרשאה למחיקה');
+      if (deletionError) {
+        console.error('❌ Database deletion failed:', deletionError);
+        throw new Error(`שגיאה במחיקת נתוני הדייר: ${deletionError.message}`);
       }
 
-      console.log('✅ Authorization check passed, tenant found:', authCheck);
-
-      // Delete service requests for this tenant in this project
-      const { error: srError } = await supabase
-        .from('service_requests')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      if (srError) {
-        console.error('❌ Error deleting service requests:', srError);
-        throw new Error(`שגיאה במחיקת פניות השירות: ${srError.message}`);
-      }
-
-      console.log('✅ Service requests deleted successfully');
-
-      // Delete announcements targeted to this tenant
-      const { error: announcementError } = await supabase
-        .from('announcements')
-        .delete()
-        .eq('target_tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      if (announcementError) {
-        console.error('❌ Error deleting announcements:', announcementError);
-        throw new Error(`שגיאה במחיקת ההודעות: ${announcementError.message}`);
-      }
-
-      console.log('✅ Announcements deleted successfully');
-
-      // Delete from project_tenants table
-      const { error: ptError } = await supabase
-        .from('project_tenants')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('project_id', projectId);
-
-      if (ptError) {
-        console.error('❌ Error deleting from project_tenants:', ptError);
-        throw new Error(`שגיאה במחיקת הדייר מהפרויקט: ${ptError.message}`);
-      }
-
-      console.log('✅ Tenant removed from project successfully');
-
-      // Delete the tenant profile
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', tenantId);
-
-      if (profileError) {
-        console.error('❌ Error deleting tenant profile:', profileError);
-        throw new Error(`שגיאה במחיקת פרופיל הדייר: ${profileError.message}`);
-      }
-
-      console.log('✅ Tenant profile deleted successfully');
+      console.log('✅ Database deletion completed successfully:', deletionResult);
 
       // Now delete from Supabase Auth using Edge Function
       console.log('🔄 Starting Auth deletion process...');
@@ -122,7 +76,7 @@ export const useDeleteTenant = () => {
       try {
         console.log(`🗑️ Calling delete-user Edge Function for tenant: ${tenantId}`);
         
-        const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
+        const { data: authDeleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
           body: { userId: tenantId }
         });
 
@@ -135,10 +89,14 @@ export const useDeleteTenant = () => {
           throw new Error(`שגיאה במחיקת המשתמש מהמערכת: ${authError.message}`);
         }
 
-        console.log('✅ Successfully deleted tenant from Auth:', deleteResult);
-        console.log('🎉 Tenant deletion process completed successfully');
+        console.log('✅ Successfully deleted tenant from Auth:', authDeleteResult);
+        console.log('🎉 Comprehensive tenant deletion process completed successfully');
         
-        return { success: true, deletedTenantId: tenantId };
+        return {
+          success: true,
+          deletedTenantId: tenantId,
+          deletionSummary: deletionResult as DeleteTenantResponse
+        };
       } catch (error) {
         console.error('❌ Exception during Auth deletion:', error);
         console.error('❌ Exception details:', {
@@ -150,13 +108,16 @@ export const useDeleteTenant = () => {
       }
     },
     onSuccess: (data) => {
-      console.log('🎉 Tenant deletion mutation completed successfully', data);
+      console.log('🎉 Comprehensive tenant deletion completed successfully', data);
       
-      // Show success message
+      const summary = data.deletionSummary;
+      const totalDeleted = Object.values(summary.deleted_counts).reduce((sum, count) => sum + count, 0);
+      
+      // Show detailed success message
       toast({
-        title: "הצלחה",
-        description: "הדייר נמחק בהצלחה מהמערכת",
-        duration: 4000,
+        title: "מחיקת דייר הושלמה בהצלחה",
+        description: `הדייר ${summary.tenant_name} נמחק לצמיתות מהמערכת יחד עם ${totalDeleted} פריטי מידע קשורים`,
+        duration: 5000,
       });
       
       // Invalidate and refetch all tenant-related queries immediately
@@ -170,7 +131,7 @@ export const useDeleteTenant = () => {
       queryClient.refetchQueries({ queryKey: ['contractor-tenant-data'] });
     },
     onError: (error: Error) => {
-      console.error('❌ Tenant deletion mutation failed:', error);
+      console.error('❌ Comprehensive tenant deletion failed:', error);
       console.error('❌ Final error details:', {
         name: error.name,
         message: error.message,

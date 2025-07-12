@@ -1093,6 +1093,10 @@ export type Database = {
         Args: { project_id_param: string }
         Returns: undefined
       }
+      delete_tenant_cascade: {
+        Args: { tenant_id_param: string; project_id_param: string }
+        Returns: Json
+      }
       generate_access_code: {
         Args: Record<PropertyKey, never>
         Returns: string

@@ -70,7 +70,7 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
             </div>
             <div className="flex-1 text-right">
               <AlertDialogTitle className="text-2xl font-bold text-red-800 mb-1">
-                מחיקת דייר
+                מחיקת דייר לצמיתות
               </AlertDialogTitle>
               <p className="text-red-600 font-medium">
                 פעולה זו אינה ניתנת לביטול
@@ -81,28 +81,56 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
 
         {/* Content */}
         <div className="p-6 space-y-4">
+          {/* Tenant Info */}
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div className="text-right">
+              <h4 className="font-bold text-blue-800 mb-2">פרטי הדייר למחיקה</h4>
+              <div className="text-sm text-blue-700 space-y-1">
+                <p><strong>שם:</strong> {tenant?.tenant?.full_name || 'לא ידוע'}</p>
+                <p><strong>אימייל:</strong> {tenant?.tenant?.email || 'לא ידוע'}</p>
+                <p><strong>פרויקט:</strong> {tenant?.project?.name || 'לא ידוע'}</p>
+                <p><strong>דירה:</strong> {tenant?.tenant?.apartment_number || 'לא הוזן'}</p>
+              </div>
+            </div>
+          </div>
+
           {/* Warning Section */}
           <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
               <div className="text-right flex-1">
-                <h4 className="font-bold text-red-800 mb-2">אזהרה חשובה!</h4>
+                <h4 className="font-bold text-red-800 mb-2">מה יימחק לצמיתות?</h4>
                 <div className="text-sm text-red-700 space-y-1">
-                  <p>• החשבון של הדייר יימחק לצמיתות מהמערכת</p>
-                  <p>• כל פניות השירות שלו יימחקו</p>
-                  <p>• כל ההודעות והקבצים הקשורים אליו יימחקו</p>
-                  <p>• הדייר לא יוכל יותר להיכנס לחשבון שלו</p>
+                  <p>• <strong>החשבון של הדייר</strong> - מחיקה מוחלטת מהמערכת</p>
+                  <p>• <strong>כל פניות השירות שלו</strong> - כולל תגובות וקבצים</p>
+                  <p>• <strong>כל ההודעות והצ'אטים</strong> - כולל קבצים מצורפים</p>
+                  <p>• <strong>כל המסמכים שלו</strong> - מסמכים אישיים ותיקיות</p>
+                  <p>• <strong>כל ההתראות שלו</strong> - הודעות ועדכונים</p>
+                  <p>• <strong>רשומות פעילות</strong> - היסטוריית השימוש</p>
+                  <p>• <strong>גישה למערכת</strong> - הדייר לא יוכל יותר להתחבר</p>
                 </div>
               </div>
             </div>
           </div>
 
+          {/* Additional Warning */}
+          <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+            <div className="text-center">
+              <p className="text-orange-800 font-medium text-sm">
+                ⚠️ זוהי מחיקה מקיפה ולצמיתות של כל נתוני הדייר במערכת
+              </p>
+              <p className="text-orange-700 text-sm mt-1">
+                הפעולה דומה למחיקת פרויקט שלם - אין דרך לשחזר את המידע
+              </p>
+            </div>
+          </div>
+
           {/* Countdown Section */}
           {!canDelete && (
-            <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
               <div className="flex items-center justify-center gap-3">
-                <Clock className="w-5 h-5 text-orange-600" />
-                <span className="text-orange-800 font-medium">
+                <Clock className="w-5 h-5 text-gray-600" />
+                <span className="text-gray-800 font-medium">
                   אנא המתן {countdown} שניות לפני המחיקה
                 </span>
               </div>
@@ -136,7 +164,7 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
               {isDeleting ? (
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  מוחק...
+                  מוחק לצמיתות...
                 </div>
               ) : !canDelete ? (
                 <div className="flex items-center gap-2">
@@ -146,7 +174,7 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
               ) : (
                 <div className="flex items-center gap-2">
                   <Trash2 className="w-4 h-4" />
-                  מחק דייר
+                  מחק דייר לצמיתות
                 </div>
               )}
             </Button>
