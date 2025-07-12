@@ -7,7 +7,7 @@ import { User } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
-import { Logo } from '@/components/ui/Logo';
+import { TenantLogo } from '@/components/ui/TenantLogo';
 
 const Auth = () => {
   const { loading, user, profile } = useAuth();
@@ -87,7 +87,7 @@ const Auth = () => {
       <div className="w-full max-w-md mx-auto">
         {/* Header with logo and title */}
         <div className="text-center mb-2">
-          <Logo size="lg" className="mb-1" />
+          <TenantLogo size="lg" className="mb-1" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
         </div>
 
