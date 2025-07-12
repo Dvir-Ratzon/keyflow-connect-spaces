@@ -66,7 +66,7 @@ const TenantDocumentsPage = () => {
       <>
         <TenantSidebar showBackButton={true} onBackClick={handleBackToFolders} />
         
-        <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:pr-64" dir="rtl">
+        <div className="min-h-screen bg-gray-50 p-6 lg:pr-64 lg:ml-6" dir="rtl">
           <div className="max-w-7xl mx-auto">
             <FolderHeader
               folderName={selectedFolder}
@@ -173,7 +173,7 @@ const TenantDocumentsPage = () => {
     <>
       <TenantSidebar />
       
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:pr-64" dir="rtl">
+      <div className="min-h-screen bg-gray-50 p-6 lg:pr-64 lg:ml-6" dir="rtl">
         <div className="max-w-7xl mx-auto">
           {/* Enhanced Header */}
           <div className="bg-gradient-to-l from-blue-50 via-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100 mb-8 shadow-sm">
@@ -197,8 +197,6 @@ const TenantDocumentsPage = () => {
               </div>
             </div>
           </div>
-
-          {/* Statistics Cards - REMOVED */}
 
           {/* Folders Grid */}
           {folders.length > 0 ? (
