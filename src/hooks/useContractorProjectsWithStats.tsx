@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -25,6 +24,16 @@ export interface ProjectStats {
 export type ProjectWithStats = Project & ProjectStats & {
   active_code?: string;
 };
+
+interface DeletionResult {
+  deleted_tenant_ids: string[];
+  files_deleted: {
+    chat_files: number;
+    tenant_documents: number;
+    announcement_files: number;
+    service_request_files: number;
+  };
+}
 
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
@@ -150,7 +159,7 @@ export const useDeleteProject = () => {
       console.log('✅ Database deletion completed successfully');
       console.log('📊 Deletion results:', deletionResult);
 
-      // Extract tenant IDs from the function result with proper null checks
+      // Extract tenant IDs from the function result with proper null checks and typing
       if (!deletionResult) {
         console.log('ℹ️ No deletion result returned from database function');
         return {
@@ -160,8 +169,9 @@ export const useDeleteProject = () => {
         };
       }
 
-      const tenantIds = deletionResult.deleted_tenant_ids || [];
-      const filesDeleted = deletionResult.files_deleted || {};
+      const typedResult = deletionResult as DeletionResult;
+      const tenantIds = typedResult.deleted_tenant_ids || [];
+      const filesDeleted = typedResult.files_deleted || {};
 
       console.log(`📋 Found ${tenantIds.length} tenant accounts to delete from Auth`);
       console.log('🗂️ Files deleted from database:', filesDeleted);
