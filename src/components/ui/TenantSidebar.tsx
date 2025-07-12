@@ -160,7 +160,7 @@ const TenantSidebar = ({ showBackButton = false, onBackClick }: TenantSidebarPro
       <div className="rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0 h-9 w-9 lg:h-12 lg:w-12">
         {contractorBranding?.company_logo_url ? (
           <img
-            src={contractorBranding.company_logo_url}
+            src={contractorBranding.company_logo_url + '?v=' + Date.now()}
             alt={contractorBranding.company_name || 'לוגו חברה'}
             className="object-contain h-7 w-7 lg:h-10 lg:w-10"
           />

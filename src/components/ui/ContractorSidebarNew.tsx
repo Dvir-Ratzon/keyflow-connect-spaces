@@ -110,7 +110,7 @@ const ContractorSidebarNew = () => {
           <div className="h-9 w-9 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0">
             {branding?.company_logo_url ? (
               <img
-                src={branding.company_logo_url}
+                src={branding.company_logo_url + '?v=' + Date.now()}
                 alt={`לוגו ${getDisplayName()}`}
                 className="object-contain h-7 w-7"
               />
@@ -138,7 +138,7 @@ const ContractorSidebarNew = () => {
       <div className="rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden flex-shrink-0 h-9 w-9 lg:h-12 lg:w-12">
         {branding?.company_logo_url ? (
           <img
-            src={branding.company_logo_url}
+            src={branding.company_logo_url + '?v=' + Date.now()}
             alt={`לוגו ${branding?.company_name || 'קבלן'}`}
             className="object-contain h-7 w-7 lg:h-10 lg:w-10"
           />

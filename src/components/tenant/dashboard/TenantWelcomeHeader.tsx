@@ -22,7 +22,7 @@ const TenantWelcomeHeader = () => {
         <div className="flex justify-center">
           {project?.contractor?.company_logo_url ? (
             <img
-              src={project.contractor.company_logo_url}
+              src={project.contractor.company_logo_url + '?v=' + Date.now()}
               alt={`לוגו ${getCompanyName()}`}
               className="h-12 sm:h-14 md:h-20 object-contain max-w-[200px] sm:max-w-[240px] md:max-w-[320px]"
             />

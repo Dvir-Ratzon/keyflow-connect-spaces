@@ -38,7 +38,7 @@ const WelcomeHeader = ({ contractorName, isLoading, leftActions }: WelcomeHeader
         <div className="flex justify-center lg:justify-start flex-1">
           {branding?.company_logo_url ? (
             <img
-              src={branding.company_logo_url}
+              src={branding.company_logo_url + '?v=' + Date.now()}
               alt={`לוגו ${getDisplayName()}`}
               className="h-14 md:h-20 object-contain max-w-[240px] md:max-w-[320px]"
             />
