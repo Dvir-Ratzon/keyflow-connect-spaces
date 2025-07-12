@@ -33,7 +33,7 @@ export const TenantLogo = ({ size = 'md', className = '' }: TenantLogoProps) => 
   return (
     <div className={`flex items-center justify-center ${className}`}>
       <img
-        src="https://vjxdmgcwnregxcfrlqaf.supabase.co/storage/v1/object/public/company-logos/logo.png"
+        src="/lovable-uploads/d79e06bc-73c5-4098-9de2-9cae68ad0d09.png"
         alt="Keyflow Logo"
         className={`${sizeClasses[size]} object-contain`}
         loading="eager"
