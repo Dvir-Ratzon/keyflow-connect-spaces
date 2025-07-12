@@ -66,7 +66,7 @@ BEGIN
   RAISE LOG 'Deleted % tenant folders', folders_count;
 
   -- מחיקת התראות
-  DELETE FROM public.notifications WHERE related_id = project_id_param::text;
+  DELETE FROM public.notifications WHERE related_id = project_id_param;
   GET DIAGNOSTICS notifications_count = ROW_COUNT;
   RAISE LOG 'Deleted % notifications', notifications_count;
   
