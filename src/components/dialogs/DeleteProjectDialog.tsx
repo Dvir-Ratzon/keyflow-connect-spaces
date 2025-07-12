@@ -45,7 +45,7 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
             <div className="grid grid-cols-1 gap-3 text-sm">
               <div className="flex items-center gap-2 text-red-700">
                 <Users className="h-4 w-4" />
-                <span>כל פרופילי הדיירים ונתונים אישיים</span>
+                <span>כל חשבונות הדיירים המקושרים לפרוייקט זה</span>
               </div>
               
               <div className="flex items-center gap-2 text-red-700">
