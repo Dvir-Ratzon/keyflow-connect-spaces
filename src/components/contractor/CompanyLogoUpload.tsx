@@ -93,7 +93,7 @@ const CompanyLogoUpload = () => {
               <div className="h-24 w-24 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
                 {branding?.company_logo_url ? (
                   <img
-                    src={branding.company_logo_url}
+                    src={branding.company_logo_url + '?v=' + Date.now()}
                     alt="לוגו החברה"
                     className="object-contain h-20 w-20 p-2"
                   />
