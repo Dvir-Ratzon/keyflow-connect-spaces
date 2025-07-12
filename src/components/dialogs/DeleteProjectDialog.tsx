@@ -25,11 +25,6 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg" dir="rtl" hideDefaultCloseButton>
-        <DialogHeader>
-          <DialogTitle className="text-center text-red-700 text-lg font-semibold">
-            מחיקה מקיפה של פרויקט
-          </DialogTitle>
-        </DialogHeader>
         
         <div className="space-y-6">
           <div className="text-center">
@@ -42,10 +37,6 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
           </div>
           
           <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
-              <span className="font-semibold text-red-700">מחיקה מקיפה ולא הפיכה!</span>
-            </div>
             
             <p className="text-sm text-red-700 mb-4">
               פעולה זו תמחק <strong>לצמיתות</strong> את כל הנתונים הבאים:
@@ -83,13 +74,6 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
               </div>
             </div>
             
-          </div>
-
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <p className="text-sm text-yellow-800">
-              <strong>חשוב:</strong> הדיירים יימחקו גם ממערכת ה-Authentication ולא יוכלו להתחבר למערכת יותר. 
-              וודא שיש לך גיבוי של כל המידע החשוב לפני המחיקה.
-            </p>
           </div>
 
           <div className="flex gap-3 justify-end pt-4">
