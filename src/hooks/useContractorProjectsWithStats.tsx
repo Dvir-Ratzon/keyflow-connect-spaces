@@ -208,9 +208,19 @@ export const useDeleteProject = () => {
             console.log(`🗑️ [AUTH DELETE] Attempting to delete tenant ${tenantId} from Auth...`);
             
             try {
-              const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
+              // Add timeout for Edge Function call
+              const timeoutPromise = new Promise((_, reject) => {
+                setTimeout(() => reject(new Error('Timeout: Edge Function call took too long')), 30000);
+              });
+
+              const functionCall = supabase.functions.invoke('delete-user', {
                 body: { userId: tenantId }
               });
+
+              const { data: deleteResult, error: authError } = await Promise.race([
+                functionCall,
+                timeoutPromise
+              ]) as any;
 
               if (authError) {
                 console.error(`❌ [AUTH ERROR] Failed to delete tenant ${tenantId} from Auth:`, authError);

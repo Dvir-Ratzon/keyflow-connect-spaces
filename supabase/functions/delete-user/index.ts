@@ -108,23 +108,9 @@ serve(async (req) => {
     console.log('✅ [CLIENT] Supabase admin client created');
     console.log(`🗑️ [DELETE] Attempting to delete user from auth.users: ${userId}`);
 
-    // First, try to delete from profiles table to avoid foreign key issues
-    try {
-      const { error: profileError } = await supabaseAdmin
-        .from('profiles')
-        .delete()
-        .eq('id', userId);
-
-      if (profileError) {
-        console.warn('⚠️ [WARNING] Could not delete from profiles table:', profileError);
-        // Continue anyway, maybe the profile was already deleted
-      } else {
-        console.log('✅ [PROFILES] Successfully deleted user from profiles table');
-      }
-    } catch (profileException) {
-      console.warn('⚠️ [WARNING] Exception deleting from profiles:', profileException);
-      // Continue anyway
-    }
+    // Note: We skip deleting from profiles table here because it may have been 
+    // already deleted by the project deletion cascade function
+    console.log('ℹ️ [PROFILES] Skipping profiles deletion - handled by cascade function');
 
     // Delete user from auth.users
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
