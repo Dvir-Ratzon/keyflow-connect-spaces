@@ -12,6 +12,7 @@ import { TenantFilters } from './tenants/TenantFilters';
 import { TenantTable } from './tenants/TenantTable';
 import { TenantCards } from './tenants/TenantCards';
 import { TenantPagination } from './tenants/TenantPagination';
+import { DeleteTenantDialog } from './tenants/DeleteTenantDialog';
 
 // Import custom hooks
 import { useApartmentNumberEdit } from './tenants/hooks/useApartmentNumberEdit';
@@ -202,6 +203,15 @@ const ContractorTenantsPageNew: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={handlePageChange}
+      />
+
+      {/* Delete Dialog */}
+      <DeleteTenantDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={() => handleDeleteTenant(deleteTenant)}
+        tenant={deleteTenant}
+        isDeleting={deleteTenantMutation.isPending}
       />
     </div>
   );

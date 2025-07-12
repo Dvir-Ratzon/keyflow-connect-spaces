@@ -95,7 +95,7 @@ export const useDeleteTenant = () => {
         return {
           success: true,
           deletedTenantId: tenantId,
-          deletionSummary: deletionResult as DeleteTenantResponse
+          deletionSummary: deletionResult as unknown as DeleteTenantResponse
         };
       } catch (error) {
         console.error('❌ Exception during Auth deletion:', error);
