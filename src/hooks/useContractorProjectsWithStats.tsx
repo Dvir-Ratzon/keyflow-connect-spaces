@@ -33,10 +33,12 @@ interface DeletionResult {
     announcement_files: number;
     service_request_files: number;
   };
+  profiles_deleted: number;
 }
 
 interface DeletionSummary {
   deletedTenants: number;
+  profilesDeleted: number;
   filesDeleted: {
     chat_files?: number;
     tenant_documents?: number;
@@ -183,6 +185,7 @@ export const useDeleteProject = () => {
           console.log('⚠️ [WARNING] No deletion result returned from database function');
           return {
             deletedTenants: 0,
+            profilesDeleted: 0,
             filesDeleted: {},
             authDeletionsSuccessful: false
           };
@@ -191,9 +194,11 @@ export const useDeleteProject = () => {
         const typedResult = deletionResult as DeletionResult;
         const tenantIds = typedResult.deleted_tenant_ids || [];
         const filesDeleted = typedResult.files_deleted || {};
+        const profilesDeleted = typedResult.profiles_deleted || 0;
 
         console.log(`📋 [AUTH CLEANUP] Found ${tenantIds.length} tenant accounts to delete from Auth`);
         console.log('🗂️ [FILES] Files deleted from database:', filesDeleted);
+        console.log('👤 [PROFILES] Profiles deleted from database:', profilesDeleted);
 
         // Delete each tenant from Supabase Auth if there are any
         if (tenantIds.length > 0) {
@@ -249,6 +254,7 @@ export const useDeleteProject = () => {
         
         return {
           deletedTenants: tenantIds.length,
+          profilesDeleted,
           filesDeleted,
           authDeletionsSuccessful: tenantIds.length > 0 ? true : false
         };
@@ -267,11 +273,15 @@ export const useDeleteProject = () => {
       console.log('🎉 [SUCCESS] Project deletion mutation completed successfully');
       
       const deletedCount = result.deletedTenants;
+      const profilesDeleted = result.profilesDeleted;
       const filesInfo = result.filesDeleted;
       
       let successMessage = "הפרויקט נמחק בהצלחה";
       if (deletedCount > 0) {
         successMessage += ` כולל ${deletedCount} דיירים`;
+      }
+      if (profilesDeleted > 0) {
+        successMessage += ` (${profilesDeleted} פרופילים נמחקו)`;
       }
       
       // Add files information to toast if significant
