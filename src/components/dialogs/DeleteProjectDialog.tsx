@@ -37,10 +37,6 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
           </div>
           
           <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
-              <h4 className="font-semibold text-red-800">מחיקה מקיפה ובלתי הפיכה!</h4>
-            </div>
             
             <p className="text-sm text-red-700 mb-4">
               פעולה זו תמחק <strong>לצמיתות</strong> את כל הנתונים הבאים:
@@ -73,11 +69,6 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
               </div>
             </div>
             
-            <div className="bg-red-100 border border-red-300 rounded p-3 mt-4">
-              <p className="text-sm text-red-800 font-medium text-center">
-                ⚠️ פעולה זו אינה ניתנת לביטול בשום אופן! ⚠️
-              </p>
-            </div>
           </div>
 
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
