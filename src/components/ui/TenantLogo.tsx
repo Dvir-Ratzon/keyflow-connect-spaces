@@ -1,3 +1,4 @@
+import { useState } from 'react';
 
 interface TenantLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -5,6 +6,8 @@ interface TenantLogoProps {
 }
 
 export const TenantLogo = ({ size = 'md', className = '' }: TenantLogoProps) => {
+  const [imageError, setImageError] = useState(false);
+
   const sizeClasses = {
     sm: 'h-16 w-auto',
     md: 'h-24 w-auto', 
@@ -13,12 +16,24 @@ export const TenantLogo = ({ size = 'md', className = '' }: TenantLogoProps) => 
 
   const handleImageError = () => {
     console.error('Tenant logo failed to load, showing fallback');
+    setImageError(true);
   };
+
+  // If image failed to load, show text fallback
+  if (imageError) {
+    return (
+      <div className={`flex items-center justify-center ${className}`}>
+        <div className={`${sizeClasses[size]} flex items-center justify-center bg-green-500 text-white font-bold rounded-lg px-4`}>
+          <span className="text-2xl">KeyFlow</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`flex items-center justify-center ${className}`}>
       <img
-        src="/lovable-uploads/899ea6ea-648b-41f3-869c-680d2949c294.png"
+        src="/lovable-uploads/88f607d0-7548-4aa6-8cb3-4ee1750d1019.png"
         alt="Keyflow Logo"
         className={`${sizeClasses[size]} object-contain`}
         loading="eager"
