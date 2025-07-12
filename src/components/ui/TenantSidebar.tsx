@@ -190,25 +190,27 @@ const TenantSidebar = ({ showBackButton = false, onBackClick }: TenantSidebarPro
 
       {/* Mobile Sidebar */}
       <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+        {/* Back Button - Separate from SheetTrigger */}
+        {showBackButton && (
+          <Button
+            onClick={onBackClick}
+            variant="ghost"
+            size="sm"
+            className="lg:hidden fixed top-4 right-16 z-40 bg-gray-700 hover:bg-gray-800 text-white shadow-md h-10 w-10 rounded-full p-0"
+          >
+            <ArrowRight className="h-5 w-5" />
+          </Button>
+        )}
+        
+        {/* Menu Button - SheetTrigger */}
         <SheetTrigger asChild>
-          {showBackButton ? (
-            <Button
-              onClick={onBackClick}
-              variant="ghost"
-              size="sm"
-              className="lg:hidden fixed top-4 right-4 z-40 bg-gray-700 hover:bg-gray-800 text-white shadow-md h-10 w-10 rounded-full p-0"
-            >
-              <ArrowRight className="h-5 w-5" />
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="lg:hidden fixed top-4 right-4 z-40 bg-white shadow-md"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="lg:hidden fixed top-4 right-4 z-40 bg-white shadow-md"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
         </SheetTrigger>
         <SheetContent side="right" className="w-64 p-0 flex flex-col h-full" dir="rtl" hideDefaultCloseButton={true}>
           <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">
