@@ -44,18 +44,8 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
             
             <div className="grid grid-cols-1 gap-3 text-sm">
               <div className="flex items-center gap-2 text-red-700">
-                <Shield className="h-4 w-4" />
-                <span><strong>{project.tenants_count}</strong> דיירים כולל מחיקה מ-Authentication</span>
-              </div>
-              
-              <div className="flex items-center gap-2 text-red-700">
                 <Users className="h-4 w-4" />
                 <span>כל פרופילי הדיירים ונתונים אישיים</span>
-              </div>
-              
-              <div className="flex items-center gap-2 text-red-700">
-                <Database className="h-4 w-4" />
-                <span><strong>{project.total_requests}</strong> פניות שירות ותגובות</span>
               </div>
               
               <div className="flex items-center gap-2 text-red-700">
