@@ -83,7 +83,7 @@ const CompanyFaviconUpload = () => {
               <div className="h-24 w-24 rounded-xl bg-white border shadow flex items-center justify-center overflow-hidden">
                 {branding?.favicon_url ? (
                   <img
-                    src={branding.favicon_url}
+                    src={branding.favicon_url + '?v=' + Date.now()}
                     alt="פאביקון החברה"
                     className="object-contain h-20 w-20"
                   />
