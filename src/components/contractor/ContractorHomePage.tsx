@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { useNavigate } from 'react-router-dom';
 import { useContractorProjects } from '@/hooks/useContractorProjects';
 import { useContractorStats } from '@/hooks/useContractorStats';
 import { useContractorActivity } from '@/hooks/useContractorActivity';
+import { contractorLogger } from '@/utils/logger';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, Search, ChevronDown } from 'lucide-react';
@@ -31,16 +32,28 @@ const ContractorHomePage = () => {
   // Fetch recent activity with mark-as-read support
   const { data: recentActivity = [], isLoading: activityLoading, markActivityAsRead } = useContractorActivity(user?.id);
 
+  // Optimized cache invalidation handler
+  const handleDataRefresh = useCallback(() => {
+    contractorLogger.debug('Refreshing contractor dashboard data');
+    const queryKeys = [
+      'contractor-dashboard-stats',
+      'contractor-stats', 
+      'service-requests-with-files',
+      'tenant-profiles'
+    ];
+    
+    queryKeys.forEach(key => {
+      queryClient.invalidateQueries({ queryKey: [key] });
+    });
+    refetchStats();
+  }, [queryClient, refetchStats]);
+
   // Listen for changes in service requests and refresh stats
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (!document.hidden) {
-        console.log('Page became visible, refreshing all data...');
-        // Invalidate all service request related queries
-        queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
-        queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
-        queryClient.invalidateQueries({ queryKey: ['service-requests-with-files'] });
-        queryClient.invalidateQueries({ queryKey: ['tenant-profiles'] });
+        contractorLogger.info('Page became visible, refreshing data');
+        handleDataRefresh();
       }
     };
 
@@ -49,33 +62,35 @@ const ContractorHomePage = () => {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [queryClient]);
+  }, [handleDataRefresh]);
 
   // Refresh stats when returning to this page - with more aggressive cache invalidation
   useEffect(() => {
-    console.log('ContractorHomePage mounted, ensuring fresh data...');
-    // Force refresh all relevant caches
-    queryClient.invalidateQueries({ queryKey: ['contractor-dashboard-stats'] });
-    queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
-    queryClient.invalidateQueries({ queryKey: ['service-requests-with-files'] });
-    queryClient.invalidateQueries({ queryKey: ['tenant-profiles'] });
-    refetchStats();
-  }, [refetchStats, queryClient]);
+    contractorLogger.debug('ContractorHomePage mounted, ensuring fresh data');
+    handleDataRefresh();
+  }, [handleDataRefresh]);
 
-  const handleNewMessage = () => {
+  // Optimized event handlers
+  const handleNewMessage = useCallback(() => {
     navigate('/contractor/announcements');
-  };
+  }, [navigate]);
 
-  const handleProjectViewOption = (option: 'all' | 'specific') => {
+  const handleProjectViewOption = useCallback((option: 'all' | 'specific') => {
     if (option === 'all') {
       setSelectedProjectId('all');
     } else if (option === 'specific') {
       // For now, just show an alert - in the future this could open a project selection modal
       alert('בקרוב: אפשרות לבחירת פרויקט מסוים');
     }
-  };
+  }, []);
 
-  if (projectsLoading || statsLoading) {
+  // Memoized loading state
+  const isLoading = useMemo(() => 
+    projectsLoading || statsLoading, 
+    [projectsLoading, statsLoading]
+  );
+
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
         <LoadingOverlay isLoading={true} message="טוען נתונים...">

@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOptimizedServiceRequests } from '@/hooks/useOptimizedServiceRequests';
 import ServiceRequestStats from './service-requests/ServiceRequestStats';
@@ -9,6 +9,12 @@ import ServiceRequestsPagination from './service-requests/ServiceRequestsPaginat
 import ServiceRequestsPageHeader from './service-requests/ServiceRequestsPageHeader';
 import ServiceRequestsModalManager from './service-requests/ServiceRequestsModalManager';
 import ServiceRequestResponsesModal from './service-requests/ServiceRequestResponsesModal';
+import { Database } from '@/integrations/supabase/types';
+import { contractorLogger } from '@/utils/logger';
+
+// Types for enhanced functionality
+type ServiceRequestStatus = Database['public']['Enums']['service_request_status'];
+type ServiceRequestPriority = Database['public']['Enums']['service_request_priority'];
 
 const ContractorServiceRequestsPage = () => {
   const { user, profile } = useAuth();
@@ -88,20 +94,30 @@ const ContractorServiceRequestsPage = () => {
     });
   }, [serviceRequests, statusFilter, priorityFilter, searchTerm, sortOrder, getTenantName, getUnitNumber, projects]);
 
-  const handleCloseModal = () => {
+  // Enhanced handlers with logging
+  const handleCloseModal = useCallback(() => {
+    contractorLogger.debug('Closing request details modal');
     setShowDetailsModal(false);
     setSelectedRequestId(null);
-  };
+  }, []);
 
-  const handleOpenResponses = (requestId: string) => {
+  const handleOpenResponses = useCallback((requestId: string) => {
+    contractorLogger.debug('Opening responses modal', { requestId });
     setResponsesRequestId(requestId);
     setShowResponsesModal(true);
-  };
+  }, []);
 
-  const handleCloseResponses = () => {
+  const handleCloseResponses = useCallback(() => {
+    contractorLogger.debug('Closing responses modal');
     setShowResponsesModal(false);
     setResponsesRequestId(null);
-  };
+  }, []);
+
+  // Enhanced request handling
+  const handleRequestUpdate = useCallback(() => {
+    contractorLogger.info('Request updated, refreshing data');
+    refetch();
+  }, [refetch]);
 
   // Show loading state while any data is loading
   if (isLoading) {
@@ -180,7 +196,7 @@ const ContractorServiceRequestsPage = () => {
           requests={currentRequests}
           getTenantName={getTenantName}
           getUnitNumber={getUnitNumber}
-          onRequestUpdate={refetch}
+          onRequestUpdate={handleRequestUpdate}
           onOpenResponses={handleOpenResponses}
         />
       </div>

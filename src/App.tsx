@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-d
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
+import { authLogger } from './utils/logger';
 import Auth from './pages/Auth';
 import ContractorLogin from './pages/ContractorLogin';
 import ContractorSignup from './pages/ContractorSignup';
@@ -88,7 +89,7 @@ const AppContent = () => {
 const RootRedirect = () => {
   const { user, profile, loading, authChecked } = useAuth();
 
-  console.log('🏠 RootRedirect - Auth state:', {
+  authLogger.debug('RootRedirect - Auth state check', {
     loading,
     authChecked,
     hasUser: !!user,
@@ -107,7 +108,7 @@ const RootRedirect = () => {
   }
 
   if (!user || !profile) {
-    console.log('🔄 RootRedirect: No user, redirecting to auth');
+    authLogger.info('RootRedirect: No user, redirecting to auth');
     return <Navigate to="/auth" replace />;
   }
 
@@ -115,7 +116,7 @@ const RootRedirect = () => {
   const redirectPath = profile.role === 'contractor' ? '/contractor' : 
                       profile.role === 'admin' ? '/admin' : '/tenant';
   
-  console.log('🔄 RootRedirect: Redirecting to', redirectPath);
+  authLogger.info('RootRedirect: Redirecting to dashboard', { redirectPath });
   return <Navigate to={redirectPath} replace />;
 };
 

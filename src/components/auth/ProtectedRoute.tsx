@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
+import { authLogger } from '@/utils/logger';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -17,7 +18,7 @@ export const ProtectedRoute = ({
   const { user, profile, loading, authChecked } = useAuth();
   const location = useLocation();
 
-  console.log('🛡️ ProtectedRoute check:', {
+  authLogger.debug('ProtectedRoute check', {
     authChecked,
     loading,
     hasUser: !!user,
@@ -29,7 +30,7 @@ export const ProtectedRoute = ({
 
   // Show loading while auth is being checked - this prevents blank screens
   if (!authChecked || loading || (user && !profile)) {
-    console.log('⏳ ProtectedRoute: Showing loading state...');
+    authLogger.debug('ProtectedRoute: Showing loading state');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <LoadingOverlay isLoading={true} message="טוען מערכת...">
@@ -41,7 +42,7 @@ export const ProtectedRoute = ({
 
   // Redirect to login if not authenticated (only after authChecked and loading=false)
   if (authChecked && !loading && (!user || !profile)) {
-    console.log('❌ ProtectedRoute: No authenticated user, redirecting...');
+    authLogger.warn('ProtectedRoute: No authenticated user, redirecting');
     let redirectPath = fallbackPath;
     if (!redirectPath) {
       if (location.pathname.includes('/contractor') || requiredRole === 'contractor') {
@@ -50,19 +51,22 @@ export const ProtectedRoute = ({
         redirectPath = '/auth';
       }
     }
-    console.log('🔄 ProtectedRoute: Redirecting to:', redirectPath);
+    authLogger.info('ProtectedRoute: Redirecting to login', { redirectPath });
     return <Navigate to={redirectPath} replace />;
   }
 
   // Role validation if required
   if (requiredRole && profile.role !== requiredRole) {
-    console.log('🔄 ProtectedRoute: Wrong role, redirecting to appropriate dashboard');
+    authLogger.warn('ProtectedRoute: Wrong role, redirecting to appropriate dashboard', {
+      requiredRole,
+      userRole: profile.role
+    });
     const redirectPath = profile.role === 'contractor' ? '/contractor' : 
                         profile.role === 'admin' ? '/admin' : '/tenant';
     return <Navigate to={redirectPath} replace />;
   }
 
-  console.log('✅ ProtectedRoute: Access granted');
+  authLogger.debug('ProtectedRoute: Access granted');
   return <>{children}</>;
 };
 
