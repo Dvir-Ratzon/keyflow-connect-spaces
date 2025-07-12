@@ -100,18 +100,6 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
             </div>
           </div>
 
-          {/* Additional Warning */}
-          <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
-            <div className="text-center">
-              <p className="text-orange-800 font-medium text-sm">
-                ⚠️ זוהי מחיקה מקיפה ולצמיתות של כל נתוני הדייר במערכת
-              </p>
-              <p className="text-orange-700 text-sm mt-1">
-                הפעולה דומה למחיקת פרויקט שלם - אין דרך לשחזר את המידע
-              </p>
-            </div>
-          </div>
-
           {/* Countdown Section */}
           {!canDelete && (
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
