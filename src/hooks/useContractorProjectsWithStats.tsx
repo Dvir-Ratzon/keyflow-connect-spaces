@@ -137,11 +137,12 @@ export const useDeleteProject = () => {
 
   return useMutation({
     mutationFn: async (projectId: string): Promise<DeletionSummary> => {
-      console.log(`🚀 Starting comprehensive project deletion for project: ${projectId}`);
+      console.log(`🚀 [DELETION START] Initiating comprehensive project deletion for: ${projectId}`);
+      console.log(`🔍 [VALIDATION] Validating project ID format and requirements...`);
       
       // Detailed validation with extensive logging
       if (!projectId) {
-        const errorMsg = '❌ Project ID is required for deletion';
+        const errorMsg = '❌ [ERROR] Project ID is required for deletion';
         console.error(errorMsg);
         throw new Error(errorMsg);
       }
@@ -149,104 +150,121 @@ export const useDeleteProject = () => {
       // Validate UUID format
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       if (!uuidRegex.test(projectId)) {
-        console.error('❌ Invalid projectId format:', projectId);
+        console.error('❌ [ERROR] Invalid projectId format:', projectId);
         throw new Error(`Invalid project ID format: ${projectId}`);
       }
 
-      console.log('✅ Parameter validation passed');
-      console.log('📋 Using comprehensive database function for deletion');
+      console.log('✅ [VALIDATION] Parameter validation passed');
+      console.log('📋 [DATABASE] Calling comprehensive database deletion function...');
       
-      // Use the updated comprehensive deletion function
-      const { data: deletionResult, error: functionError } = await supabase
-        .rpc('delete_project_cascade', {
-          project_id_param: projectId
-        });
+      // Call the comprehensive deletion function with detailed error handling
+      try {
+        const { data: deletionResult, error: functionError } = await supabase
+          .rpc('delete_project_cascade', {
+            project_id_param: projectId
+          });
 
-      if (functionError) {
-        console.error('❌ Database function error:', functionError);
-        throw new Error(`שגיאה במחיקת הפרויקט: ${functionError.message}`);
-      }
-
-      console.log('✅ Database deletion completed successfully');
-      console.log('📊 Deletion results:', deletionResult);
-
-      // Extract tenant IDs from the function result with proper null checks and typing
-      if (!deletionResult) {
-        console.log('ℹ️ No deletion result returned from database function');
-        return {
-          deletedTenants: 0,
-          filesDeleted: {},
-          authDeletionsSuccessful: false
-        };
-      }
-
-      const typedResult = deletionResult as DeletionResult;
-      const tenantIds = typedResult.deleted_tenant_ids || [];
-      const filesDeleted = typedResult.files_deleted || {};
-
-      console.log(`📋 Found ${tenantIds.length} tenant accounts to delete from Auth`);
-      console.log('🗂️ Files deleted from database:', filesDeleted);
-
-      // Delete each tenant from Supabase Auth if there are any
-      if (tenantIds.length > 0) {
-        console.log('🔄 Starting Auth user deletions...');
-        
-        const authDeletionPromises = tenantIds.map(async (tenantId: string) => {
-          console.log(`🗑️ Deleting tenant ${tenantId} from Auth...`);
-          
-          try {
-            const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
-              body: { userId: tenantId }
-            });
-
-            if (authError) {
-              console.error(`❌ Failed to delete tenant ${tenantId} from Auth:`, authError);
-              return { tenantId, success: false, error: authError.message };
-            }
-            
-            console.log(`✅ Successfully deleted tenant ${tenantId} from Auth:`, deleteResult);
-            return { tenantId, success: true };
-          } catch (error) {
-            console.error(`❌ Exception deleting tenant ${tenantId} from Auth:`, error);
-            return { tenantId, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-          }
-        });
-
-        const authResults = await Promise.allSettled(authDeletionPromises);
-        
-        // Count successful vs failed deletions
-        let successCount = 0;
-        let failureCount = 0;
-        
-        authResults.forEach((result, index) => {
-          if (result.status === 'fulfilled' && result.value.success) {
-            successCount++;
-          } else {
-            failureCount++;
-            console.error(`❌ Auth deletion failed for tenant ${tenantIds[index]}:`, 
-              result.status === 'fulfilled' ? result.value.error : result.reason);
-          }
-        });
-
-        console.log(`📊 Auth deletion results: ${successCount} successful, ${failureCount} failed`);
-        
-        if (failureCount > 0) {
-          console.warn(`⚠️ ${failureCount} tenant accounts may still exist in Auth - check manually`);
+        if (functionError) {
+          console.error('❌ [DATABASE ERROR] Function call failed:', functionError);
+          console.error('❌ [DATABASE ERROR] Details:', {
+            message: functionError.message,
+            details: functionError.details,
+            hint: functionError.hint,
+            code: functionError.code
+          });
+          throw new Error(`Database deletion failed: ${functionError.message}`);
         }
-      } else {
-        console.log('ℹ️ No tenant accounts to delete from Auth');
-      }
 
-      console.log('🎉 Comprehensive project deletion process completed');
-      
-      return {
-        deletedTenants: tenantIds.length,
-        filesDeleted,
-        authDeletionsSuccessful: tenantIds.length > 0 ? true : false
-      };
+        console.log('✅ [DATABASE] Database deletion completed successfully');
+        console.log('📊 [DATABASE] Deletion results:', deletionResult);
+
+        // Extract tenant IDs from the function result with proper null checks and typing
+        if (!deletionResult) {
+          console.log('⚠️ [WARNING] No deletion result returned from database function');
+          return {
+            deletedTenants: 0,
+            filesDeleted: {},
+            authDeletionsSuccessful: false
+          };
+        }
+
+        const typedResult = deletionResult as DeletionResult;
+        const tenantIds = typedResult.deleted_tenant_ids || [];
+        const filesDeleted = typedResult.files_deleted || {};
+
+        console.log(`📋 [AUTH CLEANUP] Found ${tenantIds.length} tenant accounts to delete from Auth`);
+        console.log('🗂️ [FILES] Files deleted from database:', filesDeleted);
+
+        // Delete each tenant from Supabase Auth if there are any
+        if (tenantIds.length > 0) {
+          console.log('🔄 [AUTH CLEANUP] Starting Auth user deletions...');
+          
+          const authDeletionPromises = tenantIds.map(async (tenantId: string) => {
+            console.log(`🗑️ [AUTH DELETE] Attempting to delete tenant ${tenantId} from Auth...`);
+            
+            try {
+              const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
+                body: { userId: tenantId }
+              });
+
+              if (authError) {
+                console.error(`❌ [AUTH ERROR] Failed to delete tenant ${tenantId} from Auth:`, authError);
+                return { tenantId, success: false, error: authError.message };
+              }
+              
+              console.log(`✅ [AUTH SUCCESS] Successfully deleted tenant ${tenantId} from Auth:`, deleteResult);
+              return { tenantId, success: true };
+            } catch (error) {
+              console.error(`❌ [AUTH EXCEPTION] Exception deleting tenant ${tenantId} from Auth:`, error);
+              return { tenantId, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+            }
+          });
+
+          const authResults = await Promise.allSettled(authDeletionPromises);
+          
+          // Count successful vs failed deletions
+          let successCount = 0;
+          let failureCount = 0;
+          
+          authResults.forEach((result, index) => {
+            if (result.status === 'fulfilled' && result.value.success) {
+              successCount++;
+            } else {
+              failureCount++;
+              console.error(`❌ [AUTH FAILED] Auth deletion failed for tenant ${tenantIds[index]}:`, 
+                result.status === 'fulfilled' ? result.value.error : result.reason);
+            }
+          });
+
+          console.log(`📊 [AUTH SUMMARY] Auth deletion results: ${successCount} successful, ${failureCount} failed`);
+          
+          if (failureCount > 0) {
+            console.warn(`⚠️ [AUTH WARNING] ${failureCount} tenant accounts may still exist in Auth - check manually`);
+          }
+        } else {
+          console.log('ℹ️ [AUTH SKIP] No tenant accounts to delete from Auth');
+        }
+
+        console.log('🎉 [COMPLETION] Comprehensive project deletion process completed');
+        
+        return {
+          deletedTenants: tenantIds.length,
+          filesDeleted,
+          authDeletionsSuccessful: tenantIds.length > 0 ? true : false
+        };
+
+      } catch (error) {
+        console.error('❌ [CRITICAL ERROR] Unexpected error during project deletion:', error);
+        console.error('❌ [CRITICAL ERROR] Error details:', {
+          name: error instanceof Error ? error.name : 'Unknown',
+          message: error instanceof Error ? error.message : 'Unknown error',
+          stack: error instanceof Error ? error.stack : 'No stack trace'
+        });
+        throw error;
+      }
     },
     onSuccess: (result) => {
-      console.log('🎉 Project deletion mutation completed successfully');
+      console.log('🎉 [SUCCESS] Project deletion mutation completed successfully');
       
       const deletedCount = result.deletedTenants;
       const filesInfo = result.filesDeleted;
@@ -276,8 +294,8 @@ export const useDeleteProject = () => {
       queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
     },
     onError: (error: Error) => {
-      console.error('❌ Project deletion mutation failed:', error);
-      console.error('❌ Final error details:', {
+      console.error('❌ [MUTATION ERROR] Project deletion mutation failed:', error);
+      console.error('❌ [MUTATION ERROR] Final error details:', {
         name: error.name,
         message: error.message,
         stack: error.stack

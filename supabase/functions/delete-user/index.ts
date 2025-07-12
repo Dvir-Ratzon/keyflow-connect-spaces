@@ -14,12 +14,12 @@ serve(async (req) => {
   }
 
   try {
-    console.log('🚀 delete-user Edge Function called');
-    console.log('📝 Request method:', req.method);
-    console.log('📝 Request URL:', req.url);
+    console.log('🚀 [START] delete-user Edge Function called');
+    console.log('📝 [REQUEST] Method:', req.method);
+    console.log('📝 [REQUEST] URL:', req.url);
     
     if (req.method !== 'POST') {
-      console.error('❌ Invalid method:', req.method);
+      console.error('❌ [ERROR] Invalid method:', req.method);
       return new Response(
         JSON.stringify({ error: 'Method not allowed' }),
         { 
@@ -32,9 +32,9 @@ serve(async (req) => {
     let requestBody;
     try {
       requestBody = await req.json();
-      console.log('📝 Request body received:', requestBody);
+      console.log('📝 [REQUEST] Body received:', requestBody);
     } catch (parseError) {
-      console.error('❌ Failed to parse request body:', parseError);
+      console.error('❌ [ERROR] Failed to parse request body:', parseError);
       return new Response(
         JSON.stringify({ error: 'Invalid JSON in request body' }),
         { 
@@ -45,10 +45,10 @@ serve(async (req) => {
     }
     
     const { userId } = requestBody;
-    console.log('📝 Received deletion request for user ID:', userId);
+    console.log('📝 [INPUT] Received deletion request for user ID:', userId);
 
     if (!userId) {
-      console.error('❌ User ID is required but not provided');
+      console.error('❌ [ERROR] User ID is required but not provided');
       return new Response(
         JSON.stringify({ error: 'User ID is required' }),
         { 
@@ -61,7 +61,7 @@ serve(async (req) => {
     // Validate UUID format
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     if (!uuidRegex.test(userId)) {
-      console.error('❌ Invalid UUID format:', userId);
+      console.error('❌ [ERROR] Invalid UUID format:', userId);
       return new Response(
         JSON.stringify({ error: 'Invalid user ID format' }),
         { 
@@ -71,14 +71,14 @@ serve(async (req) => {
       );
     }
 
-    console.log('✅ User ID validation passed');
+    console.log('✅ [VALIDATION] User ID validation passed');
 
     // Create admin client
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     
     if (!supabaseUrl || !supabaseServiceKey) {
-      console.error('❌ Missing environment variables:', {
+      console.error('❌ [ERROR] Missing environment variables:', {
         hasUrl: !!supabaseUrl,
         hasServiceKey: !!supabaseServiceKey
       });
@@ -91,8 +91,8 @@ serve(async (req) => {
       );
     }
 
-    console.log('✅ Environment variables validated');
-    console.log('📝 Supabase URL:', supabaseUrl);
+    console.log('✅ [CONFIG] Environment variables validated');
+    console.log('📝 [CONFIG] Supabase URL:', supabaseUrl);
 
     const supabaseAdmin = createClient(
       supabaseUrl,
@@ -105,15 +105,33 @@ serve(async (req) => {
       }
     );
 
-    console.log('✅ Supabase admin client created');
-    console.log(`🗑️ Attempting to delete user: ${userId}`);
+    console.log('✅ [CLIENT] Supabase admin client created');
+    console.log(`🗑️ [DELETE] Attempting to delete user from auth.users: ${userId}`);
+
+    // First, try to delete from profiles table to avoid foreign key issues
+    try {
+      const { error: profileError } = await supabaseAdmin
+        .from('profiles')
+        .delete()
+        .eq('id', userId);
+
+      if (profileError) {
+        console.warn('⚠️ [WARNING] Could not delete from profiles table:', profileError);
+        // Continue anyway, maybe the profile was already deleted
+      } else {
+        console.log('✅ [PROFILES] Successfully deleted user from profiles table');
+      }
+    } catch (profileException) {
+      console.warn('⚠️ [WARNING] Exception deleting from profiles:', profileException);
+      // Continue anyway
+    }
 
     // Delete user from auth.users
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
 
     if (error) {
-      console.error('❌ Error deleting user from auth:', error);
-      console.error('❌ Error details:', {
+      console.error('❌ [ERROR] Error deleting user from auth:', error);
+      console.error('❌ [ERROR] Error details:', {
         message: error.message,
         status: error.status,
         name: error.name
@@ -130,7 +148,7 @@ serve(async (req) => {
       );
     }
 
-    console.log(`✅ Successfully deleted user from auth.users: ${userId}`);
+    console.log(`✅ [SUCCESS] Successfully deleted user from auth.users: ${userId}`);
 
     return new Response(
       JSON.stringify({ 
@@ -146,8 +164,8 @@ serve(async (req) => {
     );
 
   } catch (error) {
-    console.error('❌ Unexpected error in delete-user function:', error);
-    console.error('❌ Error details:', {
+    console.error('❌ [CRITICAL] Unexpected error in delete-user function:', error);
+    console.error('❌ [CRITICAL] Error details:', {
       message: error instanceof Error ? error.message : 'Unknown error',
       name: error instanceof Error ? error.name : 'Unknown',
       stack: error instanceof Error ? error.stack : 'No stack trace'
