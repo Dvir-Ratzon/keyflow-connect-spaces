@@ -81,19 +81,6 @@ export const DeleteTenantDialog: React.FC<DeleteTenantDialogProps> = ({
 
         {/* Content */}
         <div className="p-6 space-y-4">
-          {/* Tenant Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-            <div className="text-right">
-              <h4 className="font-bold text-blue-800 mb-2">פרטי הדייר למחיקה</h4>
-              <div className="text-sm text-blue-700 space-y-1">
-                <p><strong>שם:</strong> {tenant?.tenant?.full_name || 'לא ידוע'}</p>
-                <p><strong>אימייל:</strong> {tenant?.tenant?.email || 'לא ידוע'}</p>
-                <p><strong>פרויקט:</strong> {tenant?.project?.name || 'לא ידוע'}</p>
-                <p><strong>דירה:</strong> {tenant?.tenant?.apartment_number || 'לא הוזן'}</p>
-              </div>
-            </div>
-          </div>
-
           {/* Warning Section */}
           <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
             <div className="flex items-start gap-3">
