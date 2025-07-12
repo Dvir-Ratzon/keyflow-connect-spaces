@@ -24,13 +24,7 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg" dir="rtl">
-        <DialogHeader>
-          <DialogTitle className="text-right flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-red-500" />
-            מחיקת פרויקט - אזהרה חמורה
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="max-w-lg" dir="rtl" hideDefaultCloseButton>
         
         <div className="space-y-6">
           <div className="text-center">
