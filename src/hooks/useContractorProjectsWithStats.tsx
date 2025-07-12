@@ -149,7 +149,7 @@ export const useDeleteProject = () => {
       console.log('✅ Database deletion completed successfully');
       console.log('📊 Deletion results:', deletionResult);
 
-      // Extract tenant IDs from the function result
+      // Extract tenant IDs from the function result with null check
       const tenantIds = deletionResult?.deleted_tenant_ids || [];
       const filesDeleted = deletionResult?.files_deleted || {};
 
