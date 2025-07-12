@@ -14,11 +14,11 @@ export const useDynamicFavicon = () => {
 
     // For contractors, use their own favicon
     if (profile?.role === 'contractor' && contractorBranding?.favicon_url) {
-      faviconUrl = contractorBranding.favicon_url;
+      faviconUrl = contractorBranding.favicon_url + '?v=' + Date.now();
     }
     // For tenants, use their contractor's favicon
     else if (profile?.role === 'tenant' && tenantProject?.contractor?.favicon_url) {
-      faviconUrl = tenantProject.contractor.favicon_url;
+      faviconUrl = tenantProject.contractor.favicon_url + '?v=' + Date.now();
     }
 
     // Update the favicon in the DOM
