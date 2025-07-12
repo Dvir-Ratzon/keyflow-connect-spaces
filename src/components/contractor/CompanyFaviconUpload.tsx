@@ -26,8 +26,8 @@ const CompanyFaviconUpload = () => {
     }
     
     // Check file type
-    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/x-icon'].includes(file.type)) {
-      alert('סוג הקובץ חייב להיות: JPEG, PNG, GIF, WebP או ICO');
+    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/x-icon', 'image/svg+xml'].includes(file.type)) {
+      alert('סוג הקובץ חייב להיות: JPEG, PNG, GIF, WebP, ICO או SVG');
       return;
     }
 
@@ -187,7 +187,7 @@ const CompanyFaviconUpload = () => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp,image/x-icon"
+            accept="image/jpeg,image/png,image/gif,image/webp,image/x-icon,image/svg+xml"
             onChange={handleFileSelect}
             className="hidden"
           />

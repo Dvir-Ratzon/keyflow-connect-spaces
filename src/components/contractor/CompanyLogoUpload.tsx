@@ -27,8 +27,8 @@ const CompanyLogoUpload = () => {
     }
     
     // Check file type
-    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)) {
-      alert('סוג הקובץ חייב להיות: JPEG, PNG, GIF או WebP');
+    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'].includes(file.type)) {
+      alert('סוג הקובץ חייב להיות: JPEG, PNG, GIF, WebP או SVG');
       return;
     }
 
@@ -197,7 +197,7 @@ const CompanyLogoUpload = () => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp"
+            accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
             onChange={handleFileSelect}
             className="hidden"
           />
