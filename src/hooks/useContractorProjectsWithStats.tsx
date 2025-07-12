@@ -35,6 +35,17 @@ interface DeletionResult {
   };
 }
 
+interface DeletionSummary {
+  deletedTenants: number;
+  filesDeleted: {
+    chat_files?: number;
+    tenant_documents?: number;
+    announcement_files?: number;
+    service_request_files?: number;
+  };
+  authDeletionsSuccessful: boolean;
+}
+
 export const useContractorProjects = (contractorId?: string) => {
   return useQuery({
     queryKey: ['contractor-projects', contractorId],
@@ -125,7 +136,7 @@ export const useDeleteProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (projectId: string) => {
+    mutationFn: async (projectId: string): Promise<DeletionSummary> => {
       console.log(`🚀 Starting comprehensive project deletion for project: ${projectId}`);
       
       // Detailed validation with extensive logging
