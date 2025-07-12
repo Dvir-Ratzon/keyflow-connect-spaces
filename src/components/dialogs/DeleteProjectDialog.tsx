@@ -3,7 +3,7 @@ import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ProjectWithStats } from '@/hooks/useContractorProjectsWithStats';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Database, Users, FileText, MessageSquare } from 'lucide-react';
 
 interface DeleteProjectDialogProps {
   open: boolean;
@@ -24,40 +24,81 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" dir="rtl">
+      <DialogContent className="max-w-lg" dir="rtl">
         <DialogHeader>
           <DialogTitle className="text-right flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-red-500" />
-            מחיקת פרויקט
+            מחיקת פרויקט - אזהרה חמורה
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-4">
-          <p className="text-right text-gray-700">
-            האם אתה בטוח שברצונך למחוק את הפרויקט <strong>"{project.name}"</strong>?
-          </p>
-          
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-sm text-red-800 text-right">
-              <strong>אזהרה:</strong> פעולה זו תמחק גם את כל הנתונים הקשורים לפרויקט:
+        <div className="space-y-6">
+          <div className="text-center">
+            <h3 className="text-lg font-semibold text-red-700 mb-2">
+              האם אתה בטוח שברצונך למחוק את הפרויקט?
+            </h3>
+            <p className="text-xl font-bold text-gray-900 bg-gray-100 p-2 rounded">
+              "{project.name}"
             </p>
-            <ul className="text-sm text-red-700 mt-2 space-y-1 text-right">
-              <li>• כל הדיירים המשויכים לפרויקט</li>
-              <li>• כל קריאות השירות</li>
-              <li>• כל ההודעות והתגובות</li>
-              <li>• כל קודי הגישה</li>
-            </ul>
-            <p className="text-sm text-red-800 mt-2 text-right font-medium">
-              פעולה זו אינה ניתנת לביטול!
+          </div>
+          
+          <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+              <h4 className="font-semibold text-red-800">מחיקה מקיפה ובלתי הפיכה!</h4>
+            </div>
+            
+            <p className="text-sm text-red-700 mb-4">
+              פעולה זו תמחק <strong>לצמיתות</strong> את כל הנתונים הבאים:
+            </p>
+            
+            <div className="grid grid-cols-1 gap-3 text-sm">
+              <div className="flex items-center gap-2 text-red-700">
+                <Users className="h-4 w-4" />
+                <span><strong>{project.tenants_count}</strong> דיירים כולל חשבונות המשתמש שלהם</span>
+              </div>
+              
+              <div className="flex items-center gap-2 text-red-700">
+                <Database className="h-4 w-4" />
+                <span><strong>{project.total_requests}</strong> פניות שירות ותגובות</span>
+              </div>
+              
+              <div className="flex items-center gap-2 text-red-700">
+                <MessageSquare className="h-4 w-4" />
+                <span>כל הצ'אטים, הודעות והתראות</span>
+              </div>
+              
+              <div className="flex items-center gap-2 text-red-700">
+                <FileText className="h-4 w-4" />
+                <span>כל המסמכים, תמונות וקבצים</span>
+              </div>
+              
+              <div className="flex items-center gap-2 text-red-700">
+                <Database className="h-4 w-4" />
+                <span>כל קודי הגישה ורשומות הפעילות</span>
+              </div>
+            </div>
+            
+            <div className="bg-red-100 border border-red-300 rounded p-3 mt-4">
+              <p className="text-sm text-red-800 font-medium text-center">
+                ⚠️ פעולה זו אינה ניתנת לביטול בשום אופן! ⚠️
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+            <p className="text-sm text-yellow-800">
+              <strong>המלצה:</strong> וודא שיש לך גיבוי של כל המידע החשוב לפני המחיקה.
             </p>
           </div>
 
-          <div className="flex gap-2 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4">
             <Button 
               type="button" 
               variant="outline" 
               onClick={() => onOpenChange(false)}
               disabled={isDeleting}
+              className="min-w-[100px]"
             >
               ביטול
             </Button>
@@ -65,8 +106,9 @@ const DeleteProjectDialog: React.FC<DeleteProjectDialogProps> = ({
               variant="destructive" 
               onClick={onConfirm}
               disabled={isDeleting}
+              className="min-w-[120px]"
             >
-              {isDeleting ? 'מוחק...' : 'מחק פרויקט'}
+              {isDeleting ? 'מוחק...' : 'מחק את הכל'}
             </Button>
           </div>
         </div>

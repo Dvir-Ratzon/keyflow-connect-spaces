@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -117,7 +116,7 @@ export const useDeleteProject = () => {
 
   return useMutation({
     mutationFn: async (projectId: string) => {
-      console.log(`🚀 Starting project deletion process for project: ${projectId}`);
+      console.log(`🚀 Starting comprehensive project deletion for project: ${projectId}`);
       
       // Detailed validation with extensive logging
       if (!projectId) {
@@ -134,107 +133,37 @@ export const useDeleteProject = () => {
       }
 
       console.log('✅ Parameter validation passed');
-      console.log('📋 Starting manual project deletion process for projectId:', projectId);
+      console.log('📋 Using comprehensive database function for deletion');
       
-      // Get all tenants for this project first
-      const { data: projectTenants, error: tenantsError } = await supabase
-        .from('project_tenants')
-        .select('tenant_id')
-        .eq('project_id', projectId);
+      // Use the updated comprehensive deletion function
+      const { data: deletionResult, error: functionError } = await supabase
+        .rpc('delete_project_cascade', {
+          project_id_param: projectId
+        });
 
-      if (tenantsError) {
-        console.error('❌ Error fetching project tenants:', tenantsError);
-        throw new Error(`שגיאה בטעינת רשימת הדיירים: ${tenantsError.message}`);
+      if (functionError) {
+        console.error('❌ Database function error:', functionError);
+        throw new Error(`שגיאה במחיקת הפרויקט: ${functionError.message}`);
       }
 
-      const tenantIds = projectTenants?.map(pt => pt.tenant_id) || [];
-      console.log(`📋 Found ${tenantIds.length} tenants to delete:`, tenantIds);
+      console.log('✅ Database deletion completed successfully');
+      console.log('📊 Deletion results:', deletionResult);
 
-      // Delete announcements
-      const { error: announcementsError } = await supabase
-        .from('announcements')
-        .delete()
-        .eq('project_id', projectId);
+      // Extract tenant IDs from the function result
+      const tenantIds = deletionResult?.deleted_tenant_ids || [];
+      const filesDeleted = deletionResult?.files_deleted || {};
 
-      if (announcementsError) {
-        console.error('❌ Error deleting announcements:', announcementsError);
-        throw new Error(`שגיאה במחיקת הודעות: ${announcementsError.message}`);
-      }
+      console.log(`📋 Found ${tenantIds.length} tenant accounts to delete from Auth`);
+      console.log('🗂️ Files deleted from database:', filesDeleted);
 
-      console.log('✅ Announcements deleted successfully');
-      
-      // Delete service requests
-      const { error: serviceRequestsError } = await supabase
-        .from('service_requests')
-        .delete()
-        .eq('project_id', projectId);
-
-      if (serviceRequestsError) {
-        console.error('❌ Error deleting service requests:', serviceRequestsError);
-        throw new Error(`שגיאה במחיקת פניות שירות: ${serviceRequestsError.message}`);
-      }
-
-      console.log('✅ Service requests deleted successfully');
-      
-      // Delete project tenants
-      const { error: projectTenantsError } = await supabase
-        .from('project_tenants')
-        .delete()
-        .eq('project_id', projectId);
-
-      if (projectTenantsError) {
-        console.error('❌ Error deleting project tenants:', projectTenantsError);
-        throw new Error(`שגיאה במחיקת דיירי הפרויקט: ${projectTenantsError.message}`);
-      }
-
-      console.log('✅ Project tenants deleted successfully');
-      
-      // Delete project codes
-      const { error: projectCodesError } = await supabase
-        .from('project_codes')
-        .delete()
-        .eq('project_id', projectId);
-
-      if (projectCodesError) {
-        console.error('❌ Error deleting project codes:', projectCodesError);
-        throw new Error(`שגיאה במחיקת קודי הפרויקט: ${projectCodesError.message}`);
-      }
-
-      console.log('✅ Project codes deleted successfully');
-      
-      // Delete the project itself
-      const { error: projectError } = await supabase
-        .from('projects')
-        .delete()
-        .eq('id', projectId);
-
-      if (projectError) {
-        console.error('❌ Error deleting project:', projectError);
-        throw new Error(`שגיאה במחיקת הפרויקט: ${projectError.message}`);
-      }
-
-      console.log('✅ Project deleted successfully');
-
-      // Delete each tenant from Supabase Auth
+      // Delete each tenant from Supabase Auth if there are any
       if (tenantIds.length > 0) {
-        console.log('🔄 Starting Auth deletions...');
+        console.log('🔄 Starting Auth user deletions...');
         
         const authDeletionPromises = tenantIds.map(async (tenantId: string) => {
           console.log(`🗑️ Deleting tenant ${tenantId} from Auth...`);
           
           try {
-            // Delete tenant profile first
-            const { error: profileError } = await supabase
-              .from('profiles')
-              .delete()
-              .eq('id', tenantId);
-
-            if (profileError) {
-              console.error(`❌ Error deleting profile for tenant ${tenantId}:`, profileError);
-            } else {
-              console.log(`✅ Profile deleted for tenant ${tenantId}`);
-            }
-
             const { data: deleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
               body: { userId: tenantId }
             });
@@ -274,16 +203,39 @@ export const useDeleteProject = () => {
           console.warn(`⚠️ ${failureCount} tenant accounts may still exist in Auth - check manually`);
         }
       } else {
-        console.warn('⚠️ No tenants found to delete from Auth');
+        console.log('ℹ️ No tenant accounts to delete from Auth');
       }
 
-      console.log('🎉 Project deletion process completed');
+      console.log('🎉 Comprehensive project deletion process completed');
+      
+      return {
+        deletedTenants: tenantIds.length,
+        filesDeleted,
+        authDeletionsSuccessful: tenantIds.length > 0 ? true : false
+      };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       console.log('🎉 Project deletion mutation completed successfully');
+      
+      const deletedCount = result.deletedTenants;
+      const filesInfo = result.filesDeleted;
+      
+      let successMessage = "הפרויקט נמחק בהצלחה";
+      if (deletedCount > 0) {
+        successMessage += ` כולל ${deletedCount} דיירים`;
+      }
+      
+      // Add files information to toast if significant
+      const totalFiles = (filesInfo.chat_files || 0) + (filesInfo.tenant_documents || 0) + 
+                        (filesInfo.announcement_files || 0) + (filesInfo.service_request_files || 0);
+      
+      if (totalFiles > 0) {
+        successMessage += ` ו-${totalFiles} קבצים`;
+      }
+      
       toast({
-        title: "הצלחה",
-        description: "הפרויקט וכל הדיירים הקשורים אליו נמחקו בהצלחה",
+        title: "מחיקה מוצלחת",
+        description: successMessage,
       });
       
       // Invalidate all relevant queries
