@@ -175,7 +175,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            placeholder="השם שלך"
+            placeholder="הקלד שם מלא"
             disabled={isFormLoading}
           />
 
@@ -186,7 +186,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            placeholder="האימייל שלך"
+            placeholder="הקלד את האימייל שלך"
             disabled={isFormLoading}
           />
 
