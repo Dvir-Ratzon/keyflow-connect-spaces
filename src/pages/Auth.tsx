@@ -88,7 +88,7 @@ const Auth = () => {
         {/* Header with logo and title */}
         <div className="text-center mb-2">
           <TenantLogo size="lg" className="mb-1" />
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת - דיירים</h1>
         </div>
 
         <Card className="shadow-xl border-0 bg-white">

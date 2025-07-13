@@ -60,7 +60,7 @@ const ContractorLogin = () => {
         {/* Header with branding */}
         <div className="text-center mb-2">
           <Logo size="lg" className="mb-1" />
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">כניסה למערכת - קבלנים</h1>
         </div>
         <Card className="shadow-xl border-0 bg-white">
           <CardContent className="p-8 min-h-[440px]">
