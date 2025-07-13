@@ -15,7 +15,7 @@ export const useDynamicFavicon = () => {
     let faviconUrl = '/favicon.ico'; // Default favicon
 
     // Path to the contractor login/signup favicon
-    const contractorAuthFavicon = '/lovable-uploads/9fdb2f4d-f9ac-4a62-bafc-00281e7d707b.png';
+    const contractorAuthFavicon = '/lovable-uploads/11111111.png';
 
     // Show contractor/tenant favicon ONLY on dashboard routes
     const isContractorDashboard = location.pathname.startsWith('/contractor');
