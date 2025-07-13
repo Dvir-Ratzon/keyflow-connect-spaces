@@ -32,16 +32,13 @@ export const useDynamicFavicon = () => {
       faviconUrl = '/favicon.ico';
     }
 
-    // Update the favicon in the DOM
-    const existingFavicon = document.querySelector('link[rel="icon"]') as HTMLLinkElement;
-    if (existingFavicon) {
-      existingFavicon.href = faviconUrl;
-    } else {
-      // Create new favicon link if it doesn't exist
-      const newFavicon = document.createElement('link');
-      newFavicon.rel = 'icon';
-      newFavicon.href = faviconUrl;
-      document.head.appendChild(newFavicon);
-    }
+    // Remove all existing favicon tags to avoid duplicates and cache issues
+    document.querySelectorAll('link[rel="icon"]').forEach(el => el.parentNode?.removeChild(el));
+
+    // Create new favicon link
+    const newFavicon = document.createElement('link');
+    newFavicon.rel = 'icon';
+    newFavicon.href = faviconUrl;
+    document.head.appendChild(newFavicon);
   }, [profile, contractorBranding, tenantProject, location.pathname]);
 };
