@@ -15,7 +15,7 @@ export const useDynamicFavicon = () => {
     let faviconUrl = '/favicon.ico'; // Default favicon
 
     // Path to the contractor login/signup favicon
-    const contractorAuthFavicon = '/lovable-uploads/11111111.png';
+    const contractorAuthFavicon = 'https://keyflow-connect-spaces.supabase.co/storage/v1/object/public/lovable-uploads/11111111.png';
 
     // Show contractor/tenant favicon ONLY on dashboard routes
     const isContractorDashboard = location.pathname.startsWith('/contractor');
