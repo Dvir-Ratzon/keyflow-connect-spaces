@@ -73,7 +73,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             onChange={(e) => setFullName(e.target.value)}
             required
             className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
-            placeholder="הקלד את שם החברה כאן..."
+            placeholder="שם החברה"
             disabled={loading}
             dir="rtl"
           />
@@ -90,7 +90,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             onChange={(e) => setEmail(e.target.value)}
             required
             className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
-            placeholder="הקלד את אימייל החברה כאן..."
+            placeholder="אימייל החברה"
             disabled={loading}
             dir="rtl"
           />
@@ -108,7 +108,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
               onChange={(e) => setPassword(e.target.value)}
               required
               className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pl-10 placeholder:text-right"
-              placeholder="הקלד את הסיסמה שלך כאן..."
+              placeholder="••••••••"
               disabled={loading}
               dir="rtl"
             />
@@ -132,7 +132,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             className="text-right h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 placeholder:text-right"
-            placeholder="הקלד את הטלפון של החברה כאן..."
+            placeholder="טלפון חברה"
             disabled={loading}
             dir="rtl"
           />
