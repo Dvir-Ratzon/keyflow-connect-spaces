@@ -113,7 +113,7 @@ export const ProjectCodeField = ({
       onChange={handleProjectCodeChange}
       required
       className={fieldClassName}
-      placeholder="הקלד את קוד הפרוייקט כאן..."
+      placeholder="קוד הפרויקט שלך"
       maxLength={6}
       disabled={isLoading}
       errorText={codeError}

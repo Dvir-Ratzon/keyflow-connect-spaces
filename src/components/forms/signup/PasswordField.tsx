@@ -21,7 +21,7 @@ export const PasswordField = ({ value, onChange, disabled }: PasswordFieldProps)
       onChange={onChange}
       required
       className="pl-10"
-      placeholder="הקלד את הסיסמה שלך כאן..."
+      placeholder="••••••••"
       disabled={disabled}
     >
       <button
