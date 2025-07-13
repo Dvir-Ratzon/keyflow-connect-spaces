@@ -64,7 +64,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="fullName" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            שם חברה *
+            * שם חברה
           </Label>
           <Input
             id="fullName"
@@ -81,7 +81,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
 
         <div className="space-y-2">
           <Label htmlFor="email" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            כתובת אימייל החברה *
+            * כתובת אימייל החברה
           </Label>
           <Input
             id="email"
@@ -98,7 +98,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
 
         <div className="space-y-2">
           <Label htmlFor="password" className="text-right block text-sm font-medium text-gray-700 mb-1">
-            סיסמה *
+            * סיסמה
           </Label>
           <div className="relative">
             <Input
