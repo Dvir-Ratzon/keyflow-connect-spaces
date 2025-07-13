@@ -225,9 +225,12 @@ const TenantChatWindow = () => {
         relative 
         overflow-hidden
         ${device.isMobile ? 'rounded-lg' : 'rounded-xl'}
+        ${device.isMobile ? 'flex-col h-[100dvh] min-h-0 max-h-[100dvh] !w-screen' : ''}
       `}
       style={{ 
         height: getChatHeight(),
+        maxWidth: device.isMobile ? '100vw' : undefined,
+        minWidth: 0,
       }}
       dir="rtl"
     >
@@ -241,7 +244,7 @@ const TenantChatWindow = () => {
       />
       
       {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className={`flex-1 flex flex-col min-w-0 ${device.isMobile ? 'w-full' : ''}`}>
         {/* Chat Header - Mobile optimized */}
         <div className={`
           bg-gradient-to-l from-blue-50 to-indigo-50 
@@ -252,6 +255,7 @@ const TenantChatWindow = () => {
           gap-3
           ${device.isMobile ? 'p-3' : 'p-4'}
           ${device.hasNotch ? 'pt-safe-top' : ''}
+          ${device.isMobile ? 'w-full max-w-full' : ''}
         `}>
           {/* Menu Button - Touch optimized - Moved to right */}
           <Button
@@ -292,15 +296,15 @@ const TenantChatWindow = () => {
           ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
           ${device.isIOS ? 'webkit-overflow-scrolling-touch' : ''}
           ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
+          ${device.isMobile ? 'w-full max-w-full' : ''}
         `}
         style={{
-          // Smooth scrolling for all devices
           scrollBehavior: 'smooth',
-          // iOS specific optimizations
           ...(device.isIOS && { 
             WebkitOverflowScrolling: 'touch',
-            transform: 'translate3d(0,0,0)', // Hardware acceleration
+            transform: 'translate3d(0,0,0)',
           }),
+          maxWidth: device.isMobile ? '100vw' : undefined,
         }}
         >
           {isLoading ? (
@@ -316,7 +320,7 @@ const TenantChatWindow = () => {
                 >
                   <div
                     className={`
-                      ${device.isMobile ? 'max-w-[85%]' : 'max-w-[85%] sm:max-w-xs lg:max-w-md'}
+                      ${device.isMobile ? 'max-w-[90vw] w-fit break-words' : 'max-w-[85%] sm:max-w-xs lg:max-w-md'}
                       ${device.isMobile ? 'px-3 py-2' : 'px-3 md:px-4 py-2 md:py-3'}
                       rounded-lg
                       ${message.isUser
@@ -377,11 +381,13 @@ const TenantChatWindow = () => {
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
           ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
           bg-card
+          ${device.isMobile ? 'w-full max-w-full' : ''}
         `}
         style={{
           position: device.isMobile ? 'sticky' : 'relative',
           bottom: 0,
           zIndex: 10,
+          maxWidth: device.isMobile ? '100vw' : undefined,
         }}
         >
           {selectedFiles.length > 0 && (
@@ -426,7 +432,7 @@ const TenantChatWindow = () => {
             </div>
           )}
           
-          <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
+          <form onSubmit={handleSendMessage} className={`flex gap-2 items-end ${device.isMobile ? 'w-full max-w-full' : ''}`} dir="rtl">
             <input
               type="file"
               ref={fileInputRef}
@@ -466,6 +472,7 @@ const TenantChatWindow = () => {
                   resize-none 
                   bg-background
                   ${device.isMobile ? 'text-base' : 'text-sm'}
+                  ${device.isMobile ? 'w-full max-w-full' : ''}
                 `}
                 dir="rtl"
                 disabled={isSending || isAiTyping}
