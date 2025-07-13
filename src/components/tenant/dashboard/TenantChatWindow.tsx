@@ -216,20 +216,18 @@ const TenantChatWindow = () => {
   return (
     <div 
       className={`
-        bg-card 
-        border 
-        border-border 
-        shadow-sm 
+        bg-gradient-to-br from-gray-50 to-white
+        border border-border 
+        shadow-lg 
         w-full 
         flex 
         relative 
         overflow-hidden
-        ${device.isMobile ? 'rounded-lg' : 'rounded-xl'}
-        ${device.isMobile ? 'flex-col h-[100dvh] min-h-0 max-h-[100dvh] !w-screen' : ''}
+        ${device.isMobile ? 'rounded-none flex-col h-[100dvh] min-h-0 max-h-[100dvh] !w-screen' : 'rounded-2xl'}
       `}
       style={{ 
         height: getChatHeight(),
-        maxWidth: device.isMobile ? '100vw' : undefined,
+        maxWidth: device.isMobile ? '100vw' : 520,
         minWidth: 0,
       }}
       dir="rtl"
@@ -247,7 +245,7 @@ const TenantChatWindow = () => {
       <div className={`flex-1 flex flex-col min-w-0 ${device.isMobile ? 'w-full' : ''}`}>
         {/* Chat Header - Mobile optimized */}
         <div className={`
-          bg-gradient-to-l from-blue-50 to-indigo-50 
+          bg-gradient-to-l from-blue-100 to-indigo-50 
           border-b border-blue-100 
           flex-shrink-0 
           flex 
@@ -288,16 +286,12 @@ const TenantChatWindow = () => {
         </div>
 
         {/* Messages Area - Mobile optimized scrolling with padding for keyboard */}
-        <div className={`
-          flex-1 
-          overflow-y-auto 
-          min-h-0
-          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
-          ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
+        <div className={
+          `flex-1 overflow-y-auto min-h-0 custom-scrollbar
+          ${device.isMobile ? 'p-2 space-y-2 w-full max-w-full' : 'p-4 space-y-4'}
           ${device.isIOS ? 'webkit-overflow-scrolling-touch' : ''}
-          ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
-          ${device.isMobile ? 'w-full max-w-full' : ''}
-        `}
+          ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}`
+        }
         style={{
           scrollBehavior: 'smooth',
           ...(device.isIOS && { 
@@ -321,12 +315,14 @@ const TenantChatWindow = () => {
                   <div
                     className={`
                       ${device.isMobile ? 'max-w-[90vw] w-fit break-words' : 'max-w-[85%] sm:max-w-xs lg:max-w-md'}
-                      ${device.isMobile ? 'px-3 py-2' : 'px-3 md:px-4 py-2 md:py-3'}
-                      rounded-lg
+                      ${device.isMobile ? 'px-3 py-2' : 'px-4 py-3'}
+                      rounded-2xl shadow-sm
+                      border
                       ${message.isUser
-                        ? 'bg-primary text-primary-foreground rounded-bl-sm'
-                        : 'bg-muted text-muted-foreground rounded-br-sm'
+                        ? 'bg-blue-500/90 text-white border-blue-400 self-end rounded-br-2xl rounded-bl-md'
+                        : 'bg-gray-100 text-gray-900 border-gray-200 self-start rounded-bl-2xl rounded-br-md'
                       }
+                      mb-1
                     `}
                   >
                     {message.isAiResponse || !message.isUser ? (
@@ -378,9 +374,9 @@ const TenantChatWindow = () => {
         <div className={`
           border-t border-border 
           flex-shrink-0
-          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
+          ${device.isMobile ? 'p-3' : 'p-4'}
           ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
-          bg-card
+          bg-white
           ${device.isMobile ? 'w-full max-w-full' : ''}
         `}
         style={{
@@ -447,8 +443,8 @@ const TenantChatWindow = () => {
               variant="outline"
               size={device.isMobile ? "default" : "icon"}
               className={`
-                shrink-0 border-border hover:bg-muted mb-1
-                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3' : ''}
+                shrink-0 border-border hover:bg-blue-50 mb-1
+                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3 rounded-full border-2 border-blue-200' : 'rounded-full border-2 border-blue-200'}
               `}
             >
               <Paperclip className={device.isMobile ? "h-5 w-5" : "h-4 w-4"} />
@@ -466,13 +462,14 @@ const TenantChatWindow = () => {
                   max-h-32 
                   text-right 
                   border-input 
-                  focus:border-ring 
-                  focus:ring-1 
-                  focus:ring-ring 
+                  focus:border-blue-400 
+                  focus:ring-2 
+                  focus:ring-blue-200 
                   resize-none 
-                  bg-background
+                  bg-gray-50
                   ${device.isMobile ? 'text-base' : 'text-sm'}
-                  ${device.isMobile ? 'w-full max-w-full' : ''}
+                  ${device.isMobile ? 'w-full max-w-full rounded-full px-4 py-3 border-2 border-blue-100' : 'rounded-full px-4 py-3 border-2 border-blue-100'}
+                  shadow-sm
                 `}
                 dir="rtl"
                 disabled={isSending || isAiTyping}
@@ -488,8 +485,8 @@ const TenantChatWindow = () => {
               disabled={(!inputMessage.trim() && selectedFiles.length === 0) || isSending || isAiTyping}
               size={device.isMobile ? "default" : "icon"}
               className={`
-                bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 mb-1
-                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3' : ''}
+                bg-blue-500 hover:bg-blue-600 text-white shrink-0 mb-1
+                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3 rounded-full shadow-lg' : 'rounded-full shadow-lg'}
               `}
               onClick={(e) => {
                 e.preventDefault();
