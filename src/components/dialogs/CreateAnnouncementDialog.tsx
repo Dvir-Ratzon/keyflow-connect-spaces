@@ -9,6 +9,7 @@ import RecipientTypeSelector from './announcement/RecipientTypeSelector';
 import TenantSelector from './announcement/TenantSelector';
 import { useCreateAnnouncement } from './announcement/useCreateAnnouncement';
 import { useTenantsByProject } from './announcement/useTenantsByProject';
+import { uiLogger } from '@/utils/logger';
 
 type Project = Database['public']['Tables']['projects']['Row'];
 
@@ -37,34 +38,34 @@ const CreateAnnouncementDialog = ({
   const { createAnnouncement, loading, uploadProgress } = useCreateAnnouncement();
   const { data: tenants = [], isLoading: tenantsLoading, error: tenantsError } = useTenantsByProject(formData.project_id);
 
-  console.log('🏠 CreateAnnouncementDialog Debug:', {
+  uiLogger.debug('CreateAnnouncementDialog state', {
     selectedProjectId: formData.project_id,
     recipientType: formData.recipient_type,
     selectedTenants: formData.selected_tenants,
-    tenants: tenants,
+    tenantsCount: tenants.length,
     tenantsLoading: tenantsLoading,
-    tenantsError: tenantsError
+    hasTenantsError: !!tenantsError
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('📤 Submitting announcement:', formData);
+    uiLogger.info('Submitting announcement', { title: formData.title, projectId: formData.project_id });
     
     if (!formData.title.trim() || !formData.content.trim() || !formData.project_id) {
-      console.log('❌ Missing required fields');
+      uiLogger.warn('Missing required fields for announcement');
       return;
     }
 
     if (formData.recipient_type === 'specific' && formData.selected_tenants.length === 0) {
-      console.log('❌ No tenants selected for specific announcement');
+      uiLogger.warn('No tenants selected for specific announcement');
       return;
     }
 
     const success = await createAnnouncement(formData, attachments);
     
     if (success) {
-      console.log('✅ Announcement created successfully');
+      uiLogger.info('Announcement created successfully');
       // איפוס הטופס
       setFormData({ 
         title: '', 
@@ -84,7 +85,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleTenantToggle = (tenantId: string) => {
-    console.log('👥 Toggling tenant:', tenantId);
+    uiLogger.debug('Toggling tenant selection', { tenantId });
     setFormData(prev => ({
       ...prev,
       selected_tenants: prev.selected_tenants.includes(tenantId)
@@ -94,7 +95,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleProjectChange = (projectId: string) => {
-    console.log('🏗️ Project changed to:', projectId);
+    uiLogger.info('Project changed', { projectId });
     setFormData(prev => ({
       ...prev,
       project_id: projectId,
@@ -104,7 +105,7 @@ const CreateAnnouncementDialog = ({
   };
 
   const handleRecipientTypeChange = (value: string) => {
-    console.log('🎯 Recipient type changed to:', value);
+    uiLogger.info('Recipient type changed', { recipientType: value });
     setFormData(prev => ({ 
       ...prev, 
       recipient_type: value,

@@ -74,7 +74,6 @@ const MessagesList = ({
   });
 
   const handleRefresh = () => {
-    console.log('🔄 Manual refresh triggered from MessagesList');
     refetchFileCounts();
     if (onRefresh) {
       onRefresh();
@@ -82,14 +81,7 @@ const MessagesList = ({
   };
 
   const renderRecipientInfo = (announcement: Announcement) => {
-    console.log(`🎯 Rendering recipient info for announcement "${announcement.title}":`, {
-      target_tenant_id: announcement.target_tenant_id,
-      target_tenant: announcement.target_tenant,
-      has_target_tenant: !!announcement.target_tenant
-    });
-
     if (announcement.target_tenant_id && announcement.target_tenant) {
-      console.log(`👤 Showing specific tenant: ${announcement.target_tenant.full_name}`);
       return (
         <>
           <User className="h-4 w-4" />
@@ -97,7 +89,6 @@ const MessagesList = ({
         </>
       );
     } else if (announcement.target_tenant_id && !announcement.target_tenant) {
-      console.log(`⚠️ Has target_tenant_id but no tenant data loaded`);
       return (
         <>
           <User className="h-4 w-4" />
@@ -105,7 +96,6 @@ const MessagesList = ({
         </>
       );
     } else {
-      console.log(`👥 Showing all tenants`);
       return (
         <>
           <Users className="h-4 w-4" />

@@ -229,13 +229,7 @@ const ContractorServiceRequestsTable = ({
                 const statusInfo = getStatusInfo(request.status);
                 const priorityInfo = getPriorityInfo(request.priority);
                 
-                console.log('=== TENANT NAME DEBUG ===');
-                console.log('Request ID:', request.id);
-                console.log('Tenant ID:', request.tenant_id);
-                
                 const tenantName = getTenantName(request.tenant_id);
-                console.log('Resolved tenant name:', tenantName);
-                console.log('========================');
                 
                 const unitNumber = getUnitNumber(request.tenant_id, request.project_id);
 

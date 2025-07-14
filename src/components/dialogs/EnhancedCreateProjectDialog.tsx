@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
+import { contractorLogger } from "@/utils/logger";
 
 interface Profile {
   id: string;
@@ -84,7 +85,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
     setIsLoading(true);
     
     try {
-      console.log('Creating project for contractor:', profile.id);
+      contractorLogger.info('Creating project for contractor', { contractorId: profile.id });
       
       // Create the project
       const { data: project, error: projectError } = await supabase
@@ -114,7 +115,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
         throw new Error('שגיאה: לא התקבלו נתוני הפרויקט מהשרת');
       }
 
-      console.log('Project created successfully:', project);
+      contractorLogger.info('Project created successfully', { projectId: project.id });
 
       // Generate unique access code
       let accessCode = generateAccessCode();
@@ -159,7 +160,7 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
         await supabase.from('projects').delete().eq('id', project.id);
         throw new Error('שגיאה ביצירת קוד הגישה לפרויקט');
       } else {
-        console.log('Project code created successfully in project_codes table');
+        contractorLogger.info('Project code created successfully in project_codes table');
       }
       
       // Refresh project list

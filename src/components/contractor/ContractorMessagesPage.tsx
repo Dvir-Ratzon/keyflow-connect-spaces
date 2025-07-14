@@ -8,6 +8,7 @@ import MessagesPageHeader from './messages/MessagesPageHeader';
 import CombinedMessagesFilters from './messages/CombinedMessagesFilters';
 import MessagesList from './messages/MessagesList';
 import { useMessagesData } from './messages/useMessagesData';
+import { contractorLogger } from '@/utils/logger';
 
 interface Announcement {
   id: string;
@@ -55,10 +56,10 @@ const ContractorMessagesPage: React.FC = () => {
   };
 
   const handleAnnouncementCreated = async () => {
-    console.log('🎯 Handling announcement creation completion...');
+    contractorLogger.info('Handling announcement creation completion');
     // Use the enhanced refetch function
     await refetchAnnouncements();
-    console.log('✅ Announcement creation handling completed');
+    contractorLogger.info('Announcement creation handling completed');
   };
 
   const handleViewAnnouncement = (announcement: Announcement) => {
@@ -71,14 +72,14 @@ const ContractorMessagesPage: React.FC = () => {
 
   const handleConfirmDelete = async () => {
     if (deleteAnnouncement) {
-      console.log('🗑️ Starting announcement deletion...');
+      contractorLogger.info('Starting announcement deletion', { announcementId: deleteAnnouncement.id });
       deleteAnnouncementMutation.mutate(deleteAnnouncement.id);
       setDeleteAnnouncement(null);
     }
   };
 
   const handleRefresh = async () => {
-    console.log('🔄 Manual refresh triggered from header');
+    contractorLogger.info('Manual refresh triggered from header');
     await refetchAnnouncements();
   };
 

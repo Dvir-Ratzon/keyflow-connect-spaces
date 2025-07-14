@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { contractorLogger, apiLogger } from '@/utils/logger';
 
 interface Announcement {
   id: string;
@@ -46,7 +47,7 @@ export const useMessagesData = () => {
         .order('name');
 
       if (error) {
-        console.error('Error fetching projects:', error);
+        apiLogger.error('Error fetching projects', error);
         throw error;
       }
 
@@ -61,7 +62,7 @@ export const useMessagesData = () => {
     queryFn: async (): Promise<Announcement[]> => {
       if (!user?.id) return [];
 
-      console.log('🔍 Starting to fetch announcements for contractor:', user.id);
+      contractorLogger.info('Starting to fetch announcements for contractor', { contractorId: user.id });
 
       // Get announcements with projects
       const { data: announcementsData, error: announcementsError } = await supabase
@@ -77,21 +78,23 @@ export const useMessagesData = () => {
         .order('created_at', { ascending: false });
 
       if (announcementsError) {
-        console.error('❌ Error fetching announcements:', announcementsError);
+        apiLogger.error('Error fetching announcements', announcementsError);
         throw announcementsError;
       }
 
       if (!announcementsData || announcementsData.length === 0) {
-        console.log('📝 No announcements found');
+        contractorLogger.info('No announcements found');
         return [];
       }
 
-      console.log('📋 Found announcements:', announcementsData.length);
-      console.log('📋 Announcements data:', announcementsData.map(a => ({
-        id: a.id,
-        title: a.title,
-        target_tenant_id: a.target_tenant_id
-      })));
+      contractorLogger.info('Found announcements', { count: announcementsData.length });
+      contractorLogger.debug('Announcements data', { 
+        announcements: announcementsData.map(a => ({
+          id: a.id,
+          title: a.title,
+          target_tenant_id: a.target_tenant_id
+        }))
+      });
 
       // Get unique tenant IDs that are not null
       const tenantIds = Array.from(new Set(
@@ -100,26 +103,26 @@ export const useMessagesData = () => {
           .filter(id => id !== null)
       )) as string[];
 
-      console.log('👥 Unique tenant IDs to fetch:', tenantIds);
+      contractorLogger.debug('Unique tenant IDs to fetch', { tenantIds });
 
       // Fetch tenant data if there are any specific targets
       let tenantsMap: Record<string, { id: string; full_name: string }> = {};
       if (tenantIds.length > 0) {
-        console.log('🔄 Fetching tenant profiles...');
+        contractorLogger.info('Fetching tenant profiles');
         const { data: tenantsData, error: tenantsError } = await supabase
           .from('profiles')
           .select('id, full_name')
           .in('id', tenantIds);
 
         if (tenantsError) {
-          console.error('❌ Error fetching tenant data:', tenantsError);
+          apiLogger.error('Error fetching tenant data', tenantsError);
         } else if (tenantsData) {
-          console.log('👤 Fetched tenant profiles:', tenantsData);
+          contractorLogger.debug('Fetched tenant profiles', { profiles: tenantsData });
           tenantsMap = tenantsData.reduce((acc, tenant) => {
             acc[tenant.id] = tenant;
             return acc;
           }, {} as Record<string, { id: string; full_name: string }>);
-          console.log('🗂️ Tenants map created:', tenantsMap);
+          contractorLogger.debug('Tenants map created', { tenantsMapSize: Object.keys(tenantsMap).length });
         }
       }
 
@@ -129,7 +132,8 @@ export const useMessagesData = () => {
           ? tenantsMap[announcement.target_tenant_id] || null
           : null;
         
-        console.log(`📢 Processing announcement "${announcement.title}":`, {
+        contractorLogger.debug('Processing announcement', {
+          title: announcement.title,
           target_tenant_id: announcement.target_tenant_id,
           found_tenant: targetTenant,
           has_tenant_data: !!targetTenant
@@ -141,12 +145,15 @@ export const useMessagesData = () => {
         };
       });
 
-      console.log('✅ Final enriched announcements:', enrichedAnnouncements.map(a => ({
-        id: a.id,
-        title: a.title,
-        target_tenant_id: a.target_tenant_id,
-        target_tenant: a.target_tenant
-      })));
+      contractorLogger.info('Final enriched announcements processed', { 
+        count: enrichedAnnouncements.length,
+        announcements: enrichedAnnouncements.map(a => ({
+          id: a.id,
+          title: a.title,
+          target_tenant_id: a.target_tenant_id,
+          has_target_tenant: !!a.target_tenant
+        }))
+      });
 
       return enrichedAnnouncements;
     },
@@ -155,7 +162,7 @@ export const useMessagesData = () => {
 
   // Enhanced refetch function with proper cache invalidation
   const refetchAnnouncements = async () => {
-    console.log('🔄 Starting enhanced announcements refetch...');
+    contractorLogger.info('Starting enhanced announcements refetch');
     try {
       // Invalidate and refetch both projects and announcements
       await Promise.all([
@@ -170,14 +177,14 @@ export const useMessagesData = () => {
         queryClient.refetchQueries({ queryKey: ['contractor-projects', user?.id] })
       ]);
       
-      console.log('✅ Enhanced refetch completed successfully');
+      contractorLogger.info('Enhanced refetch completed successfully');
       
       toast({
         title: "מעולה",
         description: "רשימת ההודעות עודכנה בהצלחה",
       });
     } catch (error) {
-      console.error('❌ Error during enhanced refetch:', error);
+      contractorLogger.error('Error during enhanced refetch', error);
       toast({
         title: "שגיאה",
         description: "אירעה שגיאה בעדכון רשימת ההודעות",
@@ -214,7 +221,7 @@ export const useMessagesData = () => {
       await refetchAnnouncements();
     },
     onError: (error) => {
-      console.error('Error deleting announcement:', error);
+      contractorLogger.error('Error deleting announcement', error);
       toast({
         title: "שגיאה",
         description: "אירעה שגיאה במחיקת ההודעה",

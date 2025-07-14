@@ -53,13 +53,6 @@ const ServiceRequestResponsesModal = ({
       return;
     }
 
-    console.log('Submitting response:', {
-      serviceRequestId,
-      message: newMessage.trim() || 'קובץ מצורף',
-      isInternal,
-      isTenantVisible: !isInternal,
-      filesCount: attachedFiles.length
-    });
 
     setIsSubmitting(true);
     try {

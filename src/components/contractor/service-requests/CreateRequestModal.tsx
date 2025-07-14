@@ -37,7 +37,6 @@ const CreateRequestModal = memo(({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Creating request:', formData);
     // Implementation will be added later
     onClose();
   };
