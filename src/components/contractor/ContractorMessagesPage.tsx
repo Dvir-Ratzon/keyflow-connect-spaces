@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import CreateAnnouncementDialog from '@/components/dialogs/CreateAnnouncementDialog';
-import ViewAnnouncementDialog from '@/components/dialogs/ViewAnnouncementDialog';
+import { ViewAnnouncementDialog } from '@/components/dialogs/ViewAnnouncementDialog';
 import DeleteAnnouncementDialog from '@/components/dialogs/DeleteAnnouncementDialog';
 import MessagesPageHeader from './messages/MessagesPageHeader';
 import CombinedMessagesFilters from './messages/CombinedMessagesFilters';

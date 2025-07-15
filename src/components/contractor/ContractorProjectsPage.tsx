@@ -1,14 +1,13 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Building, Users, Calendar, MoreVertical, Eye, Edit, Trash2 } from 'lucide-react';
-import { CreateProjectDialog } from '@/components/dialogs/CreateProjectDialog';
+import CreateProjectDialog from '@/components/dialogs/CreateProjectDialog';
 import { ViewProjectDialog } from '@/components/dialogs/ViewProjectDialog';
-import { EditProjectDialog } from '@/components/dialogs/EditProjectDialog';
-import { DeleteProjectDialog } from '@/components/dialogs/DeleteProjectDialog';
+import EditProjectDialog from '@/components/dialogs/EditProjectDialog';
+import DeleteProjectDialog from '@/components/dialogs/DeleteProjectDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,7 +27,7 @@ interface Project {
   tenant_count: number;
 }
 
-export const ContractorProjectsPage = () => {
+const ContractorProjectsPage = () => {
   const { profile } = useAuth();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -298,3 +297,5 @@ export const ContractorProjectsPage = () => {
     </div>
   );
 };
+
+export default ContractorProjectsPage;
