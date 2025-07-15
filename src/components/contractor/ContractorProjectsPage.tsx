@@ -235,7 +235,9 @@ const ContractorProjectsPage = () => {
                 <div className="flex items-center gap-4 text-xs text-gray-500">
                   <div className="flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    <span>נוצר: {format(new Date(project.created_at), 'dd/MM/yyyy', { locale: he })}</span>
+                    <span>
+                      נוצר: {project.created_at ? format(new Date(project.created_at), 'dd/MM/yyyy', { locale: he }) : 'לא זמין'}
+                    </span>
                   </div>
                 </div>
 
