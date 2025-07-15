@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,7 @@ interface EnhancedCreateProjectDialogProps {
   profile: Profile;
 }
 
-export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: EnhancedCreateProjectDialogProps) {
+export const EnhancedCreateProjectDialog = React.memo(function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: EnhancedCreateProjectDialogProps) {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>('');
@@ -282,4 +282,5 @@ export function EnhancedCreateProjectDialog({ isOpen, onClose, profile }: Enhanc
       </DialogContent>
     </Dialog>
   );
-}
+});
+EnhancedCreateProjectDialog.displayName = 'EnhancedCreateProjectDialog';

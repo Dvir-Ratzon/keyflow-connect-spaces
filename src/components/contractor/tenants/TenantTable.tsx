@@ -38,7 +38,7 @@ interface TenantTableProps {
   isDeleting?: boolean;
 }
 
-export const TenantTable: React.FC<TenantTableProps> = ({
+export const TenantTable: React.FC<TenantTableProps> = React.memo(({
   tenants,
   editingApartmentNumber,
   apartmentNumberValue,
@@ -197,4 +197,5 @@ export const TenantTable: React.FC<TenantTableProps> = ({
       />
     </Card>
   );
-};
+});
+TenantTable.displayName = 'TenantTable';

@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { authLogger } from '@/utils/logger';
 
 export const useForgotPassword = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -13,18 +14,18 @@ export const useForgotPassword = () => {
     setSuccess(false);
 
     try {
-      console.log('🔄 Sending password reset email to:', email);
+      authLogger.info('Sending password reset email', { email });
       
       // Use the current origin to ensure correct redirect URL
       const redirectTo = `${window.location.origin}/update-password`;
-      console.log('📧 Redirect URL:', redirectTo);
+      authLogger.debug('Redirect URL', { redirectTo });
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo,
       });
 
       if (error) {
-        console.error('❌ Password reset error:', error);
+        authLogger.error('Password reset error', error);
         
         if (error.message.includes('User not found')) {
           setError('לא נמצא חשבון עם כתובת אימייל זו');
@@ -36,10 +37,10 @@ export const useForgotPassword = () => {
         return;
       }
 
-      console.log('✅ Password reset email sent successfully');
+      authLogger.info('Password reset email sent successfully');
       setSuccess(true);
     } catch (err: any) {
-      console.error('❌ Unexpected error:', err);
+      authLogger.error('Unexpected error', err);
       setError('שגיאה בלתי צפויה. אנא נסה שוב');
     } finally {
       setIsLoading(false);

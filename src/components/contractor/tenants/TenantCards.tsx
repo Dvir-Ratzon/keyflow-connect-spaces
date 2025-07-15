@@ -34,7 +34,7 @@ interface TenantCardsProps {
   isDeleting?: boolean;
 }
 
-export const TenantCards: React.FC<TenantCardsProps> = ({
+export const TenantCards: React.FC<TenantCardsProps> = React.memo(({
   tenants,
   editingApartmentNumber,
   apartmentNumberValue,
@@ -191,4 +191,5 @@ export const TenantCards: React.FC<TenantCardsProps> = ({
       />
     </div>
   );
-};
+});
+TenantCards.displayName = 'TenantCards';
