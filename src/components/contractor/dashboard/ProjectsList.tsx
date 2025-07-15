@@ -1,5 +1,6 @@
 
 // Projects list component for contractor dashboard
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Building2, MapPin, Calendar, Wrench, Plus } from 'lucide-react';
@@ -20,7 +21,7 @@ interface ProjectsListProps {
   onCreateProject: () => void;
 }
 
-const ProjectsList = ({ projects, isLoading, onCreateProject }: ProjectsListProps) => {
+const ProjectsList = React.memo(({ projects, isLoading, onCreateProject }: ProjectsListProps) => {
   const navigate = useNavigate();
 
   const formatDate = (dateString: string | null) => {
@@ -119,6 +120,8 @@ const ProjectsList = ({ projects, isLoading, onCreateProject }: ProjectsListProp
       </CardContent>
     </Card>
   );
-};
+});
+
+ProjectsList.displayName = 'ProjectsList';
 
 export default ProjectsList;

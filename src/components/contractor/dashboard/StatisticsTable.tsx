@@ -16,7 +16,7 @@ interface StatisticsTableProps {
   contractorId?: string;
 }
 
-const StatisticsTable: React.FC<StatisticsTableProps> = ({ contractorId }) => {
+const StatisticsTable: React.FC<StatisticsTableProps> = React.memo(({ contractorId }) => {
   const { data: projects = [] } = useContractorProjects(contractorId);
   const {
     statistics,
@@ -122,6 +122,8 @@ const StatisticsTable: React.FC<StatisticsTableProps> = ({ contractorId }) => {
       </CardContent>
     </Card>
   );
-};
+});
+
+StatisticsTable.displayName = 'StatisticsTable';
 
 export default StatisticsTable;

@@ -31,9 +31,7 @@ const queryClient = new QueryClient({
 const RootHandler = () => {
   const { profile } = useAuth();
 
-  console.log('=== ROOT HANDLER ===');
-  console.log('Profile role:', profile?.role);
-  console.log('==================');
+  // Root handler navigation logging removed for clean code
 
   const getDefaultRedirect = () => {
     switch (profile?.role) {
@@ -55,11 +53,7 @@ const AppRoutes = () => {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
 
-  console.log('=== APP ROUTES ===');
-  console.log('Current path:', location.pathname);
-  console.log('User authenticated:', !!user);
-  console.log('Profile role:', profile?.role);
-  console.log('================');
+  // App routes navigation logging removed for clean code
 
   if (loading) {
     return (
@@ -110,8 +104,7 @@ const AppRoutes = () => {
 };
 
 function App() {
-  console.log('🚀 App component rendering');
-  console.log('Current URL:', window.location.href);
+  // App component logging removed for clean code
 
   return (
     <QueryClientProvider client={queryClient}>
