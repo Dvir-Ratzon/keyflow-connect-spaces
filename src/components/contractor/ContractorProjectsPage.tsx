@@ -26,6 +26,10 @@ interface Project {
   end_date: string | null;
   contractor_id: string;
   tenant_count: number;
+  total_requests: number;
+  pending_requests: number;
+  completed_requests: number;
+  tenants_count: number;
 }
 
 const ContractorProjectsPage = () => {
@@ -62,7 +66,11 @@ const ContractorProjectsPage = () => {
 
       const projectsWithCount = data.map(project => ({
         ...project,
-        tenant_count: project.project_tenants?.[0]?.count || 0
+        tenant_count: project.project_tenants?.[0]?.count || 0,
+        total_requests: 0,
+        pending_requests: 0,
+        completed_requests: 0,
+        tenants_count: project.project_tenants?.[0]?.count || 0
       }));
 
       contractorLogger.info('Projects fetched successfully', { 
