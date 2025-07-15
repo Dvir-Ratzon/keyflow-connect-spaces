@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { authLogger } from '@/utils/logger';
 
 export const useUpdatePassword = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -13,8 +14,7 @@ export const useUpdatePassword = () => {
   const location = useLocation();
 
   useEffect(() => {
-    console.log('🔍 Checking for password recovery session...');
-    console.log('📍 Current URL:', window.location.href);
+    authLogger.info('Checking for password recovery session', { url: window.location.href });
     
     const checkRecoverySession = async () => {
       try {
@@ -24,11 +24,11 @@ export const useUpdatePassword = () => {
         const refreshToken = hashParams.get('refresh_token');
         const type = hashParams.get('type');
 
-        console.log('🔍 Hash params check:', { accessToken: !!accessToken, refreshToken: !!refreshToken, type });
+        authLogger.debug('Hash params check', { accessToken: !!accessToken, refreshToken: !!refreshToken, type });
 
         // If we have the standard format, verify the session
         if (accessToken && refreshToken && type === 'recovery') {
-          console.log('✅ Found recovery tokens in hash');
+          authLogger.info('Found recovery tokens in hash');
           
           const { data, error } = await supabase.auth.setSession({
             access_token: accessToken,
@@ -43,7 +43,7 @@ export const useUpdatePassword = () => {
           }
 
           if (data.session) {
-            console.log('✅ Recovery session set successfully');
+            authLogger.info('Recovery session set successfully');
             setIsValidToken(true);
             setIsLoading(false);
             return;
@@ -61,13 +61,13 @@ export const useUpdatePassword = () => {
         }
 
         if (session) {
-          console.log('✅ Found existing valid session');
+          authLogger.info('Found existing valid session');
           setIsValidToken(true);
           setIsLoading(false);
           return;
         }
 
-        console.log('❌ No valid recovery session found');
+        authLogger.warn('No valid recovery session found');
         setError('לא נמצא קישור תקין לעדכון סיסמה. אנא בקש קישור חדש');
         setIsLoading(false);
       } catch (err: any) {
@@ -82,14 +82,14 @@ export const useUpdatePassword = () => {
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        console.log('🔄 Auth state changed:', event, !!session);
+        authLogger.debug('Auth state changed', { event, hasSession: !!session });
         
         if (event === 'PASSWORD_RECOVERY' && session) {
-          console.log('✅ Password recovery event detected');
+          authLogger.info('Password recovery event detected');
           setIsValidToken(true);
           setIsLoading(false);
         } else if (event === 'SIGNED_OUT') {
-          console.log('🚪 User signed out');
+          authLogger.info('User signed out');
           setIsValidToken(false);
         }
       }
@@ -116,14 +116,14 @@ export const useUpdatePassword = () => {
         return;
       }
 
-      console.log('🔄 Updating password...');
+      authLogger.info('Updating password');
 
       const { error } = await supabase.auth.updateUser({
         password: newPassword
       });
 
       if (error) {
-        console.error('❌ Password update error:', error);
+        authLogger.error('Password update error', error);
         
         if (error.message.includes('session_not_found')) {
           setError('הקישור פג תוקף. אנא בקש קישור חדש');
@@ -136,7 +136,7 @@ export const useUpdatePassword = () => {
         return;
       }
 
-      console.log('✅ Password updated successfully');
+      authLogger.info('Password updated successfully');
       setSuccess(true);
 
       // Sign out after successful password update and redirect

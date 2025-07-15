@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { contractorLogger } from '@/utils/logger';
 
 export interface Project {
   id: string;
@@ -68,7 +69,7 @@ export const useContractorProjects = (contractorId?: string) => {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('Error fetching projects:', error);
+        contractorLogger.error('Error fetching projects', error);
         throw error;
       }
 
@@ -96,7 +97,7 @@ export const useContractorProjectsWithStats = (contractorId?: string) => {
         .order('created_at', { ascending: false });
 
       if (projectsError) {
-        console.error('Error fetching projects:', projectsError);
+        contractorLogger.error('Error fetching projects', projectsError);
         throw projectsError;
       }
 
@@ -146,25 +147,24 @@ export const useDeleteProject = () => {
 
   return useMutation({
     mutationFn: async (projectId: string): Promise<DeletionSummary> => {
-      console.log(`🚀 [DELETION START] Initiating comprehensive project deletion for: ${projectId}`);
-      console.log(`🔍 [VALIDATION] Validating project ID format and requirements...`);
+      contractorLogger.info('Initiating comprehensive project deletion', { projectId });
       
       // Detailed validation with extensive logging
       if (!projectId) {
-        const errorMsg = '❌ [ERROR] Project ID is required for deletion';
-        console.error(errorMsg);
+        const errorMsg = 'Project ID is required for deletion';
+        contractorLogger.error(errorMsg);
         throw new Error(errorMsg);
       }
       
       // Validate UUID format
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       if (!uuidRegex.test(projectId)) {
-        console.error('❌ [ERROR] Invalid projectId format:', projectId);
+        contractorLogger.error('Invalid projectId format', undefined, { projectId });
         throw new Error(`Invalid project ID format: ${projectId}`);
       }
 
-      console.log('✅ [VALIDATION] Parameter validation passed');
-      console.log('📋 [DATABASE] Calling comprehensive database deletion function...');
+      contractorLogger.debug('Parameter validation passed');
+      contractorLogger.info('Calling comprehensive database deletion function');
       
       // Call the comprehensive deletion function with detailed error handling
       try {
@@ -174,8 +174,7 @@ export const useDeleteProject = () => {
           });
 
         if (functionError) {
-          console.error('❌ [DATABASE ERROR] Function call failed:', functionError);
-          console.error('❌ [DATABASE ERROR] Details:', {
+          contractorLogger.error('Database deletion function call failed', functionError, {
             message: functionError.message,
             details: functionError.details,
             hint: functionError.hint,
@@ -184,21 +183,21 @@ export const useDeleteProject = () => {
           throw new Error(`Database deletion failed: ${functionError.message}`);
         }
 
-        console.log('✅ [DATABASE] Database deletion completed successfully');
-        console.log('📊 [DATABASE] Deletion results:', deletionResult);
+        contractorLogger.info('Database deletion completed successfully');
+        contractorLogger.debug('Deletion results', { deletionResult });
 
         // Type cast the result to our expected interface
         const typedResult = deletionResult as unknown as DatabaseDeletionResult;
         
         // Extract tenant IDs from the function result with proper null checks and typing
         if (!typedResult || !typedResult.success) {
-          console.error('❌ [ERROR] Database deletion failed or returned error:', typedResult);
+          contractorLogger.error('Database deletion failed or returned error', undefined, { typedResult });
           throw new Error(`Database deletion failed: ${typedResult?.error || 'Unknown error'}`);
         }
 
-        console.log('✅ [SUCCESS] Database deletion reported success');
-        console.log('📋 [TENANT_IDS] Tenant IDs for Auth cleanup:', typedResult.deleted_tenant_ids);
-        console.log('📊 [STATS] Deletion statistics:', typedResult.deleted_counts);
+        contractorLogger.info('Database deletion reported success');
+        contractorLogger.debug('Tenant IDs for Auth cleanup', { tenantIds: typedResult.deleted_tenant_ids });
+        contractorLogger.debug('Deletion statistics', { stats: typedResult.deleted_counts });
 
         const tenantIds = typedResult.deleted_tenant_ids || [];
         const deletedCounts = typedResult.deleted_counts || {
@@ -212,15 +211,15 @@ export const useDeleteProject = () => {
           project_codes: 0
         };
 
-        console.log(`🔍 [AUTH_CLEANUP] Found ${tenantIds.length} tenant accounts to delete from Auth`);
-        console.log('📊 [DELETION_STATS] Database deletion counts:', deletedCounts);
+        contractorLogger.info('Found tenant accounts to delete from Auth', { count: tenantIds.length });
+        contractorLogger.debug('Database deletion counts', { deletedCounts });
 
         // Delete each tenant from Supabase Auth if there are any
         if (tenantIds.length > 0) {
-          console.log('🔄 [AUTH CLEANUP] Starting Auth user deletions...');
+          contractorLogger.info('Starting Auth user deletions');
           
           const authDeletionPromises = tenantIds.map(async (tenantId: string) => {
-            console.log(`🗑️ [AUTH DELETE] Attempting to delete tenant ${tenantId} from Auth...`);
+            contractorLogger.debug('Attempting to delete tenant from Auth', { tenantId });
             
             try {
               // Add timeout for Edge Function call
@@ -238,14 +237,14 @@ export const useDeleteProject = () => {
               ]) as any;
 
               if (authError) {
-                console.error(`❌ [AUTH ERROR] Failed to delete tenant ${tenantId} from Auth:`, authError);
+                contractorLogger.error('Failed to delete tenant from Auth', authError, { tenantId });
                 return { tenantId, success: false, error: authError.message };
               }
               
-              console.log(`✅ [AUTH SUCCESS] Successfully deleted tenant ${tenantId} from Auth:`, deleteResult);
+              contractorLogger.info('Successfully deleted tenant from Auth', { tenantId, deleteResult });
               return { tenantId, success: true };
             } catch (error) {
-              console.error(`❌ [AUTH EXCEPTION] Exception deleting tenant ${tenantId} from Auth:`, error);
+              contractorLogger.error('Exception deleting tenant from Auth', error, { tenantId });
               return { tenantId, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
             }
           });
@@ -261,21 +260,22 @@ export const useDeleteProject = () => {
               successCount++;
             } else {
               failureCount++;
-              console.error(`❌ [AUTH FAILED] Auth deletion failed for tenant ${tenantIds[index]}:`, 
-                result.status === 'fulfilled' ? result.value.error : result.reason);
+              contractorLogger.error('Auth deletion failed for tenant', 
+                result.status === 'fulfilled' ? result.value.error : result.reason, 
+                { tenantId: tenantIds[index] });
             }
           });
 
-          console.log(`📊 [AUTH SUMMARY] Auth deletion results: ${successCount} successful, ${failureCount} failed`);
+          contractorLogger.info('Auth deletion results', { successCount, failureCount });
           
           if (failureCount > 0) {
-            console.warn(`⚠️ [AUTH WARNING] ${failureCount} tenant accounts may still exist in Auth - check manually`);
+            contractorLogger.warn('Some tenant accounts may still exist in Auth - check manually', { failureCount });
           }
         } else {
-          console.log('ℹ️ [AUTH SKIP] No tenant accounts to delete from Auth');
+          contractorLogger.info('No tenant accounts to delete from Auth');
         }
 
-        console.log('🎉 [COMPLETION] Comprehensive project deletion process completed');
+        contractorLogger.info('Comprehensive project deletion process completed');
         
         return {
           deletedTenants: tenantIds.length,
@@ -290,8 +290,7 @@ export const useDeleteProject = () => {
         };
 
       } catch (error) {
-        console.error('❌ [CRITICAL ERROR] Unexpected error during project deletion:', error);
-        console.error('❌ [CRITICAL ERROR] Error details:', {
+        contractorLogger.error('Unexpected error during project deletion', error, {
           name: error instanceof Error ? error.name : 'Unknown',
           message: error instanceof Error ? error.message : 'Unknown error',
           stack: error instanceof Error ? error.stack : 'No stack trace'
@@ -300,7 +299,7 @@ export const useDeleteProject = () => {
       }
     },
     onSuccess: (result) => {
-      console.log('🎉 [SUCCESS] Project deletion mutation completed successfully');
+      contractorLogger.info('Project deletion mutation completed successfully');
       
       const deletedCount = result.deletedTenants;
       const profilesDeleted = result.profilesDeleted;
@@ -334,8 +333,7 @@ export const useDeleteProject = () => {
       queryClient.invalidateQueries({ queryKey: ['contractor-stats'] });
     },
     onError: (error: Error) => {
-      console.error('❌ [MUTATION ERROR] Project deletion mutation failed:', error);
-      console.error('❌ [MUTATION ERROR] Final error details:', {
+      contractorLogger.error('Project deletion mutation failed', error, {
         name: error.name,
         message: error.message,
         stack: error.stack
@@ -369,7 +367,7 @@ export const useUpdateProject = () => {
         .single();
 
       if (error) {
-        console.error('Error updating project:', error);
+        contractorLogger.error('Error updating project', error);
         throw error;
       }
 
@@ -416,7 +414,7 @@ export const useCreateProject = () => {
         .single();
 
       if (error) {
-        console.error('Error creating project:', error);
+        contractorLogger.error('Error creating project', error);
         throw error;
       }
 

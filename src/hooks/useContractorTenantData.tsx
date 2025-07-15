@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useContractorTenants } from './contractor/useContractorTenants';
 import { useContractorStats } from './useContractorStats';
 import { useContractorProjects } from './useContractorProjects';
+import { contractorLogger } from '@/utils/logger';
 
 export const useContractorTenantData = () => {
   const { profile, user } = useAuth();
@@ -10,7 +11,7 @@ export const useContractorTenantData = () => {
   const isContractor = profile?.role === 'contractor';
   const contractorId = user?.id;
 
-  console.log('🏗️ useContractorTenantData called with:', {
+  contractorLogger.debug('useContractorTenantData called', {
     contractorId,
     isContractor,
     userRole: profile?.role
@@ -27,7 +28,7 @@ export const useContractorTenantData = () => {
     refetch 
   } = useContractorTenants(contractorId, isContractor);
 
-  console.log('📊 Tenant data from hook:', {
+  contractorLogger.debug('Tenant data from hook', {
     tenantsCount: tenants.length,
     tenantsWithProfiles: tenants.filter(t => t.tenant?.full_name).length,
     tenantsWithoutProfiles: tenants.filter(t => !t.tenant?.full_name).length,

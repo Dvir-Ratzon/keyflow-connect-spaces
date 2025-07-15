@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { createProjectCode } from '@/utils/projectCodeUtils';
 import { ProjectFormData } from '@/lib/formSchemas';
+import { contractorLogger } from '@/utils/logger';
 
 export const useProjectCreation = () => {
   const { profile } = useAuth();
@@ -27,7 +28,7 @@ export const useProjectCreation = () => {
     setLoading(true);
     
     try {
-      console.log('Creating project for contractor:', profile.id);
+      contractorLogger.info('Creating project for contractor', { contractorId: profile.id });
       
       const { data: projectData, error: projectError } = await supabase
         .from('projects')
@@ -42,7 +43,7 @@ export const useProjectCreation = () => {
         .single();
 
       if (projectError) {
-        console.error('Error creating project:', projectError);
+        contractorLogger.error('Error creating project', projectError);
         if (projectError.code === 'PGRST116') {
           throw new Error('שגיאת הרשאות: אין לך הרשאה ליצור פרויקטים');
         } else if (projectError.code === '23505') {
@@ -56,12 +57,12 @@ export const useProjectCreation = () => {
         throw new Error('שגיאה: לא התקבלו נתוני הפרויקט מהשרת');
       }
 
-      console.log('Project created successfully:', projectData);
+      contractorLogger.info('Project created successfully', { projectData });
 
       // Use the consolidated utility function to create project code
       const accessCode = await createProjectCode(projectData.id);
 
-      console.log('Project code created successfully');
+      contractorLogger.info('Project code created successfully');
 
       // Invalidate and update queries
       await queryClient.invalidateQueries({ queryKey: ["contractor-projects-with-stats", profile.id] });
@@ -73,7 +74,7 @@ export const useProjectCreation = () => {
       
       return { success: true, accessCode };
     } catch (error: any) {
-      console.error('Error creating project:', error);
+      contractorLogger.error('Error creating project', error);
       const errorMessage = error?.message || 'שגיאה לא צפויה ביצירת הפרויקט';
       toast.error(errorMessage);
       return { success: false };

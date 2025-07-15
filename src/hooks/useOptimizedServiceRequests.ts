@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useContractorProjects } from './useContractorProjects';
+import { apiLogger } from '@/utils/logger';
 
 export const useOptimizedServiceRequests = (contractorId?: string, selectedProject: string = 'all') => {
   // Get service requests with files only (removed profiles join)
@@ -11,7 +12,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     queryFn: async () => {
       if (!contractorId) return [];
 
-      console.log('Fetching service requests for contractor:', contractorId);
+      apiLogger.info('Fetching service requests for contractor', { contractorId });
 
       const { data, error } = await supabase
         .from('service_requests')
@@ -33,11 +34,11 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('Error fetching service requests:', error);
+        apiLogger.error('Error fetching service requests', error);
         throw error;
       }
       
-      console.log('Service requests fetched:', data?.length || 0);
+      apiLogger.info('Service requests fetched', { count: data?.length || 0 });
       return data || [];
     },
     enabled: !!contractorId,
@@ -59,7 +60,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
     queryFn: async () => {
       if (!contractorId || tenantIds.length === 0) return [];
 
-      console.log('Fetching tenant profiles for tenant IDs:', tenantIds);
+      apiLogger.info('Fetching tenant profiles for tenant IDs', { tenantIds });
 
       try {
         // Use the security definer function to get tenant profiles
@@ -70,14 +71,14 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
           });
 
         if (error) {
-          console.error('Error fetching tenant profiles:', error);
+          apiLogger.error('Error fetching tenant profiles', error);
           throw error;
         }
 
-        console.log('Tenant profiles fetched:', data?.length || 0);
+        apiLogger.info('Tenant profiles fetched', { count: data?.length || 0 });
         return data || [];
       } catch (error) {
-        console.error('Failed to fetch tenant profiles:', error);
+        apiLogger.error('Failed to fetch tenant profiles', error);
         // Fallback: try direct query (might be blocked by RLS)
         const { data, error: directError } = await supabase
           .from('profiles')
@@ -85,7 +86,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
           .in('id', tenantIds);
 
         if (directError) {
-          console.error('Direct query also failed:', directError);
+          apiLogger.error('Direct query also failed', directError);
           return [];
         }
 
@@ -109,7 +110,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
         .select('tenant_id, project_id, unit_number');
       
       if (error) {
-        console.error('Error fetching project tenants:', error);
+        apiLogger.error('Error fetching project tenants', error);
         throw error;
       }
       return data || [];
@@ -141,9 +142,11 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
   // Improved tenant name lookup using separate profiles query
   const getTenantName = useMemo(() => {
     return (tenantId: string) => {
-      console.log('Getting tenant name for ID:', tenantId);
-      console.log('Available profiles:', tenantProfiles.length);
-      console.log('Profiles loading:', profilesLoading);
+      apiLogger.debug('Getting tenant name for ID', { 
+        tenantId, 
+        availableProfiles: tenantProfiles.length, 
+        profilesLoading 
+      });
 
       // If profiles are still loading, show loading state
       if (profilesLoading) {
@@ -154,7 +157,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
       const profile = tenantProfiles.find(p => p.id === tenantId);
       
       if (profile) {
-        console.log('Found profile for tenant:', profile.full_name || profile.email);
+        apiLogger.debug('Found profile for tenant', { name: profile.full_name || profile.email });
         if (profile.full_name && profile.full_name.trim()) {
           return profile.full_name.trim();
         }
@@ -163,7 +166,7 @@ export const useOptimizedServiceRequests = (contractorId?: string, selectedProje
         }
       }
       
-      console.log('No profile found for tenant ID:', tenantId);
+      apiLogger.debug('No profile found for tenant ID', { tenantId });
       return 'דייר לא ידוע';
     };
   }, [tenantProfiles, profilesLoading]);

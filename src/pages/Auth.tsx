@@ -8,6 +8,7 @@ import { useAuthForm } from '@/hooks/useAuthForm';
 import { LoginForm } from '@/components/forms/LoginForm';
 import { SignupForm } from '@/components/forms/SignupForm';
 import { TenantLogo } from '@/components/ui/TenantLogo';
+import { authLogger } from '@/utils/logger';
 
 const Auth = () => {
   const { loading, user, profile } = useAuth();
@@ -36,7 +37,7 @@ const Auth = () => {
 
   // Debug logging for auth state
   useEffect(() => {
-    console.log('🔍 Auth page - Current auth state:', {
+    authLogger.debug('Auth page - Current auth state', {
       loading,
       hasUser: !!user,
       hasProfile: !!profile,
@@ -45,12 +46,12 @@ const Auth = () => {
   }, [loading, user, profile]);
 
   const onLoginSubmit = async (data: { email: string; password: string }) => {
-    console.log('🎯 Auth page - Login form submitted');
+    authLogger.info('Auth page - Login form submitted');
     try {
       await handleLogin(data, 'tenant'); // Validate tenant role
-      console.log('✅ Auth page - Login completed');
+      authLogger.info('Auth page - Login completed');
     } catch (err) {
-      console.error('❌ Auth page - Login error:', err);
+      authLogger.error('Auth page - Login error', err);
     }
   };
 
@@ -62,11 +63,11 @@ const Auth = () => {
     projectCode?: string;
     unitNumber?: string;
   }) => {
-    console.log('🎯 Auth page - Signup form submitted');
+    authLogger.info('Auth page - Signup form submitted');
     try {
       const result = await handleSignup(data);
       if (result?.switchToLogin) {
-        console.log('🔄 Auth page - Switching to login tab');
+        authLogger.info('Auth page - Switching to login tab');
         setIsLogin(true);
       }
       return result;
@@ -77,7 +78,7 @@ const Auth = () => {
   };
   
   const handleTabChange = (value: string) => {
-    console.log('🔄 Auth page - Tab changed to:', value);
+    authLogger.debug('Auth page - Tab changed to', { value });
     setIsLogin(value === 'login');
     clearError();
   };

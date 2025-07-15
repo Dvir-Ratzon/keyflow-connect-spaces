@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
+import { tenantLogger } from '@/utils/logger';
 
 type ServiceRequest = Database['public']['Tables']['service_requests']['Row'] & {
   project?: {
@@ -23,7 +24,7 @@ export const useTenantServiceRequests = (tenantId?: string) => {
     queryFn: async (): Promise<ServiceRequest[]> => {
       if (!tenantId) return [];
 
-      console.log('Fetching service requests for tenant:', tenantId);
+      tenantLogger.info('Fetching service requests for tenant', { tenantId });
 
       try {
         const { data, error } = await supabase
@@ -46,14 +47,14 @@ export const useTenantServiceRequests = (tenantId?: string) => {
           .order('created_at', { ascending: false });
 
         if (error) {
-          console.error('Error fetching tenant service requests:', error);
+          tenantLogger.error('Error fetching tenant service requests', error);
           throw error;
         }
 
-        console.log('Successfully fetched tenant service requests:', data?.length || 0);
+        tenantLogger.info('Successfully fetched tenant service requests', { count: data?.length || 0 });
         return data || [];
       } catch (error) {
-        console.error('Tenant service requests fetch error:', error);
+        tenantLogger.error('Tenant service requests fetch error', error);
         throw error;
       }
     },

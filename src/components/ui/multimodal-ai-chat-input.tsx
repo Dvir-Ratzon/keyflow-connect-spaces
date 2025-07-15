@@ -434,7 +434,7 @@ function PureMultimodalInput({
   };
 
   const uploadFile = async (file: File): Promise<Attachment | undefined> => {
-    console.log(`סימולציה: מעלה קובץ ${file.name}`);
+    // Simulate file upload for chat functionality
     return new Promise((resolve) => {
       setTimeout(() => {
         try {
@@ -445,7 +445,6 @@ function PureMultimodalInput({
             contentType: file.type || 'application/octet-stream',
             size: file.size,
           };
-          console.log(`סימולציה: העלאת ${file.name} הושלמה`);
           resolve(mockAttachment);
         } catch (error) {
           console.error('סימולציה: שגיאה ביצירת URL לקובץ:', error);

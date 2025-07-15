@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { authLogger } from '@/utils/logger';
 
 interface ProjectCodeValidation {
   isValid: boolean;
@@ -25,16 +26,16 @@ export const useProjectCodeValidation = () => {
     
     try {
       const cleanCode = code.toUpperCase().trim();
-      console.log('Validating project code:', cleanCode);
+      authLogger.info('Validating project code', { cleanCode });
 
       // שימוש בפונקציית validate_project_code המעודכנת
       const { data: validationData, error: validationError } = await supabase
         .rpc('validate_project_code', { input_code: cleanCode });
 
-      console.log('Project code validation result:', { validationData, validationError });
+      authLogger.debug('Project code validation result', { validationData, validationError });
 
       if (validationError) {
-        console.error('Error validating project code:', validationError);
+        authLogger.error('Error validating project code', validationError);
         
         // טיפול בשגיאות ספציפיות מהפונקציה
         if (validationError.message.includes('Invalid, inactive, or expired project code')) {
@@ -51,7 +52,7 @@ export const useProjectCodeValidation = () => {
       }
 
       if (!validationData || validationData.length === 0) {
-        console.log('Project code not found or inactive');
+        authLogger.info('Project code not found or inactive');
         return {
           isValid: false,
           errorMessage: 'קוד פרויקט לא תקין או לא פעיל במערכת'
@@ -59,7 +60,7 @@ export const useProjectCodeValidation = () => {
       }
 
       const projectData = validationData[0];
-      console.log('Project code validation successful:', projectData);
+      authLogger.info('Project code validation successful', { projectData });
       
       return {
         isValid: true,
@@ -69,7 +70,7 @@ export const useProjectCodeValidation = () => {
       };
 
     } catch (error: any) {
-      console.error('Unexpected error during validation:', error);
+      authLogger.error('Unexpected error during validation', error);
       
       // טיפול בשגיאות ספציפיות
       if (error?.message?.includes('Invalid, inactive, or expired project code')) {

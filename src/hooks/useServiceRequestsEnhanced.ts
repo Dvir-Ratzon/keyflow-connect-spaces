@@ -4,6 +4,7 @@ import { useOptimizedServiceRequests } from './useOptimizedServiceRequests';
 import { useUpdateServiceRequest } from './useServiceRequests';
 import { toast } from 'sonner';
 import { Database } from '@/integrations/supabase/types';
+import { uiLogger } from '@/utils/logger';
 
 type ServiceRequestStatus = Database['public']['Enums']['service_request_status'];
 
@@ -96,7 +97,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
 
   const handleBulkDelete = useCallback(async () => {
     // TODO: Implement bulk delete
-    console.log('Bulk delete:', selectedIds);
+    uiLogger.info('Bulk delete requested', { selectedIds });
     toast.success(`${selectedIds.length} בקשות נמחקו בהצלחה`);
     setSelectedIds([]);
   }, [selectedIds]);
@@ -108,7 +109,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
       : filteredRequests;
     
     // TODO: Implement Excel export
-    console.log('Export to Excel:', dataToExport);
+    uiLogger.info('Export to Excel requested', { count: dataToExport.length });
     toast.success('הקובץ יורד...');
   }, [filteredRequests, selectedIds]);
 
@@ -118,7 +119,7 @@ export const useServiceRequestsEnhanced = (contractorId?: string, selectedProjec
       : filteredRequests;
     
     // TODO: Implement PDF export
-    console.log('Export to PDF:', dataToExport);
+    uiLogger.info('Export to PDF requested', { count: dataToExport.length });
     toast.success('הקובץ יורד...');
   }, [filteredRequests, selectedIds]);
 

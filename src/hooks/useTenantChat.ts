@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useTenantProject } from './useTenantProject';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
+import { tenantLogger } from '@/utils/logger';
 
 export interface ChatFile {
   id: string;
@@ -155,7 +156,7 @@ export const useTenantChat = () => {
         created_at: msg.created_at
       }));
       
-      console.log('getAiResponse called:', {
+      tenantLogger.debug('getAiResponse called', {
         userMessage,
         historyLength: conversationHistory.length,
         usingProvidedHistory: !!providedHistory
@@ -275,7 +276,7 @@ export const useTenantChat = () => {
           created_at: new Date().toISOString()
         }];
         
-        console.log('Sending conversation history to AI:', {
+        tenantLogger.debug('Sending conversation history to AI', {
           totalMessages: conversationHistory.length,
           lastMessage: conversationHistory[conversationHistory.length - 1],
           previousMessages: conversationHistory.slice(-3, -1) // Show last 2 messages before current

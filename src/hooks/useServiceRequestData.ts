@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ServiceRequestResponse, ServiceRequestData } from '@/types/serviceRequests';
+import { apiLogger } from '@/utils/logger';
 
 export const useServiceRequestData = (serviceRequestId: string) => {
   return useQuery({
@@ -9,7 +10,7 @@ export const useServiceRequestData = (serviceRequestId: string) => {
     queryFn: async (): Promise<{ responses: ServiceRequestResponse[], request: ServiceRequestData | null }> => {
       if (!serviceRequestId) return { responses: [], request: null };
 
-      console.log('Fetching responses and request data for service request:', serviceRequestId);
+      apiLogger.info('Fetching responses and request data for service request', { serviceRequestId });
 
       // Fetch responses
       const { data: responsesData, error: responsesError } = await supabase
@@ -36,7 +37,7 @@ export const useServiceRequestData = (serviceRequestId: string) => {
         .order('created_at', { ascending: true });
 
       if (responsesError) {
-        console.error('Error fetching responses:', responsesError);
+        apiLogger.error('Error fetching responses', responsesError);
         throw responsesError;
       }
 
@@ -69,12 +70,14 @@ export const useServiceRequestData = (serviceRequestId: string) => {
         .single();
 
       if (requestError) {
-        console.error('Error fetching request data:', requestError);
+        apiLogger.error('Error fetching request data', requestError);
         throw requestError;
       }
 
-      console.log('Fetched responses:', responsesData);
-      console.log('Fetched request data:', requestData);
+      apiLogger.debug('Fetched responses and request data', { 
+        responsesCount: responsesData?.length || 0,
+        requestData: !!requestData 
+      });
       
       return {
         responses: responsesData || [],
