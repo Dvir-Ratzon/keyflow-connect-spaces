@@ -1,63 +1,51 @@
 
-import { useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { authLogger } from '@/utils/logger';
 
 export const useTokenManager = () => {
-  const handleTokenExpiry = useCallback(async () => {
-    console.log('useTokenManager - Token expired, signing out user');
+  const clearAuthStorage = () => {
     try {
-      await supabase.auth.signOut();
-      toast.error('תקופת ההתחברות פגה. אנא התחבר מחדש.');
-      window.location.href = '/auth';
-    } catch (error) {
-      console.error('useTokenManager - Error handling token expiry:', error);
-      window.location.href = '/auth';
-    }
-  }, []);
-
-  const setupTokenRefresh = useCallback((session: any) => {
-    let refreshTimer: NodeJS.Timeout;
-    
-    if (session?.expires_at) {
-      const now = Math.floor(Date.now() / 1000);
-      const refreshTime = (session.expires_at - now - 300) * 1000;
+      authLogger.debug('Clearing auth storage');
       
-      if (refreshTime > 0) {
-        refreshTimer = setTimeout(async () => {
-          try {
-            console.log('useTokenManager - Refreshing session token...');
-            const { data, error } = await supabase.auth.refreshSession();
-            if (error) {
-              console.error('useTokenManager - Token refresh failed:', error);
-              handleTokenExpiry();
-            } else {
-              console.log('useTokenManager - Token refresh successful');
-            }
-          } catch (error) {
-            console.error('useTokenManager - Token refresh error:', error);
-            handleTokenExpiry();
-          }
-        }, refreshTime);
-      }
-    }
-
-    return refreshTimer;
-  }, [handleTokenExpiry]);
-
-  const clearAuthStorage = useCallback(() => {
-    console.log('useTokenManager - Clearing auth state from storage...');
-    localStorage.removeItem('supabase.auth.token');
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+      // Clear localStorage items
+      const keysToRemove = [
+        'supabase.auth.token',
+        'sb-supabase-auth-token',
+        'auth-token',
+        'user-session'
+      ];
+      
+      keysToRemove.forEach(key => {
         localStorage.removeItem(key);
-      }
-    });
-  }, []);
+        authLogger.debug('Removed localStorage key', { key });
+      });
+      
+      // Clear sessionStorage items
+      keysToRemove.forEach(key => {
+        sessionStorage.removeItem(key);
+        authLogger.debug('Removed sessionStorage key', { key });
+      });
+      
+      authLogger.info('Auth storage cleared successfully');
+    } catch (error) {
+      authLogger.error('Error clearing auth storage', error);
+    }
+  };
+
+  const getStoredToken = () => {
+    try {
+      const token = localStorage.getItem('supabase.auth.token') || 
+                   localStorage.getItem('sb-supabase-auth-token');
+      
+      authLogger.debug('Retrieved stored token', { hasToken: !!token });
+      return token;
+    } catch (error) {
+      authLogger.error('Error retrieving stored token', error);
+      return null;
+    }
+  };
 
   return {
-    handleTokenExpiry,
-    setupTokenRefresh,
     clearAuthStorage,
+    getStoredToken,
   };
 };

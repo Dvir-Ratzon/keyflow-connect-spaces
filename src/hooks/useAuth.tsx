@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -181,4 +182,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

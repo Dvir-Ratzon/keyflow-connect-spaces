@@ -1,76 +1,61 @@
 
-import React from 'react';
-import { Spinner } from '@/components/ui/spinner';
-import { CheckCircle, AlertCircle } from 'lucide-react';
-import { RegistrationProgress as RegistrationProgressType } from '@/hooks/registration/useRegistrationSteps';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { CheckCircle, Loader2 } from 'lucide-react';
+import { uiLogger } from '@/utils/logger';
 
 interface RegistrationProgressProps {
-  progress: RegistrationProgressType;
+  progress: {
+    step: number;
+    total: number;
+    message: string;
+    isComplete: boolean;
+  };
   isVisible: boolean;
 }
 
-export const RegistrationProgress: React.FC<RegistrationProgressProps> = ({
-  progress,
-  isVisible
-}) => {
-  if (!isVisible) return null;
+export const RegistrationProgress = ({ progress, isVisible }: RegistrationProgressProps) => {
+  if (!isVisible) {
+    return null;
+  }
 
-  const getIcon = () => {
-    switch (progress.step) {
-      case 'success':
-        return <CheckCircle className="w-6 h-6 text-green-600" />;
-      case 'error':
-        return <AlertCircle className="w-6 h-6 text-red-600" />;
-      default:
-        return <Spinner size="md" className="text-blue-600" />;
-    }
-  };
+  uiLogger.debug('Registration progress updated', {
+    step: progress.step,
+    total: progress.total,
+    message: progress.message,
+    isComplete: progress.isComplete
+  });
 
-  const getProgressBarColor = () => {
-    switch (progress.step) {
-      case 'success':
-        return 'bg-green-500';
-      case 'error':
-        return 'bg-red-500';
-      default:
-        return 'bg-blue-500';
-    }
-  };
+  const progressPercentage = (progress.step / progress.total) * 100;
 
   return (
-    <div className="w-full bg-white border border-gray-200 rounded-lg p-6 shadow-sm animate-fade-in">
-      <div className="flex items-center gap-3 mb-4">
-        {getIcon()}
-        <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900">
-            {progress.step === 'success' ? 'הרישום הושלם!' : 'מעבד רישום...'}
-          </h3>
-          <p className="text-gray-600 text-sm">{progress.message}</p>
+    <Card className="border-blue-200 bg-blue-50">
+      <CardContent className="p-4">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-medium text-blue-900">
+              רישום בתהליך...
+            </div>
+            <div className="text-xs text-blue-700">
+              {progress.step} מתוך {progress.total}
+            </div>
+          </div>
+          
+          <Progress 
+            value={progressPercentage} 
+            className="h-2"
+          />
+          
+          <div className="flex items-center gap-2 text-sm text-blue-800">
+            {progress.isComplete ? (
+              <CheckCircle className="h-4 w-4 text-green-600" />
+            ) : (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            )}
+            <span>{progress.message}</span>
+          </div>
         </div>
-      </div>
-
-      {/* Progress Bar */}
-      <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
-        <div 
-          className={`h-2 rounded-full transition-all duration-500 ease-out ${getProgressBarColor()}`}
-          style={{ width: `${progress.progress}%` }}
-        />
-      </div>
-      
-      <div className="text-center text-sm text-gray-500">
-        {progress.progress}% הושלם
-      </div>
-
-      {progress.step === 'success' && (
-        <div className="mt-4 text-center">
-          <p className="text-green-600 font-medium">
-            ✓ החשבון נוצר בהצלחה
-          </p>
-          <p className="text-gray-500 text-sm mt-1">
-            מועבר לדשבורד...
-          </p>
-        </div>
-      )}
-    </div>
+      </CardContent>
+    </Card>
   );
 };
