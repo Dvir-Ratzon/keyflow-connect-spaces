@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +20,7 @@ interface Project {
   name: string;
   address: string;
   description: string | null;
-  status: string;
+  status: 'planning' | 'active' | 'completed' | 'paused';
   created_at: string;
   start_date: string | null;
   end_date: string | null;
