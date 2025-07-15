@@ -1,6 +1,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { PureMultimodalInput } from '@/components/ui/multimodal-ai-chat-input';
+import { uiLogger } from '@/utils/logger';
 
 interface Attachment {
   url: string;
@@ -23,19 +24,21 @@ const TenantChatInterface = () => {
   const [messages] = useState<UIMessage[]>([]);
 
   const handleSendMessage = useCallback(({ input, attachments }: { input: string; attachments: Attachment[] }) => {
-    console.log('📨 שליחת הודעה:', input);
-    console.log('📎 קבצים מצורפים:', attachments);
+    uiLogger.info('Tenant chat message sent', { 
+      messageLength: input.length, 
+      attachmentCount: attachments.length 
+    });
     
     // Simulate AI response
     setIsGenerating(true);
     setTimeout(() => {
       setIsGenerating(false);
-      console.log('🤖 תגובת AI מדומה');
+      uiLogger.debug('AI response simulation completed');
     }, 2000);
   }, []);
 
   const handleStopGenerating = useCallback(() => {
-    console.log('⏹️ עצירת יצירת תגובה');
+    uiLogger.debug('Chat generation stopped by user');
     setIsGenerating(false);
   }, []);
 

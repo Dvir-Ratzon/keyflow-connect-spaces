@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useAuthActions } from './useAuthActions';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
+import { authLogger } from '@/utils/logger';
 
 export const useSignupHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,10 +22,13 @@ export const useSignupHandler = () => {
   }) => {
     setIsSubmitting(true);
     
-    console.log('useSignupHandler - Starting signup for:', data.email, 'with role:', data.role);
-    console.log('useSignupHandler - Project code:', data.projectCode);
-    console.log('useSignupHandler - Unit number:', data.unitNumber);
-    console.log('useSignupHandler - Phone:', data.phone);
+    authLogger.info('Starting signup process', {
+      email: data.email,
+      role: data.role,
+      hasProjectCode: !!data.projectCode,
+      hasUnitNumber: !!data.unitNumber,
+      hasPhone: !!data.phone
+    });
     
     try {
       if (data.role === 'tenant' && !data.projectCode?.trim()) {
@@ -34,16 +38,20 @@ export const useSignupHandler = () => {
       // בדיקת קוד פרויקט עבור דיירים באמצעות הפונקציה המעודכנת
       if (data.role === 'tenant' && data.projectCode) {
         const codeToValidate = data.projectCode.toUpperCase().trim();
-        console.log('useSignupHandler - Validating project code:', codeToValidate);
+        authLogger.info('Validating project code for tenant signup', { projectCode: codeToValidate });
         
         try {
           const { data: validationData, error: validationError } = await supabase
             .rpc('validate_project_code', { input_code: codeToValidate });
 
-          console.log('useSignupHandler - Validation result:', { validationData, validationError });
+          authLogger.debug('Project code validation result', { 
+            hasValidationData: !!validationData,
+            validationDataLength: validationData?.length || 0,
+            hasError: !!validationError
+          });
 
           if (validationError) {
-            console.error('useSignupHandler - Validation error:', validationError);
+            authLogger.error('Project code validation error', validationError, { projectCode: codeToValidate });
             
             if (validationError.message.includes('Invalid, inactive, or expired project code')) {
               throw new Error('קוד פרויקט לא תקין, לא פעיל או שפג תוקפו');
@@ -53,13 +61,16 @@ export const useSignupHandler = () => {
           }
 
           if (!validationData || validationData.length === 0) {
-            console.log('useSignupHandler - Project code not found');
+            authLogger.warn('Project code not found or no validation data returned', { projectCode: codeToValidate });
             throw new Error('קוד הפרויקט שגוי או לא פעיל');
           }
 
-          console.log('useSignupHandler - Project code validation successful:', validationData[0]);
+          authLogger.info('Project code validation successful', { 
+            projectCode: codeToValidate,
+            projectId: validationData[0]?.project_id 
+          });
         } catch (validationErr: any) {
-          console.error('useSignupHandler - Project code validation failed:', validationErr);
+          authLogger.error('Project code validation failed', validationErr, { projectCode: codeToValidate });
           throw new Error(validationErr.message || 'קוד הפרויקט שגוי או לא פעיל');
         }
       }
@@ -78,11 +89,11 @@ export const useSignupHandler = () => {
       // Add tenant-specific data
       if (data.role === 'tenant' && data.projectCode) {
         additionalData.project_code = data.projectCode.toUpperCase().trim();
-        console.log('useSignupHandler - Adding project code to metadata:', additionalData.project_code);
+        authLogger.debug('Adding project code to metadata', { projectCode: additionalData.project_code });
         
         if (data.unitNumber?.trim()) {
           additionalData.unit_number = data.unitNumber.trim();
-          console.log('useSignupHandler - Adding unit number to metadata:', additionalData.unit_number);
+          authLogger.debug('Adding unit number to metadata', { unitNumber: additionalData.unit_number });
         }
       }
 
@@ -95,14 +106,19 @@ export const useSignupHandler = () => {
           additionalData.company_phone = data.phone;
         }
         
-        console.log('useSignupHandler - Adding contractor branding metadata:', {
-          company_name: additionalData.company_name,
-          company_phone: additionalData.company_phone,
-          company_email: additionalData.company_email
+        authLogger.debug('Adding contractor branding metadata', {
+          hasCompanyName: !!additionalData.company_name,
+          hasCompanyPhone: !!additionalData.company_phone,
+          hasCompanyEmail: !!additionalData.company_email
         });
       }
 
-      console.log('useSignupHandler - Final signup metadata:', additionalData);
+      authLogger.debug('Final signup metadata prepared', { 
+        role: additionalData.role,
+        hasPhone: !!additionalData.phone,
+        hasProjectCode: !!additionalData.project_code,
+        hasUnitNumber: !!additionalData.unit_number
+      });
 
       const { error } = await signUp(
         data.email,
@@ -113,7 +129,7 @@ export const useSignupHandler = () => {
       );
 
       if (error) {
-        console.error('useSignupHandler - Signup error:', error);
+        authLogger.error('Signup error occurred', error, { email: data.email, role: data.role });
         
         if (error.message.includes('User already registered')) {
           throw new Error('המשתמש כבר רשום במערכת');
@@ -126,7 +142,7 @@ export const useSignupHandler = () => {
         }
       }
 
-      console.log('useSignupHandler - Signup successful, attempting automatic login');
+      authLogger.info('Signup successful, attempting automatic login', { email: data.email, role: data.role });
       
       // התחברות אוטומטית לאחר הרשמה מוצלחת
       try {
@@ -136,13 +152,16 @@ export const useSignupHandler = () => {
         });
 
         if (loginError) {
-          console.error('useSignupHandler - Auto-login error:', loginError);
+          authLogger.warn('Auto-login failed after signup', { loginError: loginError.message, email: data.email });
           toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
           return { error: null, switchToLogin: true };
         }
 
         if (loginData?.user && loginData?.session) {
-          console.log('useSignupHandler - Auto-login successful, navigating to dashboard');
+          authLogger.info('Auto-login successful, navigating to dashboard', { 
+            userId: loginData.user.id, 
+            role: data.role 
+          });
           toast.success('נרשמת בהצלחה! מועבר לדשבורד...');
           
           // מעבר לדשבורד המתאים לאחר השהיה קצרה
@@ -156,17 +175,17 @@ export const useSignupHandler = () => {
           
           return { error: null, autoLoggedIn: true };
         } else {
-          console.warn('useSignupHandler - Auto-login returned no user/session');
+          authLogger.warn('Auto-login returned no user or session data', { email: data.email });
           toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
           return { error: null, switchToLogin: true };
         }
       } catch (loginErr) {
-        console.error('useSignupHandler - Auto-login exception:', loginErr);
+        authLogger.error('Auto-login exception occurred', loginErr, { email: data.email });
         toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
         return { error: null, switchToLogin: true };
       }
     } catch (err: any) {
-      console.error('useSignupHandler - Signup exception:', err);
+      authLogger.error('Signup process exception', err, { email: data.email, role: data.role });
       throw err;
     } finally {
       setIsSubmitting(false);

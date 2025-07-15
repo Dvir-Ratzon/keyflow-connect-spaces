@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/serviceRequestUtils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AttachmentsList from '@/components/shared/AttachmentsList';
+import { dbLogger, uiLogger } from '@/utils/logger';
 
 interface Announcement {
   id: string;
@@ -45,7 +46,7 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
     queryFn: async () => {
       if (!announcement?.id) return [];
 
-      console.log('Fetching files for announcement:', announcement.id);
+      dbLogger.info('Fetching files for announcement', { announcementId: announcement.id });
 
       const { data, error } = await supabase
         .from('announcement_files')
@@ -54,11 +55,11 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
         .order('uploaded_at', { ascending: false });
 
       if (error) {
-        console.error('Error fetching announcement files:', error);
+        dbLogger.error('Error fetching announcement files', error, { announcementId: announcement.id });
         return [];
       }
 
-      console.log('Found files:', data?.length || 0);
+      dbLogger.info('Found files for announcement', { announcementId: announcement.id, fileCount: data?.length || 0 });
       return data || [];
     },
     enabled: !!announcement?.id && open,
@@ -66,14 +67,14 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
   });
 
   const renderRecipientInfo = (announcement: Announcement) => {
-    console.log(`🎯 ViewDialog - Rendering recipient info for announcement "${announcement.title}":`, {
-      target_tenant_id: announcement.target_tenant_id,
-      target_tenant: announcement.target_tenant,
-      has_target_tenant: !!announcement.target_tenant
+    uiLogger.debug('Rendering recipient info for announcement', {
+      title: announcement.title,
+      targetTenantId: announcement.target_tenant_id,
+      hasTargetTenant: !!announcement.target_tenant
     });
 
     if (announcement.target_tenant_id && announcement.target_tenant) {
-      console.log(`👤 ViewDialog - Showing specific tenant: ${announcement.target_tenant.full_name}`);
+      uiLogger.debug('Showing specific tenant', { tenantName: announcement.target_tenant.full_name });
       return (
         <>
           <User className="h-4 w-4" />
@@ -81,7 +82,9 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
         </>
       );
     } else if (announcement.target_tenant_id && !announcement.target_tenant) {
-      console.log(`⚠️ ViewDialog - Has target_tenant_id but no tenant data loaded`);
+      uiLogger.warn('Target tenant ID exists but tenant data not loaded', { 
+        targetTenantId: announcement.target_tenant_id 
+      });
       return (
         <>
           <User className="h-4 w-4" />
@@ -89,7 +92,7 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
         </>
       );
     } else {
-      console.log(`👥 ViewDialog - Showing all tenants`);
+      uiLogger.debug('Showing all tenants for announcement', { announcementId: announcement.id });
       return (
         <>
           <Users className="h-4 w-4" />

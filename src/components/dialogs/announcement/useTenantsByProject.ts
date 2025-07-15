@@ -1,6 +1,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { dbLogger } from '@/utils/logger';
 
 interface TenantProfile {
   id: string;
@@ -21,17 +22,17 @@ export const useTenantsByProject = (projectId: string) => {
     queryKey: ['project-tenants', projectId],
     queryFn: async (): Promise<TenantWithProjectData[]> => {
       if (!projectId) {
-        console.log('❌ No projectId provided');
+        dbLogger.warn('No projectId provided for tenants fetch');
         return [];
       }
 
-      console.log('🔍 Fetching tenants for project:', projectId);
+      dbLogger.info('Fetching tenants for project', { projectId });
 
       try {
         // Step 1: Get contractor ID from current user
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
-          console.log('❌ No authenticated user');
+          dbLogger.warn('No authenticated user for tenant fetch');
           return [];
         }
 
@@ -41,21 +42,25 @@ export const useTenantsByProject = (projectId: string) => {
           .select('id, tenant_id, project_id, unit_number')
           .eq('project_id', projectId);
 
-        console.log('📋 Project tenants raw data:', { projectTenants, ptError });
+        dbLogger.debug('Project tenants query result', { 
+          projectId, 
+          tenantCount: projectTenants?.length || 0, 
+          hasError: !!ptError 
+        });
 
         if (ptError) {
-          console.error('❌ Error fetching project_tenants:', ptError);
+          dbLogger.error('Error fetching project_tenants', ptError, { projectId });
           throw ptError;
         }
 
         if (!projectTenants || projectTenants.length === 0) {
-          console.log('⚠️ No project_tenants found for project:', projectId);
+          dbLogger.info('No project_tenants found for project', { projectId });
           return [];
         }
 
         // Step 3: Get tenant profiles using the security definer function
         const tenantIds = projectTenants.map(pt => pt.tenant_id);
-        console.log('👥 Tenant IDs to fetch:', tenantIds);
+        dbLogger.debug('Fetching tenant profiles', { projectId, tenantIds });
 
         const { data: profiles, error: profilesError } = await supabase
           .rpc('get_tenant_profiles_for_contractor', {
@@ -63,15 +68,19 @@ export const useTenantsByProject = (projectId: string) => {
             tenant_ids: tenantIds
           });
 
-        console.log('👤 Profiles data from function:', { profiles, profilesError });
+        dbLogger.debug('Profiles fetch result', { 
+          projectId, 
+          profileCount: profiles?.length || 0, 
+          hasError: !!profilesError 
+        });
 
         if (profilesError) {
-          console.error('❌ Error fetching profiles via function:', profilesError);
+          dbLogger.error('Error fetching profiles via function', profilesError, { projectId, tenantIds });
           throw profilesError;
         }
 
         if (!profiles || profiles.length === 0) {
-          console.log('⚠️ No profiles found via function for tenant IDs:', tenantIds);
+          dbLogger.warn('No profiles found via function', { projectId, tenantIds });
           return [];
         }
 
@@ -94,19 +103,23 @@ export const useTenantsByProject = (projectId: string) => {
               }
             });
           } else {
-            console.warn('⚠️ Skipping tenant due to missing profile or incomplete data:', {
-              tenant_id: pt.tenant_id,
-              profile: profile
+            dbLogger.warn('Skipping tenant due to missing profile or incomplete data', {
+              tenantId: pt.tenant_id,
+              hasProfile: !!profile,
+              projectId
             });
           }
         }
 
-        console.log('✅ Final combined result:', result);
-        console.log(`📊 Found ${result.length} valid tenants out of ${projectTenants.length} project_tenants`);
+        dbLogger.info('Tenants fetch completed', { 
+          projectId, 
+          validTenants: result.length, 
+          totalProjectTenants: projectTenants.length 
+        });
 
         return result;
       } catch (error) {
-        console.error('❌ Error in useTenantsByProject:', error);
+        dbLogger.error('Error in useTenantsByProject', error, { projectId });
         throw error;
       }
     },

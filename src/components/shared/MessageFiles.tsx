@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Download, Eye, File, Image, FileText, Sheet, Archive, ExternalLink } from 'lucide-react';
 import { ServiceRequestResponseFile } from '@/hooks/useServiceRequestResponses';
 import { toast } from 'sonner';
+import { uiLogger } from '@/utils/logger';
 
 interface MessageFilesProps {
   files: ServiceRequestResponseFile[];
@@ -84,7 +85,7 @@ const MessageFiles = ({ files }: MessageFilesProps) => {
     setDownloading(file.id);
     
     try {
-      console.log('Starting download for file:', file.file_name);
+      uiLogger.info('Starting file download', { fileName: file.file_name, fileId: file.id });
       
       // Use fetch to get the file as blob to force download
       const response = await fetch(file.file_url, {
@@ -99,7 +100,7 @@ const MessageFiles = ({ files }: MessageFilesProps) => {
       }
 
       const blob = await response.blob();
-      console.log('File blob created:', blob.size, 'bytes');
+      uiLogger.debug('File blob created', { fileName: file.file_name, blobSize: blob.size });
 
       // Create blob URL
       const blobUrl = window.URL.createObjectURL(blob);
@@ -120,11 +121,11 @@ const MessageFiles = ({ files }: MessageFilesProps) => {
         window.URL.revokeObjectURL(blobUrl);
       }, 100);
 
-      console.log('File download initiated successfully');
+      uiLogger.info('File download initiated successfully', { fileName: file.file_name });
       toast.success(`הקובץ ${file.file_name} מורד כעת`);
 
     } catch (error) {
-      console.error('Error downloading file:', error);
+      uiLogger.error('Error downloading file', error, { fileName: file.file_name, fileId: file.id });
       toast.error(`שגיאה בהורדת הקובץ: ${error instanceof Error ? error.message : 'שגיאה לא ידועה'}`);
       
       // Fallback: try opening in new tab
@@ -132,7 +133,7 @@ const MessageFiles = ({ files }: MessageFilesProps) => {
         window.open(file.file_url, '_blank', 'noopener,noreferrer');
         toast.info('הקובץ נפתח בטאב חדש במקום הורדה');
       } catch (fallbackError) {
-        console.error('Fallback also failed:', fallbackError);
+        uiLogger.error('Fallback file open also failed', fallbackError, { fileName: file.file_name });
       }
     } finally {
       setDownloading(null);

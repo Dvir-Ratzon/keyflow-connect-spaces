@@ -3,6 +3,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
+import { uiLogger } from '@/utils/logger';
 
 interface TenantWithProjectData {
   id: string;
@@ -24,7 +25,11 @@ interface TenantSelectorProps {
 }
 
 const TenantSelector = ({ tenants, selectedTenants, onTenantToggle, isLoading }: TenantSelectorProps) => {
-  console.log('🎯 TenantSelector render:', { tenants, selectedTenants, isLoading });
+  uiLogger.debug('TenantSelector render', { 
+    tenantCount: tenants?.length || 0, 
+    selectedCount: selectedTenants?.length || 0, 
+    isLoading 
+  });
 
   if (isLoading) {
     return (

@@ -12,6 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import FileAttachment from '@/components/shared/FileAttachment';
+import { dbLogger, tenantLogger } from '@/utils/logger';
 
 interface MessageToContractorDialogProps {
   open: boolean;
@@ -52,7 +53,7 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
         .single();
 
       if (error) {
-        console.error('Error fetching tenant project:', error);
+        dbLogger.error('Error fetching tenant project', error, { tenantId: profile.id });
         return null;
       }
       
@@ -74,8 +75,12 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
     setIsSending(true);
     
     try {
-      console.log('Creating service request with files:', files.length);
-      console.log('Files to upload:', files.map(f => ({ name: f.name, type: f.type, size: f.size })));
+      tenantLogger.info('Creating service request', { 
+        fileCount: files.length,
+        category,
+        tenantId: profile.id,
+        projectId: tenantProject.id
+      });
       
       // Create service request with automatic priority set to 'medium'
       const { data: serviceRequest, error: requestError } = await supabase
@@ -94,23 +99,35 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
         .single();
 
       if (requestError) {
-        console.error('Error creating service request:', requestError);
+        tenantLogger.error('Error creating service request', requestError, { 
+          tenantId: profile.id, 
+          projectId: tenantProject.id 
+        });
         throw new Error(`שגיאה ביצירת בקשת השירות: ${requestError.message}`);
       }
 
-      console.log('Service request created successfully:', serviceRequest.id);
+      tenantLogger.info('Service request created successfully', { 
+        serviceRequestId: serviceRequest.id,
+        tenantId: profile.id
+      });
 
       // Upload files if any
       if (files.length > 0) {
-        console.log('Starting file uploads...');
+        tenantLogger.info('Starting file uploads for service request', { 
+          serviceRequestId: serviceRequest.id,
+          fileCount: files.length
+        });
         
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
-          console.log(`Uploading file ${i + 1}/${files.length}:`, {
-            name: file.name, 
-            type: file.type, 
-            size: file.size,
-            sizeInMB: (file.size / 1024 / 1024).toFixed(2) + 'MB'
+          tenantLogger.debug('Uploading file', {
+            fileName: file.name, 
+            fileType: file.type, 
+            fileSize: file.size,
+            fileSizeMB: (file.size / 1024 / 1024).toFixed(2),
+            fileIndex: i + 1,
+            totalFiles: files.length,
+            serviceRequestId: serviceRequest.id
           });
           
           // Validate file type and size before upload
@@ -131,14 +148,22 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
           ];
 
           if (!allowedTypes.includes(file.type)) {
-            console.warn(`File type ${file.type} might not be supported, but attempting upload anyway`);
+            tenantLogger.warn('File type might not be supported, attempting upload anyway', {
+              fileName: file.name,
+              fileType: file.type,
+              serviceRequestId: serviceRequest.id
+            });
           }
           
           const fileExt = file.name.split('.').pop();
           const fileName = `${serviceRequest.id}_${Date.now()}_${i}.${fileExt}`;
           const filePath = `${serviceRequest.id}/${fileName}`;
 
-          console.log('Uploading to storage path:', filePath);
+          tenantLogger.debug('Uploading file to storage', { 
+            fileName: file.name,
+            storagePath: filePath,
+            serviceRequestId: serviceRequest.id
+          });
 
           const { data: uploadData, error: uploadError } = await supabase.storage
             .from('service-request-images')
@@ -148,20 +173,21 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
             });
 
           if (uploadError) {
-            console.error('Upload error details:', {
-              error: uploadError,
+            tenantLogger.error('File upload failed', uploadError, {
               fileName: file.name,
               fileType: file.type,
               fileSize: file.size,
-              path: filePath
+              storagePath: filePath,
+              serviceRequestId: serviceRequest.id
             });
             throw new Error(`שגיאה בהעלאת הקובץ ${file.name}: ${uploadError.message}`);
           }
 
-          console.log('File uploaded successfully:', {
-            fileName: fileName,
+          tenantLogger.info('File uploaded successfully to storage', {
+            originalFileName: file.name,
+            storedFileName: fileName,
             uploadPath: uploadData?.path,
-            fullPath: uploadData?.fullPath
+            serviceRequestId: serviceRequest.id
           });
 
           // Get public URL
@@ -173,7 +199,11 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
             throw new Error(`לא ניתן לקבל URL ציבורי עבור הקובץ ${file.name}`);
           }
 
-          console.log('File public URL generated:', urlData.publicUrl);
+          tenantLogger.debug('File public URL generated', { 
+            fileName: file.name,
+            publicUrl: urlData.publicUrl,
+            serviceRequestId: serviceRequest.id
+          });
 
           // Save file record in service_request_files table
           const { error: fileRecordError } = await supabase
@@ -187,11 +217,17 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
             });
 
           if (fileRecordError) {
-            console.error('Error saving file record:', fileRecordError);
+            tenantLogger.error('Error saving file record', fileRecordError, {
+              fileName: file.name,
+              serviceRequestId: serviceRequest.id
+            });
             throw new Error(`שגיאה בשמירת רשומת הקובץ ${file.name}: ${fileRecordError.message}`);
           }
 
-          console.log('File record saved successfully for:', file.name);
+          tenantLogger.info('File record saved successfully', { 
+            fileName: file.name,
+            serviceRequestId: serviceRequest.id
+          });
 
           // Keep first image URL for backward compatibility
           if (i === 0 && file.type.startsWith('image/')) {
@@ -201,12 +237,19 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
               .eq('id', serviceRequest.id);
 
             if (updateError) {
-              console.warn('Could not update image_url:', updateError);
+              tenantLogger.warn('Could not update image_url for backward compatibility', {
+                updateError: updateError.message,
+                serviceRequestId: serviceRequest.id,
+                fileName: file.name
+              });
             }
           }
         }
         
-        console.log('All files uploaded and processed successfully');
+        tenantLogger.info('All files uploaded and processed successfully', {
+          serviceRequestId: serviceRequest.id,
+          totalFiles: files.length
+        });
       }
 
       toast.success('בקשת השירות נשלחה בהצלחה!');
@@ -224,7 +267,11 @@ const MessageToContractorDialog = ({ open, onOpenChange, onRequestCreated }: Mes
       onRequestCreated?.();
       
     } catch (error) {
-      console.error('Error in handleSend:', error);
+      tenantLogger.error('Error in service request creation process', error, {
+        tenantId: profile.id,
+        projectId: tenantProject?.id,
+        fileCount: files.length
+      });
       const errorMessage = error instanceof Error ? error.message : 'שגיאה בשליחת בקשת השירות';
       toast.error(errorMessage);
     } finally {

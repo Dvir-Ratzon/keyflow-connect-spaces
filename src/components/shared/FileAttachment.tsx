@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Paperclip, X, File, Image, FileText, Sheet, Archive } from 'lucide-react';
 import { toast } from 'sonner';
+import { uiLogger } from '@/utils/logger';
 
 interface FileAttachmentProps {
   files: File[];
@@ -27,10 +28,18 @@ const FileAttachment = ({
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
     
-    console.log('Files selected:', selectedFiles.map(f => ({ name: f.name, type: f.type, size: f.size })));
+    uiLogger.debug('Files selected for attachment', { 
+      fileCount: selectedFiles.length,
+      files: selectedFiles.map(f => ({ name: f.name, type: f.type, size: f.size }))
+    });
     
     // Validate file count
     if (files.length + selectedFiles.length > maxFiles) {
+      uiLogger.warn('File count limit exceeded', { 
+        current: files.length, 
+        selected: selectedFiles.length, 
+        maxFiles 
+      });
       toast.error(`ניתן לצרף עד ${maxFiles} קבצים`);
       return;
     }
@@ -38,6 +47,10 @@ const FileAttachment = ({
     // Validate file sizes
     const oversizedFiles = selectedFiles.filter(file => file.size > maxFileSize * 1024 * 1024);
     if (oversizedFiles.length > 0) {
+      uiLogger.warn('Files exceed size limit', { 
+        maxFileSize, 
+        oversizedFiles: oversizedFiles.map(f => ({ name: f.name, size: f.size }))
+      });
       toast.error(`גודל הקובץ לא יכול לעלות על ${maxFileSize}MB. קבצים גדולים מדי: ${oversizedFiles.map(f => f.name).join(', ')}`);
       return;
     }
@@ -69,11 +82,17 @@ const FileAttachment = ({
     });
 
     if (unsupportedFiles.length > 0) {
+      uiLogger.warn('Unsupported file types selected', { 
+        unsupportedFiles: unsupportedFiles.map(f => ({ name: f.name, type: f.type }))
+      });
       toast.error(`סוגי קבצים לא נתמכים: ${unsupportedFiles.map(f => f.name).join(', ')}`);
       return;
     }
 
-    console.log('All files passed validation, adding to selection');
+    uiLogger.info('Files validation passed, adding to selection', { 
+      selectedCount: selectedFiles.length,
+      totalAfter: files.length + selectedFiles.length
+    });
     onFilesChange([...files, ...selectedFiles]);
     
     // Clear input
@@ -83,7 +102,11 @@ const FileAttachment = ({
   };
 
   const removeFile = (indexToRemove: number) => {
-    console.log('Removing file at index:', indexToRemove);
+    uiLogger.debug('Removing file from attachment', { 
+      indexToRemove, 
+      fileName: files[indexToRemove]?.name,
+      totalFiles: files.length
+    });
     onFilesChange(files.filter((_, index) => index !== indexToRemove));
   };
 
