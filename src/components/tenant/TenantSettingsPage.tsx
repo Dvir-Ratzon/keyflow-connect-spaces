@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock, Building, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import { tenantLogger } from '@/utils/logger';
 
 const TenantSettingsPage = () => {
   const { profile } = useAuth();
@@ -28,17 +29,17 @@ const TenantSettingsPage = () => {
     queryKey: ['fresh-profile', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return null;
-      console.log('Fetching fresh profile for user:', profile.id);
+      tenantLogger.debug('Fetching fresh profile for user', { userId: profile.id });
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', profile.id)
         .single();
       if (error) {
-        console.error('Fresh profile fetch error:', error);
+        tenantLogger.error('Fresh profile fetch error', error);
         throw error;
       }
-      console.log('Fresh profile data:', data);
+      tenantLogger.debug('Fresh profile data retrieved', { profileId: data?.id });
       return data;
     },
     enabled: !!profile?.id,
@@ -54,13 +55,13 @@ const TenantSettingsPage = () => {
   const updateProfileMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       if (!profile?.id) throw new Error('No profile ID');
-      console.log('Updating profile with data:', data);
+      tenantLogger.debug('Updating profile with data', { profileId: profile.id, data });
       const { error } = await supabase
         .from('profiles')
         .update(data)
         .eq('id', profile.id);
       if (error) {
-        console.error('Profile update error:', error);
+        tenantLogger.error('Profile update error', error);
         throw error;
       }
     },
@@ -79,13 +80,13 @@ const TenantSettingsPage = () => {
       toast.success('הפרופיל עודכן בהצלחה');
     },
     onError: (error) => {
-      console.error('Profile update mutation error:', error);
+      tenantLogger.error('Profile update mutation error', error);
       toast.error('שגיאה בעדכון הפרופיל');
     },
   });
 
   const handleProfileSave = () => {
-    console.log('Saving profile with form data:', formData);
+    tenantLogger.info('Saving profile with form data', { formData });
     updateProfileMutation.mutate(formData);
   };
 
@@ -122,7 +123,7 @@ const TenantSettingsPage = () => {
     queryKey: ['tenant-projects', profile?.id],
     queryFn: async () => {
       if (!profile?.id) return [];
-      console.log('Fetching tenant projects for user:', profile.id);
+      tenantLogger.debug('Fetching tenant projects for user', { userId: profile.id });
       const { data, error } = await supabase
         .from('project_tenants')
         .select(`
@@ -143,7 +144,7 @@ const TenantSettingsPage = () => {
         `)
         .eq('tenant_id', profile.id);
       if (error) {
-        console.error('Projects fetch error:', error);
+        tenantLogger.error('Projects fetch error', error);
         throw error;
       }
       return data?.map((pt: any) => ({
@@ -164,7 +165,7 @@ const TenantSettingsPage = () => {
   // Update form data when displayProfile changes
   useEffect(() => {
     if (displayProfile && !isEditing) {
-      console.log('Updating form data with display profile:', displayProfile);
+      tenantLogger.debug('Updating form data with display profile', { profileId: displayProfile?.id });
       setFormData({
         full_name: displayProfile.full_name || '',
         phone: displayProfile.phone || '',
@@ -174,7 +175,7 @@ const TenantSettingsPage = () => {
 
   // Manual refresh function
   const handleManualRefresh = async () => {
-    console.log('Manual refresh triggered');
+    tenantLogger.info('Manual refresh triggered');
     toast.info('מרענן נתונים...');
     try {
       await Promise.all([
@@ -183,7 +184,7 @@ const TenantSettingsPage = () => {
       ]);
       toast.success('הנתונים עודכנו בהצלחה');
     } catch (error) {
-      console.error('Manual refresh error:', error);
+      tenantLogger.error('Manual refresh error', error);
       toast.error('שגיאה ברענון הנתונים');
     }
   };
@@ -201,8 +202,10 @@ const TenantSettingsPage = () => {
     );
   }
 
-  console.log('Rendering with display profile:', displayProfile);
-  console.log('Phone value:', displayProfile?.phone);
+  tenantLogger.debug('Rendering TenantSettingsPage', { 
+    profileId: displayProfile?.id, 
+    phone: displayProfile?.phone 
+  });
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">

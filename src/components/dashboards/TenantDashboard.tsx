@@ -1,6 +1,6 @@
 
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, memo } from 'react';
 import TenantHomePage from '@/components/tenant/TenantHomePage';  
 import TenantServiceRequestsPage from '@/components/tenant/TenantServiceRequestsPage';
 import TenantAnnouncementsPage from '@/components/tenant/TenantAnnouncementsPage';
@@ -9,7 +9,7 @@ import TenantDocumentsPage from '@/components/tenant/TenantDocumentsPage';
 import TenantSidebar from '@/components/ui/TenantSidebar';
 import TenantChangePasswordPage from '@/components/tenant/TenantChangePasswordPage';
 
-const TenantDashboard = () => {
+const TenantDashboard = memo(() => {
   const location = useLocation();
   
   // Scroll to top when dashboard loads (initial mount) and when navigating between pages
@@ -74,6 +74,8 @@ const TenantDashboard = () => {
       </div>
     </div>
   );
-};
+});
+
+TenantDashboard.displayName = 'TenantDashboard';
 
 export default TenantDashboard;

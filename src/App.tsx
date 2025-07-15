@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './hooks/useAuth';
@@ -13,9 +13,11 @@ import ForgotPassword from './pages/ForgotPassword';
 import UpdatePassword from './pages/UpdatePassword';
 import ChangePassword from './pages/ChangePassword';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import ContractorDashboard from './components/dashboards/ContractorDashboard';
-import TenantDashboard from './components/dashboards/TenantDashboard';
-import AdminDashboard from './components/dashboards/AdminDashboard';
+
+// Lazy load dashboards for better performance
+const ContractorDashboard = React.lazy(() => import('./components/dashboards/ContractorDashboard'));
+const TenantDashboard = React.lazy(() => import('./components/dashboards/TenantDashboard'));
+const AdminDashboard = React.lazy(() => import('./components/dashboards/AdminDashboard'));
 
 // Create a client
 const queryClient = new QueryClient({
@@ -58,7 +60,13 @@ const AppContent = () => {
           path="/contractor/*"
           element={
             <ProtectedRoute requiredRole="contractor">
-              <ContractorDashboard />
+              <Suspense fallback={
+                <div className="flex items-center justify-center min-h-screen">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              }>
+                <ContractorDashboard />
+              </Suspense>
             </ProtectedRoute>
           }
         />
@@ -66,7 +74,13 @@ const AppContent = () => {
           path="/tenant/*"
           element={
             <ProtectedRoute requiredRole="tenant">
-              <TenantDashboard />
+              <Suspense fallback={
+                <div className="flex items-center justify-center min-h-screen">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              }>
+                <TenantDashboard />
+              </Suspense>
             </ProtectedRoute>
           }
         />
@@ -74,7 +88,13 @@ const AppContent = () => {
           path="/admin/*"
           element={
             <ProtectedRoute requiredRole="admin">
-              <AdminDashboard />
+              <Suspense fallback={
+                <div className="flex items-center justify-center min-h-screen">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              }>
+                <AdminDashboard />
+              </Suspense>
             </ProtectedRoute>
           }
         />

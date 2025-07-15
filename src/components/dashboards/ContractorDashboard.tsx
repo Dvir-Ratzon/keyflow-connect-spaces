@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, memo } from 'react';
 import ContractorHomePage from '@/components/contractor/ContractorHomePage';
 import ContractorSidebarNew from '@/components/ui/ContractorSidebarNew';
 import ContractorProjectsPage from '@/components/contractor/ContractorProjectsPage';
@@ -11,7 +11,7 @@ import ContractorSubscriptionPage from '@/components/contractor/ContractorSubscr
 import ContractorContactPage from '@/components/contractor/ContractorContactPage';
 import ContractorTenantsPageNew from '@/components/contractor/ContractorTenantsPageNew';
 
-const ContractorDashboard = () => {
+const ContractorDashboard = memo(() => {
   const location = useLocation();
   
   // Scroll to top when dashboard loads (initial mount) and when navigating between pages
@@ -66,6 +66,8 @@ const ContractorDashboard = () => {
       </div>
     </div>
   );
-};
+});
+
+ContractorDashboard.displayName = 'ContractorDashboard';
 
 export default ContractorDashboard;

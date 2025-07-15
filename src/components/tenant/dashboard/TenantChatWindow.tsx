@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, memo } from 'react';
 import { Send, Paperclip, MoreVertical, X, FileText, Image, Video, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,6 +11,7 @@ import { useTenantChats } from '@/hooks/useTenantChats';
 import { useAuth } from '@/hooks/useAuth';
 import TenantChatSidebar from './TenantChatSidebar';
 import { useAdvancedDevice, useVirtualKeyboard } from '@/hooks/useAdvancedDevice';
+import { tenantLogger } from '@/utils/logger';
 
 interface ChatMessage {
   id: string;
@@ -21,7 +22,7 @@ interface ChatMessage {
   files?: any[];
 }
 
-const TenantChatWindow = () => {
+const TenantChatWindow = memo(() => {
   const device = useAdvancedDevice();
   const { isKeyboardOpen, keyboardHeight, viewportHeight } = useVirtualKeyboard();
   
@@ -133,7 +134,7 @@ const TenantChatWindow = () => {
         // Send the message directly using the new chat ID
         await chatSendMessage(messageContent);
       } catch (error) {
-        console.error('Error creating chat:', error);
+        tenantLogger.error('Error creating chat', error);
         setInputMessage(messageContent); // Restore the message
       }
     } else {
@@ -154,10 +155,10 @@ const TenantChatWindow = () => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    console.log('📁 Files selected:', files?.length || 0);
+    tenantLogger.debug('Files selected for upload', { fileCount: files?.length || 0 });
     if (files && files.length > 0) {
       const fileArray = Array.from(files);
-      console.log('📁 Setting selected files:', fileArray.map(f => f.name));
+      tenantLogger.debug('Setting selected files', { files: fileArray.map(f => f.name) });
       setSelectedFiles(fileArray);
     }
   };
@@ -167,13 +168,13 @@ const TenantChatWindow = () => {
   };
 
   const sendFilesWithMessage = async () => {
-    console.log('🚀 sendFilesWithMessage called with:', { 
+    tenantLogger.debug('Sending message with files', { 
       messageContent: inputMessage, 
       filesCount: selectedFiles.length 
     });
     
     if (!inputMessage.trim() && selectedFiles.length === 0) {
-      console.log('❌ No content to send');
+      tenantLogger.warn('No content to send');
       return;
     }
 
@@ -184,21 +185,21 @@ const TenantChatWindow = () => {
     setSelectedFiles([]);
 
     try {
-      console.log('📤 Sending message with files...');
+      tenantLogger.info('Sending message with files');
       // If no chats exist, create one first
       if (chats.length === 0) {
-        console.log('📝 Creating new chat first...');
+        tenantLogger.info('Creating new chat first');
         const newChatId = await createChatAndReturnId();
         setSelectedChatId(newChatId);
         // For new chat, use the specific chat function
         await chatSendFiles(messageContent, filesToSend);
       } else {
-        console.log('📤 Using existing chat...');
+        tenantLogger.debug('Using existing chat');
         await sendMessageWithFiles(messageContent, filesToSend);
       }
-      console.log('✅ Message sent successfully');
+      tenantLogger.info('Message sent successfully');
     } catch (error) {
-      console.error('❌ Error sending message with files:', error);
+      tenantLogger.error('Error sending message with files', error);
       // Restore content on error
       setInputMessage(messageContent);
       setSelectedFiles(filesToSend);
@@ -493,7 +494,7 @@ const TenantChatWindow = () => {
               `}
               onClick={(e) => {
                 e.preventDefault();
-                console.log('🎯 Send button clicked', { 
+                tenantLogger.debug('Send button clicked', { 
                   hasFiles: selectedFiles.length > 0, 
                   hasMessage: inputMessage.trim().length > 0 
                 });
@@ -512,6 +513,8 @@ const TenantChatWindow = () => {
       </div>
     </div>
   );
-};
+});
+
+TenantChatWindow.displayName = 'TenantChatWindow';
 
 export default TenantChatWindow;

@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { contractorLogger } from '@/utils/logger';
 
 interface FormData {
   title: string;
@@ -42,7 +43,10 @@ export const useCreateAnnouncement = () => {
     setUploadProgress(0);
     
     try {
-      console.log('Starting announcement creation...');
+      contractorLogger.info('Starting announcement creation', { 
+        recipientType: formData.recipient_type, 
+        projectId: formData.project_id 
+      });
       
       // יצירת ההודעה תחילה
       let announcementIds: string[] = [];
@@ -75,13 +79,16 @@ export const useCreateAnnouncement = () => {
         if (data) announcementIds = data.map((a: any) => a.id);
       }
 
-      console.log('Announcements created:', announcementIds);
+      contractorLogger.info('Announcements created successfully', { 
+        announcementIds, 
+        count: announcementIds.length 
+      });
 
       // העלאת קבצים - עם טיפול משופר בשגיאות
       let uploadResults = { success: 0, failed: 0, errors: [] as string[] };
       
       if (attachments.length > 0 && announcementIds.length > 0) {
-        console.log(`Starting file upload for ${attachments.length} files...`);
+        contractorLogger.info('Starting file upload', { fileCount: attachments.length });
         
         const totalOperations = attachments.length * announcementIds.length;
         let completedOperations = 0;
@@ -93,7 +100,7 @@ export const useCreateAnnouncement = () => {
               const timestamp = Date.now();
               const filePath = `${announcementId}/${timestamp}_${sanitizedFileName}`;
               
-              console.log('Uploading file:', filePath);
+              contractorLogger.debug('Uploading file', { filePath, fileName: file.name });
               
               // העלאת הקובץ
               const { data: uploadData, error: uploadError } = await supabase.storage
@@ -104,7 +111,7 @@ export const useCreateAnnouncement = () => {
                 });
               
               if (uploadError) {
-                console.error('Upload error:', uploadError);
+                contractorLogger.error('Upload error', uploadError);
                 uploadResults.failed++;
                 uploadResults.errors.push(`${file.name}: ${uploadError.message}`);
                 continue;
@@ -116,7 +123,7 @@ export const useCreateAnnouncement = () => {
                 .createSignedUrl(filePath, 86400); // 24 hours
               
               if (urlError) {
-                console.error('Signed URL error:', urlError);
+                contractorLogger.error('Signed URL error', urlError);
                 uploadResults.failed++;
                 uploadResults.errors.push(`${file.name}: שגיאה ביצירת קישור`);
                 continue;
@@ -135,16 +142,16 @@ export const useCreateAnnouncement = () => {
                 });
               
               if (fileError) {
-                console.error('File record error:', fileError);
+                contractorLogger.error('File record error', fileError);
                 uploadResults.failed++;
                 uploadResults.errors.push(`${file.name}: שגיאה בשמירת פרטי הקובץ`);
               } else {
                 uploadResults.success++;
-                console.log('File uploaded successfully:', file.name);
+                contractorLogger.debug('File uploaded successfully', { fileName: file.name });
               }
               
             } catch (fileError) {
-              console.error('Error processing file:', file.name, fileError);
+              contractorLogger.error('Error processing file', fileError, { fileName: file.name });
               uploadResults.failed++;
               uploadResults.errors.push(`${file.name}: שגיאה כללית`);
             }
@@ -156,7 +163,9 @@ export const useCreateAnnouncement = () => {
 
         // הודעות על תוצאות העלאת הקבצים
         if (uploadResults.success > 0 && uploadResults.failed === 0) {
-          console.log(`All ${uploadResults.success} files uploaded successfully`);
+          contractorLogger.info('All files uploaded successfully', { 
+            successCount: uploadResults.success 
+          });
         } else if (uploadResults.success > 0 && uploadResults.failed > 0) {
           toast.warning(`${uploadResults.success} קבצים הועלו בהצלחה, ${uploadResults.failed} נכשלו`, {
             description: uploadResults.errors.slice(0, 3).join(', ')
@@ -169,7 +178,7 @@ export const useCreateAnnouncement = () => {
       }
 
       // Enhanced cache invalidation after successful creation
-      console.log('🔄 Starting cache invalidation after announcement creation...');
+      contractorLogger.debug('Starting cache invalidation after announcement creation');
       try {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['contractor-announcements'] }),
@@ -183,9 +192,9 @@ export const useCreateAnnouncement = () => {
           type: 'active' 
         });
         
-        console.log('✅ Cache invalidation completed successfully');
+        contractorLogger.debug('Cache invalidation completed successfully');
       } catch (cacheError) {
-        console.error('❌ Error during cache invalidation:', cacheError);
+        contractorLogger.error('Error during cache invalidation', cacheError);
         // Don't fail the entire operation due to cache issues
       }
 
@@ -202,11 +211,11 @@ export const useCreateAnnouncement = () => {
         description: recipientMessage + attachmentMessage
       });
 
-      console.log('Announcement creation completed successfully');
+      contractorLogger.info('Announcement creation completed successfully');
       return true;
 
     } catch (error) {
-      console.error('Error creating announcement:', error);
+      contractorLogger.error('Error creating announcement', error);
       toast.error('אירעה שגיאה ביצירת ההודעה', {
         description: error instanceof Error ? error.message : 'נסה שוב או פנה לתמיכה'
       });
