@@ -130,9 +130,9 @@ const ContractorMessagesPage: React.FC = () => {
       />
 
       <ViewAnnouncementDialog
-        open={!!viewAnnouncement}
-        onOpenChange={(open) => !open && setViewAnnouncement(null)}
-        announcement={viewAnnouncement}
+        isOpen={!!viewAnnouncement}
+        onClose={() => setViewAnnouncement(null)}
+        announcementId={viewAnnouncement?.id || null}
       />
 
       <DeleteAnnouncementDialog

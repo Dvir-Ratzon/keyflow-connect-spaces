@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +25,7 @@ interface Project {
   created_at: string;
   start_date: string | null;
   end_date: string | null;
+  contractor_id: string;
   tenant_count: number;
 }
 
@@ -255,8 +257,8 @@ const ContractorProjectsPage = () => {
 
       {/* Dialogs */}
       <CreateProjectDialog 
-        isOpen={isCreateDialogOpen}
-        onClose={() => setIsCreateDialogOpen(false)}
+        open={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
         onProjectCreated={handleProjectCreated}
       />
 
