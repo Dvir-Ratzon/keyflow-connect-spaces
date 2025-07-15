@@ -6,6 +6,7 @@ import { useContractorProjects } from '@/hooks/useContractorProjects';
 import { Users } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Card } from '@/components/ui/card';
+import { contractorLogger } from '@/utils/logger';
 
 // Import the refactored components
 import { TenantFilters } from './tenants/TenantFilters';
@@ -61,20 +62,18 @@ const ContractorTenantsPageNew: React.FC = () => {
   } = useTenantPagination(filteredTenants);
 
   const handleDeleteTenant = async (tenant: any) => {
-    console.log('🔍 ContractorTenantsPageNew - handleDeleteTenant called with tenant:', {
-      tenant,
+    contractorLogger.info('handleDeleteTenant called', {
       tenantId: tenant?.id,
       tenantTenantId: tenant?.tenant_id,
       projectId: tenant?.project?.id,
-      projectName: tenant?.project?.name,
-      fullTenantStructure: JSON.stringify(tenant, null, 2)
+      projectName: tenant?.project?.name
     });
 
     if (tenant && tenant.project?.id && tenant.tenant_id) {
       // Use the correct tenant ID - this should be the actual tenant user ID from auth.users
       const tenantUserId = tenant.tenant_id; // This is the user ID from auth.users via project_tenants table
       
-      console.log('🗑️ Preparing to delete tenant with details:', {
+      contractorLogger.info('Preparing to delete tenant', {
         tenantFullName: tenant.tenant?.full_name,
         tenantUserId: tenantUserId,
         projectId: tenant.project.id,
@@ -87,12 +86,12 @@ const ContractorTenantsPageNew: React.FC = () => {
           tenantId: tenantUserId,
           projectId: tenant.project.id
         });
-        console.log('✅ Tenant deletion completed successfully');
+        contractorLogger.info('Tenant deletion completed successfully');
       } catch (error) {
-        console.error('❌ Tenant deletion failed:', error);
+        contractorLogger.error('Tenant deletion failed', error);
       }
     } else {
-      console.error('❌ Cannot delete tenant - missing required data:', {
+      contractorLogger.error('Cannot delete tenant - missing required data', {
         hasTenant: !!tenant,
         hasProject: !!tenant?.project,
         projectId: tenant?.project?.id,

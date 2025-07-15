@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { contractorLogger } from '@/utils/logger';
 
 export const useApartmentNumberEdit = (refetch: () => void) => {
   const [editingApartmentNumber, setEditingApartmentNumber] = useState<string | null>(null);
@@ -18,7 +19,7 @@ export const useApartmentNumberEdit = (refetch: () => void) => {
     
     setIsSaving(true);
     try {
-      console.log('Saving apartment number:', apartmentNumberValue, 'for tenant:', tenantId);
+      contractorLogger.info('Saving apartment number', { apartmentNumber: apartmentNumberValue, tenantId });
       
       // Call the RPC function
       const { error } = await supabase
@@ -28,11 +29,11 @@ export const useApartmentNumberEdit = (refetch: () => void) => {
         });
 
       if (error) {
-        console.error('RPC Error updating apartment number:', error);
+        contractorLogger.error('RPC Error updating apartment number', error);
         throw error;
       }
 
-      console.log('Successfully updated apartment number via RPC');
+      contractorLogger.info('Successfully updated apartment number via RPC');
       toast.success('מספר הדירה עודכן בהצלחה');
       setEditingApartmentNumber(null);
       setApartmentNumberValue('');
@@ -40,7 +41,7 @@ export const useApartmentNumberEdit = (refetch: () => void) => {
       // Force refresh the data to ensure consistency
       await refetch();
     } catch (error) {
-      console.error('Error updating apartment number:', error);
+      contractorLogger.error('Error updating apartment number', error);
       toast.error('שגיאה בעדכון מספר הדירה');
     } finally {
       setIsSaving(false);

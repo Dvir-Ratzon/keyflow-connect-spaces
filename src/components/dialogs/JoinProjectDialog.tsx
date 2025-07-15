@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Info } from 'lucide-react';
+import { tenantLogger } from '@/utils/logger';
 
 interface JoinProjectDialogProps {
   open: boolean;
@@ -55,7 +56,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
     setLoading(true);
     
     try {
-      console.log('DEBUG: Attempting to join project with code:', accessCode.trim().toUpperCase());
+      tenantLogger.info('Attempting to join project with code', { code: accessCode.trim().toUpperCase() });
       
       // Search for active project code
       const { data: codeData, error: codeError } = await supabase
@@ -71,10 +72,10 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         .eq('is_active', true)
         .maybeSingle();
 
-      console.log('DEBUG: project_codes search result:', codeData, 'error:', codeError);
+      tenantLogger.debug('Project codes search completed', { codeData, codeError });
 
       if (codeError) {
-        console.error('DEBUG: Error searching project codes:', codeError);
+        tenantLogger.error('Error searching project codes', codeError);
         if (codeError.code === 'PGRST116') {
           throw new Error('שגיאת הרשאות: אין גישה לבדיקת קודי הפרויקט');
         } else {
@@ -83,21 +84,21 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       }
 
       if (!codeData || !codeData.project) {
-        console.log('DEBUG: Project code not found or invalid');
+        tenantLogger.warn('Project code not found or invalid', { code: accessCode.trim().toUpperCase() });
         throw new Error('קוד גישה לא תקין או לא פעיל');
       }
 
       // Check if code is expired
       if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
-        console.log('DEBUG: Code found but expired:', codeData.expires_at);
+        tenantLogger.warn('Code found but expired', { expiresAt: codeData.expires_at });
         throw new Error('קוד גישה פג תוקף');
       }
 
       const projectData = codeData.project;
-      console.log('DEBUG: Project code validated successfully:', projectData);
+      tenantLogger.info('Project code validated successfully', { projectData });
 
       // Check if already joined this project
-      console.log('DEBUG: Checking if tenant is already associated with project:', projectData.id);
+      tenantLogger.debug('Checking tenant project association', { projectId: projectData.id, tenantId: profile.id });
       const { data: existing, error: existingError } = await supabase
         .from('project_tenants')
         .select('id')
@@ -106,22 +107,22 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         .maybeSingle();
 
       if (existingError && existingError.code !== 'PGRST116') {
-        console.error('DEBUG: Error checking existing relationship:', existingError);
+        tenantLogger.error('Error checking existing relationship', existingError);
         throw new Error('שגיאה בבדיקת חברות קיימת בפרויקט');
       }
 
-      console.log('DEBUG: Existing relationship check:', existing);
+      tenantLogger.debug('Existing relationship check completed', { existing });
 
       if (existing) {
-        console.log('DEBUG: Already associated with this project');
+        tenantLogger.warn('Tenant already associated with project');
         throw new Error('אתה כבר רשום לפרויקט הזה');
       }
 
       // Join the project
-      console.log('DEBUG: Joining project with data:', {
-        project_id: projectData.id,
-        tenant_id: profile.id,
-        unit_number: unitNumber.trim() || null
+      tenantLogger.info('Joining project', {
+        projectId: projectData.id,
+        tenantId: profile.id,
+        unitNumber: unitNumber.trim() || null
       });
       
       const { error: joinError } = await supabase
@@ -133,7 +134,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         });
 
       if (joinError) {
-        console.error('DEBUG: Error joining project:', joinError);
+        tenantLogger.error('Error joining project', joinError);
         if (joinError.code === 'PGRST116') {
           throw new Error('שגיאת הרשאות: אין הרשאה להצטרף לפרויקט');
         } else if (joinError.code === '23505') {
@@ -143,7 +144,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
         }
       }
 
-      console.log('DEBUG: Successfully joined project');
+      tenantLogger.info('Successfully joined project', { projectName: projectData.name });
       toast.success(`הצטרפת בהצלחה לפרויקט "${projectData.name}"`);
       
       // Refresh tenant projects
@@ -160,7 +161,7 @@ const JoinProjectDialog = ({ open, onOpenChange, onProjectJoined }: JoinProjectD
       onOpenChange(false);
       
     } catch (error: any) {
-      console.error('DEBUG: Error in join project flow:', error);
+      tenantLogger.error('Error in join project flow', error);
       const errorMessage = error?.message || 'שגיאה לא צפויה בהצטרפות לפרויקט';
       setError(errorMessage);
       toast.error(errorMessage);

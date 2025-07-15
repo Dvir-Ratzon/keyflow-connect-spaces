@@ -11,6 +11,7 @@ import { ProjectCodeField } from './signup/ProjectCodeField';
 import { PasswordField } from './signup/PasswordField';
 import { PhoneField } from './signup/PhoneField';
 import { RegistrationProgress } from './signup/RegistrationProgress';
+import { authLogger } from '@/utils/logger';
 
 interface SignupFormProps {
   onSubmit: (data: {
@@ -94,7 +95,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       return;
     }
 
-    console.log('SignupForm - Starting registration with data:', {
+    authLogger.info('Starting registration', {
       email: email.trim(),
       fullName: fullName.trim(),
       projectCode: projectCode.toUpperCase().trim(),
@@ -112,7 +113,7 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
       });
 
       if (result.success) {
-        console.log('SignupForm - Enhanced registration completed successfully, auto-navigating to tenant dashboard');
+        authLogger.info('Enhanced registration completed successfully, auto-navigating to tenant dashboard');
         
         setTimeout(() => {
           navigate('/tenant', { replace: true });
@@ -121,9 +122,9 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         return;
       }
     } catch (error: any) {
-      console.error('SignupForm - Enhanced registration failed:', error);
+      authLogger.error('Enhanced registration failed', error);
       
-      console.log('SignupForm - Falling back to original registration system');
+      authLogger.info('Falling back to original registration system');
       
       try {
         const result = await onSubmit({
@@ -137,15 +138,15 @@ export const SignupForm = ({ onSubmit, loading, error }: SignupFormProps) => {
         });
 
         if (result?.autoLoggedIn) {
-          console.log('SignupForm - Original system auto-logged in user');
+          authLogger.info('Original system auto-logged in user');
           return;
         }
 
         if (result?.switchToLogin) {
-          console.log('SignupForm - Original system requests login switch');
+          authLogger.info('Original system requests login switch');
         }
       } catch (fallbackError) {
-        console.error('SignupForm - Both registration systems failed:', fallbackError);
+        authLogger.error('Both registration systems failed', fallbackError);
       }
     }
   };
