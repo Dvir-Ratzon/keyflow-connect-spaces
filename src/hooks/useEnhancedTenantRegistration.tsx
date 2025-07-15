@@ -1,10 +1,12 @@
 
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { authLogger } from '@/utils/logger';
+import { useRegistrationValidation } from './registration/useRegistrationValidation';
+import { useUserCreation } from './registration/useUserCreation';
+import { useRegistrationVerification } from './registration/useRegistrationVerification';
+import { useRegistrationSteps } from './registration/useRegistrationSteps';
 
-interface RegistrationData {
+interface TenantRegistrationData {
   email: string;
   password: string;
   fullName: string;
@@ -13,159 +15,89 @@ interface RegistrationData {
   phone: string;
 }
 
-interface RegistrationProgress {
-  step: number;
-  total: number;
-  message: string;
-  isComplete: boolean;
-}
-
 export const useEnhancedTenantRegistration = () => {
   const [isRegistering, setIsRegistering] = useState(false);
-  const [progress, setProgress] = useState<RegistrationProgress>({
-    step: 0,
-    total: 4,
-    message: 'מתחיל תהליך רישום...',
-    isComplete: false
-  });
+  const { validateRegistrationData, checkExistingUser } = useRegistrationValidation();
+  const { createUserAccount } = useUserCreation();
+  const { verifyRegistration } = useRegistrationVerification();
+  const { updateStep, getProgress, reset } = useRegistrationSteps();
 
-  const updateProgress = (step: number, message: string, isComplete = false) => {
-    const newProgress = {
-      step,
-      total: 4,
-      message,
-      isComplete
-    };
-    authLogger.debug('Registration progress updated', newProgress);
-    setProgress(newProgress);
-  };
-
-  const registerTenant = async (data: RegistrationData) => {
+  const registerTenant = async (data: TenantRegistrationData) => {
     setIsRegistering(true);
-    authLogger.info('Starting enhanced tenant registration', {
-      email: data.email,
-      fullName: data.fullName,
-      projectCode: data.projectCode,
-      phone: data.phone
-    });
-
+    reset();
+    
     try {
-      // Step 1: Validate project code
-      updateProgress(1, 'בודק קוד פרויקט...');
+      console.log('Enhanced tenant registration - Starting process for code:', data.projectCode);
       
-      const { data: validationData, error: validationError } = await supabase
-        .rpc('validate_project_code', { input_code: data.projectCode.toUpperCase() });
+      // Step 1: Validate project code and data
+      updateStep('validating_code');
+      const validation = await validateRegistrationData(data);
+      console.log('Enhanced tenant registration - Project code validation result:', validation);
 
-      if (validationError || !validationData || validationData.length === 0) {
-        authLogger.error('Project code validation failed', validationError);
-        throw new Error('קוד פרויקט לא תקין');
-      }
+      // Step 2: Check if user already exists
+      updateStep('checking_user');
+      await checkExistingUser(data.email);
 
-      const projectData = validationData[0];
-      authLogger.info('Project code validated successfully', {
-        projectId: projectData.project_id,
-        contractorId: projectData.contractor_id
-      });
-
-      // Step 2: Create user account
-      updateProgress(2, 'יוצר חשבון משתמש...');
+      // Step 3: Create user account with proper metadata  
+      updateStep('creating_account');
+      console.log('Enhanced tenant registration - Creating user account with metadata');
       
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      const user = await createUserAccount({
         email: data.email,
         password: data.password,
-        options: {
-          data: {
-            full_name: data.fullName,
-            role: 'tenant',
-            phone: data.phone,
-            project_code: data.projectCode.toUpperCase()
-          }
-        }
+        fullName: data.fullName,
+        projectCode: data.projectCode,
+        phone: data.phone,
+        projectId: validation.projectId!,
+        contractorId: validation.contractorId!,
+        unitNumber: data.unitNumber
       });
 
-      if (authError) {
-        authLogger.error('User creation failed', authError);
-        throw new Error(authError.message);
-      }
-
-      if (!authData.user) {
-        authLogger.error('No user data returned from auth signup');
-        throw new Error('שגיאה ביצירת החשבון');
-      }
-
-      authLogger.info('User account created successfully', { userId: authData.user.id });
-
-      // Step 3: Create profile
-      updateProgress(3, 'יוצר פרופיל משתמש...');
-      
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .insert({
-          id: authData.user.id,
-          email: data.email,
-          full_name: data.fullName,
-          role: 'tenant',
-          phone: data.phone,
-        });
-
-      if (profileError) {
-        authLogger.error('Profile creation failed', profileError);
-        throw new Error('שגיאה ביצירת הפרופיל');
-      }
-
-      authLogger.info('Profile created successfully');
+      console.log('Enhanced tenant registration - User account created successfully:', user.id);
 
       // Step 4: Link to project
-      updateProgress(4, 'מקשר לפרויקט...');
+      updateStep('linking_project');
+      // רדוצים את זמן ההמתנה מ-3 שניות ל-1 שנייה
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Step 5: Verify the registration completed successfully
+      updateStep('verifying_registration');
+      await verifyRegistration(user.id, validation.projectId!, validation.contractorId!);
+
+      // Step 6: Complete registration
+      updateStep('completing');
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      updateStep('success');
+      console.log('Enhanced tenant registration - Registration completed successfully with full verification');
       
-      const { error: linkError } = await supabase
-        .from('project_tenants')
-        .insert({
-          tenant_id: authData.user.id,
-          project_id: projectData.project_id,
-          unit_number: data.unitNumber || null,
-        });
-
-      if (linkError) {
-        authLogger.error('Project linking failed', linkError);
-        throw new Error('שגיאה בקישור לפרויקט');
-      }
-
-      authLogger.info('Successfully linked to project');
-
-      // Complete
-      updateProgress(4, 'הרישום הושלם בהצלחה!', true);
+      toast.success(`נרשמת בהצלחה לפרויקט "${validation.projectName}"`);
       
-      // Auto-login
-      const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
+      return {
+        success: true,
+        userId: user.id,
+        projectId: validation.projectId,
+        contractorId: validation.contractorId,
+        projectName: validation.projectName
+      };
 
-      if (loginError) {
-        authLogger.error('Auto-login failed after registration', loginError);
-        toast.success('נרשמת בהצלחה! אנא התחבר עם הפרטים שלך');
-        return { success: false, requiresLogin: true };
-      }
-
-      authLogger.info('Enhanced registration completed successfully with auto-login');
-      toast.success('נרשמת בהצלחה! מועבר לדשבורד...');
-      
-      return { success: true };
     } catch (error: any) {
-      authLogger.error('Enhanced registration failed', error);
-      toast.error(error.message || 'שגיאה בהרשמה');
+      console.error('Enhanced tenant registration - Registration failed:', error);
+      updateStep('error');
+      
+      const errorMessage = error?.message || 'שגיאה לא צפויה ברישום';
+      toast.error(errorMessage);
+      
       throw error;
     } finally {
       setIsRegistering(false);
     }
   };
 
-  const getProgress = () => progress;
-
   return {
     registerTenant,
     isRegistering,
     getProgress,
+    reset
   };
 };

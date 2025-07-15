@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { Database } from '@/integrations/supabase/types';
 import { authLogger } from '@/utils/logger';
@@ -13,52 +13,32 @@ export const useAuthState = () => {
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
 
-  const updateAuthState = (newSession: Session | null) => {
-    authLogger.debug('Updating auth state', {
+  const updateAuthState = useCallback((newSession: Session | null) => {
+    authLogger.info('Updating auth state', {
       hasSession: !!newSession,
-      userId: newSession?.user?.id,
-      expiresAt: newSession?.expires_at
+      userId: newSession?.user?.id
     });
-
+    
     setSession(newSession);
-    setUser(newSession?.user || null);
-    
-    if (!authChecked) {
-      setAuthChecked(true);
-      authLogger.debug('Auth check completed');
-    }
-    
-    if (!newSession) {
-      setProfile(null);
-      authLogger.debug('Cleared profile due to no session');
-    }
-    
+    setUser(newSession?.user ?? null);
     setLoading(false);
-  };
+    setAuthChecked(true);
+  }, []);
 
-  const clearAuthState = () => {
+  const clearAuthState = useCallback(() => {
     authLogger.info('Clearing auth state');
     setUser(null);
     setSession(null);
     setProfile(null);
     setLoading(false);
     setAuthChecked(true);
-  };
+  }, []);
 
-  const setInitialLoadingComplete = () => {
-    authLogger.debug('Setting initial loading complete');
+  const setInitialLoadingComplete = useCallback(() => {
+    authLogger.info('Initial loading complete, no session found');
     setLoading(false);
     setAuthChecked(true);
-  };
-
-  const updateProfile = (newProfile: Profile | null) => {
-    authLogger.debug('Updating profile state', {
-      hasProfile: !!newProfile,
-      profileId: newProfile?.id,
-      role: newProfile?.role
-    });
-    setProfile(newProfile);
-  };
+  }, []);
 
   return {
     user,
@@ -66,7 +46,7 @@ export const useAuthState = () => {
     profile,
     loading,
     authChecked,
-    setProfile: updateProfile,
+    setProfile,
     updateAuthState,
     clearAuthState,
     setInitialLoadingComplete,

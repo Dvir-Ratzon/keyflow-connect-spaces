@@ -1,6 +1,5 @@
 
 import { useState } from 'react';
-import { authLogger } from '@/utils/logger';
 
 export const useRegistrationState = () => {
   const [email, setEmail] = useState('');
@@ -11,55 +10,31 @@ export const useRegistrationState = () => {
   const [codeError, setCodeError] = useState('');
   const [codeValidated, setCodeValidated] = useState(false);
 
-  const handleSetEmail = (value: string) => {
-    authLogger.debug('Email state updated', { hasValue: !!value });
-    setEmail(value);
-  };
-
-  const handleSetPassword = (value: string) => {
-    authLogger.debug('Password state updated', { length: value.length });
-    setPassword(value);
-  };
-
-  const handleSetFullName = (value: string) => {
-    authLogger.debug('Full name state updated', { hasValue: !!value });
-    setFullName(value);
-  };
-
-  const handleSetPhone = (value: string) => {
-    authLogger.debug('Phone state updated', { hasValue: !!value });
-    setPhone(value);
-  };
-
-  const handleSetProjectCode = (value: string) => {
-    authLogger.debug('Project code state updated', { value: value.toUpperCase() });
-    setProjectCode(value);
-  };
-
-  const handleSetCodeError = (error: string) => {
-    authLogger.debug('Code error state updated', { hasError: !!error });
-    setCodeError(error);
-  };
-
-  const handleSetCodeValidated = (validated: boolean) => {
-    authLogger.debug('Code validation state updated', { validated });
-    setCodeValidated(validated);
+  const resetForm = () => {
+    setEmail('');
+    setPassword('');
+    setFullName('');
+    setPhone('');
+    setProjectCode('');
+    setCodeError('');
+    setCodeValidated(false);
   };
 
   return {
     email,
-    setEmail: handleSetEmail,
+    setEmail,
     password,
-    setPassword: handleSetPassword,
+    setPassword,
     fullName,
-    setFullName: handleSetFullName,
+    setFullName,
     phone,
-    setPhone: handleSetPhone,
+    setPhone,
     projectCode,
-    setProjectCode: handleSetProjectCode,
+    setProjectCode,
     codeError,
-    setCodeError: handleSetCodeError,
+    setCodeError,
     codeValidated,
-    setCodeValidated: handleSetCodeValidated,
+    setCodeValidated,
+    resetForm
   };
 };
