@@ -5,6 +5,7 @@ import { useRegistrationValidation } from './registration/useRegistrationValidat
 import { useUserCreation } from './registration/useUserCreation';
 import { useRegistrationVerification } from './registration/useRegistrationVerification';
 import { useRegistrationSteps } from './registration/useRegistrationSteps';
+import { authLogger } from '@/utils/logger';
 
 interface TenantRegistrationData {
   email: string;
@@ -27,12 +28,12 @@ export const useEnhancedTenantRegistration = () => {
     reset();
     
     try {
-      console.log('Enhanced tenant registration - Starting process for code:', data.projectCode);
+      authLogger.info('Enhanced tenant registration - Starting process', { projectCode: data.projectCode });
       
       // Step 1: Validate project code and data
       updateStep('validating_code');
       const validation = await validateRegistrationData(data);
-      console.log('Enhanced tenant registration - Project code validation result:', validation);
+      authLogger.debug('Project code validation result', validation);
 
       // Step 2: Check if user already exists
       updateStep('checking_user');
@@ -40,7 +41,7 @@ export const useEnhancedTenantRegistration = () => {
 
       // Step 3: Create user account with proper metadata  
       updateStep('creating_account');
-      console.log('Enhanced tenant registration - Creating user account with metadata');
+      authLogger.debug('Creating user account with metadata');
       
       const user = await createUserAccount({
         email: data.email,
@@ -53,7 +54,7 @@ export const useEnhancedTenantRegistration = () => {
         unitNumber: data.unitNumber
       });
 
-      console.log('Enhanced tenant registration - User account created successfully:', user.id);
+      authLogger.info('User account created successfully', { userId: user.id });
 
       // Step 4: Link to project
       updateStep('linking_project');
@@ -69,7 +70,7 @@ export const useEnhancedTenantRegistration = () => {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       updateStep('success');
-      console.log('Enhanced tenant registration - Registration completed successfully with full verification');
+      authLogger.info('Registration completed successfully with full verification');
       
       toast.success(`נרשמת בהצלחה לפרויקט "${validation.projectName}"`);
       
@@ -82,7 +83,7 @@ export const useEnhancedTenantRegistration = () => {
       };
 
     } catch (error: any) {
-      console.error('Enhanced tenant registration - Registration failed:', error);
+      authLogger.error('Enhanced tenant registration - Registration failed', error);
       updateStep('error');
       
       const errorMessage = error?.message || 'שגיאה לא צפויה ברישום';

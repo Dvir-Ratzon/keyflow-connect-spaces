@@ -1,5 +1,6 @@
 
 import { supabase } from '@/integrations/supabase/client';
+import { authLogger } from '@/utils/logger';
 
 export const useUserCreation = () => {
   const createUserAccount = async (data: {
@@ -12,7 +13,7 @@ export const useUserCreation = () => {
     contractorId: string;
     unitNumber?: string;
   }) => {
-    console.log('Creating user account with data:', {
+    authLogger.info('Creating user account', {
       email: data.email,
       fullName: data.fullName,
       phone: data.phone,
@@ -37,7 +38,7 @@ export const useUserCreation = () => {
     });
 
     if (authError) {
-      console.error('Auth signup error:', authError);
+      authLogger.error('Auth signup error', authError);
       if (authError.message.includes('User already registered')) {
         throw new Error('המשתמש כבר רשום במערכת');
       } else if (authError.message.includes('Password should be at least')) {
@@ -51,7 +52,7 @@ export const useUserCreation = () => {
       throw new Error('לא ניתן ליצור את החשבון');
     }
 
-    console.log('User created successfully, ID:', authData.user.id);
+    authLogger.info('User created successfully', { userId: authData.user.id });
 
     // הפחתת זמן המתנה מ-3 שניות לשנייה אחת
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -65,15 +66,18 @@ export const useUserCreation = () => {
         .single();
 
       if (profileFetchError) {
-        console.error('Profile fetch error:', profileFetchError);
+        authLogger.error('Profile fetch error', profileFetchError);
         throw new Error('שגיאה בקריאת הפרופיל');
       }
 
-      console.log('Profile found:', profile);
+      authLogger.debug('Profile found', profile);
 
       // Check if phone was saved correctly, if not update it
       if (!profile.phone || profile.phone !== data.phone.trim()) {
-        console.log('Phone not saved correctly, updating profile. Expected:', data.phone.trim(), 'Got:', profile.phone);
+        authLogger.warn('Phone not saved correctly, updating profile', { 
+          expected: data.phone.trim(), 
+          got: profile.phone 
+        });
         
         const { error: updateError } = await supabase
           .from('profiles')
@@ -84,16 +88,16 @@ export const useUserCreation = () => {
           .eq('id', authData.user.id);
 
         if (updateError) {
-          console.error('Profile update error:', updateError);
+          authLogger.error('Profile update error', updateError);
           throw new Error('שגיאה בעדכון הפרופיל');
         }
 
-        console.log('Profile updated with correct phone number');
+        authLogger.info('Profile updated with correct phone number');
       } else {
-        console.log('Phone saved correctly during registration:', profile.phone);
+        authLogger.info('Phone saved correctly during registration', { phone: profile.phone });
       }
     } catch (error) {
-      console.error('Error in profile verification/update:', error);
+      authLogger.error('Error in profile verification/update', error);
       throw error;
     }
 

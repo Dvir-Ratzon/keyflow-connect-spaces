@@ -1,6 +1,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { contractorLogger } from '@/utils/logger';
 
 interface StatsData {
   activeTenantsCount: number;
@@ -14,7 +15,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
     queryKey: ['contractor-dashboard-stats', userId, selectedProjectId],
     queryFn: async (): Promise<StatsData> => {
       if (!userId) {
-        console.log('No userId provided for stats');
+        contractorLogger.debug('No userId provided for stats');
         return {
           activeTenantsCount: 0,
           completedRequestsCount: 0,
@@ -23,7 +24,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
         };
       }
 
-      console.log('Fetching contractor stats for:', userId, 'project:', selectedProjectId);
+      contractorLogger.debug('Fetching contractor stats', { userId, selectedProjectId });
 
       try {
         // Get tenants count
@@ -44,7 +45,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
         const { count: activeTenantsCount, error: tenantsError } = await tenantsQuery;
 
         if (tenantsError) {
-          console.error('Error fetching tenants count:', tenantsError);
+          contractorLogger.error('Error fetching tenants count', tenantsError);
           throw tenantsError;
         }
 
@@ -62,7 +63,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
         const { data: serviceRequests, error: requestsError } = await requestsQuery;
 
         if (requestsError) {
-          console.error('Error fetching service requests:', requestsError);
+          contractorLogger.error('Error fetching service requests', requestsError);
           throw requestsError;
         }
 
@@ -77,10 +78,10 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
           highPriorityRequestsCount
         };
 
-        console.log('Successfully fetched contractor stats:', stats);
+        contractorLogger.info('Successfully fetched contractor stats', stats);
         return stats;
       } catch (error) {
-        console.error('Contractor stats fetch error:', error);
+        contractorLogger.error('Contractor stats fetch error', error);
         throw error;
       }
     },
@@ -88,7 +89,7 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000, // 5 minutes
     retry: (failureCount, error) => {
-      console.log('Retrying contractor stats fetch, attempt:', failureCount + 1);
+      contractorLogger.debug('Retrying contractor stats fetch', { attempt: failureCount + 1 });
       return failureCount < 2;
     },
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),

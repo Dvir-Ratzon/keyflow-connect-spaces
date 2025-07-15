@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { apiLogger } from '@/utils/logger';
 
 interface AddResponseParams {
   serviceRequestId: string;
@@ -22,7 +23,7 @@ export const useAddResponse = () => {
       isTenantVisible = true,
       files = [],
     }: AddResponseParams) => {
-      console.log('Adding service request response:', {
+      apiLogger.info('Adding service request response', {
         serviceRequestId,
         message,
         isInternal,
@@ -32,11 +33,11 @@ export const useAddResponse = () => {
 
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        console.error('User not authenticated');
+        apiLogger.error('User not authenticated');
         throw new Error('User not authenticated');
       }
 
-      console.log('Authenticated user:', user.id);
+      apiLogger.debug('Authenticated user', { userId: user.id });
 
       // First, create the response
       const { data: response, error: responseError } = await supabase
@@ -52,11 +53,11 @@ export const useAddResponse = () => {
         .single();
 
       if (responseError) {
-        console.error('Error adding response:', responseError);
+        apiLogger.error('Error adding response', responseError);
         throw responseError;
       }
 
-      console.log('Response added successfully:', response);
+      apiLogger.info('Response added successfully', response);
 
       // If there are files, upload them
       if (files.length > 0) {
@@ -71,7 +72,7 @@ export const useAddResponse = () => {
             .upload(filePath, file);
 
           if (uploadError) {
-            console.error('Error uploading file:', uploadError);
+            apiLogger.error('Error uploading file', uploadError);
             throw uploadError;
           }
 
@@ -92,7 +93,7 @@ export const useAddResponse = () => {
             });
 
           if (fileError) {
-            console.error('Error saving file record:', fileError);
+            apiLogger.error('Error saving file record', fileError);
             throw fileError;
           }
         });
@@ -103,7 +104,7 @@ export const useAddResponse = () => {
       return response;
     },
     onSuccess: (data) => {
-      console.log('Response mutation successful:', data);
+      apiLogger.info('Response mutation successful', data);
       queryClient.invalidateQueries({ 
         queryKey: ['service-request-data', data.service_request_id] 
       });
@@ -112,7 +113,7 @@ export const useAddResponse = () => {
       });
     },
     onError: (error) => {
-      console.error('Error in response mutation:', error);
+      apiLogger.error('Error in response mutation', error);
       toast.error('שגיאה בהוספת התגובה');
     },
   });

@@ -2,6 +2,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { logger } from '@/utils/logger';
 
 interface ActivityLogEntry {
   id: string;
@@ -29,7 +30,7 @@ export const useActivityLog = (filters?: {
 
       // Since activity_log table doesn't exist in the current schema,
       // we'll return empty array for now
-      console.log('Activity log functionality not available - table does not exist');
+      logger.debug('Activity log functionality not available - table does not exist');
       return [];
     },
     enabled: !!profile?.id,
@@ -54,7 +55,7 @@ export const useLogActivity = () => {
       details?: any;
     }) => {
       // Since activity_log table doesn't exist, we'll just log to console
-      console.log('Activity logged:', { action, entityType, entityId, projectId, details });
+      logger.info('Activity logged', { action, entityType, entityId, projectId, details });
       return null;
     },
     onSuccess: () => {

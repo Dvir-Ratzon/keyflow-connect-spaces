@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { tenantLogger } from '@/utils/logger';
 
 // Type for the delete tenant function response
 interface DeleteTenantResponse {
@@ -30,28 +31,28 @@ export const useDeleteTenant = () => {
 
   return useMutation({
     mutationFn: async ({ tenantId, projectId }: { tenantId: string; projectId: string }) => {
-      console.log(`🚀 Starting comprehensive tenant deletion for tenant: ${tenantId} in project: ${projectId}`);
+      tenantLogger.info('Starting comprehensive tenant deletion', { tenantId, projectId });
       
       // Detailed validation with extensive logging
       if (!tenantId || !projectId) {
-        const errorMsg = `❌ Missing required parameters: tenantId=${tenantId}, projectId=${projectId}`;
-        console.error(errorMsg);
+        const errorMsg = `Missing required parameters: tenantId=${tenantId}, projectId=${projectId}`;
+        tenantLogger.error(errorMsg);
         throw new Error(errorMsg);
       }
 
       // Validate UUIDs format
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       if (!uuidRegex.test(tenantId)) {
-        console.error('❌ Invalid tenantId format:', tenantId);
+        tenantLogger.error('Invalid tenantId format', { tenantId });
         throw new Error(`Invalid tenant ID format: ${tenantId}`);
       }
       if (!uuidRegex.test(projectId)) {
-        console.error('❌ Invalid projectId format:', projectId);
+        tenantLogger.error('Invalid projectId format', { projectId });
         throw new Error(`Invalid project ID format: ${projectId}`);
       }
 
-      console.log('✅ Parameter validation passed');
-      console.log('📋 Calling comprehensive tenant deletion function with params:', {
+      tenantLogger.debug('Parameter validation passed');
+      tenantLogger.debug('Calling comprehensive tenant deletion function', {
         tenant_id: tenantId,
         project_id: projectId
       });
@@ -64,33 +65,32 @@ export const useDeleteTenant = () => {
         });
 
       if (deletionError) {
-        console.error('❌ Database deletion failed:', deletionError);
+        tenantLogger.error('Database deletion failed', deletionError);
         throw new Error(`שגיאה במחיקת נתוני הדייר: ${deletionError.message}`);
       }
 
-      console.log('✅ Database deletion completed successfully:', deletionResult);
+      tenantLogger.info('Database deletion completed successfully', { result: deletionResult });
 
       // Now delete from Supabase Auth using Edge Function
-      console.log('🔄 Starting Auth deletion process...');
+      tenantLogger.debug('Starting Auth deletion process');
       
       try {
-        console.log(`🗑️ Calling delete-user Edge Function for tenant: ${tenantId}`);
+        tenantLogger.debug('Calling delete-user Edge Function', { tenantId });
         
         const { data: authDeleteResult, error: authError } = await supabase.functions.invoke('delete-user', {
           body: { userId: tenantId }
         });
 
         if (authError) {
-          console.error('❌ Auth deletion failed with error:', authError);
-          console.error('❌ Auth error details:', {
+          tenantLogger.error('Auth deletion failed', authError, {
             message: authError.message,
             status: authError.status
           });
           throw new Error(`שגיאה במחיקת המשתמש מהמערכת: ${authError.message}`);
         }
 
-        console.log('✅ Successfully deleted tenant from Auth:', authDeleteResult);
-        console.log('🎉 Comprehensive tenant deletion process completed successfully');
+        tenantLogger.info('Successfully deleted tenant from Auth', { result: authDeleteResult });
+        tenantLogger.info('Comprehensive tenant deletion process completed successfully');
         
         return {
           success: true,
@@ -98,8 +98,7 @@ export const useDeleteTenant = () => {
           deletionSummary: deletionResult as unknown as DeleteTenantResponse
         };
       } catch (error) {
-        console.error('❌ Exception during Auth deletion:', error);
-        console.error('❌ Exception details:', {
+        tenantLogger.error('Exception during Auth deletion', error, {
           name: error instanceof Error ? error.name : 'Unknown',
           message: error instanceof Error ? error.message : 'Unknown error',
           stack: error instanceof Error ? error.stack : 'No stack trace'
@@ -108,7 +107,7 @@ export const useDeleteTenant = () => {
       }
     },
     onSuccess: (data) => {
-      console.log('🎉 Comprehensive tenant deletion completed successfully', data);
+      tenantLogger.info('Comprehensive tenant deletion completed successfully', { data });
       
       const summary = data.deletionSummary;
       const totalDeleted = Object.values(summary.deleted_counts).reduce((sum, count) => sum + count, 0);
@@ -131,8 +130,7 @@ export const useDeleteTenant = () => {
       queryClient.refetchQueries({ queryKey: ['contractor-tenant-data'] });
     },
     onError: (error: Error) => {
-      console.error('❌ Comprehensive tenant deletion failed:', error);
-      console.error('❌ Final error details:', {
+      tenantLogger.error('Comprehensive tenant deletion failed', error, {
         name: error.name,
         message: error.message,
         stack: error.stack
