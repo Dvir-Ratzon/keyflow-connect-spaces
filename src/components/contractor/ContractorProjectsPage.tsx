@@ -282,25 +282,29 @@ const ContractorProjectsPage = () => {
 
       {editProjectId && selectedProject && (
         <EditProjectDialog 
-          isOpen={!!editProjectId}
-          onClose={() => {
-            setEditProjectId(null);
-            setSelectedProject(null);
+          open={!!editProjectId}
+          onOpenChange={(open) => {
+            if (!open) {
+              setEditProjectId(null);
+              setSelectedProject(null);
+            }
           }}
           project={selectedProject}
-          onProjectUpdated={handleProjectUpdated}
         />
       )}
 
       {deleteProjectId && selectedProject && (
         <DeleteProjectDialog 
-          isOpen={!!deleteProjectId}
-          onClose={() => {
-            setDeleteProjectId(null);
-            setSelectedProject(null);
+          open={!!deleteProjectId}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDeleteProjectId(null);
+              setSelectedProject(null);
+            }
           }}
           project={selectedProject}
-          onProjectDeleted={handleProjectDeleted}
+          onConfirm={handleProjectDeleted}
+          isDeleting={false}
         />
       )}
     </div>
