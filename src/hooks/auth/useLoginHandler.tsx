@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useProfileFetcher } from './useProfileFetcher';
 import { useNavigate } from 'react-router-dom';
+import { authLogger } from '@/utils/logger';
 
 export const useLoginHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -13,18 +14,17 @@ export const useLoginHandler = () => {
   const handleLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setIsSubmitting(true);
 
-    console.log('🔐 Starting login process for:', data.email);
-    console.log('🎯 Expected role:', expectedRole);
+    authLogger.info('Starting login process', { email: data.email, expectedRole });
 
     try {
-      console.log('🚀 Attempting authentication...');
+      authLogger.debug('Attempting authentication...');
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: data.email.trim(),
         password: data.password,
       });
 
       if (authError) {
-        console.error('❌ Authentication failed:', authError);
+        authLogger.error('Authentication failed', authError);
         
         // Provide user-friendly error messages
         if (authError.message.includes('Invalid login credentials')) {
@@ -39,18 +39,18 @@ export const useLoginHandler = () => {
       }
 
       if (!authData?.user || !authData?.session) {
-        console.error('❌ No user/session data returned from authentication');
+        authLogger.error('No user/session data returned from authentication');
         throw new Error('שגיאה בהתחברות. אנא נסה שוב.');
       }
 
-      console.log('✅ Authentication successful for user:', authData.user.id);
-      console.log('📊 Session data:', { 
-        expires_at: authData.session.expires_at,
-        access_token: authData.session.access_token ? 'present' : 'missing'
+      authLogger.info('Authentication successful', { 
+        userId: authData.user.id,
+        expiresAt: authData.session.expires_at,
+        hasAccessToken: !!authData.session.access_token
       });
 
       // Always fetch profile to validate user exists in our system
-      console.log('🔍 Fetching user profile...');
+      authLogger.debug('Fetching user profile...');
       
       // Add delay to ensure profile is available
       await new Promise(resolve => setTimeout(resolve, 500));
@@ -58,16 +58,16 @@ export const useLoginHandler = () => {
       const profile = await fetchProfile(authData.user.id);
 
       if (!profile) {
-        console.error('❌ Profile not found for user');
+        authLogger.error('Profile not found for user');
         await supabase.auth.signOut();
         throw new Error('לא נמצא פרופיל משתמש במערכת. אנא פנה למנהל המערכת.');
       }
 
-      console.log('📋 Profile loaded:', { 
-        id: profile.id, 
+      authLogger.info('Profile loaded successfully', { 
+        profileId: profile.id, 
         role: profile.role, 
         email: profile.email,
-        full_name: profile.full_name
+        fullName: profile.full_name
       });
 
       // Role validation if required
@@ -75,10 +75,10 @@ export const useLoginHandler = () => {
         const profileRole = String(profile.role || '').trim().toLowerCase();
         const expectedRoleStr = String(expectedRole || '').trim().toLowerCase();
 
-        console.log('🔍 Role validation - Profile:', profileRole, 'Expected:', expectedRoleStr);
+        authLogger.debug('Validating user role', { profileRole, expectedRole: expectedRoleStr });
 
         if (profileRole !== expectedRoleStr) {
-          console.error('❌ Role mismatch. Expected:', expectedRoleStr, 'Got:', profileRole);
+          authLogger.error('Role mismatch detected', { expected: expectedRoleStr, actual: profileRole });
           await supabase.auth.signOut();
 
           if (expectedRole === 'tenant') {
@@ -88,50 +88,50 @@ export const useLoginHandler = () => {
           }
         }
 
-        console.log('✅ Role validation successful');
+        authLogger.info('Role validation successful');
       }
 
-      console.log('🎉 Login process completed successfully');
+      authLogger.info('Login process completed successfully');
       toast.success('התחברת בהצלחה!');
 
       // Navigate based on role - with additional logging
-      console.log('🧭 Starting navigation process...');
+      authLogger.debug('Starting navigation process...');
       
       // Wait for auth state to propagate
       setTimeout(() => {
         try {
           if (expectedRole === 'contractor') {
-            console.log('🏢 Navigating to contractor dashboard');
+            authLogger.info('Navigating to contractor dashboard');
             navigate('/contractor', { replace: true });
           } else if (expectedRole === 'tenant') {
-            console.log('🏠 Navigating to tenant dashboard');
+            authLogger.info('Navigating to tenant dashboard');
             navigate('/tenant', { replace: true });
           } else {
             // Determine redirect from profile
-            console.log('🔍 Determining navigation from profile role:', profile.role);
+            authLogger.debug('Determining navigation from profile role', { role: profile.role });
             
             if (profile.role?.toLowerCase() === 'contractor') {
-              console.log('🏢 Navigating to contractor dashboard (from profile)');
+              authLogger.info('Navigating to contractor dashboard (from profile)');
               navigate('/contractor', { replace: true });
             } else if (profile.role?.toLowerCase() === 'admin') {
-              console.log('👑 Navigating to admin dashboard');
+              authLogger.info('Navigating to admin dashboard');
               navigate('/admin', { replace: true });
             } else {
-              console.log('🏠 Navigating to tenant dashboard (default)');
+              authLogger.info('Navigating to tenant dashboard (default)');
               navigate('/tenant', { replace: true });
             }
           }
           
-          console.log('✅ Navigation completed');
+          authLogger.info('Navigation completed successfully');
         } catch (navError) {
-          console.error('❌ Navigation error:', navError);
+          authLogger.error('Navigation error occurred', navError);
           toast.error('שגיאה בניווט. אנא רענן את הדף.');
         }
       }, 300);
 
       return { error: null };
     } catch (err: any) {
-      console.error('💥 Login exception:', err);
+      authLogger.error('Login process failed', err);
       
       // Enhanced error reporting
       if (err.message) {

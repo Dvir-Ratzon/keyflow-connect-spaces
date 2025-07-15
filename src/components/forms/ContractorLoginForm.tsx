@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { uiLogger } from '@/utils/logger';
 
 interface ContractorLoginFormProps {
   onSubmit: (data: { email: string; password: string }) => Promise<void>;
@@ -22,21 +23,31 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    uiLogger.debug('Contractor login form validation started', { email, hasPassword: !!password });
+    
     // Validation
     if (!email.trim()) {
+      uiLogger.warn('Login form validation failed: missing email');
       toast.error('נא למלא את כתובת האימייל');
       return;
     }
     
     if (!password.trim()) {
+      uiLogger.warn('Login form validation failed: missing password');
       toast.error('נא למלא את הסיסמה');
       return;
     }
 
+    uiLogger.info('Contractor login form validated, submitting', { email });
     await onSubmit({
       email: email.trim(),
       password
     });
+  };
+
+  const togglePasswordVisibility = () => {
+    uiLogger.debug('Password visibility toggled', { showPassword: !showPassword });
+    setShowPassword(!showPassword);
   };
 
   return (
@@ -77,7 +88,7 @@ export const ContractorLoginForm = ({ onSubmit, loading, error }: ContractorLogi
             />
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={togglePasswordVisibility}
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

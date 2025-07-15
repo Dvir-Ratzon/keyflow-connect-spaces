@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useSignupHandler } from '@/hooks/auth/useSignupHandler';
 import { useLoginHandler } from '@/hooks/auth/useLoginHandler';
 import { toast } from 'sonner';
+import { authLogger } from '@/utils/logger';
 
 export const useAuthForm = () => {
   const [error, setError] = useState('');
@@ -18,17 +19,20 @@ export const useAuthForm = () => {
   const handleAuthLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setError('');
     
+    authLogger.info('Starting auth form login process', { email: data.email, expectedRole });
+    
     try {
       const result = await handleLogin(data, expectedRole);
       
       if (result?.error) {
+        authLogger.error('Auth form login failed', result.error);
         setError(result.error.message || 'שגיאה בהתחברות');
       } else {
         // Navigation will be handled by the login handler
-        console.log('Login successful, navigation handled by login handler');
+        authLogger.info('Login successful, navigation handled by login handler');
       }
     } catch (err: any) {
-      console.error('Auth form login error:', err);
+      authLogger.error('Auth form login error', err);
       setError(err?.message || 'שגיאה בהתחברות');
     }
   };
@@ -44,31 +48,42 @@ export const useAuthForm = () => {
   }) => {
     setError('');
     
+    authLogger.info('Starting auth form signup process', { 
+      email: data.email, 
+      fullName: data.fullName, 
+      role: data.role 
+    });
+    
     try {
       const result = await handleSignup(data);
       
       if (result?.error) {
+        authLogger.error('Auth form signup failed', result.error);
         setError(result.error.message || 'שגיאה בהרשמה');
         return { error: result.error };
       } else if (result?.autoLoggedIn) {
         // User was automatically logged in and navigation is handled
-        console.log('Signup and auto-login successful');
+        authLogger.info('Signup and auto-login successful');
         return { error: null, autoLoggedIn: true };
       } else if (result?.switchToLogin) {
         // For cases where auto-login failed but signup succeeded
+        authLogger.info('Signup successful, switching to login');
         toast.success('נרשמת בהצלחה! נא להתחבר עם הפרטים שלך');
         return { error: null, switchToLogin: true };
       }
       
       return { error: null, autoLoggedIn: true };
     } catch (err: any) {
-      console.error('Auth form signup error:', err);
+      authLogger.error('Auth form signup error', err);
       setError(err?.message || 'שגיאה בהרשמה');
       return { error: err };
     }
   };
 
-  const clearError = () => setError('');
+  const clearError = () => {
+    authLogger.debug('Clearing auth form error');
+    setError('');
+  };
 
   return {
     error,

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
+import { uiLogger } from '@/utils/logger';
 
 interface ContractorSignupFormProps {
   onSubmit: (data: {
@@ -29,27 +30,39 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    uiLogger.debug('Contractor signup form validation started', { 
+      email, 
+      fullName, 
+      phone, 
+      hasPassword: !!password 
+    });
+    
     // Validation
     if (!fullName.trim()) {
+      uiLogger.warn('Signup form validation failed: missing company name');
       toast.error('נא למלא את שם החברה');
       return;
     }
     
     if (!email.trim()) {
+      uiLogger.warn('Signup form validation failed: missing email');
       toast.error('נא למלא את כתובת האימייל');
       return;
     }
     
     if (!password.trim()) {
+      uiLogger.warn('Signup form validation failed: missing password');
       toast.error('נא למלא את הסיסמה');
       return;
     }
     
     if (password.length < 6) {
+      uiLogger.warn('Signup form validation failed: password too short');
       toast.error('הסיסמה חייבת להכיל לפחות 6 תווים');
       return;
     }
 
+    uiLogger.info('Contractor signup form validated, submitting', { email, fullName });
     await onSubmit({
       email,
       password,
@@ -57,6 +70,11 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
       phone: phone.trim() || undefined,
       role: 'contractor'
     });
+  };
+
+  const togglePasswordVisibility = () => {
+    uiLogger.debug('Password visibility toggled', { showPassword: !showPassword });
+    setShowPassword(!showPassword);
   };
 
   return (
@@ -114,7 +132,7 @@ export const ContractorSignupForm = ({ onSubmit, loading, error }: ContractorSig
             />
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={togglePasswordVisibility}
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

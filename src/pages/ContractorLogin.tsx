@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Wrench } from 'lucide-react';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import { ContractorLoginForm } from '@/components/forms/ContractorLoginForm';
 import { ContractorSignupForm } from '@/components/forms/ContractorSignupForm';
 import { Logo } from '@/components/ui/Logo';
+import { uiLogger } from '@/utils/logger';
 
 const ContractorLogin = () => {
   const { loading } = useAuth();
@@ -17,6 +17,8 @@ const ContractorLogin = () => {
 
   // Scroll to top and control page scrolling
   useEffect(() => {
+    uiLogger.debug('ContractorLogin mounted, managing scroll behavior', { isLogin });
+    
     // Always scroll to top when component mounts
     window.scrollTo(0, 0);
     
@@ -31,11 +33,13 @@ const ContractorLogin = () => {
 
     // Cleanup function to restore scrolling when component unmounts
     return () => {
+      uiLogger.debug('ContractorLogin unmounting, restoring scroll');
       document.body.style.overflow = 'auto';
     };
   }, [isLogin]); // Re-run when tab changes
 
   const onLoginSubmit = async (data: { email: string; password: string }) => {
+    uiLogger.info('Contractor login form submitted', { email: data.email });
     await handleLogin(data, 'contractor'); // Validate contractor role
   };
 
@@ -46,11 +50,14 @@ const ContractorLogin = () => {
     phone?: string;
     role: 'contractor';
   }) => {
+    uiLogger.info('Contractor signup form submitted', { email: data.email, fullName: data.fullName });
     await handleSignup(data);
   };
 
   const handleTabChange = (value: string) => {
-    setIsLogin(value === 'login');
+    const newIsLogin = value === 'login';
+    uiLogger.debug('Tab changed', { from: isLogin ? 'login' : 'signup', to: newIsLogin ? 'login' : 'signup' });
+    setIsLogin(newIsLogin);
     clearError();
   };
 

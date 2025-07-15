@@ -10,6 +10,7 @@ import ProjectsTable from './projects/ProjectsTable';
 import ProjectsLoadingState from './projects/ProjectsLoadingState';
 import ProjectsEmptyState from './projects/ProjectsEmptyState';
 import ProjectsErrorState from './projects/ProjectsErrorState';
+import { contractorLogger } from '@/utils/logger';
 
 const ContractorProjectsPage: React.FC = () => {
   const { profile } = useAuth();
@@ -29,11 +30,13 @@ const ContractorProjectsPage: React.FC = () => {
   );
 
   const handleEdit = (project: ProjectWithStats) => {
+    contractorLogger.debug('Opening edit dialog for project', { projectId: project.id, projectName: project.name });
     setSelectedProject(project);
     setEditDialogOpen(true);
   };
 
   const handleDelete = (project: ProjectWithStats) => {
+    contractorLogger.debug('Opening delete dialog for project', { projectId: project.id, projectName: project.name });
     setSelectedProject(project);
     setDeleteDialogOpen(true);
   };
@@ -41,20 +44,24 @@ const ContractorProjectsPage: React.FC = () => {
   const confirmDelete = async () => {
     if (selectedProject) {
       try {
+        contractorLogger.info('Deleting project', { projectId: selectedProject.id, projectName: selectedProject.name });
         await deleteProject.mutateAsync(selectedProject.id);
         setDeleteDialogOpen(false);
         setSelectedProject(null);
+        contractorLogger.info('Project deleted successfully');
       } catch (error) {
-        console.error('Error deleting project:', error);
+        contractorLogger.error('Error deleting project', error);
       }
     }
   };
 
   const handleCreateProject = () => {
+    contractorLogger.debug('Opening create project dialog');
     setCreateDialogOpen(true);
   };
 
   if (error) {
+    contractorLogger.error('Error loading projects page', error);
     return (
       <div dir="rtl" className="max-w-7xl mx-auto px-4 sm:px-6">
         <ProjectsErrorState onRetry={() => refetch()} />
@@ -76,6 +83,7 @@ const ContractorProjectsPage: React.FC = () => {
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onProjectCreated={() => {
+          contractorLogger.info('Project created successfully, refreshing list');
           setCreateDialogOpen(false);
           refetch();
         }}
