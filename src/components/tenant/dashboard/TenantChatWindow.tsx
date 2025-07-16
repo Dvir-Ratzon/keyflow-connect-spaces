@@ -249,7 +249,6 @@ const TenantChatWindow = memo(() => {
           `}
           style={{
             minHeight: 0,
-            height: 0,
             scrollBehavior: 'auto',
             WebkitOverflowScrolling: 'touch',
             touchAction: 'pan-y',
