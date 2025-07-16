@@ -159,7 +159,7 @@ const TenantChatWindow = memo(() => {
   // Fixed height - let keyboard overlay naturally without changing chat height
   const getChatHeight = () => {
     if (device.isMobile) {
-      return 'auto'; // Auto height for mobile to allow flex
+      return '100%'; // Full height for mobile - parent handles viewport
     }
     return 'calc(100vh - 170px)'; // Desktop fallback
   };
@@ -174,7 +174,6 @@ const TenantChatWindow = memo(() => {
         w-full 
         flex 
         relative 
-        min-h-0
         ${device.isMobile ? 'rounded-lg flex-col h-full' : 'rounded-xl'}
       `}
       style={{ 
@@ -194,7 +193,7 @@ const TenantChatWindow = memo(() => {
       />
       
       {/* Chat Content */}
-      <div className={`flex-1 flex flex-col min-w-0 min-h-0 ${device.isMobile ? 'w-full' : ''}`}>
+      <div className={`flex-1 flex flex-col min-w-0 ${device.isMobile ? 'w-full' : ''}`}>
         {/* Chat Header - Mobile optimized with sticky positioning */}
         <div className={`
           bg-gradient-to-l from-blue-50 to-indigo-50 
@@ -243,13 +242,13 @@ const TenantChatWindow = memo(() => {
             flex-1 
             overflow-y-auto 
             overflow-x-hidden
-            min-h-0
             ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
             ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
             ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
             ${device.isMobile ? 'w-full max-w-full' : ''}
           `}
           style={{
+            minHeight: 0,
             scrollBehavior: 'auto',
             WebkitOverflowScrolling: 'touch',
             touchAction: 'pan-y',
@@ -323,13 +322,14 @@ const TenantChatWindow = memo(() => {
         <div className={`
           border-t border-border 
           flex-shrink-0
-          relative
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
           ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
           bg-card
           ${device.isMobile ? 'w-full max-w-full' : ''}
         `}
         style={{
+          position: device.isMobile ? 'sticky' : 'relative',
+          bottom: 0,
           zIndex: 10,
           maxWidth: device.isMobile ? '100vw' : undefined,
         }}
