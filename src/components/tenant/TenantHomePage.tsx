@@ -23,8 +23,7 @@ const TenantHomePage = () => {
       className={`
         bg-background 
         w-full 
-        ${device.isMobile ? 'h-mobile-screen overflow-hidden' : 'min-h-screen'}
-        ${device.isMobile ? 'fixed inset-0' : 'relative'}
+        min-h-screen
         ${device.hasNotch ? 'pt-safe-top pb-safe-bottom pl-safe-left pr-safe-right' : ''}
       `}
       dir="rtl"
@@ -42,6 +41,7 @@ const TenantHomePage = () => {
         ${device.isMobile ? 'gap-2' : 'gap-4 md:gap-6'} 
         ${device.isMobile ? 'p-2' : 'p-4 lg:p-6'}
         w-full
+        min-h-screen
       `}>
         {/* Welcome Header */}
         <div className="flex-shrink-0">
@@ -53,7 +53,6 @@ const TenantHomePage = () => {
           w-full 
           flex-1 
           min-h-0 
-          ${device.isMobile ? 'overflow-hidden' : ''}
         `}>
           <TenantChatWindow />
         </div>
