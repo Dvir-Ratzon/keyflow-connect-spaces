@@ -41,8 +41,6 @@ export const useTenantProject = () => {
         console.error('Error fetching tenant project:', error);
         return null;
       }
-
-      return projectTenant?.project || null;
     },
     enabled: !!profile?.id,
     staleTime: 10 * 60 * 1000, // 10 minutes
