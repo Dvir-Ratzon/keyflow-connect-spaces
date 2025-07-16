@@ -159,7 +159,7 @@ const TenantChatWindow = memo(() => {
   // Fixed height - let keyboard overlay naturally without changing chat height
   const getChatHeight = () => {
     if (device.isMobile) {
-      return 'calc(100dvh - 120px)'; // Leave room for header on mobile
+      return '100%'; // Full height for mobile - parent handles viewport
     }
     return 'calc(100vh - 170px)'; // Desktop fallback
   };
@@ -174,9 +174,7 @@ const TenantChatWindow = memo(() => {
         w-full 
         flex 
         relative 
-        overflow-hidden
-        ${device.isMobile ? 'rounded-lg' : 'rounded-xl'}
-        ${device.isMobile ? 'flex-col h-[100dvh] min-h-0 max-h-[100dvh] !w-screen' : ''}
+        ${device.isMobile ? 'rounded-lg flex-col h-full' : 'rounded-xl'}
       `}
       style={{ 
         height: getChatHeight(),
@@ -239,22 +237,24 @@ const TenantChatWindow = memo(() => {
         </div>
 
         {/* Messages Area - Mobile optimized scrolling with fixed header */}
-        <div className={`
-          flex-1 
-          overflow-y-auto 
-          overflow-x-hidden
-          min-h-0
-          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
-          ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
-          ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
-          ${device.isMobile ? 'w-full max-w-full' : ''}
-        `}
-        style={{
-          scrollBehavior: 'auto',
-          WebkitOverflowScrolling: 'touch',
-          touchAction: 'pan-y',
-          maxWidth: device.isMobile ? '100vw' : undefined,
-        }}
+        <div 
+          className={`
+            flex-1 
+            overflow-y-auto 
+            overflow-x-hidden
+            ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
+            ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
+            ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
+            ${device.isMobile ? 'w-full max-w-full' : ''}
+          `}
+          style={{
+            minHeight: 0,
+            height: 0,
+            scrollBehavior: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            touchAction: 'pan-y',
+            maxWidth: device.isMobile ? '100vw' : undefined,
+          }}
         >
           {isLoading ? (
             <div className="flex justify-center py-8">
