@@ -86,9 +86,18 @@ const TenantChatWindow = memo(() => {
   }, []);
 
   // Auto-scroll to bottom when messages change - but NOT on initial load
+  // Only auto-scroll if user is near bottom to avoid interrupting manual scrolling
   useEffect(() => {
     if (!isInitialLoad && (allMessages.length > 1 || isAiTyping)) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      const messagesContainer = messagesEndRef.current?.parentElement;
+      if (messagesContainer) {
+        const { scrollTop, scrollHeight, clientHeight } = messagesContainer;
+        const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+        
+        if (isNearBottom) {
+          messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
     }
   }, [allMessages, isInitialLoad, isAiTyping]);
 
@@ -187,7 +196,7 @@ const TenantChatWindow = memo(() => {
       
       {/* Chat Content */}
       <div className={`flex-1 flex flex-col min-w-0 ${device.isMobile ? 'w-full' : ''}`}>
-        {/* Chat Header - Mobile optimized */}
+        {/* Chat Header - Mobile optimized with sticky positioning */}
         <div className={`
           bg-gradient-to-l from-blue-50 to-indigo-50 
           border-b border-blue-100 
@@ -195,7 +204,7 @@ const TenantChatWindow = memo(() => {
           flex 
           items-center 
           gap-3
-          ${device.isMobile ? 'p-3' : 'p-4'}
+          ${device.isMobile ? 'p-3 sticky top-0 z-20' : 'p-4'}
           ${device.hasNotch ? 'pt-safe-top' : ''}
           ${device.isMobile ? 'w-full max-w-full' : ''}
         `}>
@@ -229,22 +238,27 @@ const TenantChatWindow = memo(() => {
           </div>
         </div>
 
-        {/* Messages Area - Mobile optimized scrolling with padding for keyboard */}
+        {/* Messages Area - Mobile optimized scrolling with fixed header */}
         <div className={`
           flex-1 
           overflow-y-auto 
+          overflow-x-hidden
           min-h-0
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
           ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
-          ${device.isIOS ? 'webkit-overflow-scrolling-touch' : ''}
           ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
           ${device.isMobile ? 'w-full max-w-full' : ''}
         `}
         style={{
-          scrollBehavior: 'smooth',
+          scrollBehavior: 'auto',
+          overscrollBehavior: 'contain',
           ...(device.isIOS && { 
             WebkitOverflowScrolling: 'touch',
             transform: 'translate3d(0,0,0)',
+          }),
+          ...(device.isMobile && {
+            touchAction: 'pan-y',
+            height: 'auto',
           }),
           maxWidth: device.isMobile ? '100vw' : undefined,
         }}
