@@ -37,6 +37,7 @@ export const useTenantProject = () => {
         }
 
         return projectTenant?.project || null;
+
       } catch (error) {
         console.error('Error fetching tenant project:', error);
         return null;
