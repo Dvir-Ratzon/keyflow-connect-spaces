@@ -159,7 +159,7 @@ const TenantChatWindow = memo(() => {
   // Fixed height - let keyboard overlay naturally without changing chat height
   const getChatHeight = () => {
     if (device.isMobile) {
-      return 'calc(100dvh - 120px)'; // Always constant height on mobile
+      return '100dvh'; // Full viewport height for mobile
     }
     return 'calc(100vh - 170px)'; // Desktop fallback
   };
@@ -251,15 +251,8 @@ const TenantChatWindow = memo(() => {
         `}
         style={{
           scrollBehavior: 'auto',
-          overscrollBehavior: 'contain',
-          ...(device.isIOS && { 
-            WebkitOverflowScrolling: 'touch',
-            transform: 'translate3d(0,0,0)',
-          }),
-          ...(device.isMobile && {
-            touchAction: 'pan-y',
-            height: 'auto',
-          }),
+          WebkitOverflowScrolling: 'touch',
+          touchAction: 'pan-y',
           maxWidth: device.isMobile ? '100vw' : undefined,
         }}
         >
