@@ -23,8 +23,7 @@ const TenantHomePage = () => {
       className={`
         bg-background 
         w-full 
-        ${device.isMobile ? 'h-mobile-screen' : 'min-h-screen'}
-        ${device.isMobile ? 'fixed inset-0' : 'relative'}
+        ${device.isMobile ? 'h-mobile-screen relative' : 'min-h-screen relative'}
         ${device.hasNotch ? 'pt-safe-top pb-safe-bottom pl-safe-left pr-safe-right' : ''}
       `}
       dir="rtl"
