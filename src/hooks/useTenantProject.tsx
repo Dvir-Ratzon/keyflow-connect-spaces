@@ -11,27 +11,33 @@ export const useTenantProject = () => {
     queryFn: async () => {
       if (!profile?.id) return null;
 
-      const { data: projectTenant, error } = await supabase
-        .from('project_tenants')
-        .select(`
-          project:project_id (
-            id,
-            name,
-            address,
-            contractor:contractor_id (
+      try {
+        const { data: projectTenant, error } = await supabase
+          .from('project_tenants')
+          .select(`
+            project:project_id (
               id,
-              company_name,
-              company_logo_url,
-              favicon_url,
-              full_name
+              name,
+              address,
+              contractor:contractor_id (
+                id,
+                company_name,
+                company_logo_url,
+                favicon_url,
+                full_name
+              )
             )
-          )
-        `)
-        .eq('tenant_id', profile.id)
-        .limit(1)
-        .single();
+          `)
+          .eq('tenant_id', profile.id)
+          .limit(1)
+          .maybeSingle();
 
-      if (error) {
+        if (error) {
+          throw error;
+        }
+
+        return projectTenant?.project || null;
+      } catch (error) {
         console.error('Error fetching tenant project:', error);
         return null;
       }
