@@ -11,7 +11,15 @@ const TenantHomePage = () => {
   // Scroll to top when component mounts
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    if (device.isMobile) {
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      if (device.isMobile) {
+        document.body.style.overflow = '';
+      }
+    };
+  }, [device.isMobile]);
 
   // Update CSS custom property for keyboard height
   useEffect(() => {
@@ -23,7 +31,7 @@ const TenantHomePage = () => {
       className={`
         bg-background 
         w-full 
-        min-h-screen
+        ${device.isMobile ? 'h-mobile-screen fixed inset-0' : 'min-h-screen relative'}
         ${device.hasNotch ? 'pt-safe-top pb-safe-bottom pl-safe-left pr-safe-right' : ''}
       `}
       dir="rtl"
@@ -41,7 +49,7 @@ const TenantHomePage = () => {
         ${device.isMobile ? 'gap-2' : 'gap-4 md:gap-6'} 
         ${device.isMobile ? 'p-2' : 'p-4 lg:p-6'}
         w-full
-        min-h-screen
+        ${device.isMobile ? 'h-full' : 'min-h-screen'}
       `}>
         {/* Welcome Header */}
         <div className="flex-shrink-0">
