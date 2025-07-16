@@ -386,6 +386,7 @@ interface MultimodalInputProps {
   canSend: boolean;
   className?: string;
   selectedVisibilityType: VisibilityType;
+  disableAttachments?: boolean;
 }
 
 function PureMultimodalInput({
@@ -399,6 +400,7 @@ function PureMultimodalInput({
   canSend,
   className,
   selectedVisibilityType,
+  disableAttachments = false,
 }: MultimodalInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -567,16 +569,18 @@ function PureMultimodalInput({
        )}
       </AnimatePresence>
 
-      <input
-        type="file"
-        className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
-        ref={fileInputRef}
-        multiple
-        onChange={handleFileChange}
-        tabIndex={-1}
-        disabled={isAttachmentDisabled}
-        accept="image/*,video/*,audio/*,.pdf"
-      />
+      {!disableAttachments && (
+        <input
+          type="file"
+          className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
+          ref={fileInputRef}
+          multiple
+          onChange={handleFileChange}
+          tabIndex={-1}
+          disabled={isAttachmentDisabled}
+          accept="image/*,video/*,audio/*,.pdf"
+        />
+      )}
 
       {(attachments.length > 0 || uploadQueue.length > 0) && (
         <div
@@ -641,12 +645,14 @@ function PureMultimodalInput({
         dir="rtl"
       />
 
-      <div className="absolute bottom-0 right-0 p-2 w-fit flex flex-row justify-end z-10">
-        <AttachmentsButton
-          fileInputRef={fileInputRef}
-          disabled={isAttachmentDisabled}
-        />
-      </div>
+      {!disableAttachments && (
+        <div className="absolute bottom-0 right-0 p-2 w-fit flex flex-row justify-end z-10">
+          <AttachmentsButton
+            fileInputRef={fileInputRef}
+            disabled={isAttachmentDisabled}
+          />
+        </div>
+      )}
 
       <div className="absolute bottom-0 left-0 p-2 w-fit flex flex-row justify-start z-10">
         {isGenerating ? (
