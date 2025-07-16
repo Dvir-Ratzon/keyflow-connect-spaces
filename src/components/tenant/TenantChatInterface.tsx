@@ -56,7 +56,6 @@ const TenantChatInterface = () => {
           canSend={true}
           selectedVisibilityType="private"
           className="w-full"
-          disableAttachments={true}
         />
       </div>
     </div>
