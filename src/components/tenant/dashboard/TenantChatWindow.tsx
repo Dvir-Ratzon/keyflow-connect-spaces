@@ -240,6 +240,7 @@ const TenantChatWindow = memo(() => {
         <div 
           className={`
             flex-1 
+            min-h-0
             overflow-y-auto 
             overflow-x-hidden
             ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
@@ -248,7 +249,6 @@ const TenantChatWindow = memo(() => {
             ${device.isMobile ? 'w-full max-w-full' : ''}
           `}
           style={{
-            minHeight: 0,
             scrollBehavior: 'auto',
             WebkitOverflowScrolling: 'touch',
             touchAction: 'pan-y',
