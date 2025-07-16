@@ -23,7 +23,7 @@ const TenantHomePage = () => {
       className={`
         bg-background 
         w-full 
-        ${device.isMobile ? 'h-mobile-screen overflow-hidden' : 'min-h-screen'}
+        ${device.isMobile ? 'h-mobile-screen' : 'min-h-screen'}
         ${device.isMobile ? 'fixed inset-0' : 'relative'}
         ${device.hasNotch ? 'pt-safe-top pb-safe-bottom pl-safe-left pr-safe-right' : ''}
       `}
@@ -53,7 +53,7 @@ const TenantHomePage = () => {
           w-full 
           flex-1 
           min-h-0 
-          ${device.isMobile ? 'overflow-hidden' : ''}
+          
         `}>
           <TenantChatWindow />
         </div>
