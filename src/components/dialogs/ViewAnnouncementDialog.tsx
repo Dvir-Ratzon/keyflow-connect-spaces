@@ -2,7 +2,7 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Building2, Users, User, Paperclip, RefreshCw } from 'lucide-react';
+import { Calendar, Building2, Users, User, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { useQuery } from '@tanstack/react-query';
