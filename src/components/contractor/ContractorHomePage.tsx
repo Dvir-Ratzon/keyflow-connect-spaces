@@ -23,37 +23,40 @@ const ContractorHomePage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Fetch contractor's projects
+  // Fetch contractor's projects with higher staleTime for better caching
   const { data: projects = [], isLoading: projectsLoading } = useContractorProjects(user?.id);
 
-  // Fetch dashboard statistics
-  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useContractorStats(user?.id, selectedProjectId, projects);
+  // Fetch dashboard statistics only when projects are loaded
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useContractorStats(
+    user?.id, 
+    selectedProjectId, 
+    projects
+  );
 
-  // Fetch recent activity with mark-as-read support
+  // Fetch recent activity with mark-as-read support - reduced priority
   const { data: recentActivity = [], isLoading: activityLoading, markActivityAsRead } = useContractorActivity(user?.id);
 
-  // Optimized cache invalidation handler
+  // Optimized cache invalidation handler - reduced scope
   const handleDataRefresh = useCallback(() => {
     contractorLogger.debug('Refreshing contractor dashboard data');
-    const queryKeys = [
-      'contractor-dashboard-stats',
-      'contractor-stats', 
-      'service-requests-with-files',
-      'tenant-profiles'
-    ];
-    
-    queryKeys.forEach(key => {
-      queryClient.invalidateQueries({ queryKey: [key] });
-    });
-    refetchStats();
-  }, [queryClient, refetchStats]);
+    // Only invalidate specific necessary queries
+    queryClient.invalidateQueries({ queryKey: ['contractor-stats', user?.id] });
+  }, [queryClient, user?.id]);
 
-  // Listen for changes in service requests and refresh stats
+  // Reduced frequency refresh - only on visibility change after being hidden for a while
   useEffect(() => {
+    let hiddenTime: number;
+    
     const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        contractorLogger.info('Page became visible, refreshing data');
-        handleDataRefresh();
+      if (document.hidden) {
+        hiddenTime = Date.now();
+      } else {
+        // Only refresh if hidden for more than 30 seconds
+        const timeHidden = Date.now() - hiddenTime;
+        if (timeHidden > 30000) {
+          contractorLogger.info('Page became visible after 30s, refreshing data');
+          handleDataRefresh();
+        }
       }
     };
 
@@ -62,12 +65,6 @@ const ContractorHomePage = () => {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [handleDataRefresh]);
-
-  // Refresh stats when returning to this page - with more aggressive cache invalidation
-  useEffect(() => {
-    contractorLogger.debug('ContractorHomePage mounted, ensuring fresh data');
-    handleDataRefresh();
   }, [handleDataRefresh]);
 
   // Optimized event handlers
@@ -84,20 +81,23 @@ const ContractorHomePage = () => {
     }
   }, []);
 
-  // Memoized loading state
-  const isLoading = useMemo(() => 
-    projectsLoading || statsLoading, 
-    [projectsLoading, statsLoading]
-  );
+  // Progressive loading - show content as soon as we have basic data
+  const showInitialContent = !projectsLoading;
+  const showFullStats = !statsLoading;
 
-  if (isLoading) {
+  // Show loading skeleton only for initial load
+  if (!showInitialContent) {
     return (
       <div className="min-h-screen bg-gray-50 p-6" dir="rtl">
-        <LoadingOverlay isLoading={true} message="טוען נתונים...">
-          <div className="max-w-7xl mx-auto">
-            <div className="h-96 bg-gray-100 animate-pulse"></div>
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="h-24 bg-gray-200 rounded-lg animate-pulse"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-32 bg-gray-200 rounded-lg animate-pulse"></div>
+            ))}
           </div>
-        </LoadingOverlay>
+          <div className="h-96 bg-gray-200 rounded-lg animate-pulse"></div>
+        </div>
       </div>
     );
   }
@@ -107,7 +107,7 @@ const ContractorHomePage = () => {
       {/* Header Section */}
       <WelcomeHeader 
         contractorName={profile?.full_name} 
-        isLoading={projectsLoading || statsLoading}
+        isLoading={!showFullStats}
         leftActions={
           <div className="flex flex-col sm:flex-row gap-3 lg:min-w-96">
             <div className="relative flex-1">
@@ -153,14 +153,23 @@ const ContractorHomePage = () => {
         }
       />
 
-      {/* Stats Cards */}
+      {/* Stats Cards with progressive loading */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCards stats={stats || {
-          activeTenantsCount: 0,
-          completedRequestsCount: 0,
-          pendingRequestsCount: 0,
-          highPriorityRequestsCount: 0
-        }} />
+        {showFullStats ? (
+          <StatsCards stats={stats || {
+            activeTenantsCount: 0,
+            completedRequestsCount: 0,
+            pendingRequestsCount: 0,
+            highPriorityRequestsCount: 0
+          }} />
+        ) : (
+          // Loading skeleton for stats
+          <>
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-32 bg-gray-200 rounded-lg animate-pulse"></div>
+            ))}
+          </>
+        )}
       </div>
 
       {/* Main Content: Task Manager first, then Recent Activity below */}

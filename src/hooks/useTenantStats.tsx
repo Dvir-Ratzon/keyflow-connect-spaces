@@ -42,6 +42,7 @@ export const useTenantStats = () => {
       };
     },
     enabled: !!profile?.id,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 10 * 60 * 1000, // 10 minutes - tenant stats don't change frequently
+    gcTime: 20 * 60 * 1000, // 20 minutes
   });
 };

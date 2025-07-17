@@ -55,8 +55,8 @@ export const useTenantAnnouncementsOptimized = () => {
       };
     },
     enabled: !!profile?.id,
-    staleTime: 10 * 60 * 1000, // 10 minutes cache
-    gcTime: 15 * 60 * 1000, // 15 minutes garbage collection
+    staleTime: 15 * 60 * 1000, // 15 minutes cache - announcements don't change frequently
+    gcTime: 30 * 60 * 1000, // 30 minutes garbage collection
     select: (data) => data, // Direct pass-through, no additional processing
   });
 

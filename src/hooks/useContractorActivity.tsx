@@ -98,8 +98,8 @@ export const useContractorActivity = (contractorId?: string) => {
       }
     },
     enabled: !!contractorId,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: 10 * 60 * 1000, // 10 minutes - activity doesn't need to be real-time
+    gcTime: 20 * 60 * 1000, // 20 minutes
   });
 
   return {
