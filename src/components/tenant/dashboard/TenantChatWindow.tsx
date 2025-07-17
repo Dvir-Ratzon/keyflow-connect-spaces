@@ -24,7 +24,7 @@ interface ChatMessage {
 
 const TenantChatWindow = memo(() => {
   const device = useAdvancedDevice();
-  const { isKeyboardOpen, keyboardHeight, viewportHeight } = useVirtualKeyboard();
+  const { isKeyboardOpen, keyboardHeight } = useVirtualKeyboard();
   
   const { data: projectData } = useTenantProject();
   const { user } = useAuth();
@@ -146,35 +146,8 @@ const TenantChatWindow = memo(() => {
     }
   };
 
-
-  // Fixed height - let keyboard overlay naturally without changing chat height
-  const getChatHeight = () => {
-    if (device.isMobile) {
-      return '100%'; // Use full available height on mobile
-    }
-    return 'calc(100vh - 170px)'; // Desktop fallback
-  };
-
   return (
-    <div 
-      className={`
-        bg-card 
-        border 
-        border-border 
-        shadow-sm 
-        w-full 
-        flex 
-        relative 
-        overflow-hidden
-        ${device.isMobile ? 'rounded-lg flex-col h-full min-h-0 !w-screen' : 'rounded-xl'}
-      `}
-      style={{ 
-        height: getChatHeight(),
-        maxWidth: device.isMobile ? '100vw' : undefined,
-        minWidth: 0,
-      }}
-      dir="rtl"
-    >
+    <div className="w-full h-full flex relative bg-card border border-border shadow-sm rounded-lg overflow-hidden" dir="rtl">
       {/* Chat Sidebar */}
       <TenantChatSidebar
         selectedChatId={selectedChatId}
@@ -185,72 +158,39 @@ const TenantChatWindow = memo(() => {
       />
       
       {/* Chat Content */}
-      <div className={`flex-1 flex flex-col min-w-0 ${device.isMobile ? 'w-full' : ''}`}>
-        {/* Chat Header - Mobile optimized */}
-        <div className={`
-          bg-gradient-to-l from-blue-50 to-indigo-50 
-          border-b border-blue-100 
-          flex-shrink-0 
-          sticky 
-          top-0 
-          z-20
-          flex 
-          items-center 
-          gap-3
-          ${device.isMobile ? 'p-3' : 'p-4'}
-          ${device.hasNotch ? 'pt-safe-top' : ''}
-          ${device.isMobile ? 'w-full max-w-full' : ''}
-        `}>
-          {/* Menu Button - Touch optimized - Moved to right */}
+      <div className="flex-1 flex flex-col min-w-0 h-full">
+        {/* Chat Header - Fixed at top */}
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3 p-4 sticky top-0 z-10">
+          {/* Menu Button */}
           <Button
             variant="ghost"
-            size={device.isMobile ? "default" : "sm"}
+            size="sm"
             onClick={() => setIsSidebarOpen(true)}
-            className={`
-              text-blue-700 hover:bg-blue-100 shrink-0
-              ${device.isMobile ? 'min-w-[44px] min-h-[44px]' : ''}
-            `}
+            className="text-blue-700 hover:bg-blue-100 shrink-0"
           >
-            <MoreVertical className={device.isMobile ? "h-6 w-6" : "h-5 w-5"} />
+            <MoreVertical className="h-5 w-5" />
           </Button>
 
-          {/* Header Content - Responsive text */}
+          {/* Header Content */}
           <div className="flex-1 min-w-0">
-            <h3 className={`
-              font-semibold text-blue-900 truncate
-              ${device.isMobile ? 'text-base' : 'text-base md:text-lg'}
-            `}>
+            <h3 className="font-semibold text-blue-900 truncate text-lg">
               צ'אט עם {contractorName}
             </h3>
-            <p className={`
-              text-blue-700 truncate
-              ${device.isMobile ? 'text-xs' : 'text-xs md:text-sm'}
-            `}>
+            <p className="text-blue-700 truncate text-sm">
               עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
             </p>
           </div>
         </div>
 
-        {/* Messages Area - Mobile optimized scrolling with padding for keyboard */}
-        <div className={`
-          flex-1 
-          overflow-y-auto 
-          min-h-0
-          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
-          ${device.isMobile ? 'space-y-3' : 'space-y-3 md:space-y-4'}
-          ${device.isIOS ? 'webkit-overflow-scrolling-touch' : ''}
-          ${device.isMobile && isKeyboardOpen ? 'pb-32' : ''}
-          ${device.isMobile ? 'w-full max-w-full' : ''}
-        `}
-        style={{
-          scrollBehavior: 'smooth',
-          touchAction: 'pan-y',
-          ...(device.isIOS && { 
+        {/* Messages Area - Scrollable */}
+        <div 
+          className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0"
+          style={{
+            scrollBehavior: 'smooth',
+            touchAction: 'pan-y',
             WebkitOverflowScrolling: 'touch',
-            transform: 'translate3d(0,0,0)',
-          }),
-          maxWidth: device.isMobile ? '100vw' : undefined,
-        }}
+            paddingBottom: isKeyboardOpen ? `${keyboardHeight + 20}px` : '20px'
+          }}
         >
           {isLoading ? (
             <div className="flex justify-center py-8">
@@ -265,9 +205,7 @@ const TenantChatWindow = memo(() => {
                 >
                   <div
                     className={`
-                      ${device.isMobile ? 'max-w-[90vw] w-fit break-words' : 'max-w-[85%] sm:max-w-xs lg:max-w-md'}
-                      ${device.isMobile ? 'px-3 py-2' : 'px-3 md:px-4 py-2 md:py-3'}
-                      rounded-lg
+                      max-w-[85%] px-4 py-3 rounded-lg
                       ${message.isUser
                         ? 'bg-primary text-primary-foreground rounded-bl-sm'
                         : 'bg-muted text-muted-foreground rounded-br-sm'
@@ -279,7 +217,6 @@ const TenantChatWindow = memo(() => {
                     ) : (
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
                     )}
-                    
                     
                     <p
                       className={`text-xs mt-2 ${
@@ -298,7 +235,7 @@ const TenantChatWindow = memo(() => {
               {/* AI Typing Indicator */}
               {isAiTyping && (
                 <div className="flex justify-start">
-                  <div className="max-w-[85%] sm:max-w-xs lg:max-w-md px-3 md:px-4 py-2 md:py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
+                  <div className="max-w-[85%] px-4 py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
                     <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <div className="flex space-x-1 rtl:space-x-reverse">
                         <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
@@ -315,25 +252,9 @@ const TenantChatWindow = memo(() => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area - Fixed at bottom, keyboard overlays naturally */}
-        <div className={`
-          border-t border-border 
-          flex-shrink-0
-          sticky 
-          bottom-0 
-          z-20
-          ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
-          ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
-          bg-card
-          ${device.isMobile ? 'w-full max-w-full' : ''}
-        `}
-        style={{
-          maxWidth: device.isMobile ? '100vw' : undefined,
-        }}
-        >
-          
-          <form onSubmit={handleSendMessage} className={`flex gap-2 items-end ${device.isMobile ? 'w-full max-w-full' : ''}`} dir="rtl">
-            
+        {/* Input Area - Fixed at bottom */}
+        <div className="border-t border-border flex-shrink-0 p-4 bg-card sticky bottom-0 z-10">
+          <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
             <div className="flex-1">
               <Textarea
                 ref={textareaRef}
@@ -341,19 +262,7 @@ const TenantChatWindow = memo(() => {
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="הקלד הודעה..."
-                className={`
-                  ${device.isMobile ? 'min-h-[48px]' : 'min-h-[44px]'} 
-                  max-h-32 
-                  text-right 
-                  border-input 
-                  focus:border-ring 
-                  focus:ring-1 
-                  focus:ring-ring 
-                  resize-none 
-                  bg-background
-                  ${device.isMobile ? 'text-base' : 'text-sm'}
-                  ${device.isMobile ? 'w-full max-w-full' : ''}
-                `}
+                className="min-h-[44px] max-h-32 text-right border-input focus:border-ring focus:ring-1 focus:ring-ring resize-none bg-background text-sm"
                 dir="rtl"
                 disabled={isSending || isAiTyping}
                 rows={1}
@@ -366,13 +275,10 @@ const TenantChatWindow = memo(() => {
             <Button
               type="submit"
               disabled={!inputMessage.trim() || isSending || isAiTyping}
-              size={device.isMobile ? "default" : "icon"}
-              className={`
-                bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 mb-1
-                ${device.isMobile ? 'min-w-[44px] min-h-[44px] px-3' : ''}
-              `}
+              size="icon"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 mb-1"
             >
-              <Send className={device.isMobile ? "h-5 w-5" : "h-4 w-4"} />
+              <Send className="h-4 w-4" />
             </Button>
           </form>
         </div>
