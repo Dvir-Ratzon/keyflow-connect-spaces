@@ -147,143 +147,280 @@ const TenantChatWindow = memo(() => {
   };
 
   return (
-    <div className={`w-full ${device.isMobile ? 'h-full' : 'max-h-[480px]'} flex relative bg-card border border-border shadow-sm rounded-lg overflow-hidden`} dir="rtl">
-      {/* Chat Sidebar */}
-      <TenantChatSidebar
-        selectedChatId={selectedChatId}
-        onChatSelect={handleChatSelect}
-        onNewChat={handleNewChat}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
-      
-      {/* Chat Content */}
-      <div className="flex-1 flex flex-col min-w-0 h-full">
-        {/* Chat Header - Fixed at top */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3 p-4 sticky top-0 z-10">
-          {/* Menu Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsSidebarOpen(true)}
-            className="text-blue-700 hover:bg-blue-100 shrink-0"
-          >
-            <MoreVertical className="h-5 w-5" />
-          </Button>
+    <div className="w-full h-full flex relative" dir="rtl">
+      {/* Mobile Chat - הצ'אט המובייל הקיים */}
+      {device.isMobile && (
+        <>
+          {/* Chat Sidebar */}
+          <TenantChatSidebar
+            selectedChatId={selectedChatId}
+            onChatSelect={handleChatSelect}
+            onNewChat={handleNewChat}
+            isOpen={isSidebarOpen}
+            onClose={() => setIsSidebarOpen(false)}
+          />
+          
+          {/* Chat Content */}
+          <div className="flex-1 flex flex-col min-w-0 h-full bg-card border border-border shadow-sm rounded-lg overflow-hidden">
+            {/* Chat Header - Fixed at top */}
+            <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3 p-4 sticky top-0 z-10">
+              {/* Menu Button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsSidebarOpen(true)}
+                className="text-blue-700 hover:bg-blue-100 shrink-0"
+              >
+                <MoreVertical className="h-5 w-5" />
+              </Button>
 
-          {/* Header Content */}
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-blue-900 truncate text-lg">
-              צ'אט עם {contractorName}
-            </h3>
-            <p className="text-blue-700 truncate text-sm">
-              עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
-            </p>
-          </div>
-        </div>
-
-        {/* Messages Area - Scrollable */}
-        <div 
-          className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 max-h-full"
-          style={{
-            scrollBehavior: 'smooth',
-            touchAction: 'pan-y',
-            WebkitOverflowScrolling: 'touch',
-            paddingBottom: isKeyboardOpen ? `${keyboardHeight + 20}px` : '20px',
-            overscrollBehavior: 'contain'
-          }}
-        >
-          {isLoading ? (
-            <div className="flex justify-center py-8">
-              <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              {/* Header Content */}
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-blue-900 truncate text-lg">
+                  צ'אט עם {contractorName}
+                </h3>
+                <p className="text-blue-700 truncate text-sm">
+                  עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
+                </p>
+              </div>
             </div>
-          ) : (
-            <>
-              {allMessages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`
-                      max-w-[85%] px-4 py-3 rounded-lg
-                      ${message.isUser
-                        ? 'bg-primary text-primary-foreground rounded-bl-sm'
-                        : 'bg-muted text-muted-foreground rounded-br-sm'
-                      }
-                    `}
-                  >
-                    {message.isAiResponse || !message.isUser ? (
-                      <MarkdownRenderer content={message.content} />
-                    ) : (
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
-                    )}
-                    
-                    <p
-                      className={`text-xs mt-2 ${
-                        message.isUser ? 'text-blue-100' : 'text-gray-500'
-                      }`}
-                    >
-                      {message.timestamp.toLocaleTimeString('he-IL', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </p>
-                  </div>
+
+            {/* Messages Area - Scrollable */}
+            <div 
+              className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 max-h-full"
+              style={{
+                scrollBehavior: 'smooth',
+                touchAction: 'pan-y',
+                WebkitOverflowScrolling: 'touch',
+                paddingBottom: isKeyboardOpen ? `${keyboardHeight + 20}px` : '20px',
+                overscrollBehavior: 'contain'
+              }}
+            >
+              {isLoading ? (
+                <div className="flex justify-center py-8">
+                  <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                 </div>
-              ))}
-              
-              {/* AI Typing Indicator */}
-              {isAiTyping && (
-                <div className="flex justify-start">
-                  <div className="max-w-[85%] px-4 py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
-                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                      <div className="flex space-x-1 rtl:space-x-reverse">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+              ) : (
+                <>
+                  {allMessages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`
+                          max-w-[85%] px-4 py-3 rounded-lg
+                          ${message.isUser
+                            ? 'bg-primary text-primary-foreground rounded-bl-sm'
+                            : 'bg-muted text-muted-foreground rounded-br-sm'
+                          }
+                        `}
+                      >
+                        {message.isAiResponse || !message.isUser ? (
+                          <MarkdownRenderer content={message.content} />
+                        ) : (
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                        )}
+                        
+                        <p
+                          className={`text-xs mt-2 ${
+                            message.isUser ? 'text-blue-100' : 'text-gray-500'
+                          }`}
+                        >
+                          {message.timestamp.toLocaleTimeString('he-IL', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </p>
                       </div>
-                      <span className="text-sm text-gray-500">מקליד...</span>
+                    </div>
+                  ))}
+                  
+                  {/* AI Typing Indicator */}
+                  {isAiTyping && (
+                    <div className="flex justify-start">
+                      <div className="max-w-[85%] px-4 py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm">
+                        <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                          <div className="flex space-x-1 rtl:space-x-reverse">
+                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                          </div>
+                          <span className="text-sm text-gray-500">מקליד...</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input Area - Fixed at bottom */}
+            <div className="border-t border-border flex-shrink-0 p-4 bg-card sticky bottom-0 z-10">
+              <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
+                <div className="flex-1">
+                  <Textarea
+                    ref={textareaRef}
+                    value={inputMessage}
+                    onChange={(e) => setInputMessage(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="הקלד הודעה..."
+                    className="min-h-[44px] max-h-32 text-right border-input focus:border-ring focus:ring-1 focus:ring-ring resize-none bg-background text-sm"
+                    dir="rtl"
+                    disabled={isSending || isAiTyping}
+                    rows={1}
+                    style={{
+                      fontSize: device.isIOS && device.isMobile ? '16px' : undefined,
+                    }}
+                  />
+                </div>
+                
+                <Button
+                  type="submit"
+                  disabled={!inputMessage.trim() || isSending || isAiTyping}
+                  size="icon"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 mb-1"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </form>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Web Chat - צ'אט חדש עבור web */}
+      {!device.isMobile && (
+        <div className="w-full max-w-4xl mx-auto bg-card border border-border shadow-lg rounded-lg overflow-hidden flex flex-col" style={{ height: '600px' }}>
+          {/* Web Chat Header */}
+          <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center justify-between p-4">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsSidebarOpen(true)}
+                className="text-blue-700 hover:bg-blue-100"
+              >
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+              <div>
+                <h3 className="font-semibold text-blue-900 text-lg">
+                  צ'אט עם {contractorName}
+                </h3>
+                <p className="text-blue-700 text-sm">
+                  עוזר AI אוטומטי – מענה מיידי לשאלות ועזרה
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Web Messages Area */}
+          <div 
+            className="flex-1 overflow-y-auto p-6 space-y-4"
+            style={{
+              scrollBehavior: 'smooth',
+              overscrollBehavior: 'contain'
+            }}
+          >
+            {isLoading ? (
+              <div className="flex justify-center py-8">
+                <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+            ) : (
+              <>
+                {allMessages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div
+                      className={`
+                        max-w-[70%] px-4 py-3 rounded-lg shadow-sm
+                        ${message.isUser
+                          ? 'bg-primary text-primary-foreground rounded-bl-sm'
+                          : 'bg-muted text-muted-foreground rounded-br-sm border'
+                        }
+                      `}
+                    >
+                      {message.isAiResponse || !message.isUser ? (
+                        <MarkdownRenderer content={message.content} />
+                      ) : (
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                      )}
+                      
+                      <p
+                        className={`text-xs mt-2 ${
+                          message.isUser ? 'text-blue-100' : 'text-gray-500'
+                        }`}
+                      >
+                        {message.timestamp.toLocaleTimeString('he-IL', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </p>
                     </div>
                   </div>
-                </div>
-              )}
-            </>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
+                ))}
+                
+                {/* AI Typing Indicator - Web */}
+                {isAiTyping && (
+                  <div className="flex justify-start">
+                    <div className="max-w-[70%] px-4 py-3 rounded-lg bg-gray-100 text-gray-800 rounded-br-sm border shadow-sm">
+                      <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                        <div className="flex space-x-1 rtl:space-x-reverse">
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        </div>
+                        <span className="text-sm text-gray-500">מקליד...</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
 
-        {/* Input Area - Fixed at bottom */}
-        <div className="border-t border-border flex-shrink-0 p-4 bg-card sticky bottom-0 z-10">
-          <form onSubmit={handleSendMessage} className="flex gap-2 items-end" dir="rtl">
-            <div className="flex-1">
-              <Textarea
-                ref={textareaRef}
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="הקלד הודעה..."
-                className="min-h-[44px] max-h-32 text-right border-input focus:border-ring focus:ring-1 focus:ring-ring resize-none bg-background text-sm"
-                dir="rtl"
-                disabled={isSending || isAiTyping}
-                rows={1}
-                style={{
-                  fontSize: device.isIOS && device.isMobile ? '16px' : undefined,
-                }}
-              />
-            </div>
-            
-            <Button
-              type="submit"
-              disabled={!inputMessage.trim() || isSending || isAiTyping}
-              size="icon"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 mb-1"
-            >
-              <Send className="h-4 w-4" />
-            </Button>
-          </form>
+          {/* Web Input Area */}
+          <div className="border-t border-border flex-shrink-0 p-4 bg-background">
+            <form onSubmit={handleSendMessage} className="flex gap-3 items-end" dir="rtl">
+              <div className="flex-1">
+                <Textarea
+                  ref={textareaRef}
+                  value={inputMessage}
+                  onChange={(e) => setInputMessage(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="הקלד הודעה..."
+                  className="min-h-[50px] max-h-32 text-right border-input focus:border-ring focus:ring-2 focus:ring-ring resize-none bg-background text-base rounded-lg"
+                  dir="rtl"
+                  disabled={isSending || isAiTyping}
+                  rows={1}
+                />
+              </div>
+              
+              <Button
+                type="submit"
+                disabled={!inputMessage.trim() || isSending || isAiTyping}
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 px-6"
+              >
+                <Send className="h-5 w-5" />
+              </Button>
+            </form>
+          </div>
+
+          {/* Chat Sidebar for Web */}
+          <TenantChatSidebar
+            selectedChatId={selectedChatId}
+            onChatSelect={handleChatSelect}
+            onNewChat={handleNewChat}
+            isOpen={isSidebarOpen}
+            onClose={() => setIsSidebarOpen(false)}
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 });
