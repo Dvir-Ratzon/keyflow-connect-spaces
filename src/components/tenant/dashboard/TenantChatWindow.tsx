@@ -165,8 +165,8 @@ const TenantChatWindow = memo(() => {
         w-full 
         flex 
         relative 
-        ${device.isMobile ? 'rounded-lg' : 'rounded-xl overflow-hidden'}
-        ${device.isMobile ? 'flex-col h-full min-h-0 !w-screen' : 'overflow-hidden'}
+        overflow-hidden
+        ${device.isMobile ? 'rounded-lg flex-col h-full min-h-0 !w-screen' : 'rounded-xl'}
       `}
       style={{ 
         height: getChatHeight(),
@@ -191,6 +191,9 @@ const TenantChatWindow = memo(() => {
           bg-gradient-to-l from-blue-50 to-indigo-50 
           border-b border-blue-100 
           flex-shrink-0 
+          sticky 
+          top-0 
+          z-20
           flex 
           items-center 
           gap-3
@@ -316,15 +319,15 @@ const TenantChatWindow = memo(() => {
         <div className={`
           border-t border-border 
           flex-shrink-0
+          sticky 
+          bottom-0 
+          z-20
           ${device.isMobile ? 'p-3' : 'p-2 md:p-4'}
           ${device.hasNotch && !isKeyboardOpen ? 'pb-safe-bottom' : ''}
           bg-card
           ${device.isMobile ? 'w-full max-w-full' : ''}
         `}
         style={{
-          position: device.isMobile ? 'sticky' : 'relative',
-          bottom: 0,
-          zIndex: 10,
           maxWidth: device.isMobile ? '100vw' : undefined,
         }}
         >
