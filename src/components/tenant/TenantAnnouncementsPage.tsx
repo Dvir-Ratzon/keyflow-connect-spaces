@@ -2,14 +2,19 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Bell, Calendar, Search, Filter, MessageSquare, Building, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Bell, Calendar, Search, Filter, MessageSquare, Building, User, RefreshCw } from 'lucide-react';
 import { useTenantAnnouncementsNew } from '@/hooks/useTenantAnnouncementsNew';
 import { useDebouncedAnnouncementFilters } from '@/hooks/useDebouncedAnnouncementFilters';
 import { TenantAnnouncementCard } from '@/components/tenant/TenantAnnouncementCard';
 import { AnnouncementListSkeleton } from '@/components/ui/AnnouncementSkeleton';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
 
 const TenantAnnouncementsPage = () => {
   const { announcements, stats, isLoading, error } = useTenantAnnouncementsNew();
+  const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const {
     searchTerm,
     setSearchTerm,
@@ -17,6 +22,10 @@ const TenantAnnouncementsPage = () => {
     setTypeFilter,
     filteredAnnouncements
   } = useDebouncedAnnouncementFilters(announcements);
+
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['tenant-announcements-new', profile?.id] });
+  };
 
   if (error) {
     return (
@@ -43,6 +52,15 @@ const TenantAnnouncementsPage = () => {
             </h1>
             <p className="text-gray-600 text-center lg:text-right">הודעות והכרזות מהקבלן שלך</p>
           </div>
+          <Button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            variant="outline"
+            className="flex items-center gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            רענן הודעות
+          </Button>
         </div>
       </div>
 
@@ -133,9 +151,21 @@ const TenantAnnouncementsPage = () => {
         </Card>
       ) : (
         <div className="space-y-4">
-          {filteredAnnouncements.map((announcement) => (
-            <TenantAnnouncementCard key={announcement.id} announcement={announcement} />
-          ))}
+          {filteredAnnouncements.map((announcement) => {
+            // Debug: Log announcements with files
+            if ((announcement as any).announcement_files && (announcement as any).announcement_files.length > 0) {
+              console.log('🔍 [PAGE] Rendering announcement with files:', {
+                id: announcement.id,
+                title: announcement.title,
+                fileCount: (announcement as any).announcement_files.length,
+                files: (announcement as any).announcement_files
+              });
+            }
+            
+            return (
+              <TenantAnnouncementCard key={announcement.id} announcement={announcement as any} />
+            );
+          })}
         </div>
       )}
     </div>
