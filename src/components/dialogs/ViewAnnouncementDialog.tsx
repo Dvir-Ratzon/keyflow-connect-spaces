@@ -118,25 +118,12 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
                 </Badge>
               )}
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => refetchAttachments()}
-              className="h-8 w-8 p-0"
-              title="רענן קבצים מצורפים"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </Button>
+            {/* כפתור רענון הוסר */}
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
-          <div className="flex items-center gap-2 justify-end">
-            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-              <Building2 className="w-3 h-3 ml-1" />
-              {announcement.projects?.name}
-            </Badge>
-          </div>
+          {/* תגית שם הפרויקט הוסרה */}
 
           <div>
             <h3 className="font-semibold text-gray-900 text-right text-xl mb-2">
