@@ -1,16 +1,15 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Bell, Calendar, Search, Filter, MessageSquare, Building, User } from 'lucide-react';
-import { useTenantAnnouncementsOptimized } from '@/hooks/useTenantAnnouncementsOptimized';
+import { useTenantAnnouncementsNew } from '@/hooks/useTenantAnnouncementsNew';
 import { useDebouncedAnnouncementFilters } from '@/hooks/useDebouncedAnnouncementFilters';
-import { AnnouncementCard } from '@/components/tenant/AnnouncementCard';
+import { TenantAnnouncementCard } from '@/components/tenant/TenantAnnouncementCard';
 import { AnnouncementListSkeleton } from '@/components/ui/AnnouncementSkeleton';
 
 const TenantAnnouncementsPage = () => {
-  const { announcements, stats, isLoading, error } = useTenantAnnouncementsOptimized();
+  const { announcements, stats, isLoading, error } = useTenantAnnouncementsNew();
   const {
     searchTerm,
     setSearchTerm,
@@ -135,7 +134,7 @@ const TenantAnnouncementsPage = () => {
       ) : (
         <div className="space-y-4">
           {filteredAnnouncements.map((announcement) => (
-            <AnnouncementCard key={announcement.id} announcement={announcement} />
+            <TenantAnnouncementCard key={announcement.id} announcement={announcement} />
           ))}
         </div>
       )}
