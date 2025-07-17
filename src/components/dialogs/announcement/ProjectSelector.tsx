@@ -16,12 +16,12 @@ const ProjectSelector = ({ projects, selectedProjectId, onProjectChange }: Proje
     <div className="space-y-2" dir="rtl">
       <Label htmlFor="project" className="text-right w-full block">פרויקט</Label>
       <Select value={selectedProjectId} onValueChange={onProjectChange} dir="rtl">
-        <SelectTrigger dir="rtl" className="text-right justify-end">
-          <SelectValue placeholder="בחר פרויקט" dir="rtl" className="text-right" />
+        <SelectTrigger dir="rtl" className="text-right justify-end" style={{direction: 'rtl'}}>
+          <SelectValue placeholder="בחר פרויקט" dir="rtl" className="text-right" style={{direction: 'rtl'}} />
         </SelectTrigger>
-        <SelectContent dir="rtl" className="text-right">
+        <SelectContent dir="rtl" className="text-right" style={{direction: 'rtl'}}>
           {projects.map((project) => (
-            <SelectItem key={project.id} value={project.id} dir="rtl" className="text-right justify-end">
+            <SelectItem key={project.id} value={project.id} dir="rtl" className="text-right justify-end" style={{direction: 'rtl'}}>
               {project.name}
             </SelectItem>
           ))}
