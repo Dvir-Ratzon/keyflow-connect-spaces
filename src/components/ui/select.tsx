@@ -8,7 +8,9 @@ const Select = SelectPrimitive.Root
 
 const SelectGroup = SelectPrimitive.Group
 
-const SelectValue = SelectPrimitive.Value
+const SelectValue = (props: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Value>) => (
+  <SelectPrimitive.Value {...props} className={cn("text-right w-full justify-end", props.className)} />
+);
 
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
