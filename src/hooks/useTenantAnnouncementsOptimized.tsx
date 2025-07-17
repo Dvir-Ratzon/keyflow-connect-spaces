@@ -27,13 +27,20 @@ export const useTenantAnnouncementsOptimized = () => {
         return { projects: projectIds, announcements: [] };
       }
 
-      // Then get announcements for those projects
+      // Then get announcements for those projects with files
       const { data: announcementData, error: announcementError } = await supabase
         .from('announcements')
         .select(`
           *,
           project:project_id (
             name
+          ),
+          announcement_files (
+            id,
+            file_name,
+            file_url,
+            file_type,
+            file_size
           )
         `)
         .in('project_id', projectIds)

@@ -2,8 +2,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Building, Calendar } from 'lucide-react';
+import { Building, Calendar, Paperclip } from 'lucide-react';
 import { formatDateTime } from '@/lib/serviceRequestUtils';
+import AttachmentsList from '@/components/shared/AttachmentsList';
 
 interface AnnouncementCardProps {
   announcement: {
@@ -15,6 +16,13 @@ interface AnnouncementCardProps {
     project?: {
       name: string;
     };
+    announcement_files?: Array<{
+      id: string;
+      file_name: string;
+      file_url: string;
+      file_type: string | null;
+      file_size: number | null;
+    }>;
   };
 }
 
@@ -43,6 +51,18 @@ export const AnnouncementCard = React.memo(({ announcement }: AnnouncementCardPr
         <div className="bg-gray-50 rounded-lg p-4 mb-4">
           <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">{announcement.content}</p>
         </div>
+        
+        {/* קבצים מצורפים */}
+        {announcement.announcement_files && announcement.announcement_files.length > 0 && (
+          <div className="mb-4">
+            <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+              <Paperclip className="h-4 w-4" />
+              קבצים מצורפים
+            </div>
+            <AttachmentsList files={announcement.announcement_files} />
+          </div>
+        )}
+        
         <div className="flex items-center gap-2 text-sm text-gray-500">
           <Calendar className="h-4 w-4" />
           <span>{formatDateTime(announcement.created_at)}</span>
