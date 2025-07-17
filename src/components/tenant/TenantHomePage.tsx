@@ -8,10 +8,14 @@ const TenantHomePage = () => {
   const device = useAdvancedDevice();
   const { isKeyboardOpen, keyboardHeight } = useVirtualKeyboard();
 
-  // Scroll to top when component mounts
+  // Scroll to top when component mounts and on every render for web
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    if (!device.isMobile) {
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+    }
+  });
 
   // Update CSS custom property for keyboard height
   useEffect(() => {

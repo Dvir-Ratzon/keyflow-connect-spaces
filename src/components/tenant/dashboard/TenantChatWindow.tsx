@@ -292,7 +292,7 @@ const TenantChatWindow = memo(() => {
 
       {/* Web Chat - צ'אט חדש עבור web */}
       {!device.isMobile && (
-        <div className="w-full max-w-4xl mx-auto bg-card border border-border shadow-lg rounded-lg overflow-hidden flex flex-col" style={{ height: '600px' }}>
+        <div className="w-full h-full bg-card border border-border shadow-lg rounded-lg overflow-hidden flex flex-col">
           {/* Web Chat Header */}
           <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
@@ -317,7 +317,7 @@ const TenantChatWindow = memo(() => {
 
           {/* Web Messages Area */}
           <div 
-            className="flex-1 overflow-y-auto p-6 space-y-4"
+            className="flex-1 overflow-y-auto p-6 space-y-4 min-h-0"
             style={{
               scrollBehavior: 'smooth',
               overscrollBehavior: 'contain'
