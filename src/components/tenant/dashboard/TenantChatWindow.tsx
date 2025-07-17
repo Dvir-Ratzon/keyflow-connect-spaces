@@ -147,7 +147,7 @@ const TenantChatWindow = memo(() => {
   };
 
   return (
-    <div className={`w-full ${device.isMobile ? 'h-full' : 'max-h-[470px]'} flex relative bg-card border border-border shadow-sm rounded-lg overflow-hidden`} dir="rtl">
+    <div className={`w-full ${device.isMobile ? 'h-full' : 'max-h-[480px]'} flex relative bg-card border border-border shadow-sm rounded-lg overflow-hidden`} dir="rtl">
       {/* Chat Sidebar */}
       <TenantChatSidebar
         selectedChatId={selectedChatId}
