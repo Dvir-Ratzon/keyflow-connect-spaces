@@ -52,8 +52,7 @@ const TenantHomePage = () => {
         <div className={`
           w-full 
           flex-1 
-          min-h-0 
-          ${device.isMobile ? 'overflow-hidden' : ''}
+          min-h-0
         `}>
           <TenantChatWindow />
         </div>
