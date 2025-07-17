@@ -184,12 +184,13 @@ const TenantChatWindow = memo(() => {
 
         {/* Messages Area - Scrollable */}
         <div 
-          className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0"
+          className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 max-h-full"
           style={{
             scrollBehavior: 'smooth',
             touchAction: 'pan-y',
             WebkitOverflowScrolling: 'touch',
-            paddingBottom: isKeyboardOpen ? `${keyboardHeight + 20}px` : '20px'
+            paddingBottom: isKeyboardOpen ? `${keyboardHeight + 20}px` : '20px',
+            overscrollBehavior: 'contain'
           }}
         >
           {isLoading ? (
