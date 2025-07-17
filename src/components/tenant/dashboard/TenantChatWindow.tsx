@@ -165,9 +165,8 @@ const TenantChatWindow = memo(() => {
         w-full 
         flex 
         relative 
-        overflow-hidden
-        ${device.isMobile ? 'rounded-lg' : 'rounded-xl'}
-        ${device.isMobile ? 'flex-col h-[100dvh] min-h-0 max-h-[100dvh] !w-screen' : ''}
+        ${device.isMobile ? 'rounded-lg' : 'rounded-xl overflow-hidden'}
+        ${device.isMobile ? 'flex-col h-full min-h-0 !w-screen' : 'overflow-hidden'}
       `}
       style={{ 
         height: getChatHeight(),
