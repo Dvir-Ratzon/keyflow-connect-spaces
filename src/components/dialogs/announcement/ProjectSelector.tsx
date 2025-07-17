@@ -13,15 +13,15 @@ interface ProjectSelectorProps {
 
 const ProjectSelector = ({ projects, selectedProjectId, onProjectChange }: ProjectSelectorProps) => {
   return (
-    <div className="space-y-2">
-      <Label htmlFor="project">פרויקט</Label>
-      <Select value={selectedProjectId} onValueChange={onProjectChange}>
-        <SelectTrigger>
-          <SelectValue placeholder="בחר פרויקט" />
+    <div className="space-y-2" dir="rtl">
+      <Label htmlFor="project" className="text-right w-full block">פרויקט</Label>
+      <Select value={selectedProjectId} onValueChange={onProjectChange} dir="rtl">
+        <SelectTrigger dir="rtl" className="text-right justify-end">
+          <SelectValue placeholder="בחר פרויקט" dir="rtl" className="text-right" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent dir="rtl" className="text-right">
           {projects.map((project) => (
-            <SelectItem key={project.id} value={project.id}>
+            <SelectItem key={project.id} value={project.id} dir="rtl" className="text-right justify-end">
               {project.name}
             </SelectItem>
           ))}
