@@ -14,7 +14,7 @@ const MessagesPageHeader = ({ onNewMessage }: MessagesPageHeaderProps) => {
             הודעות ועדכונים
             <MessageCircle className="h-8 w-8 text-blue-600" />
           </h1>
-          <p className="text-gray-600 mb-2">נהל הודעות ועדכונים לדיירים בפרויקטים שלך</p>
+          <p className="text-gray-600 mb-2">נהל הודעות ועדכונים לדיירים בפרויקטים שלךךךך</p>
           <div className="flex items-center gap-2 text-gray-600">
             <Plus className="h-5 w-5 text-blue-500" />
             <span className="text-sm font-medium">שלח עדכונים לכל הפרוייקט או לדייר מסויים</span>
