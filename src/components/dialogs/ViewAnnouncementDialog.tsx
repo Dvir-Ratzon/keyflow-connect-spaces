@@ -2,7 +2,7 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Building2, Users, User, Paperclip } from 'lucide-react';
+import { Calendar, Building2, Users, User, Paperclip, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/serviceRequestUtils';
 import { useQuery } from '@tanstack/react-query';
@@ -118,12 +118,25 @@ const ViewAnnouncementDialog: React.FC<ViewAnnouncementDialogProps> = ({
                 </Badge>
               )}
             </div>
-            {/* כפתור רענון הוסר */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => refetchAttachments()}
+              className="h-8 w-8 p-0"
+              title="רענן קבצים מצורפים"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </Button>
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
-          {/* תגית שם הפרויקט הוסרה */}
+          <div className="flex items-center gap-2 justify-end">
+            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+              <Building2 className="w-3 h-3 ml-1" />
+              {announcement.projects?.name}
+            </Badge>
+          </div>
 
           <div>
             <h3 className="font-semibold text-gray-900 text-right text-xl mb-2">
