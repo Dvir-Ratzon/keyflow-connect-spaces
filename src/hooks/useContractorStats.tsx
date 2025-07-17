@@ -10,9 +10,9 @@ interface StatsData {
   highPriorityRequestsCount: number;
 }
 
-export const useContractorStats = (userId?: string, selectedProjectId: string = 'all', projects: any[] = []) => {
+export const useContractorStats = (userId?: string) => {
   return useQuery({
-    queryKey: ['contractor-dashboard-stats', userId, selectedProjectId],
+    queryKey: ['contractor-dashboard-stats', userId],
     queryFn: async (): Promise<StatsData> => {
       if (!userId) {
         contractorLogger.debug('No userId provided for stats');
@@ -24,69 +24,42 @@ export const useContractorStats = (userId?: string, selectedProjectId: string = 
         };
       }
 
-      contractorLogger.debug('Fetching contractor stats', { userId, selectedProjectId });
+      contractorLogger.debug('Fetching contractor stats', { userId });
 
       try {
-        // Get tenants count
-        let tenantsQuery = supabase
-          .from('project_tenants')
-          .select('*', { count: 'exact', head: true });
+        // Use the optimized database function for better performance
+        const { data, error } = await supabase
+          .rpc('get_contractor_dashboard_stats', {
+            contractor_uuid: userId
+          });
 
-        if (selectedProjectId !== 'all') {
-          tenantsQuery = tenantsQuery.eq('project_id', selectedProjectId);
-        } else {
-          // Filter by contractor's projects
-          const contractorProjects = projects.map(p => p.id);
-          if (contractorProjects.length > 0) {
-            tenantsQuery = tenantsQuery.in('project_id', contractorProjects);
-          }
+        if (error) {
+          contractorLogger.error('Error fetching contractor stats:', error);
+          throw error;
         }
 
-        const { count: activeTenantsCount, error: tenantsError } = await tenantsQuery;
-
-        if (tenantsError) {
-          contractorLogger.error('Error fetching tenants count', tenantsError);
-          throw tenantsError;
+        const stats = data?.[0];
+        
+        if (!stats) {
+          return { activeTenantsCount: 0, completedRequestsCount: 0, pendingRequestsCount: 0, highPriorityRequestsCount: 0 };
         }
 
-        // Get service requests stats
-        let requestsQuery = supabase
-          .from('service_requests')
-          .select('status, priority');
-
-        if (selectedProjectId !== 'all') {
-          requestsQuery = requestsQuery.eq('project_id', selectedProjectId);
-        } else {
-          requestsQuery = requestsQuery.eq('contractor_id', userId);
-        }
-
-        const { data: serviceRequests, error: requestsError } = await requestsQuery;
-
-        if (requestsError) {
-          contractorLogger.error('Error fetching service requests', requestsError);
-          throw requestsError;
-        }
-
-        const completedRequestsCount = serviceRequests?.filter(req => req.status === 'completed').length || 0;
-        const pendingRequestsCount = serviceRequests?.filter(req => req.status === 'pending' || req.status === 'in_progress').length || 0;
-        const highPriorityRequestsCount = serviceRequests?.filter(req => req.priority === 'high' || req.priority === 'urgent').length || 0;
-
-        const stats = {
-          activeTenantsCount: activeTenantsCount || 0,
-          completedRequestsCount,
-          pendingRequestsCount,
-          highPriorityRequestsCount
+        const result = {
+          activeTenantsCount: stats.total_tenants || 0,
+          completedRequestsCount: stats.completed_requests || 0,
+          pendingRequestsCount: stats.pending_requests || 0,
+          highPriorityRequestsCount: 0 // Database function doesn't calculate this yet
         };
 
-        contractorLogger.info('Successfully fetched contractor stats', stats);
-        return stats;
+        contractorLogger.info('Successfully fetched contractor stats', result);
+        return result;
       } catch (error) {
         contractorLogger.error('Contractor stats fetch error', error);
         throw error;
       }
     },
-    enabled: !!userId && projects.length >= 0,
-    staleTime: 2 * 60 * 1000, // 2 minutes
+    enabled: !!userId,
+    staleTime: 10 * 60 * 1000, // 10 minutes - stats don't change frequently
     gcTime: 5 * 60 * 1000, // 5 minutes
     retry: (failureCount, error) => {
       contractorLogger.debug('Retrying contractor stats fetch', { attempt: failureCount + 1 });

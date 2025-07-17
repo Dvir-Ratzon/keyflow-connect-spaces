@@ -26,12 +26,8 @@ const ContractorHomePage = () => {
   // Fetch contractor's projects with higher staleTime for better caching
   const { data: projects = [], isLoading: projectsLoading } = useContractorProjects(user?.id);
 
-  // Fetch dashboard statistics only when projects are loaded
-  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useContractorStats(
-    user?.id, 
-    selectedProjectId, 
-    projects
-  );
+  // Fetch dashboard statistics
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useContractorStats(user?.id);
 
   // Fetch recent activity with mark-as-read support - reduced priority
   const { data: recentActivity = [], isLoading: activityLoading, markActivityAsRead } = useContractorActivity(user?.id);

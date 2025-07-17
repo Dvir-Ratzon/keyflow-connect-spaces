@@ -35,11 +35,11 @@ export const useContractorTenantData = () => {
     sampleTenant: tenants[0]
   });
 
-  // Get contractor statistics with projects data
+  // Get contractor statistics
   const { 
     data: stats, 
     isLoading: statsLoading 
-  } = useContractorStats(contractorId, 'all', projects);
+  } = useContractorStats(contractorId);
 
   return {
     tenants,

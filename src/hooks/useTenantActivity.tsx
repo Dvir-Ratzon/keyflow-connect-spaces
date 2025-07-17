@@ -11,28 +11,33 @@ export const useTenantActivity = () => {
     queryFn: async () => {
       if (!profile?.id) return [];
 
-      // Get recent service requests
-      const { data: recentRequests } = await supabase
-        .from('service_requests')
-        .select('id, title, status, created_at, updated_at')
-        .eq('tenant_id', profile.id)
-        .order('updated_at', { ascending: false })
-        .limit(5);
-
-      // Get recent announcements from tenant's projects
-      const { data: projectTenants } = await supabase
-        .from('project_tenants')
-        .select('project_id')
-        .eq('tenant_id', profile.id);
+      // Single optimized query to get both service requests and announcements in parallel
+      const [{ data: recentRequests }, { data: projectTenants }] = await Promise.all([
+        supabase
+          .from('service_requests')
+          .select('id, title, status, created_at, updated_at')
+          .eq('tenant_id', profile.id)
+          .order('updated_at', { ascending: false })
+          .limit(5),
+        supabase
+          .from('project_tenants')
+          .select('project_id')
+          .eq('tenant_id', profile.id)
+      ]);
 
       const projectIds = projectTenants?.map(pt => pt.project_id) || [];
 
-      const { data: recentAnnouncements } = await supabase
-        .from('announcements')
-        .select('id, title, created_at')
-        .in('project_id', projectIds)
-        .order('created_at', { ascending: false })
-        .limit(3);
+      // Only fetch announcements if there are projects
+      let recentAnnouncements = null;
+      if (projectIds.length > 0) {
+        const { data } = await supabase
+          .from('announcements')
+          .select('id, title, created_at')
+          .in('project_id', projectIds)
+          .order('created_at', { ascending: false })
+          .limit(3);
+        recentAnnouncements = data;
+      }
 
       // Combine and sort activities
       const activities = [
@@ -54,6 +59,7 @@ export const useTenantActivity = () => {
       return activities.slice(0, 5);
     },
     enabled: !!profile?.id,
-    staleTime: 2 * 60 * 1000, // 2 minutes
+    staleTime: 10 * 60 * 1000, // 10 minutes - activity doesn't change frequently
+    gcTime: 20 * 60 * 1000, // 20 minutes
   });
 };

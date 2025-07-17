@@ -140,7 +140,7 @@ export const useContractorTenants = (contractorId?: string, enabled: boolean = t
       }
     },
     enabled: !!contractorId && enabled,
-    staleTime: 1 * 60 * 1000, // Reduced to 1 minute for faster updates
+    staleTime: 5 * 60 * 1000, // 5 minutes - tenant data doesn't change frequently
     gcTime: 5 * 60 * 1000, // Reduced to 5 minutes
     retry: (failureCount, error) => {
       contractorLogger.debug('Retrying contractor tenants fetch', { attempt: failureCount + 1 });
