@@ -66,21 +66,21 @@ export const TenantAnnouncementCard = React.memo(({ announcement }: TenantAnnoun
 
   const createSignedUrl = useCallback(async (file: AnnouncementFile) => {
     try {
-      console.log('🔗 Creating signed URL for file:', file);
+      console.log('🔗 [TENANT] Creating signed URL for file:', file.file_name, 'Path:', file.file_url);
       const { data, error } = await supabase.storage
         .from('announcement-files')
         .createSignedUrl(file.file_url, 86400); // 24 שעות
 
       if (error) {
-        console.error('❌ Error creating signed URL:', error);
+        console.error('❌ [TENANT] Error creating signed URL:', error);
         toast.error('שגיאה בטעינת הקובץ');
         return null;
       }
 
-      console.log('✅ Successfully created signed URL for:', file.file_name);
+      console.log('✅ [TENANT] Successfully created signed URL for:', file.file_name);
       return data.signedUrl;
     } catch (error) {
-      console.error('💥 Exception creating signed URL:', error);
+      console.error('💥 [TENANT] Exception creating signed URL:', error);
       toast.error('שגיאה בטעינת הקובץ');
       return null;
     }

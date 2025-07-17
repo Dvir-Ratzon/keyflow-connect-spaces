@@ -48,9 +48,14 @@ export const useTenantAnnouncementsNew = () => {
       if (announcementError) throw announcementError;
       
       console.log('📢 Fetched announcements:', announcementData?.length || 0);
-      console.log('🔍 Announcements with files:', 
+      console.log('🔍 [TENANT HOOK] Announcements with files:', 
         announcementData?.filter(a => a.announcement_files && a.announcement_files.length > 0).length || 0
       );
+      console.log('🔍 [TENANT HOOK] All announcements:', announcementData?.map(a => ({ 
+        id: a.id, 
+        title: a.title, 
+        files: a.announcement_files?.length || 0 
+      })));
       
       return {
         announcements: announcementData || []

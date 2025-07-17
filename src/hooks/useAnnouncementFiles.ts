@@ -32,14 +32,17 @@ export const useAnnouncementFiles = (files: AnnouncementFile[]) => {
             }
 
             // יצירת signed URL חדש
+            console.log('🔗 [HOOK] Creating signed URL for file:', file.file_name, 'Path:', file.file_url);
             const { data, error } = await supabase.storage
               .from('announcement-files')
               .createSignedUrl(file.file_url, 86400); // 24 hours
 
             if (error) {
-              console.error('Error creating signed URL for file:', file.file_name, error);
+              console.error('❌ [HOOK] Error creating signed URL for file:', file.file_name, error);
               return file;
             }
+            
+            console.log('✅ [HOOK] Successfully created signed URL for:', file.file_name);
 
             return {
               ...file,
