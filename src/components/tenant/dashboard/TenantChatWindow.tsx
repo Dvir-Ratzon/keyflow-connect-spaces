@@ -164,7 +164,15 @@ const TenantChatWindow = memo(() => {
           <div className="flex-1 flex flex-col min-w-0 h-full bg-card border border-border shadow-sm rounded-lg overflow-hidden">
             {/* Chat Header - Fixed at top */}
             <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center gap-3 p-4 sticky top-0 z-10">
-              {/* Menu Button הוסר */}
+              {/* Menu Button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsSidebarOpen(true)}
+                className="text-blue-700 hover:bg-blue-100 shrink-0"
+              >
+                <MoreVertical className="h-5 w-5" />
+              </Button>
 
               {/* Header Content */}
               <div className="flex-1 min-w-0">
