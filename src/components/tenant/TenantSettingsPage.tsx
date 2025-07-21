@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw, Clock } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw, Clock, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { tenantLogger } from '@/utils/logger';
@@ -22,6 +22,13 @@ const TenantSettingsPage = () => {
 
   // Always use the latest profile data for form initialization
   const [formData, setFormData] = useState({
+    full_name: profile?.full_name || '',
+    phone: profile?.phone || '',
+    email: profile?.email || '',
+  });
+
+  // Track original data to detect changes
+  const [originalData, setOriginalData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
     email: profile?.email || '',
@@ -97,36 +104,78 @@ const TenantSettingsPage = () => {
     },
   });
 
+  // Check if any data has changed
+  const hasProfileChanges = () => {
+    return (
+      formData.full_name !== originalData.full_name ||
+      formData.phone !== originalData.phone
+    );
+  };
+
+  const hasEmailChanges = () => {
+    return formData.email.trim().toLowerCase() !== originalData.email.trim().toLowerCase();
+  };
+
+  const hasAnyChanges = () => {
+    return hasProfileChanges() || hasEmailChanges();
+  };
+
   const handleProfileSave = () => {
-    tenantLogger.info('Saving profile with form data', { formData });
+    tenantLogger.info('Save triggered', { 
+      hasProfileChanges: hasProfileChanges(),
+      hasEmailChanges: hasEmailChanges(),
+      formData,
+      originalData
+    });
     
-    // Check if email changed
-    const emailChanged = formData.email !== displayProfile?.email;
-    
-    // Always save profile data (name and phone)
-    const profileData = {
-      full_name: formData.full_name,
-      phone: formData.phone
-    };
-    
-    updateProfileMutation.mutate(profileData);
-    
-    // Handle email update separately if changed
-    if (emailChanged && canUpdateEmail) {
-      updateEmail({ email: formData.email });
-    } else if (emailChanged && !canUpdateEmail) {
-      toast.warning(`לא ניתן לעדכן אימייל כעת. נא להמתין ${rateLimitState.waitTime} שניות`);
+    const profileChanges = hasProfileChanges();
+    const emailChanges = hasEmailChanges();
+
+    // If no changes, show message and return
+    if (!profileChanges && !emailChanges) {
+      toast.info('לא בוצעו שינויים');
+      setIsEditing(false);
+      return;
     }
     
-    // Close editing mode regardless of email update status
-    setIsEditing(false);
+    // Always save profile data if there are profile changes
+    if (profileChanges) {
+      const profileData = {
+        full_name: formData.full_name,
+        phone: formData.phone
+      };
+      
+      tenantLogger.info('Updating profile data', { profileData });
+      updateProfileMutation.mutate(profileData);
+    }
+    
+    // Handle email update separately if changed and allowed
+    if (emailChanges) {
+      if (canUpdateEmail) {
+        tenantLogger.info('Updating email', { 
+          newEmail: formData.email, 
+          currentEmail: originalData.email 
+        });
+        updateEmail({ 
+          email: formData.email,
+          currentEmail: originalData.email
+        });
+      } else {
+        toast.warning(`לא ניתן לעדכן אימייל כעת. נא להמתין ${rateLimitState.waitTime} שניות`);
+      }
+    }
+    
+    // Close editing mode if profile changes were made or no email changes
+    if (profileChanges || !emailChanges) {
+      setIsEditing(false);
+    }
   };
 
   const handleProfileCancel = () => {
     setFormData({
-      full_name: displayProfile?.full_name || '',
-      phone: displayProfile?.phone || '',
-      email: displayProfile?.email || '',
+      full_name: originalData.full_name,
+      phone: originalData.phone,
+      email: originalData.email,
     });
     setIsEditing(false);
   };
@@ -199,11 +248,13 @@ const TenantSettingsPage = () => {
   useEffect(() => {
     if (displayProfile && !isEditing) {
       tenantLogger.debug('Updating form data with display profile', { profileId: displayProfile?.id });
-      setFormData({
+      const newData = {
         full_name: displayProfile.full_name || '',
         phone: displayProfile.phone || '',
         email: displayProfile.email || '',
-      });
+      };
+      setFormData(newData);
+      setOriginalData(newData);
     }
   }, [displayProfile, isEditing]);
 
@@ -221,6 +272,26 @@ const TenantSettingsPage = () => {
       tenantLogger.error('Manual refresh error', error);
       toast.error('שגיאה ברענון הנתונים');
     }
+  };
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase();
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('he-IL', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const handleChangePassword = () => {
+    navigate('/tenant/change-password');
   };
 
   // Show loading while fetching fresh data
@@ -264,6 +335,12 @@ const TenantSettingsPage = () => {
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
                 פרטים אישיים
+                {hasAnyChanges() && (
+                  <div className="flex items-center gap-1 text-orange-600 text-sm">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>יש שינויים שטרם נשמרו</span>
+                  </div>
+                )}
               </CardTitle>
               {!isEditing && (
                 <Button 
@@ -324,9 +401,11 @@ const TenantSettingsPage = () => {
                         <span>המתן {rateLimitState.waitTime} שניות לפני שינוי אימייל</span>
                       </div>
                     )}
-                    <p className="text-xs text-blue-600">
-                      שינוי אימייל יחייב אישור בכתובת החדשה
-                    </p>
+                    {hasEmailChanges() && (
+                      <p className="text-xs text-blue-600">
+                        שינוי אימייל יחייב אישור בכתובת החדשה
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
@@ -378,8 +457,8 @@ const TenantSettingsPage = () => {
               <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                 <Button 
                   onClick={handleProfileSave} 
-                  disabled={updateProfileMutation.isPending}
-                  className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto"
+                  disabled={updateProfileMutation.isPending || (!hasAnyChanges())}
+                  className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto disabled:opacity-50"
                 >
                   <Save className="h-4 w-4 ml-2" />
                   {updateProfileMutation.isPending ? 'שומר...' : 'שמור שינויים'}
