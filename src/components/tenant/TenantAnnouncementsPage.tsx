@@ -52,15 +52,7 @@ const TenantAnnouncementsPage = () => {
             </h1>
             <p className="text-gray-600 text-center lg:text-right">הודעות והכרזות מהקבלן שלך</p>
           </div>
-          <Button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            variant="outline"
-            className="flex items-center gap-2"
-          >
-            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-            רענן הודעות
-          </Button>
+          {/* כפתור רענן הודעות הוסר */}
         </div>
       </div>
 
