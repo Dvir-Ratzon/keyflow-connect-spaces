@@ -34,13 +34,25 @@ const TenantSettingsPage = () => {
     email: profile?.email || '',
   });
 
-  // Email update hook with rate limiting
+  // Email update hook with enhanced features
   const { 
     mutate: updateEmail, 
     isPending: isEmailPending, 
     rateLimitState, 
-    canUpdateEmail 
+    canUpdateEmail,
+    isValidating,
+    validateEmailDebounced,
+    validateEmailDetailed,
+    areEmailsEqual,
+    cleanup
   } = useUpdateEmail();
+
+  // Email validation state for real-time feedback
+  const [emailValidation, setEmailValidation] = useState<{
+    isValid: boolean;
+    error?: string;
+    shouldUpdate: boolean;
+  } | null>(null);
 
   // Fetch fresh profile data to ensure we have the latest information
   const { data: freshProfile, isLoading: profileLoading, refetch: refetchProfile } = useQuery({
@@ -113,7 +125,7 @@ const TenantSettingsPage = () => {
   };
 
   const hasEmailChanges = () => {
-    return formData.email.trim().toLowerCase() !== originalData.email.trim().toLowerCase();
+    return !areEmailsEqual(formData.email, originalData.email);
   };
 
   const hasAnyChanges = () => {
@@ -152,14 +164,20 @@ const TenantSettingsPage = () => {
     // Handle email update separately if changed and allowed
     if (emailChanges) {
       if (canUpdateEmail) {
-        tenantLogger.info('Updating email', { 
-          newEmail: formData.email, 
-          currentEmail: originalData.email 
-        });
-        updateEmail({ 
-          email: formData.email,
-          currentEmail: originalData.email
-        });
+        // Final validation before update
+        const validation = validateEmailDetailed(formData.email, originalData.email);
+        if (validation.isValid && validation.shouldUpdate) {
+          tenantLogger.info('Updating email', { 
+            newEmail: formData.email, 
+            currentEmail: originalData.email 
+          });
+          updateEmail({ 
+            email: formData.email,
+            currentEmail: originalData.email
+          });
+        } else {
+          toast.warning(validation.error || 'האימייל אינו תקין לעדכון');
+        }
       } else {
         toast.warning(`לא ניתן לעדכן אימייל כעת. נא להמתין ${rateLimitState.waitTime} שניות`);
       }
@@ -255,8 +273,30 @@ const TenantSettingsPage = () => {
       };
       setFormData(newData);
       setOriginalData(newData);
+      setEmailValidation(null); // Reset email validation
     }
   }, [displayProfile, isEditing]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      cleanup();
+    };
+  }, [cleanup]);
+
+  // Handle email input changes with debounced validation
+  const handleEmailChange = (newEmail: string) => {
+    setFormData({ ...formData, email: newEmail });
+    
+    // Only validate if email has changed from original
+    if (!areEmailsEqual(newEmail, originalData.email)) {
+      validateEmailDebounced(newEmail, originalData.email, (result) => {
+        setEmailValidation(result);
+      });
+    } else {
+      setEmailValidation(null);
+    }
+  };
 
   // Manual refresh function
   const handleManualRefresh = async () => {
@@ -362,15 +402,19 @@ const TenantSettingsPage = () => {
                         id="email"
                         type="email"
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        onChange={(e) => handleEmailChange(e.target.value)}
                         className={`border-gray-300 focus:border-purple-500 focus:ring-purple-500 ${
                           !canUpdateEmail ? 'bg-gray-100 cursor-not-allowed' : ''
+                        } ${
+                          emailValidation?.isValid === false ? 'border-red-300 focus:border-red-500' : ''
+                        } ${
+                          emailValidation?.isValid === true && emailValidation.shouldUpdate ? 'border-green-300 focus:border-green-500' : ''
                         }`}
                         placeholder="example@email.com"
                         dir="ltr"
                         disabled={!canUpdateEmail || isEmailPending}
                       />
-                      {isEmailPending && (
+                      {(isEmailPending || isValidating) && (
                         <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
                         </div>
@@ -382,7 +426,27 @@ const TenantSettingsPage = () => {
                         <span>המתן {rateLimitState.waitTime} שניות לפני שינוי אימייל</span>
                       </div>
                     )}
-                    {hasEmailChanges() && (
+                    {emailValidation?.error && emailValidation.isValid === false && (
+                      <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 p-2 rounded">
+                        <AlertCircle className="h-4 w-4" />
+                        <span>{emailValidation.error}</span>
+                      </div>
+                    )}
+                    {emailValidation?.isValid === true && emailValidation.shouldUpdate && (
+                      <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 p-2 rounded">
+                        <div className="h-4 w-4 rounded-full bg-green-600 flex items-center justify-center">
+                          <div className="h-2 w-2 bg-white rounded-full"></div>
+                        </div>
+                        <span>אימייל תקין - יחייב אישור בכתובת החדשה</span>
+                      </div>
+                    )}
+                    {emailValidation?.isValid === true && !emailValidation.shouldUpdate && (
+                      <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-50 p-2 rounded">
+                        <div className="h-4 w-4 rounded-full bg-gray-400"></div>
+                        <span>{emailValidation.error}</span>
+                      </div>
+                    )}
+                    {hasEmailChanges() && !emailValidation && (
                       <p className="text-xs text-blue-600">
                         שינוי אימייל יחייב אישור בכתובת החדשה
                       </p>
