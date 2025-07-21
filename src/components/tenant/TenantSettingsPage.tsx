@@ -222,7 +222,7 @@ const TenantSettingsPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 max-w-4xl">
+      <div className="flex flex-col gap-6 w-full">
         {/* Profile Information Card */}
         <Card className="bg-white shadow-sm border border-gray-100 w-full">
           <CardHeader>
