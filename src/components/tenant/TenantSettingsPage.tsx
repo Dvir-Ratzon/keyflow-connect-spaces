@@ -274,25 +274,6 @@ const TenantSettingsPage = () => {
     }
   };
 
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase();
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('he-IL', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
-
-  const handleChangePassword = () => {
-    navigate('/tenant/change-password');
-  };
 
   // Show loading while fetching fresh data
   if (profileLoading && !displayProfile) {

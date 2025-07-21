@@ -100,7 +100,12 @@ export const useUpdateEmail = () => {
       return data;
     },
     onSuccess: (data) => {
-      if (data && data.message !== 'Email unchanged') {
+      if (data && 'message' in data && data.message !== 'Email unchanged') {
+        tenantLogger.info('Email update successful');
+        toast.success('בקשת שינוי אימייל נשלחה בהצלחה', {
+          description: 'בדוק את תיבת המייל החדשה ואשר את השינוי'
+        });
+      } else if (data && !('message' in data)) {
         tenantLogger.info('Email update successful');
         toast.success('בקשת שינוי אימייל נשלחה בהצלחה', {
           description: 'בדוק את תיבת המייל החדשה ואשר את השינוי'
