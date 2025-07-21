@@ -208,7 +208,7 @@ const TenantSettingsPage = () => {
   });
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
+    <div className="p-6 mx-auto space-y-6" dir="rtl">
       {/* Header */}
       <div className="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-xl p-6 border border-indigo-100">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
