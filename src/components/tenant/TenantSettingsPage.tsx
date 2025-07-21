@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Calendar, Shield, Lock, Building, RefreshCw } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { tenantLogger } from '@/utils/logger';
@@ -222,11 +222,11 @@ const TenantSettingsPage = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="flex flex-col gap-6 max-w-4xl">
         {/* Profile Information Card */}
         <Card className="bg-white shadow-sm border border-gray-100 w-full">
           <CardHeader>
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
                 פרטים אישיים
@@ -234,7 +234,7 @@ const TenantSettingsPage = () => {
               {!isEditing && (
                 <Button 
                   onClick={() => setIsEditing(true)}
-                  className="bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
+                  className="bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-lg transition-all duration-200 w-full sm:w-auto"
                 >
                   <Edit className="h-4 w-4 ml-2" />
                   ערוך פרטים
@@ -243,7 +243,7 @@ const TenantSettingsPage = () => {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
                 <Label htmlFor="full_name" className="text-sm font-medium text-gray-700">שם מלא</Label>
                 {isEditing ? (
@@ -255,8 +255,8 @@ const TenantSettingsPage = () => {
                   />
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                    <User className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">{displayProfile?.full_name || 'לא הוגדר'}</span>
+                    <User className="h-5 w-5 text-gray-500 flex-shrink-0" />
+                    <span className="font-medium break-words">{displayProfile?.full_name || 'לא הוגדר'}</span>
                   </div>
                 )}
               </div>
@@ -264,8 +264,8 @@ const TenantSettingsPage = () => {
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium text-gray-700">אימייל</Label>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                  <Mail className="h-5 w-5 text-gray-500" />
-                  <span className="font-medium">{displayProfile?.email}</span>
+                  <Mail className="h-5 w-5 text-gray-500 flex-shrink-0" />
+                  <span className="font-medium break-all text-sm sm:text-base">{displayProfile?.email}</span>
                 </div>
                 <p className="text-xs text-gray-500">לא ניתן לשנות את כתובת האימייל</p>
               </div>
@@ -284,15 +284,17 @@ const TenantSettingsPage = () => {
                   />
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                    <Phone className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium" dir="ltr">
-                      {displayProfile?.phone || 'לא הוגדר'}
-                    </span>
-                    {!displayProfile?.phone && (
-                      <span className="text-xs text-orange-600 font-medium">
-                        נרשמת לאחרונה? נתונים נוספים יתעדכנו בקרוב
+                    <Phone className="h-5 w-5 text-gray-500 flex-shrink-0" />
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+                      <span className="font-medium" dir="ltr">
+                        {displayProfile?.phone || 'לא הוגדר'}
                       </span>
-                    )}
+                      {!displayProfile?.phone && (
+                        <span className="text-xs text-orange-600 font-medium">
+                          נרשמת לאחרונה? נתונים נוספים יתעדכנו בקרוב
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -300,49 +302,23 @@ const TenantSettingsPage = () => {
               <div className="space-y-2">
                 <Label htmlFor="project_name" className="text-sm font-medium text-gray-700">פרויקט</Label>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                  <Building className="h-5 w-5 text-gray-500" />
-                  <span className="font-medium">{projectsLoading ? 'טוען...' : projectName}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t pt-6">
-              <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Shield className="h-5 w-5 text-purple-600" />
-                מידע נוסף
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">תפקיד</Label>
-                  <div className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                    <User className="h-5 w-5 text-purple-600" />
-                    <span className="font-medium text-purple-800">דייר</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">תאריך הצטרפות</Label>
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                    <Calendar className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">
-                      {displayProfile?.created_at ? formatDate(displayProfile.created_at) : 'לא ידוע'}
-                    </span>
-                  </div>
+                  <Building className="h-5 w-5 text-gray-500 flex-shrink-0" />
+                  <span className="font-medium break-words">{projectsLoading ? 'טוען...' : projectName}</span>
                 </div>
               </div>
             </div>
 
             {isEditing && (
-              <div className="flex gap-2 pt-4 border-t">
+              <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                 <Button 
                   onClick={handleProfileSave} 
                   disabled={updateProfileMutation.isPending}
-                  className="bg-green-600 hover:bg-green-700 text-white"
+                  className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto"
                 >
                   <Save className="h-4 w-4 ml-2" />
                   שמור שינויים
                 </Button>
-                <Button variant="outline" onClick={handleProfileCancel}>
+                <Button variant="outline" onClick={handleProfileCancel} className="w-full sm:w-auto">
                   ביטול
                 </Button>
               </div>
@@ -359,14 +335,14 @@ const TenantSettingsPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <div>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-blue-900 mb-1">אימות סיסמה נוכחית</h3>
                 <p className="text-sm text-blue-700">שנה את הסיסמה שלך לחשבון המערכת</p>
               </div>
               <Button 
                 onClick={handleChangePassword}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto flex-shrink-0"
               >
                 <Lock className="h-4 w-4 ml-2" />
                 שנה סיסמה
