@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -199,8 +200,21 @@ const TenantSidebar = ({ showBackButton = false, onBackClick }: TenantSidebarPro
         </Button>
       )}
 
-      {/* Mobile Sidebar - Sheet without trigger */}
+      {/* Mobile Sidebar */}
       <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+        {/* Mobile Menu Button (only show when not showing back button) */}
+        {!showBackButton && (
+          <SheetTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="lg:hidden fixed top-4 right-4 z-40 bg-white shadow-md"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+        )}
+        
         <SheetContent side="right" className="w-64 p-0 flex flex-col h-full" dir="rtl" hideDefaultCloseButton={true}>
           <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">
             <BrandedHeader />
