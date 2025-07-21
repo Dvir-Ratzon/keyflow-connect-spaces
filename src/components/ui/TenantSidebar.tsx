@@ -216,18 +216,8 @@ const TenantSidebar = ({ showBackButton = false, onBackClick }: TenantSidebarPro
         )}
         
         <SheetContent side="right" className="w-64 p-0 flex flex-col h-full" dir="rtl" hideDefaultCloseButton={true}>
-          <div className="flex items-center justify-between h-14 border-b border-gray-200 px-4">
+          <div className="flex items-center justify-start h-14 border-b border-gray-200 px-4">
             <BrandedHeader />
-            <button
-              onClick={() => setIsMobileOpen(false)}
-              className="p-0"
-              aria-label="סגור סרגל צד"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-gray-600">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <line x1="9" y1="4" x2="9" y2="20" />
-              </svg>
-            </button>
           </div>
           <div className="flex-1 flex flex-col">
             <SidebarContent />
