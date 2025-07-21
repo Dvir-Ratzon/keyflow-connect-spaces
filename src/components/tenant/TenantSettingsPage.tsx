@@ -210,14 +210,14 @@ const TenantSettingsPage = () => {
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
       {/* Header */}
-      <div className="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-xl p-4 sm:p-6 border border-indigo-100">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-              <Settings className="h-6 w-6 sm:h-8 sm:w-8 text-indigo-600" />
-              הגדרות מערכת
+      <div className="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 border border-indigo-100">
+        <div className="flex flex-col gap-3 sm:gap-4">
+          <div className="text-center sm:text-right">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-1 sm:mb-2 flex items-center justify-center sm:justify-start gap-2 sm:gap-3">
+              <Settings className="h-5 w-5 sm:h-6 sm:w-6 lg:h-8 lg:w-8 text-indigo-600 flex-shrink-0" />
+              <span className="break-words">הגדרות מערכת</span>
             </h1>
-            <p className="text-gray-600">נהל את הפרופיל שלך</p>
+            <p className="text-sm sm:text-base text-gray-600">נהל את הפרופיל שלך</p>
           </div>
         </div>
       </div>
