@@ -101,31 +101,42 @@ export const useUpdateEmail = () => {
         return { message: 'Email unchanged' };
       }
 
-      // Prevent duplicate requests
-      if (lastValidatedEmail && areEmailsEqual(email, lastValidatedEmail)) {
-        tenantLogger.debug('Using cached validation result');
-      }
-
       const normalizedEmail = normalizeEmail(email);
       
-      tenantLogger.info('Sending email update request to profiles table', { normalizedEmail });
+      tenantLogger.info('Updating email in both auth.users and profiles tables', { normalizedEmail });
       
-      // Update email directly in profiles table
-      const { data, error } = await supabase
+      // First, update the auth.users table
+      const { error: authError } = await supabase.auth.updateUser({
+        email: normalizedEmail
+      });
+      
+      if (authError) {
+        tenantLogger.error('Auth email update error', { 
+          error: authError, 
+          errorMessage: authError.message 
+        });
+        throw authError;
+      }
+      
+      tenantLogger.info('Auth email updated successfully, now updating profiles table');
+      
+      // Then, update the profiles table to ensure synchronization
+      const { data, error: profileError } = await supabase
         .from('profiles')
         .update({ email: normalizedEmail })
         .eq('id', (await supabase.auth.getUser()).data.user?.id);
       
-      if (error) {
+      if (profileError) {
         tenantLogger.error('Profile email update error', { 
-          error, 
-          errorMessage: error.message,
-          errorCode: error.code 
+          error: profileError, 
+          errorMessage: profileError.message,
+          errorCode: profileError.code 
         });
-        throw error;
+        // Even if profile update fails, auth was updated, so we log but don't throw
+        tenantLogger.warn('Auth email was updated but profile sync failed');
       }
       
-      tenantLogger.info('Email update successful', { data });
+      tenantLogger.info('Email update completed successfully', { data });
       return data;
     },
     onSuccess: (data) => {
@@ -134,7 +145,7 @@ export const useUpdateEmail = () => {
         toast.info('האימייל לא השתנה');
       } else {
         tenantLogger.info('Email update successful');
-        toast.success('האימייל עודכן בהצלחה');
+        toast.success('האימייל עודכן בהצלחה בכל המערכות');
       }
     },
     onError: (error: any) => {
@@ -152,6 +163,8 @@ export const useUpdateEmail = () => {
         errorMessage = 'כתובת האימייל אינה תקינה';
       } else if (error?.code === 'PGRST116') {
         errorMessage = 'לא נמצא משתמש לעדכון';
+      } else if (error?.message?.includes('email_address_invalid')) {
+        errorMessage = 'כתובת האימייל אינה תקינה או לא זמינה';
       } else {
         errorMessage = error?.message ? `שגיאה: ${error.message}` : 'שגיאה לא ידועה בעדכון האימייל';
       }

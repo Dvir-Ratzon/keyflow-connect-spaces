@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -82,11 +81,11 @@ const TenantSettingsPage = () => {
   const displayProfile = freshProfile || profile;
 
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { full_name: string; phone: string; email?: string }) => {
+    mutationFn: async (data: { full_name: string; phone: string }) => {
       if (!profile?.id) throw new Error('No profile ID');
       tenantLogger.debug('Updating profile with data', { profileId: profile.id, data });
       
-      // Update profile data
+      // Update profile data (excluding email)
       const { error } = await supabase
         .from('profiles')
         .update(data)
@@ -131,7 +130,7 @@ const TenantSettingsPage = () => {
     return hasProfileChanges() || hasEmailChanges();
   };
 
-  const handleProfileSave = () => {
+  const handleProfileSave = async () => {
     tenantLogger.info('Save triggered', { 
       hasProfileChanges: hasProfileChanges(),
       hasEmailChanges: hasEmailChanges(),
@@ -149,27 +148,49 @@ const TenantSettingsPage = () => {
       return;
     }
 
-    // Build update data
-    const updateData: { full_name: string; phone: string; email?: string } = {
-      full_name: formData.full_name,
-      phone: formData.phone
-    };
-
-    // Include email if it has changed
-    if (emailChanges) {
-      // Final validation before update
-      const validation = validateEmailDetailed(formData.email, originalData.email);
-      if (validation.isValid && validation.shouldUpdate) {
-        updateData.email = formData.email;
-      } else {
-        toast.warning(validation.error || 'האימייל אינו תקין לעדכון');
-        return;
+    try {
+      // Handle email update first if there are email changes
+      if (emailChanges) {
+        const validation = validateEmailDetailed(formData.email, originalData.email);
+        if (validation.isValid && validation.shouldUpdate) {
+          tenantLogger.info('Updating email first');
+          await new Promise<void>((resolve, reject) => {
+            updateEmail(
+              { email: formData.email, currentEmail: originalData.email },
+              {
+                onSuccess: () => {
+                  tenantLogger.info('Email update completed successfully');
+                  resolve();
+                },
+                onError: (error) => {
+                  tenantLogger.error('Email update failed', error);
+                  reject(error);
+                }
+              }
+            );
+          });
+        } else {
+          toast.warning(validation.error || 'האימייל אינו תקין לעדכון');
+          return;
+        }
       }
-    }
 
-    tenantLogger.info('Updating profile with combined data', { updateData });
-    updateProfileMutation.mutate(updateData);
-    setIsEditing(false);
+      // Handle profile update if there are profile changes
+      if (profileChanges) {
+        const updateData = {
+          full_name: formData.full_name,
+          phone: formData.phone
+        };
+        tenantLogger.info('Updating profile data', { updateData });
+        updateProfileMutation.mutate(updateData);
+      }
+
+      setIsEditing(false);
+
+    } catch (error) {
+      tenantLogger.error('Save operation failed', error);
+      // Error handling is done in the individual mutation handlers
+    }
   };
 
   const handleProfileCancel = () => {
@@ -411,7 +432,7 @@ const TenantSettingsPage = () => {
                         <div className="h-4 w-4 rounded-full bg-green-600 flex items-center justify-center">
                           <div className="h-2 w-2 bg-white rounded-full"></div>
                         </div>
-                        <span>אימייל תקין - יעודכן ישירות</span>
+                        <span>אימייל תקין - יעודכן בכל המערכות</span>
                       </div>
                     )}
                     {emailValidation?.isValid === true && !emailValidation.shouldUpdate && (
@@ -471,11 +492,11 @@ const TenantSettingsPage = () => {
               <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                 <Button 
                   onClick={handleProfileSave} 
-                  disabled={updateProfileMutation.isPending || (!hasAnyChanges())}
+                  disabled={updateProfileMutation.isPending || isEmailPending || (!hasAnyChanges())}
                   className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto disabled:opacity-50"
                 >
                   <Save className="h-4 w-4 ml-2" />
-                  {updateProfileMutation.isPending ? 'שומר...' : 'שמור שינויים'}
+                  {(updateProfileMutation.isPending || isEmailPending) ? 'שומר...' : 'שמור שינויים'}
                 </Button>
                 <Button variant="outline" onClick={handleProfileCancel} className="w-full sm:w-auto">
                   ביטול
