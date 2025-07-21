@@ -288,14 +288,7 @@ const TenantChatWindow = memo(() => {
           {/* Web Chat Header */}
           <div className="bg-gradient-to-l from-blue-50 to-indigo-50 border-b border-blue-100 flex-shrink-0 flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsSidebarOpen(true)}
-                className="text-blue-700 hover:bg-blue-100"
-              >
-                <MoreVertical className="h-5 w-5" />
-              </Button>
+              {/* כפתור MoreVertical הוסר גם מה-Web */}
               <div>
                 <h3 className="font-semibold text-blue-900 text-lg">
                   צ'אט עם {contractorName}

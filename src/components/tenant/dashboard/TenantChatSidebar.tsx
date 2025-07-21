@@ -124,7 +124,7 @@ const TenantChatSidebar: React.FC<TenantChatSidebarProps> = ({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || device.isMobile) return null;
 
   return (
     <>
