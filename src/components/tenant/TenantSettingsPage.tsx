@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw, Clock, AlertCircle } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { tenantLogger } from '@/utils/logger';
@@ -38,7 +38,6 @@ const TenantSettingsPage = () => {
   const { 
     mutate: updateEmail, 
     isPending: isEmailPending, 
-    rateLimitState, 
     canUpdateEmail,
     isValidating,
     validateEmailDebounced,
@@ -83,11 +82,11 @@ const TenantSettingsPage = () => {
   const displayProfile = freshProfile || profile;
 
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { full_name: string; phone: string }) => {
+    mutationFn: async (data: { full_name: string; phone: string; email?: string }) => {
       if (!profile?.id) throw new Error('No profile ID');
       tenantLogger.debug('Updating profile with data', { profileId: profile.id, data });
       
-      // Update profile data (excluding email)
+      // Update profile data
       const { error } = await supabase
         .from('profiles')
         .update(data)
@@ -149,44 +148,28 @@ const TenantSettingsPage = () => {
       setIsEditing(false);
       return;
     }
-    
-    // Always save profile data if there are profile changes
-    if (profileChanges) {
-      const profileData = {
-        full_name: formData.full_name,
-        phone: formData.phone
-      };
-      
-      tenantLogger.info('Updating profile data', { profileData });
-      updateProfileMutation.mutate(profileData);
-    }
-    
-    // Handle email update separately if changed and allowed
+
+    // Build update data
+    const updateData: { full_name: string; phone: string; email?: string } = {
+      full_name: formData.full_name,
+      phone: formData.phone
+    };
+
+    // Include email if it has changed
     if (emailChanges) {
-      if (canUpdateEmail) {
-        // Final validation before update
-        const validation = validateEmailDetailed(formData.email, originalData.email);
-        if (validation.isValid && validation.shouldUpdate) {
-          tenantLogger.info('Updating email', { 
-            newEmail: formData.email, 
-            currentEmail: originalData.email 
-          });
-          updateEmail({ 
-            email: formData.email,
-            currentEmail: originalData.email
-          });
-        } else {
-          toast.warning(validation.error || 'האימייל אינו תקין לעדכון');
-        }
+      // Final validation before update
+      const validation = validateEmailDetailed(formData.email, originalData.email);
+      if (validation.isValid && validation.shouldUpdate) {
+        updateData.email = formData.email;
       } else {
-        toast.warning(`לא ניתן לעדכן אימייל כעת. נא להמתין ${rateLimitState.waitTime} שניות`);
+        toast.warning(validation.error || 'האימייל אינו תקין לעדכון');
+        return;
       }
     }
-    
-    // Close editing mode if profile changes were made or no email changes
-    if (profileChanges || !emailChanges) {
-      setIsEditing(false);
-    }
+
+    tenantLogger.info('Updating profile with combined data', { updateData });
+    updateProfileMutation.mutate(updateData);
+    setIsEditing(false);
   };
 
   const handleProfileCancel = () => {
@@ -314,7 +297,6 @@ const TenantSettingsPage = () => {
     }
   };
 
-
   // Show loading while fetching fresh data
   if (profileLoading && !displayProfile) {
     return (
@@ -404,15 +386,13 @@ const TenantSettingsPage = () => {
                         value={formData.email}
                         onChange={(e) => handleEmailChange(e.target.value)}
                         className={`border-gray-300 focus:border-purple-500 focus:ring-purple-500 ${
-                          !canUpdateEmail ? 'bg-gray-100 cursor-not-allowed' : ''
-                        } ${
                           emailValidation?.isValid === false ? 'border-red-300 focus:border-red-500' : ''
                         } ${
                           emailValidation?.isValid === true && emailValidation.shouldUpdate ? 'border-green-300 focus:border-green-500' : ''
                         }`}
                         placeholder="example@email.com"
                         dir="ltr"
-                        disabled={!canUpdateEmail || isEmailPending}
+                        disabled={isEmailPending}
                       />
                       {(isEmailPending || isValidating) && (
                         <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
@@ -420,12 +400,6 @@ const TenantSettingsPage = () => {
                         </div>
                       )}
                     </div>
-                    {!canUpdateEmail && (
-                      <div className="flex items-center gap-2 text-xs text-orange-600 bg-orange-50 p-2 rounded">
-                        <Clock className="h-4 w-4" />
-                        <span>המתן {rateLimitState.waitTime} שניות לפני שינוי אימייל</span>
-                      </div>
-                    )}
                     {emailValidation?.error && emailValidation.isValid === false && (
                       <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 p-2 rounded">
                         <AlertCircle className="h-4 w-4" />
@@ -437,7 +411,7 @@ const TenantSettingsPage = () => {
                         <div className="h-4 w-4 rounded-full bg-green-600 flex items-center justify-center">
                           <div className="h-2 w-2 bg-white rounded-full"></div>
                         </div>
-                        <span>אימייל תקין - יחייב אישור בכתובת החדשה</span>
+                        <span>אימייל תקין - יעודכן ישירות</span>
                       </div>
                     )}
                     {emailValidation?.isValid === true && !emailValidation.shouldUpdate && (
@@ -445,11 +419,6 @@ const TenantSettingsPage = () => {
                         <div className="h-4 w-4 rounded-full bg-gray-400"></div>
                         <span>{emailValidation.error}</span>
                       </div>
-                    )}
-                    {hasEmailChanges() && !emailValidation && (
-                      <p className="text-xs text-blue-600">
-                        שינוי אימייל יחייב אישור בכתובת החדשה
-                      </p>
                     )}
                   </div>
                 ) : (

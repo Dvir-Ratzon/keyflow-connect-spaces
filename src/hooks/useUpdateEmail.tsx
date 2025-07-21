@@ -11,12 +11,6 @@ interface UpdateEmailData {
   currentEmail?: string;
 }
 
-interface RateLimitState {
-  isLimited: boolean;
-  waitTime: number;
-  endTime: number;
-}
-
 interface EmailValidationResult {
   isValid: boolean;
   error?: string;
@@ -25,12 +19,6 @@ interface EmailValidationResult {
 
 export const useUpdateEmail = () => {
   const { validateEmail } = useFormValidation();
-  const [rateLimitState, setRateLimitState] = useState<RateLimitState>({
-    isLimited: false,
-    waitTime: 0,
-    endTime: 0
-  });
-  
   const [isValidating, setIsValidating] = useState(false);
   const [lastValidatedEmail, setLastValidatedEmail] = useState<string>('');
   const debounceTimerRef = useRef<NodeJS.Timeout>();
@@ -76,42 +64,6 @@ export const useUpdateEmail = () => {
     return { isValid: true, shouldUpdate: true };
   }, [validateEmail]);
 
-  const extractWaitTime = (errorMessage: string): number => {
-    const match = errorMessage.match(/(\d+)\s*seconds?/);
-    return match ? parseInt(match[1]) : 45; // Default to 45 seconds based on the logs
-  };
-
-  const handleRateLimit = useCallback((waitTime: number) => {
-    const endTime = Date.now() + (waitTime * 1000);
-    setRateLimitState({
-      isLimited: true,
-      waitTime,
-      endTime
-    });
-
-    tenantLogger.warn('Rate limit applied', { waitTime, endTime });
-
-    const interval = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
-      if (remaining <= 0) {
-        setRateLimitState({
-          isLimited: false,
-          waitTime: 0,
-          endTime: 0
-        });
-        clearInterval(interval);
-        tenantLogger.info('Rate limit cleared');
-      } else {
-        setRateLimitState(prev => ({
-          ...prev,
-          waitTime: remaining
-        }));
-      }
-    }, 1000);
-
-    return interval;
-  }, []);
-
   // Debounced validation for real-time feedback
   const validateEmailDebounced = useCallback((email: string, currentEmail?: string, callback?: (result: EmailValidationResult) => void) => {
     if (debounceTimerRef.current) {
@@ -149,13 +101,6 @@ export const useUpdateEmail = () => {
         return { message: 'Email unchanged' };
       }
 
-      // Rate limiting check
-      if (rateLimitState.isLimited) {
-        const errorMsg = `נא להמתין ${rateLimitState.waitTime} שניות נוספות לפני שינוי האימייל`;
-        tenantLogger.warn('Rate limited', { waitTime: rateLimitState.waitTime });
-        throw new Error(errorMsg);
-      }
-
       // Prevent duplicate requests
       if (lastValidatedEmail && areEmailsEqual(email, lastValidatedEmail)) {
         tenantLogger.debug('Using cached validation result');
@@ -163,22 +108,24 @@ export const useUpdateEmail = () => {
 
       const normalizedEmail = normalizeEmail(email);
       
-      tenantLogger.info('Sending email update request to Supabase', { normalizedEmail });
+      tenantLogger.info('Sending email update request to profiles table', { normalizedEmail });
       
-      const { data, error } = await supabase.auth.updateUser({
-        email: normalizedEmail
-      });
+      // Update email directly in profiles table
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ email: normalizedEmail })
+        .eq('id', (await supabase.auth.getUser()).data.user?.id);
       
       if (error) {
-        tenantLogger.error('Supabase email update error', { 
+        tenantLogger.error('Profile email update error', { 
           error, 
           errorMessage: error.message,
-          errorCode: error.status 
+          errorCode: error.code 
         });
         throw error;
       }
       
-      tenantLogger.info('Email update request successful', { data: !!data });
+      tenantLogger.info('Email update successful', { data });
       return data;
     },
     onSuccess: (data) => {
@@ -187,47 +134,29 @@ export const useUpdateEmail = () => {
         toast.info('האימייל לא השתנה');
       } else {
         tenantLogger.info('Email update successful');
-        toast.success('בקשת שינוי אימייל נשלחה בהצלחה', {
-          description: 'בדוק את תיבת המייל החדשה ואשר את השינוי',
-          duration: 5000
-        });
+        toast.success('האימייל עודכן בהצלחה');
       }
     },
     onError: (error: any) => {
       tenantLogger.error('Email update error', { 
         error, 
         message: error?.message,
-        status: error?.status 
+        code: error?.code 
       });
       
-      let errorMessage = 'שגיאה בשינוי האימייל';
-      let shouldShowRateLimit = false;
+      let errorMessage = 'שגיאה בעדכון האימייל';
       
-      if (error?.message?.includes('over_email_send_rate_limit') || 
-          error?.message?.includes('rate_limit') || 
-          error?.message?.includes('seconds')) {
-        const waitTime = extractWaitTime(error.message);
-        handleRateLimit(waitTime);
-        errorMessage = `יותר מדי בקשות שינוי אימייל. נא להמתין ${waitTime} שניות ולנסות שוב`;
-        shouldShowRateLimit = true;
-      } else if (error?.message?.includes('email_address_invalid')) {
-        errorMessage = 'כתובת האימייל אינה תקינה. בדוק את הפורמט ונסה שוב';
-      } else if (error?.message?.includes('same_email') || error?.message?.includes('Same email')) {
-        errorMessage = 'האימייל החדש זהה לקיים';
-      } else if (error?.message?.includes('email_change_token_not_found')) {
-        errorMessage = 'לא נמצא אסימון לשינוי אימייל. נסה שוב';
-      } else if (error?.status === 429) {
-        const waitTime = 45; // Default wait time for 429 errors
-        handleRateLimit(waitTime);
-        errorMessage = `יותר מדי בקשות. נא להמתין ${waitTime} שניות ולנסות שוב`;
-        shouldShowRateLimit = true;
+      if (error?.message?.includes('duplicate key') || error?.message?.includes('unique constraint')) {
+        errorMessage = 'כתובת האימייל כבר קיימת במערכת';
+      } else if (error?.message?.includes('invalid email')) {
+        errorMessage = 'כתובת האימייל אינה תקינה';
+      } else if (error?.code === 'PGRST116') {
+        errorMessage = 'לא נמצא משתמש לעדכון';
       } else {
-        errorMessage = error?.message ? `שגיאה: ${error.message}` : 'שגיאה לא ידועה בשינוי האימייל';
+        errorMessage = error?.message ? `שגיאה: ${error.message}` : 'שגיאה לא ידועה בעדכון האימייל';
       }
       
-      toast.error(errorMessage, {
-        duration: shouldShowRateLimit ? 8000 : 4000
-      });
+      toast.error(errorMessage);
     },
   });
 
@@ -240,8 +169,7 @@ export const useUpdateEmail = () => {
 
   return {
     ...mutation,
-    rateLimitState,
-    canUpdateEmail: !rateLimitState.isLimited && !mutation.isPending,
+    canUpdateEmail: !mutation.isPending,
     isValidating,
     validateEmailDebounced,
     validateEmailDetailed,
