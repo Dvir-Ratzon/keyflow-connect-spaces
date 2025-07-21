@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { tenantLogger } from '@/utils/logger';
@@ -25,6 +26,14 @@ const TenantSettingsPage = () => {
     phone: profile?.phone || '',
     email: profile?.email || '',
   });
+
+  // Email update hook with rate limiting
+  const { 
+    mutate: updateEmail, 
+    isPending: isEmailPending, 
+    rateLimitState, 
+    canUpdateEmail 
+  } = useUpdateEmail();
 
   // Fetch fresh profile data to ensure we have the latest information
   const { data: freshProfile, isLoading: profileLoading, refetch: refetchProfile } = useQuery({
@@ -53,27 +62,16 @@ const TenantSettingsPage = () => {
 
   // Use fresh profile data if available, fallback to auth profile
   const displayProfile = freshProfile || profile;
-  
-  // Email update mutation
-  const updateEmailMutation = useUpdateEmail();
 
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
+    mutationFn: async (data: { full_name: string; phone: string }) => {
       if (!profile?.id) throw new Error('No profile ID');
       tenantLogger.debug('Updating profile with data', { profileId: profile.id, data });
       
-      // Separate email update from profile update
-      const { email, ...profileData } = data;
-      
-      // Update email if it changed
-      if (email && email !== displayProfile?.email) {
-        await updateEmailMutation.mutateAsync({ email });
-      }
-      
-      // Update profile data
+      // Update profile data (excluding email)
       const { error } = await supabase
         .from('profiles')
-        .update(profileData)
+        .update(data)
         .eq('id', profile.id);
       if (error) {
         tenantLogger.error('Profile update error', error);
@@ -91,7 +89,6 @@ const TenantSettingsPage = () => {
       refetchProfile();
       refetchProjects();
       
-      setIsEditing(false);
       toast.success('הפרופיל עודכן בהצלחה');
     },
     onError: (error) => {
@@ -102,7 +99,27 @@ const TenantSettingsPage = () => {
 
   const handleProfileSave = () => {
     tenantLogger.info('Saving profile with form data', { formData });
-    updateProfileMutation.mutate(formData);
+    
+    // Check if email changed
+    const emailChanged = formData.email !== displayProfile?.email;
+    
+    // Always save profile data (name and phone)
+    const profileData = {
+      full_name: formData.full_name,
+      phone: formData.phone
+    };
+    
+    updateProfileMutation.mutate(profileData);
+    
+    // Handle email update separately if changed
+    if (emailChanged && canUpdateEmail) {
+      updateEmail({ email: formData.email });
+    } else if (emailChanged && !canUpdateEmail) {
+      toast.warning(`לא ניתן לעדכן אימייל כעת. נא להמתין ${rateLimitState.waitTime} שניות`);
+    }
+    
+    // Close editing mode regardless of email update status
+    setIsEditing(false);
   };
 
   const handleProfileCancel = () => {
@@ -281,25 +298,41 @@ const TenantSettingsPage = () => {
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium text-gray-700">אימייל</Label>
                 {isEditing ? (
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                    placeholder="example@email.com"
-                    dir="ltr"
-                  />
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Input
+                        id="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className={`border-gray-300 focus:border-purple-500 focus:ring-purple-500 ${
+                          !canUpdateEmail ? 'bg-gray-100 cursor-not-allowed' : ''
+                        }`}
+                        placeholder="example@email.com"
+                        dir="ltr"
+                        disabled={!canUpdateEmail || isEmailPending}
+                      />
+                      {isEmailPending && (
+                        <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
+                        </div>
+                      )}
+                    </div>
+                    {!canUpdateEmail && (
+                      <div className="flex items-center gap-2 text-xs text-orange-600 bg-orange-50 p-2 rounded">
+                        <Clock className="h-4 w-4" />
+                        <span>המתן {rateLimitState.waitTime} שניות לפני שינוי אימייל</span>
+                      </div>
+                    )}
+                    <p className="text-xs text-blue-600">
+                      שינוי אימייל יחייב אישור בכתובת החדשה
+                    </p>
+                  </div>
                 ) : (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
                     <Mail className="h-5 w-5 text-gray-500 flex-shrink-0" />
                     <span className="font-medium break-all text-sm sm:text-base">{displayProfile?.email}</span>
                   </div>
-                )}
-                {isEditing && (
-                  <p className="text-xs text-blue-600">
-                    שינוי אימייל יחייב אישור בכתובת החדשה
-                  </p>
                 )}
               </div>
 
@@ -345,11 +378,11 @@ const TenantSettingsPage = () => {
               <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                 <Button 
                   onClick={handleProfileSave} 
-                  disabled={updateProfileMutation.isPending || updateEmailMutation.isPending}
+                  disabled={updateProfileMutation.isPending}
                   className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto"
                 >
                   <Save className="h-4 w-4 ml-2" />
-                  {updateEmailMutation.isPending ? 'שולח אימייל...' : 'שמור שינויים'}
+                  {updateProfileMutation.isPending ? 'שומר...' : 'שמור שינויים'}
                 </Button>
                 <Button variant="outline" onClick={handleProfileCancel} className="w-full sm:w-auto">
                   ביטול
