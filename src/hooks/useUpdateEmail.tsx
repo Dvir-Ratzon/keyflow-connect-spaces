@@ -1,10 +1,12 @@
-
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useState, useCallback, useRef } from 'react';
 import { useFormValidation } from '@/hooks/validation/useFormValidation';
 import { tenantLogger } from '@/utils/logger';
+
+// Email validation regex
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface UpdateEmailData {
   email: string;
@@ -23,6 +25,10 @@ export const useUpdateEmail = () => {
   const [isValidating, setIsValidating] = useState(false);
   const [lastValidatedEmail, setLastValidatedEmail] = useState<string>('');
   const debounceTimerRef = useRef<NodeJS.Timeout>();
+  
+  // Rate limiting state
+  const [lastEmailSent, setLastEmailSent] = useState<number | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<number>(0);
 
   // Enhanced email comparison with better normalization
   const normalizeEmail = (email: string): string => {
@@ -81,13 +87,51 @@ export const useUpdateEmail = () => {
     }, 500);
   }, [validateEmailDetailed]);
 
+  // Check rate limiting
+  const canSendEmail = useCallback(() => {
+    if (!lastEmailSent) return true;
+    
+    const now = Date.now();
+    const timeSinceLastEmail = now - lastEmailSent;
+    const oneMinute = 60 * 1000; // 1 minute in milliseconds
+    
+    return timeSinceLastEmail >= oneMinute;
+  }, [lastEmailSent]);
+
+  // Get remaining time for rate limiting
+  const getRemainingTime = useCallback(() => {
+    if (!lastEmailSent) return 0;
+    
+    const now = Date.now();
+    const timeSinceLastEmail = now - lastEmailSent;
+    const oneMinute = 60 * 1000;
+    
+    return Math.max(0, Math.ceil((oneMinute - timeSinceLastEmail) / 1000));
+  }, [lastEmailSent]);
+
+  // Update timer every second when rate limited
+  const updateTimer = useCallback(() => {
+    const remaining = getRemainingTime();
+    setTimeRemaining(remaining);
+    
+    if (remaining > 0) {
+      setTimeout(updateTimer, 1000);
+    }
+  }, [getRemainingTime]);
+
   const mutation = useMutation({
     mutationFn: async ({ email, currentEmail }: UpdateEmailData) => {
-      tenantLogger.info('Starting email update process with confirmation', { 
+      tenantLogger.info('Starting email update process with Edge Function', { 
         newEmail: normalizeEmail(email), 
         currentEmail: currentEmail ? normalizeEmail(currentEmail) : undefined,
         hasCurrentEmail: !!currentEmail 
       });
+
+      // Check rate limiting
+      if (!canSendEmail()) {
+        const remaining = getRemainingTime();
+        throw new Error(`אנא המתן ${remaining} שניות לפני שליחת מייל נוסף`);
+      }
 
       // Pre-validation with enhanced checks
       const validation = validateEmailDetailed(email, currentEmail);
@@ -104,50 +148,86 @@ export const useUpdateEmail = () => {
 
       const normalizedEmail = normalizeEmail(email);
       
-      tenantLogger.info('Updating email with confirmation process', { normalizedEmail });
+      tenantLogger.info('Updating email with Edge Function confirmation process', { normalizedEmail });
       
-      // First, update the email_pending in profiles table
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({ 
-          email_pending: normalizedEmail,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', (await supabase.auth.getUser()).data.user?.id);
-      
-      if (profileError) {
-        tenantLogger.error('Profile pending email update error', { 
-          error: profileError, 
-          errorMessage: profileError.message,
-          errorCode: profileError.code 
+      try {
+        // Update rate limiting
+        const now = Date.now();
+        setLastEmailSent(now);
+        updateTimer();
+
+        // Get current user for Edge Function call
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError || !user) {
+          throw new Error('User not authenticated');
+        }
+
+        // First, update the email_pending in profiles table
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update({ 
+            email_pending: normalizedEmail,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', user.id);
+        
+        if (profileError) {
+          tenantLogger.error('Profile pending email update error', { 
+            error: profileError, 
+            errorMessage: profileError.message,
+            errorCode: profileError.code 
+          });
+          throw profileError;
+        }
+
+        // Generate confirmation URL
+        const redirectUrl = `${window.location.origin}/tenant/settings`;
+        const confirmationUrl = `${window.location.origin}/auth/confirm?redirect_to=${encodeURIComponent(redirectUrl)}`;
+
+        // Call Edge Function to send email
+        const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {
+          body: {
+            email: normalizedEmail,
+            userId: user.id,
+            confirmationUrl
+          }
         });
-        throw profileError;
-      }
-      
-      // Then, update the auth.users table with confirmation
-      const { error: authError } = await supabase.auth.updateUser({
-        email: normalizedEmail
-      }, {
-        emailRedirectTo: `${window.location.origin}/tenant/settings`
-      });
-      
-      if (authError) {
-        tenantLogger.error('Auth email update error', { 
-          error: authError, 
-          errorMessage: authError.message 
+
+        if (emailError) {
+          tenantLogger.error('Edge function error', { error: emailError });
+          throw new Error('Failed to send confirmation email via Edge Function');
+        }
+
+        // Also update auth for Supabase native confirmation
+        const { error: authError } = await supabase.auth.updateUser({
+          email: normalizedEmail
+        }, {
+          emailRedirectTo: redirectUrl
         });
-        throw authError;
+        
+        if (authError) {
+          tenantLogger.error('Auth email update error', { 
+            error: authError, 
+            errorMessage: authError.message 
+          });
+          // Don't throw here - Edge Function succeeded
+          tenantLogger.warn('Native auth update failed but Edge Function succeeded');
+        }
+        
+        tenantLogger.info('Email confirmation sent successfully via Edge Function');
+        return { message: 'Email confirmation sent via Edge Function', requiresConfirmation: true };
+
+      } catch (error: any) {
+        tenantLogger.error('Email update process failed', { error, message: error.message });
+        throw error;
       }
-      
-      tenantLogger.info('Email confirmation sent successfully');
-      return { message: 'Email confirmation sent', requiresConfirmation: true };
     },
     onSuccess: (data) => {
       if (data && 'message' in data && data.message === 'Email unchanged') {
         tenantLogger.info('Email update skipped - no changes');
         toast.info('האימייל לא השתנה');
       } else if (data && 'requiresConfirmation' in data && data.requiresConfirmation) {
-        tenantLogger.info('Email confirmation sent');
+        tenantLogger.info('Email confirmation sent via Edge Function');
         toast.success('נשלח מייל אישור לכתובת החדשה. יש לאשר את השינוי כדי להשלים את העדכון.', {
           duration: 6000
         });
@@ -197,17 +277,55 @@ export const useUpdateEmail = () => {
   // Resend confirmation email mutation
   const resendConfirmationMutation = useMutation({
     mutationFn: async (email: string) => {
-      const { error } = await supabase.auth.updateUser({
-        email: email
-      }, {
-        emailRedirectTo: `${window.location.origin}/tenant/settings`
-      });
-
-      if (error) {
-        throw new Error(error.message);
+      tenantLogger.info('Resending confirmation email via Edge Function', { email });
+      
+      // Check rate limiting
+      if (!canSendEmail()) {
+        const remaining = getRemainingTime();
+        throw new Error(`אנא המתן ${remaining} שניות לפני שליחת מייל נוסף`);
       }
 
-      return { message: 'Confirmation email resent' };
+      // Update rate limiting
+      const now = Date.now();
+      setLastEmailSent(now);
+      updateTimer();
+
+      // Get current user
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        throw new Error('User not authenticated');
+      }
+
+      // Generate confirmation URL
+      const redirectUrl = `${window.location.origin}/tenant/settings`;
+      const confirmationUrl = `${window.location.origin}/auth/confirm?redirect_to=${encodeURIComponent(redirectUrl)}`;
+
+      // Call Edge Function to send email
+      const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {
+        body: {
+          email,
+          userId: user.id,
+          confirmationUrl
+        }
+      });
+
+      if (emailError) {
+        tenantLogger.error('Edge function resend error', { error: emailError });
+        throw new Error('Failed to send confirmation email via Edge Function');
+      }
+
+      // Also call native auth as backup
+      const { error: authError } = await supabase.auth.updateUser({
+        email: email
+      }, {
+        emailRedirectTo: redirectUrl
+      });
+
+      if (authError) {
+        tenantLogger.warn('Native auth resend failed but Edge Function succeeded', { error: authError });
+      }
+
+      return { message: 'Confirmation email resent via Edge Function' };
     },
     onSuccess: () => {
       toast.success('מייל אישור נשלח מחדש בהצלחה');
@@ -256,6 +374,10 @@ export const useUpdateEmail = () => {
     isResending: resendConfirmationMutation.isPending,
     cancelPendingEmail: cancelPendingEmailMutation.mutate,
     isCancelling: cancelPendingEmailMutation.isPending,
-    cleanup
+    cleanup,
+    
+    // Rate limiting
+    canSendEmail: canSendEmail(),
+    timeRemaining,
   };
 };
