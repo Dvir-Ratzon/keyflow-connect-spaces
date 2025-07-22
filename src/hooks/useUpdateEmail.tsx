@@ -1,5 +1,5 @@
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useState, useCallback, useRef } from 'react';
@@ -19,6 +19,7 @@ interface EmailValidationResult {
 
 export const useUpdateEmail = () => {
   const { validateEmail } = useFormValidation();
+  const queryClient = useQueryClient();
   const [isValidating, setIsValidating] = useState(false);
   const [lastValidatedEmail, setLastValidatedEmail] = useState<string>('');
   const debounceTimerRef = useRef<NodeJS.Timeout>();
@@ -82,7 +83,7 @@ export const useUpdateEmail = () => {
 
   const mutation = useMutation({
     mutationFn: async ({ email, currentEmail }: UpdateEmailData) => {
-      tenantLogger.info('Starting email update process', { 
+      tenantLogger.info('Starting email update process with confirmation', { 
         newEmail: normalizeEmail(email), 
         currentEmail: currentEmail ? normalizeEmail(currentEmail) : undefined,
         hasCurrentEmail: !!currentEmail 
@@ -103,11 +104,31 @@ export const useUpdateEmail = () => {
 
       const normalizedEmail = normalizeEmail(email);
       
-      tenantLogger.info('Updating email in both auth.users and profiles tables', { normalizedEmail });
+      tenantLogger.info('Updating email with confirmation process', { normalizedEmail });
       
-      // First, update the auth.users table
+      // First, update the email_pending in profiles table
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ 
+          email_pending: normalizedEmail,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', (await supabase.auth.getUser()).data.user?.id);
+      
+      if (profileError) {
+        tenantLogger.error('Profile pending email update error', { 
+          error: profileError, 
+          errorMessage: profileError.message,
+          errorCode: profileError.code 
+        });
+        throw profileError;
+      }
+      
+      // Then, update the auth.users table with confirmation
       const { error: authError } = await supabase.auth.updateUser({
         email: normalizedEmail
+      }, {
+        emailRedirectTo: `${window.location.origin}/tenant/settings`
       });
       
       if (authError) {
@@ -118,34 +139,27 @@ export const useUpdateEmail = () => {
         throw authError;
       }
       
-      tenantLogger.info('Auth email updated successfully, now updating profiles table');
-      
-      // Then, update the profiles table to ensure synchronization
-      const { data, error: profileError } = await supabase
-        .from('profiles')
-        .update({ email: normalizedEmail })
-        .eq('id', (await supabase.auth.getUser()).data.user?.id);
-      
-      if (profileError) {
-        tenantLogger.error('Profile email update error', { 
-          error: profileError, 
-          errorMessage: profileError.message,
-          errorCode: profileError.code 
-        });
-        // Even if profile update fails, auth was updated, so we log but don't throw
-        tenantLogger.warn('Auth email was updated but profile sync failed');
-      }
-      
-      tenantLogger.info('Email update completed successfully', { data });
-      return data;
+      tenantLogger.info('Email confirmation sent successfully');
+      return { message: 'Email confirmation sent', requiresConfirmation: true };
     },
     onSuccess: (data) => {
       if (data && 'message' in data && data.message === 'Email unchanged') {
         tenantLogger.info('Email update skipped - no changes');
         toast.info('האימייל לא השתנה');
+      } else if (data && 'requiresConfirmation' in data && data.requiresConfirmation) {
+        tenantLogger.info('Email confirmation sent');
+        toast.success('נשלח מייל אישור לכתובת החדשה. יש לאשר את השינוי כדי להשלים את העדכון.', {
+          duration: 6000
+        });
+        // Invalidate queries to refresh the pending email status
+        queryClient.invalidateQueries({ queryKey: ['profile'] });
+        queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
       } else {
         tenantLogger.info('Email update successful');
         toast.success('האימייל עודכן בהצלחה בכל המערכות');
+        // Invalidate queries to refresh the updated email
+        queryClient.invalidateQueries({ queryKey: ['profile'] });
+        queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
       }
     },
     onError: (error: any) => {
@@ -180,6 +194,57 @@ export const useUpdateEmail = () => {
     }
   }, []);
 
+  // Resend confirmation email mutation
+  const resendConfirmationMutation = useMutation({
+    mutationFn: async (email: string) => {
+      const { error } = await supabase.auth.updateUser({
+        email: email
+      }, {
+        emailRedirectTo: `${window.location.origin}/tenant/settings`
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return { message: 'Confirmation email resent' };
+    },
+    onSuccess: () => {
+      toast.success('מייל אישור נשלח מחדש בהצלחה');
+    },
+    onError: (error: Error) => {
+      toast.error(`שגיאה בשליחת מייל אישור: ${error.message}`);
+    }
+  });
+
+  // Cancel pending email change
+  const cancelPendingEmailMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          email_pending: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', (await supabase.auth.getUser()).data.user?.id);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return { message: 'Pending email change cancelled' };
+    },
+    onSuccess: () => {
+      toast.success('שינוי האימייל בוטל');
+      // Invalidate queries to refresh the profile data
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
+    },
+    onError: (error: Error) => {
+      toast.error(`שגיאה בביטול שינוי האימייל: ${error.message}`);
+    }
+  });
+
   return {
     ...mutation,
     canUpdateEmail: !mutation.isPending,
@@ -187,6 +252,10 @@ export const useUpdateEmail = () => {
     validateEmailDebounced,
     validateEmailDetailed,
     areEmailsEqual,
+    resendConfirmation: resendConfirmationMutation.mutate,
+    isResending: resendConfirmationMutation.isPending,
+    cancelPendingEmail: cancelPendingEmailMutation.mutate,
+    isCancelling: cancelPendingEmailMutation.isPending,
     cleanup
   };
 };
