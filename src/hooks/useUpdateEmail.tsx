@@ -1,3 +1,4 @@
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -121,7 +122,7 @@ export const useUpdateEmail = () => {
 
   const mutation = useMutation({
     mutationFn: async ({ email, currentEmail }: UpdateEmailData) => {
-      tenantLogger.info('Starting email update process with Edge Function', { 
+      tenantLogger.info('Starting email update process with Supabase Auth', { 
         newEmail: normalizeEmail(email), 
         currentEmail: currentEmail ? normalizeEmail(currentEmail) : undefined,
         hasCurrentEmail: !!currentEmail 
@@ -148,7 +149,7 @@ export const useUpdateEmail = () => {
 
       const normalizedEmail = normalizeEmail(email);
       
-      tenantLogger.info('Updating email with Edge Function confirmation process', { normalizedEmail });
+      tenantLogger.info('Updating email with Supabase Auth', { normalizedEmail });
       
       try {
         // Update rate limiting
@@ -156,7 +157,7 @@ export const useUpdateEmail = () => {
         setLastEmailSent(now);
         updateTimer();
 
-        // Get current user for Edge Function call
+        // Get current user
         const { data: { user }, error: userError } = await supabase.auth.getUser();
         if (userError || !user) {
           throw new Error('User not authenticated');
@@ -180,25 +181,10 @@ export const useUpdateEmail = () => {
           throw profileError;
         }
 
-        // Generate confirmation URL
+        // Generate confirmation URL for redirect after email confirmation
         const redirectUrl = `${window.location.origin}/tenant/settings`;
-        const confirmationUrl = `${window.location.origin}/auth/confirm?redirect_to=${encodeURIComponent(redirectUrl)}`;
 
-        // Call Edge Function to send email
-        const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {
-          body: {
-            email: normalizedEmail,
-            userId: user.id,
-            confirmationUrl
-          }
-        });
-
-        if (emailError) {
-          tenantLogger.error('Edge function error', { error: emailError });
-          throw new Error('Failed to send confirmation email via Edge Function');
-        }
-
-        // Also update auth for Supabase native confirmation
+        // Use Supabase Auth built-in email update with confirmation
         const { error: authError } = await supabase.auth.updateUser({
           email: normalizedEmail
         }, {
@@ -206,16 +192,16 @@ export const useUpdateEmail = () => {
         });
         
         if (authError) {
-          tenantLogger.error('Auth email update error', { 
+          tenantLogger.error('Supabase Auth email update error', { 
             error: authError, 
-            errorMessage: authError.message 
+            errorMessage: authError.message,
+            errorCode: authError.code 
           });
-          // Don't throw here - Edge Function succeeded
-          tenantLogger.warn('Native auth update failed but Edge Function succeeded');
+          throw new Error(authError.message || 'שגיאה בעדכון האימייל');
         }
         
-        tenantLogger.info('Email confirmation sent successfully via Edge Function');
-        return { message: 'Email confirmation sent via Edge Function', requiresConfirmation: true };
+        tenantLogger.info('Email confirmation sent successfully via Supabase Auth');
+        return { message: 'Email confirmation sent via Supabase Auth', requiresConfirmation: true };
 
       } catch (error: any) {
         tenantLogger.error('Email update process failed', { error, message: error.message });
@@ -227,7 +213,7 @@ export const useUpdateEmail = () => {
         tenantLogger.info('Email update skipped - no changes');
         toast.info('האימייל לא השתנה');
       } else if (data && 'requiresConfirmation' in data && data.requiresConfirmation) {
-        tenantLogger.info('Email confirmation sent via Edge Function');
+        tenantLogger.info('Email confirmation sent via Supabase Auth');
         toast.success('נשלח מייל אישור לכתובת החדשה. יש לאשר את השינוי כדי להשלים את העדכון.', {
           duration: 6000
         });
@@ -236,7 +222,7 @@ export const useUpdateEmail = () => {
         queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
       } else {
         tenantLogger.info('Email update successful');
-        toast.success('האימייל עודכן בהצלחה בכל המערכות');
+        toast.success('האימייל עודכן בהצלחה');
         // Invalidate queries to refresh the updated email
         queryClient.invalidateQueries({ queryKey: ['profile'] });
         queryClient.invalidateQueries({ queryKey: ['fresh-profile'] });
@@ -274,10 +260,10 @@ export const useUpdateEmail = () => {
     }
   }, []);
 
-  // Resend confirmation email mutation
+  // Resend confirmation email mutation - now using Supabase Auth
   const resendConfirmationMutation = useMutation({
     mutationFn: async (email: string) => {
-      tenantLogger.info('Resending confirmation email via Edge Function', { email });
+      tenantLogger.info('Resending confirmation email via Supabase Auth', { email });
       
       // Check rate limiting
       if (!canSendEmail()) {
@@ -290,31 +276,10 @@ export const useUpdateEmail = () => {
       setLastEmailSent(now);
       updateTimer();
 
-      // Get current user
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError || !user) {
-        throw new Error('User not authenticated');
-      }
-
-      // Generate confirmation URL
+      // Generate confirmation URL for redirect after email confirmation
       const redirectUrl = `${window.location.origin}/tenant/settings`;
-      const confirmationUrl = `${window.location.origin}/auth/confirm?redirect_to=${encodeURIComponent(redirectUrl)}`;
 
-      // Call Edge Function to send email
-      const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {
-        body: {
-          email,
-          userId: user.id,
-          confirmationUrl
-        }
-      });
-
-      if (emailError) {
-        tenantLogger.error('Edge function resend error', { error: emailError });
-        throw new Error('Failed to send confirmation email via Edge Function');
-      }
-
-      // Also call native auth as backup
+      // Use Supabase Auth to resend confirmation email
       const { error: authError } = await supabase.auth.updateUser({
         email: email
       }, {
@@ -322,10 +287,11 @@ export const useUpdateEmail = () => {
       });
 
       if (authError) {
-        tenantLogger.warn('Native auth resend failed but Edge Function succeeded', { error: authError });
+        tenantLogger.error('Supabase Auth resend error', { error: authError });
+        throw new Error(authError.message || 'Failed to send confirmation email via Supabase Auth');
       }
 
-      return { message: 'Confirmation email resent via Edge Function' };
+      return { message: 'Confirmation email resent via Supabase Auth' };
     },
     onSuccess: () => {
       toast.success('מייל אישור נשלח מחדש בהצלחה');
