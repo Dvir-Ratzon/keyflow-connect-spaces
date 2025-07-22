@@ -2,13 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useUpdateEmail } from '@/hooks/useUpdateEmail';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw, AlertCircle } from 'lucide-react';
+import { Settings, Save, User, Mail, Phone, MapPin, Edit, Lock, Building, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { tenantLogger } from '@/utils/logger';
@@ -23,40 +22,7 @@ const TenantSettingsPage = () => {
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     phone: profile?.phone || '',
-    email: profile?.email || '',
   });
-
-  // Track original data to detect changes
-  const [originalData, setOriginalData] = useState({
-    full_name: profile?.full_name || '',
-    phone: profile?.phone || '',
-    email: profile?.email || '',
-  });
-
-  // Email update hook with enhanced features
-  const { 
-    mutate: updateEmail, 
-    isPending: isEmailPending, 
-    canUpdateEmail,
-    isValidating,
-    validateEmailDebounced,
-    validateEmailDetailed,
-    areEmailsEqual,
-    resendConfirmation,
-    isResending,
-    cancelPendingEmail,
-    isCancelling,
-    cleanup,
-    canSendEmail,
-    timeRemaining,
-  } = useUpdateEmail();
-
-  // Email validation state for real-time feedback
-  const [emailValidation, setEmailValidation] = useState<{
-    isValid: boolean;
-    error?: string;
-    shouldUpdate: boolean;
-  } | null>(null);
 
   // Fetch fresh profile data to ensure we have the latest information
   const { data: freshProfile, isLoading: profileLoading, refetch: refetchProfile } = useQuery({
@@ -87,11 +53,9 @@ const TenantSettingsPage = () => {
   const displayProfile = freshProfile || profile;
 
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { full_name: string; phone: string }) => {
+    mutationFn: async (data: typeof formData) => {
       if (!profile?.id) throw new Error('No profile ID');
       tenantLogger.debug('Updating profile with data', { profileId: profile.id, data });
-      
-      // Update profile data (excluding email)
       const { error } = await supabase
         .from('profiles')
         .update(data)
@@ -112,6 +76,7 @@ const TenantSettingsPage = () => {
       refetchProfile();
       refetchProjects();
       
+      setIsEditing(false);
       toast.success('הפרופיל עודכן בהצלחה');
     },
     onError: (error) => {
@@ -120,90 +85,15 @@ const TenantSettingsPage = () => {
     },
   });
 
-  // Check if any data has changed
-  const hasProfileChanges = () => {
-    return (
-      formData.full_name !== originalData.full_name ||
-      formData.phone !== originalData.phone
-    );
-  };
-
-  const hasEmailChanges = () => {
-    return !areEmailsEqual(formData.email, originalData.email);
-  };
-
-  const hasAnyChanges = () => {
-    return hasProfileChanges() || hasEmailChanges();
-  };
-
-  const handleProfileSave = async () => {
-    tenantLogger.info('Save triggered', { 
-      hasProfileChanges: hasProfileChanges(),
-      hasEmailChanges: hasEmailChanges(),
-      formData,
-      originalData
-    });
-    
-    const profileChanges = hasProfileChanges();
-    const emailChanges = hasEmailChanges();
-
-    // If no changes, show message and return
-    if (!profileChanges && !emailChanges) {
-      toast.info('לא בוצעו שינויים');
-      setIsEditing(false);
-      return;
-    }
-
-    try {
-      // Handle email update first if there are email changes
-      if (emailChanges) {
-        const validation = validateEmailDetailed(formData.email, originalData.email);
-        if (validation.isValid && validation.shouldUpdate) {
-          tenantLogger.info('Updating email first');
-          await new Promise<void>((resolve, reject) => {
-            updateEmail(
-              { email: formData.email, currentEmail: originalData.email },
-              {
-                onSuccess: () => {
-                  tenantLogger.info('Email update completed successfully');
-                  resolve();
-                },
-                onError: (error) => {
-                  tenantLogger.error('Email update failed', error);
-                  reject(error);
-                }
-              }
-            );
-          });
-        } else {
-          toast.warning(validation.error || 'האימייל אינו תקין לעדכון');
-          return;
-        }
-      }
-
-      // Handle profile update if there are profile changes
-      if (profileChanges) {
-        const updateData = {
-          full_name: formData.full_name,
-          phone: formData.phone
-        };
-        tenantLogger.info('Updating profile data', { updateData });
-        updateProfileMutation.mutate(updateData);
-      }
-
-      setIsEditing(false);
-
-    } catch (error) {
-      tenantLogger.error('Save operation failed', error);
-      // Error handling is done in the individual mutation handlers
-    }
+  const handleProfileSave = () => {
+    tenantLogger.info('Saving profile with form data', { formData });
+    updateProfileMutation.mutate(formData);
   };
 
   const handleProfileCancel = () => {
     setFormData({
-      full_name: originalData.full_name,
-      phone: originalData.phone,
-      email: originalData.email,
+      full_name: displayProfile?.full_name || '',
+      phone: displayProfile?.phone || '',
     });
     setIsEditing(false);
   };
@@ -276,37 +166,12 @@ const TenantSettingsPage = () => {
   useEffect(() => {
     if (displayProfile && !isEditing) {
       tenantLogger.debug('Updating form data with display profile', { profileId: displayProfile?.id });
-      const newData = {
+      setFormData({
         full_name: displayProfile.full_name || '',
         phone: displayProfile.phone || '',
-        email: displayProfile.email || '',
-      };
-      setFormData(newData);
-      setOriginalData(newData);
-      setEmailValidation(null); // Reset email validation
+      });
     }
   }, [displayProfile, isEditing]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      cleanup();
-    };
-  }, [cleanup]);
-
-  // Handle email input changes with debounced validation
-  const handleEmailChange = (newEmail: string) => {
-    setFormData({ ...formData, email: newEmail });
-    
-    // Only validate if email has changed from original
-    if (!areEmailsEqual(newEmail, originalData.email)) {
-      validateEmailDebounced(newEmail, originalData.email, (result) => {
-        setEmailValidation(result);
-      });
-    } else {
-      setEmailValidation(null);
-    }
-  };
 
   // Manual refresh function
   const handleManualRefresh = async () => {
@@ -345,14 +210,14 @@ const TenantSettingsPage = () => {
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6" dir="rtl">
       {/* Header */}
-      <div className="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 border border-indigo-100">
-        <div className="flex flex-col gap-3 sm:gap-4">
-          <div className="text-center sm:text-right">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-1 sm:mb-2 flex items-center justify-center sm:justify-start gap-2 sm:gap-3">
-              <Settings className="h-5 w-5 sm:h-6 sm:w-6 lg:h-8 lg:w-8 text-indigo-600 flex-shrink-0" />
-              <span className="break-words">הגדרות מערכת</span>
+      <div className="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-xl p-4 sm:p-6 border border-indigo-100">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+              <Settings className="h-6 w-6 sm:h-8 sm:w-8 text-indigo-600" />
+              הגדרות מערכת
             </h1>
-            <p className="text-sm sm:text-base text-gray-600">נהל את הפרופיל שלך</p>
+            <p className="text-gray-600">נהל את הפרופיל שלך</p>
           </div>
         </div>
       </div>
@@ -365,12 +230,6 @@ const TenantSettingsPage = () => {
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
                 פרטים אישיים
-                {hasAnyChanges() && (
-                  <div className="flex items-center gap-1 text-orange-600 text-sm">
-                    <AlertCircle className="h-4 w-4" />
-                    <span>יש שינויים שטרם נשמרו</span>
-                  </div>
-                )}
               </CardTitle>
               {!isEditing && (
                 <Button 
@@ -404,105 +263,12 @@ const TenantSettingsPage = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium text-gray-700">אימייל</Label>
-                {isEditing ? (
-                  <div className="space-y-2">
-                    <div className="relative">
-                      <Input
-                        id="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => handleEmailChange(e.target.value)}
-                        className={`border-gray-300 focus:border-purple-500 focus:ring-purple-500 ${
-                          emailValidation?.isValid === false ? 'border-red-300 focus:border-red-500' : ''
-                        } ${
-                          emailValidation?.isValid === true && emailValidation.shouldUpdate ? 'border-green-300 focus:border-green-500' : ''
-                        }`}
-                        placeholder="example@email.com"
-                        dir="ltr"
-                        disabled={isEmailPending}
-                      />
-                      {(isEmailPending || isValidating) && (
-                        <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
-                        </div>
-                      )}
-                    </div>
-                    {emailValidation?.error && emailValidation.isValid === false && (
-                      <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 p-2 rounded">
-                        <AlertCircle className="h-4 w-4" />
-                        <span>{emailValidation.error}</span>
-                      </div>
-                    )}
-                    {emailValidation?.isValid === true && emailValidation.shouldUpdate && (
-                      <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 p-2 rounded">
-                        <div className="h-4 w-4 rounded-full bg-green-600 flex items-center justify-center">
-                          <div className="h-2 w-2 bg-white rounded-full"></div>
-                        </div>
-                        <span>אימייל תקין - יעודכן בכל המערכות</span>
-                      </div>
-                    )}
-                    {emailValidation?.isValid === true && !emailValidation.shouldUpdate && (
-                      <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-50 p-2 rounded">
-                        <div className="h-4 w-4 rounded-full bg-gray-400"></div>
-                        <span>{emailValidation.error}</span>
-                      </div>
-                     )}
-                   </div>
-                 ) : (
-                   <div className="space-y-3">
-                     <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-                       <Mail className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                       <span className="font-medium break-all text-sm sm:text-base">{displayProfile?.email}</span>
-                     </div>
-                     
-                     {/* Pending email confirmation notice */}
-                      {displayProfile?.email_pending && (
-                        <div className="mt-2 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
-                          <div className="space-y-3">
-                            <div>
-                              <p className="text-sm font-medium text-yellow-800">
-                                מחכה לאישור מייל
-                              </p>
-                              <p className="text-sm text-yellow-700 mt-1">
-                                נשלח מייל אישור ל: <strong>{displayProfile.email_pending}</strong>
-                              </p>
-                              <p className="text-xs text-yellow-600 mt-1">
-                                בדוק את תיבת המייל החדשה (כולל תיקיית SPAM) ולחץ על קישור האישור
-                              </p>
-                            </div>
-                            <div className="flex gap-2">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => resendConfirmation(displayProfile.email_pending!)}
-                                disabled={isResending || !canSendEmail}
-                                className="text-yellow-800 border-yellow-300 hover:bg-yellow-100"
-                              >
-                                {isResending ? 'שולח...' : !canSendEmail ? `המתן ${timeRemaining}s` : 'שלח מייל שוב'}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => cancelPendingEmail()}
-                                disabled={isCancelling}
-                                className="text-red-700 border-red-300 hover:bg-red-50"
-                              >
-                                {isCancelling ? 'מבטל...' : 'בטל בקשה'}
-                              </Button>
-                            </div>
-                            {!canSendEmail && (
-                              <p className="text-xs text-yellow-600">
-                                ניתן לשלוח מייל אישור פעם בדקה
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                   </div>
-                 )}
-               </div>
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+                  <Mail className="h-5 w-5 text-gray-500 flex-shrink-0" />
+                  <span className="font-medium break-all text-sm sm:text-base">{displayProfile?.email}</span>
+                </div>
+                <p className="text-xs text-gray-500">לא ניתן לשנות את כתובת האימייל</p>
+              </div>
 
               <div className="space-y-2">
                 <Label htmlFor="phone" className="text-sm font-medium text-gray-700">טלפון</Label>
@@ -546,11 +312,11 @@ const TenantSettingsPage = () => {
               <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                 <Button 
                   onClick={handleProfileSave} 
-                  disabled={updateProfileMutation.isPending || isEmailPending || (!hasAnyChanges())}
-                  className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto disabled:opacity-50"
+                  disabled={updateProfileMutation.isPending}
+                  className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto"
                 >
                   <Save className="h-4 w-4 ml-2" />
-                  {(updateProfileMutation.isPending || isEmailPending) ? 'שומר...' : 'שמור שינויים'}
+                  שמור שינויים
                 </Button>
                 <Button variant="outline" onClick={handleProfileCancel} className="w-full sm:w-auto">
                   ביטול

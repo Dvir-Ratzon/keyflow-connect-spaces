@@ -69,32 +69,32 @@ const TenantChangePasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 sm:px-4 py-4 sm:py-6 md:p-6" dir="rtl">
-      <div className="max-w-md sm:max-w-2xl mx-auto space-y-4 sm:space-y-6">
+    <div className="min-h-screen bg-gray-50 px-4 py-6 md:p-6" dir="rtl">
+      <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-lg sm:rounded-xl p-3 sm:p-4 md:p-6 border border-blue-100">
-          <div className="flex flex-col gap-3 sm:gap-4">
-            <div className="text-center sm:text-right">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-1 sm:mb-2 flex items-center justify-center sm:justify-start gap-2 sm:gap-3">
-                <Lock className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8 text-blue-600 flex-shrink-0" />
-                <span className="break-words">שינוי סיסמה</span>
+        <div className="bg-gradient-to-l from-blue-50 to-indigo-50 rounded-xl p-4 md:p-6 border border-blue-100">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+                <Lock className="h-6 w-6 md:h-8 md:w-8 text-blue-600" />
+                שינוי סיסמה
               </h1>
-              <p className="text-sm sm:text-base md:text-base text-gray-600">עדכן את הסיסמה שלך לחשבון המערכת</p>
+              <p className="text-sm md:text-base text-gray-600">עדכן את הסיסמה שלך לחשבון המערכת</p>
             </div>
           </div>
         </div>
 
         <Card className="bg-white shadow-sm border border-gray-100">
-          <CardHeader className="px-3 sm:px-4 md:px-6 py-4 sm:py-5">
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
-              <span className="text-sm sm:text-base md:text-lg">הזן פרטי סיסמה</span>
+          <CardHeader className="px-4 md:px-6">
+            <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
+              <Lock className="h-5 w-5 text-blue-600" />
+              הזן פרטי סיסמה
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-3 sm:px-4 md:px-6 pb-4 sm:pb-6">
-            <form className="space-y-4 sm:space-y-6" onSubmit={handleChangePassword} autoComplete="off">
+          <CardContent className="px-4 md:px-6">
+            <form className="space-y-6" onSubmit={handleChangePassword} autoComplete="off">
               {/* Current Password */}
-              <div className="space-y-1.5 sm:space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="current-password" className="text-sm font-medium text-gray-700">
                   סיסמה נוכחית
                 </Label>
@@ -105,7 +105,7 @@ const TenantChangePasswordPage = () => {
                     value={currentPassword}
                     onChange={e => setCurrentPassword(e.target.value)}
                     autoComplete="current-password"
-                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10 text-sm sm:text-base h-11 sm:h-12"
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10 text-base"
                     placeholder="הזן את הסיסמה הנוכחית"
                     required
                   />
@@ -120,7 +120,7 @@ const TenantChangePasswordPage = () => {
               </div>
 
               {/* New Password */}
-              <div className="space-y-1.5 sm:space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="new-password" className="text-sm font-medium text-gray-700">
                   סיסמה חדשה
                 </Label>
@@ -131,7 +131,7 @@ const TenantChangePasswordPage = () => {
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
                     autoComplete="new-password"
-                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10 text-sm sm:text-base h-11 sm:h-12"
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10 text-base"
                     placeholder="הזן סיסמה חדשה (לפחות 6 תווים)"
                     required
                   />
@@ -147,7 +147,7 @@ const TenantChangePasswordPage = () => {
               </div>
 
               {/* Confirm Password */}
-              <div className="space-y-1.5 sm:space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="confirm-password" className="text-sm font-medium text-gray-700">
                   אימות סיסמה חדשה
                 </Label>
@@ -158,7 +158,7 @@ const TenantChangePasswordPage = () => {
                     value={confirmPassword}
                     onChange={e => setConfirmPassword(e.target.value)}
                     autoComplete="new-password"
-                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10 text-sm sm:text-base h-11 sm:h-12"
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10 text-base"
                     placeholder="הזן שוב את הסיסמה החדשה"
                     required
                   />
@@ -173,10 +173,10 @@ const TenantChangePasswordPage = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-3 sm:pt-4 border-t">
+              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
                 <Button 
                   type="submit" 
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200 h-11 sm:h-12 text-sm sm:text-base" 
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200 h-11" 
                   disabled={isChangingPassword}
                 >
                   <Lock className="h-4 w-4 ml-2" />
@@ -186,7 +186,7 @@ const TenantChangePasswordPage = () => {
                   type="button"
                   variant="outline" 
                   onClick={handleGoBack}
-                  className="hover:bg-gray-50 h-11 sm:h-12 text-sm sm:text-base"
+                  className="hover:bg-gray-50 h-11"
                 >
                   ביטול
                 </Button>
