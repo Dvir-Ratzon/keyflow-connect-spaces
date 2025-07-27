@@ -140,13 +140,12 @@ export const EnhancedUploadDialog = ({
             {/* Enhanced Upload Area */}
             <div
               className={`
-                relative border-2 border-dashed rounded-xl p-6 sm:p-8 text-center transition-all duration-200 min-h-[200px] sm:min-h-[240px] flex flex-col justify-center group
-                ${isDragOver 
-                  ? 'border-primary bg-primary/5 scale-[1.02]' 
-                  : file 
-                    ? 'border-primary bg-primary/5' 
-                    : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-primary/5'
+                relative border-2 border-dashed rounded-xl text-center transition-all duration-200 flex flex-col justify-center group
+                ${file 
+                  ? 'p-3 sm:p-4 min-h-[100px] border-primary bg-primary/5' 
+                  : 'p-6 sm:p-8 min-h-[180px] sm:min-h-[220px] border-muted-foreground/25 hover:border-primary/50 hover:bg-primary/5'
                 }
+                ${isDragOver ? 'border-primary bg-primary/5 scale-[1.02]' : ''}
               `}
               onDrop={handleDrop}
               onDragOver={(e) => {
@@ -194,29 +193,28 @@ export const EnhancedUploadDialog = ({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4 sm:space-y-6">
-                  <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-full flex items-center justify-center">
+                <div className="flex items-center gap-3 justify-center">
+                  <div className="flex-shrink-0">
                     {getFileIcon(file)}
                   </div>
-                  <div className="space-y-3">
-                    <p className="text-base sm:text-lg font-bold text-foreground break-words px-2 leading-relaxed">
+                  <div className="text-right flex-grow min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {file.name}
                     </p>
-                    <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
-                      <File className="w-3 h-3" />
+                    <p className="text-xs text-muted-foreground">
                       {formatFileSize(file.size)}
-                    </div>
+                    </p>
                   </div>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     onClick={removeFile}
                     disabled={isUploading}
-                    className="mt-4 hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                    className="flex-shrink-0 h-8 w-8 p-0 hover:bg-destructive/10 hover:text-destructive transition-colors"
                   >
-                    <X className="w-4 h-4 ml-2" />
-                    הסר קובץ
+                    <X className="w-4 h-4" />
+                    <span className="sr-only">הסר קובץ</span>
                   </Button>
                 </div>
               )}
