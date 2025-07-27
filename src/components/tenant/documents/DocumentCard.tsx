@@ -47,6 +47,26 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
     return fileType.split('/')[1]?.toUpperCase() || 'FILE';
   };
 
+  const handleView = () => {
+    try {
+      // Create a temporary link to download and view the file
+      const link = window.document.createElement('a');
+      link.href = document.file_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.download = document.original_filename || document.title;
+      
+      // Append to body, click, and remove
+      window.document.body.appendChild(link);
+      link.click();
+      window.document.body.removeChild(link);
+    } catch (error) {
+      console.error('Error viewing file:', error);
+      // Fallback to direct URL opening
+      window.open(document.file_url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const handleDelete = () => {
     if (window.confirm('האם אתה בטוח שברצונך למחוק את המסמך?')) {
       onDelete(document.id);
@@ -55,19 +75,23 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
 
   return (
     <Card 
-      className="group relative hover:shadow-lg transition-all duration-200 hover:scale-[1.02] bg-white border border-gray-200"
+      className="group relative hover:shadow-lg transition-all duration-200 hover:scale-[1.02] bg-white border border-gray-200 min-w-0"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <CardContent className="p-4">
         {/* Header with icon and actions */}
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex items-center gap-3">
+        <div className="flex items-start justify-between mb-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="p-3 bg-gray-50 rounded-lg group-hover:bg-blue-50 transition-colors">
               {getFileIcon(document.file_type)}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-gray-900 truncate text-sm" title={document.title}>
+              <h3 
+                className="font-semibold text-gray-900 text-sm leading-tight break-words hyphens-auto" 
+                title={document.title}
+                style={{ wordBreak: 'break-word', hyphens: 'auto' }}
+              >
                 {document.title}
               </h3>
               <Badge variant="secondary" className="text-xs mt-1">
@@ -89,7 +113,7 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 bg-white z-30">
               <DropdownMenuItem 
-                onClick={() => onView(document.file_url, document.original_filename || document.title)}
+                onClick={handleView}
                 className="flex items-center gap-2 cursor-pointer"
               >
                 <Eye className="h-4 w-4" />
@@ -142,7 +166,7 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
           <Button
             size="sm"
             variant="outline"
-            onClick={() => onView(document.file_url, document.original_filename || document.title)}
+            onClick={handleView}
             className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-blue-50 min-w-[60px]"
           >
             <Eye className="h-3 w-3 mr-1" />
