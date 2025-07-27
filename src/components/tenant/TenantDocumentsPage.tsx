@@ -212,6 +212,7 @@ const TenantDocumentsPage = () => {
                   className="group relative hover:shadow-xl transition-all duration-300 hover:scale-[1.02] bg-white border border-gray-200 cursor-pointer"
                 >
                   <FolderActionsMenu
+                    onView={() => setSelectedFolder(folder.name)}
                     onEdit={() => handleEditFolder(folder.name)}
                     onDelete={() => handleDeleteFolder(folder.name)}
                   />

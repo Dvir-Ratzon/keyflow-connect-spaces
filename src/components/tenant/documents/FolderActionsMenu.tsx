@@ -1,5 +1,5 @@
 import React from 'react';
-import { MoreVertical, Edit, Trash2 } from 'lucide-react';
+import { MoreVertical, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -9,24 +9,35 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 interface FolderActionsMenuProps {
+  onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-const FolderActionsMenu = ({ onEdit, onDelete }: FolderActionsMenuProps) => {
+const FolderActionsMenu = ({ onView, onEdit, onDelete }: FolderActionsMenuProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="sm"
-          className="absolute top-2 left-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1 h-auto w-auto text-gray-600 hover:text-gray-700 hover:bg-gray-100 z-10"
+          className="absolute top-2 left-2 opacity-100 transition-opacity p-1 h-auto w-auto text-gray-600 hover:text-gray-700 hover:bg-gray-100 z-10"
           onClick={(e) => e.stopPropagation()}
         >
           <MoreVertical className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem 
+          onClick={(e) => {
+            e.stopPropagation();
+            onView();
+          }}
+          className="text-right"
+        >
+          <Eye className="h-4 w-4 ml-2" />
+          צפה בתיקיה
+        </DropdownMenuItem>
         <DropdownMenuItem 
           onClick={(e) => {
             e.stopPropagation();
