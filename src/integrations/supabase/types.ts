@@ -1100,6 +1100,10 @@ export type Database = {
         Args: { tenant_id_param: string; project_id_param: string }
         Returns: Json
       }
+      ensure_default_tenant_folders: {
+        Args: { tenant_uuid: string; project_uuid: string }
+        Returns: undefined
+      }
       generate_access_code: {
         Args: Record<PropertyKey, never>
         Returns: string

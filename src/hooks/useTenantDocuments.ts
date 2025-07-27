@@ -25,6 +25,15 @@ export const useTenantDocuments = (folderName?: string) => {
   const { data: projectData } = useTenantProject();
   const queryClient = useQueryClient();
 
+  // Debug logging
+  console.log('🔍 useTenantDocuments Debug:', {
+    folderName,
+    profile: profile ? { id: profile.id, role: profile.role } : null,
+    projectData: projectData ? { id: projectData.id, name: projectData.name } : null,
+    hasAuth: !!profile?.id,
+    hasProject: !!projectData?.id
+  });
+
   const documentsQuery = useQuery({
     queryKey: ['tenant-documents', profile?.id, projectData?.id, folderName],
     queryFn: async () => {
@@ -64,7 +73,21 @@ export const useTenantDocuments = (folderName?: string) => {
       title: string;
       description?: string;
     }) => {
+      console.log('🚀 Starting document upload:', {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        folderName,
+        title,
+        profile: profile ? { id: profile.id } : null,
+        projectData: projectData ? { id: projectData.id } : null
+      });
+
       if (!profile?.id || !projectData?.id) {
+        console.error('❌ Upload failed: Missing user or project data', {
+          hasProfile: !!profile?.id,
+          hasProject: !!projectData?.id
+        });
         throw new Error('Missing user or project data');
       }
 
@@ -73,14 +96,18 @@ export const useTenantDocuments = (folderName?: string) => {
       const fileName = `${profile.id}/${folderName}/${Date.now()}.${fileExt}`;
 
       // Upload file to storage
+      console.log('📤 Uploading to storage:', { fileName, bucket: 'tenant-documents' });
+      
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('tenant-documents')
         .upload(fileName, file);
 
       if (uploadError) {
-        console.error('Upload error:', uploadError);
+        console.error('❌ Storage upload error:', uploadError);
         throw uploadError;
       }
+
+      console.log('✅ Storage upload successful:', uploadData);
 
       // Get public URL
       const { data: { publicUrl } } = supabase.storage
@@ -117,8 +144,22 @@ export const useTenantDocuments = (folderName?: string) => {
       toast.success('המסמך הועלה בהצלחה');
     },
     onError: (error: any) => {
-      console.error('Upload failed:', error);
-      toast.error('שגיאה בהעלאת המסמך: ' + (error.message || 'שגיאה לא ידועה'));
+      console.error('❌ Upload failed:', error);
+      
+      // Enhanced error messaging based on error type
+      let errorMessage = 'שגיאה בהעלאת המסמך';
+      
+      if (error.message?.includes('Missing user or project data')) {
+        errorMessage = 'שגיאה: נתוני המשתמש או הפרויקט חסרים. נסה להתחבר מחדש';
+      } else if (error.message?.includes('storage')) {
+        errorMessage = 'שגיאה בשמירת הקובץ. בדוק את גודל הקובץ וסוג הקובץ';
+      } else if (error.message?.includes('permission') || error.message?.includes('unauthorized')) {
+        errorMessage = 'שגיאה: אין לך הרשאה להעלות קבצים. פנה למנהל המערכת';
+      } else if (error.message) {
+        errorMessage = 'שגיאה: ' + error.message;
+      }
+      
+      toast.error(errorMessage);
     },
   });
 
@@ -262,10 +303,34 @@ export const useTenantFolders = () => {
   const { data: projectData } = useTenantProject();
   const queryClient = useQueryClient();
 
+  // Debug logging
+  console.log('📁 useTenantFolders Debug:', {
+    profile: profile ? { id: profile.id, role: profile.role } : null,
+    projectData: projectData ? { id: projectData.id, name: projectData.name } : null,
+    hasAuth: !!profile?.id,
+    hasProject: !!projectData?.id
+  });
+
   const foldersQuery = useQuery({
     queryKey: ['tenant-folders', profile?.id, projectData?.id],
     queryFn: async () => {
-      if (!profile?.id || !projectData?.id) return [];
+      if (!profile?.id || !projectData?.id) {
+        console.log('⏹️ Folders query skipped: Missing profile or project');
+        return [];
+      }
+
+      console.log('📂 Fetching folders for:', { tenantId: profile.id, projectId: projectData.id });
+
+      // First, ensure default folders exist
+      try {
+        await supabase.rpc('ensure_default_tenant_folders', {
+          tenant_uuid: profile.id,
+          project_uuid: projectData.id
+        });
+        console.log('✅ Default folders ensured');
+      } catch (error) {
+        console.warn('⚠️ Failed to ensure default folders:', error);
+      }
 
       // Get existing folders from tenant_folders table
       const { data: existingFolders, error: foldersError } = await supabase
@@ -275,9 +340,11 @@ export const useTenantFolders = () => {
         .eq('project_id', projectData.id);
 
       if (foldersError) {
-        console.error('Error fetching folders:', foldersError);
+        console.error('❌ Error fetching folders:', foldersError);
         throw foldersError;
       }
+
+      console.log('📁 Found existing folders:', existingFolders);
 
       // Get document counts for each folder
       const { data: documents, error: documentsError } = await supabase

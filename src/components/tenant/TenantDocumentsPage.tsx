@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { FolderPlus, Files, Search, Filter, Grid3X3, List, Folder } from 'lucide-react';
+import { useAuthDebug } from '@/hooks/useAuthDebug';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,9 @@ import { EnhancedUploadDialog } from './documents/EnhancedUploadDialog';
 import TenantSidebar from '@/components/ui/TenantSidebar';
 
 const TenantDocumentsPage = () => {
+  // Debug auth and project state
+  const { isReady, authIssue, projectIssue } = useAuthDebug();
+  
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showUploadDialog, setShowUploadDialog] = useState(false);

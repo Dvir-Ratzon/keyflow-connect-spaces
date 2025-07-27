@@ -30,11 +30,27 @@ export const EnhancedUploadDialog = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('📝 Upload form submitted:', {
+      hasFile: !!file,
+      title: title.trim(),
+      folderName,
+      description: description.trim(),
+      isUploading
+    });
+    
     if (!file || !title.trim()) {
+      console.error('❌ Upload validation failed: Missing file or title');
       toast.error('אנא מלא את כל השדות הנדרשים');
       return;
     }
 
+    if (!folderName) {
+      console.error('❌ Upload validation failed: Missing folder name');
+      toast.error('שגיאה: לא נבחרה תיקיה');
+      return;
+    }
+
+    console.log('🚀 Calling uploadDocument...');
     uploadDocument(
       {
         file,
@@ -44,8 +60,12 @@ export const EnhancedUploadDialog = ({
       },
       {
         onSuccess: () => {
+          console.log('✅ Upload successful, closing dialog');
           handleClose();
         },
+        onError: (error) => {
+          console.error('❌ Upload failed:', error);
+        }
       }
     );
   };
