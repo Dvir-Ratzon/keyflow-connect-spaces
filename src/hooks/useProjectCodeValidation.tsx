@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { validateProjectCode as secureValidateProjectCode, sanitizeInput, logSecurityEvent } from '@/utils/security';
 import { authLogger } from '@/utils/logger';
 
 interface ProjectCodeValidation {
@@ -15,17 +16,29 @@ export const useProjectCodeValidation = () => {
   const [isValidating, setIsValidating] = useState(false);
 
   const validateProjectCode = async (code: string): Promise<ProjectCodeValidation> => {
-    if (!code || code.trim().length !== 6) {
+    // Client-side validation with security sanitization
+    const sanitized = sanitizeInput(code);
+    
+    if (!sanitized) {
+      logSecurityEvent('Invalid project code attempt', { code: 'empty' });
       return {
         isValid: false,
-        errorMessage: 'קוד פרויקט חייב להכיל 6 תווים בדיוק'
+        errorMessage: 'קוד פרויקט נדרש'
+      };
+    }
+
+    if (!secureValidateProjectCode(sanitized)) {
+      logSecurityEvent('Invalid project code format', { code: sanitized });
+      return {
+        isValid: false,
+        errorMessage: 'קוד פרויקט חייב להיות בפורמט ABC-123'
       };
     }
 
     setIsValidating(true);
     
     try {
-      const cleanCode = code.toUpperCase().trim();
+      const cleanCode = sanitized.toUpperCase();
       authLogger.info('Validating project code', { cleanCode });
 
       // שימוש בפונקציית validate_project_code המעודכנת

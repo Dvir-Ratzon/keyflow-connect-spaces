@@ -6,6 +6,7 @@ import { useSignupHandler } from '@/hooks/auth/useSignupHandler';
 import { useLoginHandler } from '@/hooks/auth/useLoginHandler';
 import { toast } from 'sonner';
 import { authLogger } from '@/utils/logger';
+import { sanitizeInput, logSecurityEvent, checkRateLimit } from '@/utils/security';
 
 export const useAuthForm = () => {
   const [error, setError] = useState('');
@@ -19,10 +20,23 @@ export const useAuthForm = () => {
   const handleAuthLogin = async (data: { email: string; password: string }, expectedRole?: 'contractor' | 'tenant') => {
     setError('');
     
-    authLogger.info('Starting auth form login process', { email: data.email, expectedRole });
+    // Rate limiting and input sanitization
+    const sanitizedEmail = sanitizeInput(data.email);
+    const rateLimitKey = `login_${sanitizedEmail}_${Date.now()}`;
+    
+    if (!checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000)) {
+      logSecurityEvent('Rate limit exceeded for login', { email: sanitizedEmail });
+      setError('יותר מדי נסיונות התחברות. נסה שוב בעוד 15 דקות.');
+      return;
+    }
+    
+    authLogger.info('Starting auth form login process', { email: sanitizedEmail, expectedRole });
     
     try {
-      const result = await handleLogin(data, expectedRole);
+      const result = await handleLogin({ 
+        email: sanitizedEmail, 
+        password: data.password 
+      }, expectedRole);
       
       if (result?.error) {
         authLogger.error('Auth form login failed', result.error);
