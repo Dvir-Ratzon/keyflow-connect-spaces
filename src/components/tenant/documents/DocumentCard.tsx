@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { FileText, Download, Trash2, Eye, Calendar, HardDrive, MoreVertical } from 'lucide-react';
+import { FileText, Download, Trash2, Eye, MoreVertical } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,8 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { TenantDocument } from '@/hooks/useTenantDocuments';
-import { formatDistanceToNow } from 'date-fns';
-import { he } from 'date-fns/locale';
 
 interface DocumentCardProps {
   document: TenantDocument;
@@ -35,12 +33,7 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
     return <FileText className="h-8 w-8 text-gray-600" />;
   };
 
-  const formatFileSize = (bytes?: number) => {
-    if (!bytes) return 'לא ידוע';
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
-    return Math.round(bytes / (1024 * 1024)) + ' MB';
-  };
+
 
   const getFileExtension = (fileType?: string) => {
     if (!fileType) return 'FILE';
@@ -140,23 +133,6 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
             {document.description}
           </p>
         )}
-
-        {/* Footer with metadata */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            <HardDrive className="h-3 w-3" />
-            <span>{formatFileSize(document.file_size)}</span>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            <Calendar className="h-3 w-3" />
-            <span>
-              {formatDistanceToNow(new Date(document.created_at), {
-                addSuffix: true,
-                locale: he,
-              })}
-            </span>
-          </div>
-        </div>
 
         {/* Quick actions overlay */}
         <div className={`absolute inset-x-4 bottom-4 flex gap-1 transition-all duration-200 sm:${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'} opacity-100 translate-y-0`}>
