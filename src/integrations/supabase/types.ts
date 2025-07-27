@@ -548,6 +548,7 @@ export type Database = {
           company_website: string | null
           created_at: string | null
           email: string
+          email_pending: string | null
           favicon_url: string | null
           full_name: string
           id: string
@@ -569,6 +570,7 @@ export type Database = {
           company_website?: string | null
           created_at?: string | null
           email: string
+          email_pending?: string | null
           favicon_url?: string | null
           full_name: string
           id: string
@@ -590,6 +592,7 @@ export type Database = {
           company_website?: string | null
           created_at?: string | null
           email?: string
+          email_pending?: string | null
           favicon_url?: string | null
           full_name?: string
           id?: string
