@@ -246,6 +246,42 @@ export const useTenantDocuments = (folderName?: string) => {
     },
   });
 
+  // Update document function
+  const updateDocument = useMutation({
+    mutationFn: async ({ documentId, title, description }: { documentId: string; title: string; description?: string }) => {
+      console.log('Updating document:', documentId, { title, description });
+      
+      const { data, error } = await supabase
+        .from('tenant_documents')
+        .update({
+          title: title.trim(),
+          description: description?.trim() || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', documentId)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error updating document:', error);
+        throw new Error('שגיאה בעדכון המסמך');
+      }
+
+      console.log('Document updated successfully:', data);
+      return data;
+    },
+    onSuccess: () => {
+      console.log('Document update successful, invalidating queries');
+      queryClient.invalidateQueries({ queryKey: ['tenant-documents'] });
+      toast.success('המסמך עודכן בהצלחה');
+    },
+    onError: (error) => {
+      console.error('Document update failed:', error);
+      const errorMessage = error instanceof Error ? error.message : 'שגיאה בעדכון המסמך';
+      toast.error(errorMessage);
+    },
+  });
+
   const deleteDocument = useMutation({
     mutationFn: async (documentId: string) => {
       // First get the document to find the file path
@@ -396,6 +432,7 @@ export const useTenantDocuments = (folderName?: string) => {
     error: documentsQuery.error,
     uploadDocument: uploadDocument.mutate,
     isUploading: uploadDocument.isPending,
+    updateDocument,
     deleteDocument: deleteDocument.mutate,
     isDeleting: deleteDocument.isPending,
     deleteFolder: deleteFolder.mutate,
