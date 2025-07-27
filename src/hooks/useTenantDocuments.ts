@@ -20,6 +20,35 @@ export interface TenantDocument {
   updated_at: string;
 }
 
+// ASCII mapping for Hebrew folder names to avoid storage path issues
+const FOLDER_ASCII_MAPPING: Record<string, string> = {
+  'מסמכים כלליים': 'general-documents',
+  'חוזים': 'contracts',
+  'קבלות': 'receipts',
+  'תכתובות': 'correspondence',
+  'אחריות': 'warranty',
+  'מסמכים אישיים': 'personal-documents',
+  'תחזוקה': 'maintenance',
+  'ביטוח': 'insurance',
+  'הוראות': 'instructions',
+  'רישיונות': 'licenses'
+};
+
+// Helper function to get ASCII folder name for storage
+const getAsciiFolderName = (hebrewName: string): string => {
+  const asciiName = FOLDER_ASCII_MAPPING[hebrewName];
+  if (asciiName) {
+    return asciiName;
+  }
+  
+  // Fallback: create a safe ASCII name for custom folders
+  return hebrewName
+    .replace(/[^\w\s-]/g, '') // Remove special characters
+    .replace(/\s+/g, '-') // Replace spaces with hyphens
+    .toLowerCase()
+    .substring(0, 50) + '-' + Date.now().toString().slice(-6); // Add timestamp for uniqueness
+};
+
 export const useTenantDocuments = (folderName?: string) => {
   const { profile } = useAuth();
   const { data: projectData } = useTenantProject();
@@ -91,9 +120,16 @@ export const useTenantDocuments = (folderName?: string) => {
         throw new Error('Missing user or project data');
       }
 
-      // Create unique filename with tenant ID prefix
+      // Create unique filename with tenant ID prefix and ASCII folder name
       const fileExt = file.name.split('.').pop();
-      const fileName = `${profile.id}/${folderName}/${Date.now()}.${fileExt}`;
+      const asciiFolderName = getAsciiFolderName(folderName);
+      const fileName = `${profile.id}/${asciiFolderName}/${Date.now()}.${fileExt}`;
+      
+      console.log('🗂️ Folder name mapping:', { 
+        original: folderName, 
+        ascii: asciiFolderName, 
+        finalPath: fileName 
+      });
 
       // Upload file to storage
       console.log('📤 Uploading to storage:', { fileName, bucket: 'tenant-documents' });
