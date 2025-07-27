@@ -132,7 +132,7 @@ export const EnhancedUploadDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-[95vw] max-w-lg mx-auto p-4 sm:p-6" dir="rtl">
+      <DialogContent className="w-[90vw] sm:w-[85vw] md:w-[500px] max-w-[90vw] mx-2 sm:mx-auto p-3 sm:p-6" dir="rtl">
         <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center gap-2 sm:gap-3 text-right text-lg sm:text-xl">
             <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg">
