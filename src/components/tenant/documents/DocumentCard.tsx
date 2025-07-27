@@ -137,14 +137,8 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
             </DropdownMenu>
           </div>
 
-          {/* Description */}
-          <div className="flex-1 mb-4">
-            {document.description && (
-              <p className="text-sm text-gray-600 line-clamp-2" title={document.description}>
-                {document.description}
-              </p>
-            )}
-          </div>
+          {/* Spacer */}
+          <div className="mb-3"></div>
 
           {/* Fixed bottom actions - always visible on mobile, hover on desktop */}
           <div className="flex gap-1 mt-auto">

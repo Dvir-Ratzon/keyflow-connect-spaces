@@ -248,14 +248,13 @@ export const useTenantDocuments = (folderName?: string) => {
 
   // Update document function
   const updateDocument = useMutation({
-    mutationFn: async ({ documentId, title, description }: { documentId: string; title: string; description?: string }) => {
-      console.log('Updating document:', documentId, { title, description });
+    mutationFn: async ({ documentId, title }: { documentId: string; title: string }) => {
+      console.log('Updating document:', documentId, { title });
       
       const { data, error } = await supabase
         .from('tenant_documents')
         .update({
           title: title.trim(),
-          description: description?.trim() || null,
           updated_at: new Date().toISOString()
         })
         .eq('id', documentId)

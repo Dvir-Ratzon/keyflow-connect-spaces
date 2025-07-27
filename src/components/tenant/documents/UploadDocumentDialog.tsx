@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+
 import { Upload, FileText } from 'lucide-react';
 import { useTenantDocuments } from '@/hooks/useTenantDocuments';
 import { toast } from 'sonner';
@@ -21,7 +21,6 @@ export const UploadDocumentDialog = ({
   folderName = 'מסמכים כלליים' 
 }: UploadDocumentDialogProps) => {
   const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
 
@@ -40,7 +39,6 @@ export const UploadDocumentDialog = ({
         file,
         folderName,
         title: title.trim(),
-        description: description.trim() || undefined,
       },
       {
         onSuccess: () => {
@@ -53,7 +51,6 @@ export const UploadDocumentDialog = ({
   const handleClose = () => {
     onOpenChange(false);
     setTitle('');
-    setDescription('');
     setFile(null);
   };
 
@@ -162,20 +159,6 @@ export const UploadDocumentDialog = ({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description" className="text-right block">
-              תיאור (אופציונלי)
-            </Label>
-            <Textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="תיאור המסמך..."
-              className="text-right min-h-20"
-              dir="rtl"
-              disabled={isUploading}
-            />
-          </div>
 
           <div className="flex gap-3 pt-4">
             <Button

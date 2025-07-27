@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+
 import { useTenantDocuments, TenantDocument } from '@/hooks/useTenantDocuments';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,14 +21,12 @@ interface EditDocumentDialogProps {
 
 const EditDocumentDialog = ({ open, onOpenChange, document }: EditDocumentDialogProps) => {
   const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
   const { updateDocument } = useTenantDocuments();
   const { toast } = useToast();
 
   useEffect(() => {
     if (open && document) {
       setTitle(document.title);
-      setDescription(document.description || '');
     }
   }, [open, document]);
 
@@ -47,7 +45,7 @@ const EditDocumentDialog = ({ open, onOpenChange, document }: EditDocumentDialog
       return;
     }
 
-    if (trimmedTitle === document.title && description.trim() === (document.description || '')) {
+    if (trimmedTitle === document.title) {
       onOpenChange(false);
       return;
     }
@@ -55,8 +53,7 @@ const EditDocumentDialog = ({ open, onOpenChange, document }: EditDocumentDialog
     try {
       await updateDocument.mutateAsync({
         documentId: document.id,
-        title: trimmedTitle,
-        description: description.trim()
+        title: trimmedTitle
       });
       
       toast({
@@ -77,7 +74,6 @@ const EditDocumentDialog = ({ open, onOpenChange, document }: EditDocumentDialog
 
   const handleClose = () => {
     setTitle('');
-    setDescription('');
     onOpenChange(false);
   };
 
@@ -101,20 +97,6 @@ const EditDocumentDialog = ({ open, onOpenChange, document }: EditDocumentDialog
                 className="text-right"
                 dir="rtl"
                 maxLength={100}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="documentDescription" className="text-right">
-                תיאור (אופציונלי)
-              </Label>
-              <Textarea
-                id="documentDescription"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="הזן תיאור המסמך"
-                className="text-right min-h-[100px]"
-                dir="rtl"
-                maxLength={500}
               />
             </div>
           </div>

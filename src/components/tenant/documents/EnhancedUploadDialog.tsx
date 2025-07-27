@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+
 import { Upload, File, X, Image, FileText, Plus } from 'lucide-react';
 import { useTenantDocuments } from '@/hooks/useTenantDocuments';
 
@@ -19,7 +19,6 @@ export const EnhancedUploadDialog = ({
 }: EnhancedUploadDialogProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { uploadDocument, isUploading } = useTenantDocuments();
@@ -33,7 +32,6 @@ export const EnhancedUploadDialog = ({
         file,
         folderName,
         title: title.trim(),
-        description: description.trim() || undefined,
       },
       {
         onSuccess: () => {
@@ -97,7 +95,6 @@ export const EnhancedUploadDialog = ({
     if (!isUploading) {
       setFile(null);
       setTitle('');
-      setDescription('');
       onOpenChange(false);
     }
   };
@@ -237,18 +234,6 @@ export const EnhancedUploadDialog = ({
                   />
                 </div>
 
-                <div className="space-y-3">
-                  <label className="block text-base font-bold text-foreground">
-                    תיאור <span className="text-muted-foreground text-sm font-normal">(אופציונלי)</span>
-                  </label>
-                  <Textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="הוסף תיאור קצר למסמך..."
-                    className="text-right resize-none text-base min-h-[120px] bg-background border-2 focus:border-primary transition-colors"
-                    disabled={isUploading}
-                  />
-                </div>
               </form>
             )}
           </div>
