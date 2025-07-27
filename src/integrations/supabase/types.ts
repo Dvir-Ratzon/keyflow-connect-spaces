@@ -741,6 +741,36 @@ export type Database = {
           },
         ]
       }
+      security_audit: {
+        Row: {
+          created_at: string | null
+          event_details: Json | null
+          event_type: string
+          id: string
+          ip_address: unknown | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_details?: Json | null
+          event_type: string
+          id?: string
+          ip_address?: unknown | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          event_details?: Json | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       service_request_files: {
         Row: {
           created_at: string
@@ -1220,6 +1250,14 @@ export type Database = {
         Returns: undefined
       }
       validate_project_code: {
+        Args: { input_code: string }
+        Returns: {
+          project_id: string
+          contractor_id: string
+          project_name: string
+        }[]
+      }
+      validate_project_code_secure: {
         Args: { input_code: string }
         Returns: {
           project_id: string
