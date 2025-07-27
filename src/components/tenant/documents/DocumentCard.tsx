@@ -16,9 +16,9 @@ import { he } from 'date-fns/locale';
 
 interface DocumentCardProps {
   document: TenantDocument;
-  onDownload: (fileUrl: string, filename: string) => void;
+  onDownload: (document: TenantDocument) => void;
   onDelete: (documentId: string) => void;
-  onView: (fileUrl: string, filename: string) => void;
+  onView: (document: TenantDocument) => void;
 }
 
 const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardProps) => {
@@ -49,21 +49,18 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
 
   const handleView = () => {
     try {
-      // Create a temporary link to download and view the file
-      const link = window.document.createElement('a');
-      link.href = document.file_url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.download = document.original_filename || document.title;
+      // Use the signed URL if available, otherwise fallback to file_url
+      const viewUrl = document.signedUrl || document.file_url;
       
-      // Append to body, click, and remove
-      window.document.body.appendChild(link);
-      link.click();
-      window.document.body.removeChild(link);
+      if (!viewUrl) {
+        console.error('No URL available for viewing');
+        return;
+      }
+
+      // Open in new tab for viewing
+      window.open(viewUrl, '_blank', 'noopener,noreferrer');
     } catch (error) {
       console.error('Error viewing file:', error);
-      // Fallback to direct URL opening
-      window.open(document.file_url, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -120,7 +117,7 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
                 צפה בקובץ
               </DropdownMenuItem>
               <DropdownMenuItem 
-                onClick={() => onDownload(document.file_url, document.original_filename || document.title)}
+                onClick={() => onDownload(document)}
                 className="flex items-center gap-2 cursor-pointer"
               >
                 <Download className="h-4 w-4" />
@@ -175,7 +172,7 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
           <Button
             size="sm"
             variant="outline"
-            onClick={() => onDownload(document.file_url, document.original_filename || document.title)}
+            onClick={() => onDownload(document)}
             className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-blue-50 min-w-[60px]"
           >
             <Download className="h-3 w-3 mr-1" />

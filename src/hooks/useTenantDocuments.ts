@@ -18,6 +18,8 @@ export interface TenantDocument {
   original_filename?: string;
   created_at: string;
   updated_at: string;
+  signedUrl?: string;
+  signedUrlExpiry?: number;
 }
 
 // ASCII mapping for Hebrew folder names to avoid storage path issues
@@ -63,6 +65,55 @@ export const useTenantDocuments = (folderName?: string) => {
     hasProject: !!projectData?.id
   });
 
+  const createSignedUrls = async (documents: TenantDocument[]) => {
+    if (!documents.length) return documents;
+    
+    try {
+      const updatedDocuments = await Promise.all(
+        documents.map(async (doc) => {
+          try {
+            // Check if we have a valid signed URL
+            const now = Date.now();
+            if (doc.signedUrl && doc.signedUrlExpiry && doc.signedUrlExpiry > now) {
+              return doc;
+            }
+
+            // Extract file path from the stored URL
+            const urlParts = doc.file_url.split('/');
+            const filePath = urlParts.slice(-3).join('/'); // Get tenant_id/folder/filename.ext
+
+            console.log('🔗 Creating signed URL for document:', doc.title, 'Path:', filePath);
+            
+            const { data, error } = await supabase.storage
+              .from('tenant-documents')
+              .createSignedUrl(filePath, 86400); // 24 hours
+
+            if (error) {
+              console.error('❌ Error creating signed URL for document:', doc.title, error);
+              return doc;
+            }
+            
+            console.log('✅ Successfully created signed URL for:', doc.title);
+
+            return {
+              ...doc,
+              signedUrl: data.signedUrl,
+              signedUrlExpiry: now + (86400 * 1000), // 24 hours from now
+            };
+          } catch (error) {
+            console.error('Error processing document:', doc.title, error);
+            return doc;
+          }
+        })
+      );
+
+      return updatedDocuments;
+    } catch (error) {
+      console.error('Error creating signed URLs:', error);
+      return documents;
+    }
+  };
+
   const documentsQuery = useQuery({
     queryKey: ['tenant-documents', profile?.id, projectData?.id, folderName],
     queryFn: async () => {
@@ -85,7 +136,8 @@ export const useTenantDocuments = (folderName?: string) => {
         throw error;
       }
 
-      return data as TenantDocument[];
+      const documents = data as TenantDocument[];
+      return await createSignedUrls(documents);
     },
     enabled: !!profile?.id && !!projectData?.id,
   });
@@ -145,12 +197,7 @@ export const useTenantDocuments = (folderName?: string) => {
 
       console.log('✅ Storage upload successful:', uploadData);
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('tenant-documents')
-        .getPublicUrl(fileName);
-
-      // Save document metadata to database
+      // Save document metadata to database with the storage path
       const { data, error } = await supabase
         .from('tenant_documents')
         .insert({
@@ -159,7 +206,7 @@ export const useTenantDocuments = (folderName?: string) => {
           folder_name: folderName,
           title: title,
           description: description,
-          file_url: publicUrl,
+          file_url: fileName, // Store the path, not the public URL
           file_type: file.type,
           file_size: file.size,
           original_filename: file.name,
@@ -300,15 +347,33 @@ export const useTenantDocuments = (folderName?: string) => {
     },
   });
 
-  const downloadDocument = async (fileUrl: string, filename: string) => {
+  const downloadDocument = async (document: TenantDocument) => {
     try {
-      const response = await fetch(fileUrl);
+      let downloadUrl = document.signedUrl;
+      
+      // If no signed URL or expired, create a new one
+      if (!downloadUrl || !document.signedUrlExpiry || document.signedUrlExpiry <= Date.now()) {
+        const urlParts = document.file_url.split('/');
+        const filePath = urlParts.length > 3 ? urlParts.slice(-3).join('/') : document.file_url;
+        
+        const { data, error } = await supabase.storage
+          .from('tenant-documents')
+          .createSignedUrl(filePath, 3600); // 1 hour for download
+
+        if (error) {
+          throw new Error('Failed to create download URL');
+        }
+        
+        downloadUrl = data.signedUrl;
+      }
+
+      const response = await fetch(downloadUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = window.document.createElement('a');
       link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
+      link.download = document.original_filename || document.title;
+      window.document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
@@ -317,6 +382,12 @@ export const useTenantDocuments = (folderName?: string) => {
       console.error('Download failed:', error);
       toast.error('שגיאה בהורדת המסמך');
     }
+  };
+
+  const refreshSignedUrls = async () => {
+    const currentDocuments = documentsQuery.data || [];
+    const updatedDocuments = await createSignedUrls(currentDocuments);
+    queryClient.setQueryData(['tenant-documents', profile?.id, projectData?.id, folderName], updatedDocuments);
   };
 
   return {
@@ -330,6 +401,7 @@ export const useTenantDocuments = (folderName?: string) => {
     deleteFolder: deleteFolder.mutate,
     isDeletingFolder: deleteFolder.isPending,
     downloadDocument,
+    refreshSignedUrls,
     refetch: documentsQuery.refetch,
   };
 };
