@@ -18,9 +18,10 @@ interface DocumentCardProps {
   document: TenantDocument;
   onDownload: (fileUrl: string, filename: string) => void;
   onDelete: (documentId: string) => void;
+  onView: (fileUrl: string, filename: string) => void;
 }
 
-const DocumentCard = ({ document, onDownload, onDelete }: DocumentCardProps) => {
+const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
 
   const getFileIcon = (fileType?: string) => {
@@ -81,12 +82,19 @@ const DocumentCard = ({ document, onDownload, onDelete }: DocumentCardProps) => 
               <Button
                 variant="ghost"
                 size="sm"
-                className={`h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity ${isHovered ? 'opacity-100' : ''}`}
+                className="absolute top-2 right-2 opacity-100 transition-all duration-200 min-w-[32px] min-h-[32px] p-2 bg-white/90 hover:bg-white shadow-md border border-gray-200 text-gray-700 hover:text-gray-900 z-20 sm:opacity-0 sm:group-hover:opacity-100 sm:min-w-[28px] sm:min-h-[28px] sm:p-1 sm:bg-white/70 sm:shadow-sm sm:static"
               >
-                <MoreVertical className="h-4 w-4" />
+                <MoreVertical className="h-4 w-4 sm:h-3 sm:w-3" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-48 bg-white z-30">
+              <DropdownMenuItem 
+                onClick={() => onView(document.file_url, document.original_filename || document.title)}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                <Eye className="h-4 w-4" />
+                צפה בקובץ
+              </DropdownMenuItem>
               <DropdownMenuItem 
                 onClick={() => onDownload(document.file_url, document.original_filename || document.title)}
                 className="flex items-center gap-2 cursor-pointer"
@@ -130,12 +138,21 @@ const DocumentCard = ({ document, onDownload, onDelete }: DocumentCardProps) => 
         </div>
 
         {/* Quick actions overlay */}
-        <div className={`absolute inset-x-4 bottom-4 flex gap-2 transition-all duration-200 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+        <div className={`absolute inset-x-4 bottom-4 flex gap-1 transition-all duration-200 sm:${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'} opacity-100 translate-y-0`}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onView(document.file_url, document.original_filename || document.title)}
+            className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-blue-50 min-w-[60px]"
+          >
+            <Eye className="h-3 w-3 mr-1" />
+            צפה
+          </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => onDownload(document.file_url, document.original_filename || document.title)}
-            className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-blue-50"
+            className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-blue-50 min-w-[60px]"
           >
             <Download className="h-3 w-3 mr-1" />
             הורד
@@ -144,7 +161,7 @@ const DocumentCard = ({ document, onDownload, onDelete }: DocumentCardProps) => 
             size="sm"
             variant="outline"
             onClick={handleDelete}
-            className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-red-50 hover:text-red-600"
+            className="flex-1 h-8 text-xs bg-white/90 backdrop-blur-sm hover:bg-red-50 hover:text-red-600 min-w-[60px]"
           >
             <Trash2 className="h-3 w-3 mr-1" />
             מחק

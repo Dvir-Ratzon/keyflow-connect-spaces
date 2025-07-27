@@ -156,6 +156,7 @@ const TenantDocumentsPage = () => {
                       document={document}
                       onDownload={downloadDocument}
                       onDelete={handleDeleteDocument}
+                      onView={(fileUrl, filename) => window.open(fileUrl, '_blank')}
                     />
                   ))}
                 </div>
