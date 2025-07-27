@@ -132,29 +132,29 @@ export const EnhancedUploadDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg w-full mx-4" dir="rtl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3 text-right text-xl">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Upload className="h-5 w-5 text-blue-600" />
+      <DialogContent className="w-[95vw] max-w-lg mx-auto p-4 sm:p-6" dir="rtl">
+        <DialogHeader className="pb-4">
+          <DialogTitle className="flex items-center gap-2 sm:gap-3 text-right text-lg sm:text-xl">
+            <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg">
+              <Upload className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
             </div>
-            <div>
-              <span>העלה מסמך חדש</span>
-              <p className="text-sm font-normal text-gray-600 mt-1">
+            <div className="flex-1 min-w-0">
+              <span className="block">העלה מסמך חדש</span>
+              <p className="text-xs sm:text-sm font-normal text-gray-600 mt-0.5 truncate">
                 לתיקיה: {folderName}
               </p>
             </div>
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           {/* Enhanced File Drop Zone */}
-          <div className="space-y-4">
-            <Label className="text-base font-medium">קובץ למעלה *</Label>
+          <div className="space-y-3 sm:space-y-4">
+            <Label className="text-sm sm:text-base font-medium">קובץ למעלה *</Label>
             <div
-              className={`relative border-2 border-dashed rounded-xl p-6 transition-all duration-200 ${
+              className={`relative border-2 border-dashed rounded-xl p-4 sm:p-6 transition-all duration-200 ${
                 dragActive
-                  ? 'border-blue-500 bg-blue-50 scale-[1.02]'
+                  ? 'border-blue-500 bg-blue-50'
                   : file
                   ? 'border-green-500 bg-green-50'
                   : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
@@ -165,14 +165,14 @@ export const EnhancedUploadDialog = ({
               onDrop={handleDrop}
             >
               {file ? (
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 sm:gap-4">
                   {getFileIcon(file.type)}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-green-600" />
-                      <p className="font-medium text-green-900 truncate">{file.name}</p>
+                      <p className="font-medium text-green-900 text-sm sm:text-base truncate">{file.name}</p>
                     </div>
-                    <p className="text-sm text-green-700 mt-1">
+                    <p className="text-xs sm:text-sm text-green-700 mt-1">
                       {formatFileSize(file.size)}
                     </p>
                   </div>
@@ -181,19 +181,19 @@ export const EnhancedUploadDialog = ({
                     variant="ghost"
                     size="sm"
                     onClick={removeFile}
-                    className="text-gray-500 hover:text-red-600"
+                    className="text-gray-500 hover:text-red-600 min-w-[40px] min-h-[40px] sm:min-w-[32px] sm:min-h-[32px]"
                   >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               ) : (
                 <div className="text-center">
-                  <Upload className={`h-12 w-12 mx-auto mb-4 transition-colors ${dragActive ? 'text-blue-600' : 'text-gray-400'}`} />
-                  <div className="space-y-2">
-                    <p className="text-gray-600 font-medium">
+                  <Upload className={`h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 transition-colors ${dragActive ? 'text-blue-600' : 'text-gray-400'}`} />
+                  <div className="space-y-1 sm:space-y-2">
+                    <p className="text-gray-600 font-medium text-sm sm:text-base">
                       גרור קובץ לכאן או לחץ לבחירה
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-xs sm:text-sm text-gray-500">
                       תומך ב-PDF, Word, Excel, תמונות ועוד
                     </p>
                   </div>
@@ -207,7 +207,7 @@ export const EnhancedUploadDialog = ({
                   />
                   <label
                     htmlFor="file-upload"
-                    className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer font-medium"
+                    className="inline-block mt-3 sm:mt-4 px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer font-medium text-sm sm:text-base min-h-[44px] flex items-center justify-center"
                   >
                     בחר קובץ
                   </label>
@@ -218,7 +218,7 @@ export const EnhancedUploadDialog = ({
 
           {/* Title Field */}
           <div className="space-y-2">
-            <Label htmlFor="title" className="text-base font-medium">
+            <Label htmlFor="title" className="text-sm sm:text-base font-medium">
               שם המסמך *
             </Label>
             <Input
@@ -226,7 +226,7 @@ export const EnhancedUploadDialog = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="הכנס שם למסמך..."
-              className="text-right text-base"
+              className="text-right text-sm sm:text-base min-h-[44px]"
               dir="rtl"
               disabled={isUploading}
               required
@@ -235,7 +235,7 @@ export const EnhancedUploadDialog = ({
 
           {/* Description Field */}
           <div className="space-y-2">
-            <Label htmlFor="description" className="text-base font-medium">
+            <Label htmlFor="description" className="text-sm sm:text-base font-medium">
               תיאור (אופציונלי)
             </Label>
             <Textarea
@@ -243,27 +243,27 @@ export const EnhancedUploadDialog = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="הוסף תיאור למסמך..."
-              className="text-right min-h-24 text-base"
+              className="text-right min-h-20 sm:min-h-24 text-sm sm:text-base"
               dir="rtl"
               disabled={isUploading}
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-2 sm:gap-3 pt-2">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={isUploading}
-              className="flex-1"
+              className="flex-1 min-h-[44px] text-sm sm:text-base"
             >
               ביטול
             </Button>
             <Button
               type="submit"
               disabled={isUploading || !file || !title.trim()}
-              className="flex-1 bg-blue-600 hover:bg-blue-700"
+              className="flex-1 bg-blue-600 hover:bg-blue-700 min-h-[44px] text-sm sm:text-base"
             >
               {isUploading ? (
                 <div className="flex items-center gap-2">
@@ -271,10 +271,10 @@ export const EnhancedUploadDialog = ({
                   מעלה...
                 </div>
               ) : (
-                <>
-                  <Upload className="h-4 w-4 mr-2" />
+                <div className="flex items-center gap-2">
+                  <Upload className="h-4 w-4" />
                   העלה מסמך
-                </>
+                </div>
               )}
             </Button>
           </div>
