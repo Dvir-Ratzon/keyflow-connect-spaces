@@ -68,18 +68,18 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
   return (
     <>
       <Card 
-        className="group relative hover:shadow-lg transition-all duration-200 hover:scale-[1.02] bg-white border border-gray-200 min-w-0 min-h-[200px] sm:min-h-[180px] flex flex-col"
+        className="group relative hover:shadow-lg transition-all duration-200 hover:scale-[1.02] bg-white border border-gray-200 min-w-0 min-h-[140px] sm:min-h-[120px] flex flex-col"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <CardContent className="p-4 flex flex-col h-full">
+        <CardContent className="p-3 flex flex-col h-full justify-between">
           {/* Header with icon and actions */}
-          <div className="flex items-start justify-between mb-3 min-w-0">
+          <div className="flex items-start justify-between min-w-0">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="p-3 bg-gray-50 rounded-lg group-hover:bg-blue-50 transition-colors">
+              <div className="p-2 bg-gray-50 rounded-lg group-hover:bg-blue-50 transition-colors">
                 {getFileIcon(document.file_type)}
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0">
                 <h3 
                   className="font-semibold text-gray-900 text-sm leading-tight break-words hyphens-auto" 
                   title={document.title}
@@ -137,11 +137,8 @@ const DocumentCard = ({ document, onDownload, onDelete, onView }: DocumentCardPr
             </DropdownMenu>
           </div>
 
-          {/* Spacer */}
-          <div className="mb-3"></div>
-
           {/* Fixed bottom actions - always visible on mobile, hover on desktop */}
-          <div className="flex gap-1 mt-auto">
+          <div className="flex gap-1 mt-2">
             <Button
               size="sm"
               variant="outline"
