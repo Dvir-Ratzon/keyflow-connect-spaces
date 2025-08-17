@@ -27,7 +27,10 @@ export const useProjectCodeValidation = () => {
       };
     }
 
-    if (!secureValidateProjectCode(sanitized)) {
+    // נרמל את הקוד לאותיות גדולות לפני בדיקת הפורמט
+    const normalizedCode = sanitized.toUpperCase();
+    
+    if (!secureValidateProjectCode(normalizedCode)) {
       logSecurityEvent('Invalid project code format', { code: sanitized });
       return {
         isValid: false,
@@ -38,7 +41,7 @@ export const useProjectCodeValidation = () => {
     setIsValidating(true);
     
     try {
-      const cleanCode = sanitized.toUpperCase();
+      const cleanCode = normalizedCode;
       authLogger.info('Validating project code', { cleanCode });
 
       // שימוש בפונקציה המאובטחת validate_project_code_secure

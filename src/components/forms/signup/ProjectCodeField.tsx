@@ -118,7 +118,7 @@ export const ProjectCodeField = ({
       disabled={isLoading}
       errorText={codeError}
       successText={getStatusText()}
-      helpText="הכנס את קוד הגישה בן 6 התווים (אותיות גדולות באנגלית ומספרים) שקיבלת מהקבלן"
+      helpText="הכנס את קוד הגישה בן 6 התווים (אותיות באנגלית ומספרים) שקיבלת מהקבלן"
     />
   );
 };

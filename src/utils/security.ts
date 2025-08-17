@@ -57,8 +57,8 @@ export const validatePassword = (password: string): { isValid: boolean; errors: 
 
 export const validateProjectCode = (code: string): boolean => {
   const sanitized = sanitizeInput(code);
-  // פורמט הקוד האמיתי: 6 תווים אלפנומריים (ללא מקף)
-  const codeRegex = /^[A-Z0-9]{6}$/;
+  // פורמט הקוד האמיתי: 6 תווים אלפנומריים (ללא מקף) - מקבל גם אותיות קטנות
+  const codeRegex = /^[A-Za-z0-9]{6}$/;
   return codeRegex.test(sanitized) && sanitized.length === 6;
 };
 
