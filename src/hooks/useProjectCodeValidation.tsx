@@ -41,9 +41,9 @@ export const useProjectCodeValidation = () => {
       const cleanCode = sanitized.toUpperCase();
       authLogger.info('Validating project code', { cleanCode });
 
-      // שימוש בפונקציית validate_project_code המעודכנת
+      // שימוש בפונקציה המאובטחת validate_project_code_secure
       const { data: validationData, error: validationError } = await supabase
-        .rpc('validate_project_code', { input_code: cleanCode });
+        .rpc('validate_project_code_secure', { input_code: cleanCode });
 
       authLogger.debug('Project code validation result', { validationData, validationError });
 
