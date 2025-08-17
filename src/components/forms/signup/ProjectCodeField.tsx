@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { FormField } from './FormField';
 import { useProjectCodeValidation } from '@/hooks/useProjectCodeValidation';
@@ -30,22 +31,22 @@ export const ProjectCodeField = ({
       onValidationChange(false, error);
       return false;
     }
-    if (trimmedCode.length !== 6) {
-      const error = 'קוד פרויקט חייב להכיל 6 תווים בדיוק';
+    if (trimmedCode.length !== 7) {
+      const error = 'קוד פרויקט חייב להכיל 7 תווים בדיוק (XXX-XXX)';
       setCodeError(error);
       setCodeValidated(false);
       onValidationChange(false, error);
       return false;
     }
-    if (!/^[A-Z0-9]+$/i.test(trimmedCode)) {
-      const error = 'קוד פרויקט יכול להכיל רק אותיות באנגלית ומספרים';
+    if (!/^[A-Z0-9]{3}-[A-Z0-9]{3}$/i.test(trimmedCode)) {
+      const error = 'קוד פרויקט חייב להיות בפורמט XXX-XXX (3 תווים, מקף, 3 תווים)';
       setCodeError(error);
       setCodeValidated(false);
       onValidationChange(false, error);
       return false;
     }
 
-    if (trimmedCode.length === 6) {
+    if (trimmedCode.length === 7) {
       setIsValidatingCode(true);
       try {
         const validation = await validateProjectCode(trimmedCode);
@@ -81,17 +82,17 @@ export const ProjectCodeField = ({
 
   const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawValue = e.target.value;
-    const filteredValue = rawValue.replace(/[^A-Za-z0-9]/g, '');
+    const filteredValue = rawValue.replace(/[^A-Za-z0-9-]/g, '');
     const uppercaseValue = filteredValue.toUpperCase();
     
-    if (uppercaseValue.length <= 6) {
+    if (uppercaseValue.length <= 7) {
       onChange(uppercaseValue);
       setCodeValidated(false);
       if (codeError) {
         setCodeError('');
       }
       
-      if (uppercaseValue.length === 6) {
+      if (uppercaseValue.length === 7) {
         validateProjectCodeInput(uppercaseValue);
       }
     }
@@ -113,12 +114,12 @@ export const ProjectCodeField = ({
       onChange={handleProjectCodeChange}
       required
       className={fieldClassName}
-      placeholder="קוד הפרויקט שלך"
-      maxLength={6}
+      placeholder="ABC-123"
+      maxLength={7}
       disabled={isLoading}
       errorText={codeError}
       successText={getStatusText()}
-      helpText="הכנס את קוד הגישה בן 6 התווים (אותיות באנגלית ומספרים) שקיבלת מהקבלן"
+      helpText="הכנס את קוד הגישה בפורמט XXX-XXX (3 תווים, מקף, 3 תווים) שקיבלת מהקבלן"
     />
   );
 };

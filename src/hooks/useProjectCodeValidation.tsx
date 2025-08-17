@@ -27,21 +27,19 @@ export const useProjectCodeValidation = () => {
       };
     }
 
-    // נרמל את הקוד לאותיות גדולות לפני בדיקת הפורמט
-    const normalizedCode = sanitized.toUpperCase();
-    
-    if (!secureValidateProjectCode(normalizedCode)) {
+    // Validate format (XXX-XXX)
+    if (!secureValidateProjectCode(sanitized)) {
       logSecurityEvent('Invalid project code format', { code: sanitized });
       return {
         isValid: false,
-        errorMessage: 'קוד פרויקט חייב להיות 6 תווים אלפנומריים (אותיות וספרות באנגלית)'
+        errorMessage: 'קוד פרויקט חייב להיות בפורמט XXX-XXX (3 תווים, מקף, 3 תווים)'
       };
     }
 
     setIsValidating(true);
     
     try {
-      const cleanCode = normalizedCode;
+      const cleanCode = sanitized.toUpperCase();
       authLogger.info('Validating project code', { cleanCode });
 
       // שימוש בפונקציה המאובטחת validate_project_code_secure

@@ -1,3 +1,4 @@
+
 import DOMPurify from 'dompurify';
 
 // Input sanitization utilities
@@ -57,9 +58,9 @@ export const validatePassword = (password: string): { isValid: boolean; errors: 
 
 export const validateProjectCode = (code: string): boolean => {
   const sanitized = sanitizeInput(code);
-  // פורמט הקוד האמיתי: 6 תווים אלפנומריים (ללא מקף) - מקבל גם אותיות קטנות
-  const codeRegex = /^[A-Za-z0-9]{6}$/;
-  return codeRegex.test(sanitized) && sanitized.length === 6;
+  // Previous format: 6 alphanumeric characters with hyphen (ABC-123)
+  const codeRegex = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/;
+  return codeRegex.test(sanitized) && sanitized.length === 7;
 };
 
 export const validateName = (name: string): boolean => {
