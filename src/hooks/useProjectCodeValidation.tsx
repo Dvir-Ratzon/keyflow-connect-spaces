@@ -31,7 +31,7 @@ export const useProjectCodeValidation = () => {
       logSecurityEvent('Invalid project code format', { code: sanitized });
       return {
         isValid: false,
-        errorMessage: 'קוד פרויקט חייב להיות בפורמט ABC-123'
+        errorMessage: 'קוד פרויקט חייב להיות 6 תווים אלפנומריים (אותיות וספרות באנגלית)'
       };
     }
 

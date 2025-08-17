@@ -57,8 +57,9 @@ export const validatePassword = (password: string): { isValid: boolean; errors: 
 
 export const validateProjectCode = (code: string): boolean => {
   const sanitized = sanitizeInput(code);
-  const codeRegex = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/;
-  return codeRegex.test(sanitized) && sanitized.length === 7;
+  // פורמט הקוד האמיתי: 6 תווים אלפנומריים (ללא מקף)
+  const codeRegex = /^[A-Z0-9]{6}$/;
+  return codeRegex.test(sanitized) && sanitized.length === 6;
 };
 
 export const validateName = (name: string): boolean => {
