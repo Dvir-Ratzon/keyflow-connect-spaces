@@ -7,10 +7,10 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "12.2.12 (cd3cf9e)"
   }
   public: {
     Tables: {
@@ -1127,11 +1127,11 @@ export type Database = {
         Returns: Json
       }
       delete_tenant_cascade: {
-        Args: { tenant_id_param: string; project_id_param: string }
+        Args: { project_id_param: string; tenant_id_param: string }
         Returns: Json
       }
       ensure_default_tenant_folders: {
-        Args: { tenant_uuid: string; project_uuid: string }
+        Args: { project_uuid: string; tenant_uuid: string }
         Returns: undefined
       }
       generate_access_code: {
@@ -1145,30 +1145,30 @@ export type Database = {
       get_active_projects_count: {
         Args: {
           contractor_uuid: string
-          period_start: string
           period_end: string
+          period_start: string
         }
         Returns: number
       }
       get_active_tenants_count: {
         Args: {
           contractor_uuid: string
-          period_start: string
           period_end: string
+          period_start: string
         }
         Returns: number
       }
       get_contractor_dashboard_stats: {
         Args: { contractor_uuid: string }
         Returns: {
-          total_projects: number
-          total_tenants: number
-          total_service_requests: number
+          avg_feedback_rating: number
           completed_requests: number
           pending_requests: number
           total_announcements: number
-          avg_feedback_rating: number
           total_documents: number
+          total_projects: number
+          total_service_requests: number
+          total_tenants: number
         }[]
       }
       get_current_user_role: {
@@ -1178,37 +1178,37 @@ export type Database = {
       get_monthly_announcements_count: {
         Args: {
           contractor_uuid: string
-          period_start: string
           period_end: string
+          period_start: string
         }
         Returns: number
       }
       get_monthly_service_requests_count: {
         Args: {
           contractor_uuid: string
-          period_start: string
           period_end: string
+          period_start: string
         }
         Returns: number
       }
       get_service_requests_completion_percentage: {
         Args: {
           contractor_uuid: string
-          period_start: string
           period_end: string
+          period_start: string
         }
         Returns: number
       }
       get_tenant_profiles_for_contractor: {
         Args: { contractor_id_param: string; tenant_ids: string[] }
         Returns: {
-          id: string
-          full_name: string
-          email: string
-          phone: string
-          created_at: string
-          role: Database["public"]["Enums"]["user_role"]
           apartment_number: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          role: Database["public"]["Enums"]["user_role"]
         }[]
       }
       is_admin: {
@@ -1229,39 +1229,39 @@ export type Database = {
       }
       log_activity: {
         Args: {
-          p_user_id: string
           p_action: string
-          p_entity_type?: string
-          p_entity_id?: string
-          p_project_id?: string
           p_details?: Json
+          p_entity_id?: string
+          p_entity_type?: string
+          p_project_id?: string
+          p_user_id: string
         }
         Returns: undefined
       }
       process_csv_import: {
         Args: { import_batch_id: string }
         Returns: {
-          success_count: number
           error_count: number
+          success_count: number
         }[]
       }
       update_tenant_apartment_number: {
-        Args: { tenant_id: string; new_apartment_number: string }
+        Args: { new_apartment_number: string; tenant_id: string }
         Returns: undefined
       }
       validate_project_code: {
         Args: { input_code: string }
         Returns: {
-          project_id: string
           contractor_id: string
+          project_id: string
           project_name: string
         }[]
       }
       validate_project_code_secure: {
         Args: { input_code: string }
         Returns: {
-          project_id: string
           contractor_id: string
+          project_id: string
           project_name: string
         }[]
       }
