@@ -1,4 +1,4 @@
-# Welcome to your KeyFlow project
+# Welcome to KeyFlow project
 
 ## Project info
 
