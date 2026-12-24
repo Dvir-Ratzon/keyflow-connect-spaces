@@ -1,5 +1,6 @@
 
 import DOMPurify from 'dompurify';
+import { isValidProjectCode } from './projectCode';
 
 // Input sanitization utilities
 export const sanitizeInput = (input: string): string => {
@@ -58,9 +59,7 @@ export const validatePassword = (password: string): { isValid: boolean; errors: 
 
 export const validateProjectCode = (code: string): boolean => {
   const sanitized = sanitizeInput(code);
-  // Previous format: 6 alphanumeric characters with hyphen (ABC-123)
-  const codeRegex = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/;
-  return codeRegex.test(sanitized) && sanitized.length === 7;
+  return isValidProjectCode(sanitized);
 };
 
 export const validateName = (name: string): boolean => {

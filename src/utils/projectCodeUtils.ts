@@ -1,13 +1,20 @@
 
 import { supabase } from '@/integrations/supabase/client';
+import {
+  hyphenateProjectCode,
+  isValidProjectCode,
+  normalizeProjectCode,
+  PROJECT_CODE_CHARACTERS,
+  PROJECT_CODE_LENGTH,
+} from './projectCode';
 
 /**
  * Generates a unique 6-character alphanumeric project code
  * Excludes confusing characters like 0, O, 1, I for better readability
  */
 export const generateUniqueProjectCode = async (): Promise<string> => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const codeLength = 6;
+  const chars = PROJECT_CODE_CHARACTERS;
+  const codeLength = PROJECT_CODE_LENGTH;
   let attempts = 0;
   const maxAttempts = 10;
 
@@ -34,6 +41,63 @@ export const generateUniqueProjectCode = async (): Promise<string> => {
   }
   
   throw new Error('Unable to generate unique project code after maximum attempts');
+};
+
+export interface ProjectCodeServerValidation {
+  projectId: string;
+  contractorId: string;
+  projectName: string;
+  /** The exact representation matched by the server, for signup metadata. */
+  validatedCode: string;
+}
+
+const isRetryableProjectCodeError = (message: string): boolean =>
+  message.includes('Invalid, inactive, or expired project code') ||
+  message.includes('Invalid project code format');
+
+/**
+ * Validates both stored code formats without changing database data or policies.
+ * The live secure RPC currently accepts only XXX-XXX, while existing compact rows
+ * are accepted by the older RPC; both RPCs enforce active status and expiry.
+ */
+export const validateProjectCodeOnServer = async (code: string): Promise<ProjectCodeServerValidation | null> => {
+  if (!isValidProjectCode(code)) {
+    return null;
+  }
+
+  const compactCode = normalizeProjectCode(code);
+  const hyphenatedCode = hyphenateProjectCode(code);
+  const attempts = code.trim().includes('-')
+    ? [
+        { inputCode: hyphenatedCode, secure: true },
+        { inputCode: compactCode, secure: false },
+      ]
+    : [
+        { inputCode: compactCode, secure: false },
+        { inputCode: hyphenatedCode, secure: true },
+      ];
+
+  for (const attempt of attempts) {
+    const { data, error } = attempt.secure
+      ? await supabase.rpc('validate_project_code_secure', { input_code: attempt.inputCode })
+      : await supabase.rpc('validate_project_code', { input_code: attempt.inputCode });
+
+    if (!error && data?.length) {
+      const project = data[0];
+      return {
+        projectId: project.project_id,
+        contractorId: project.contractor_id,
+        projectName: project.project_name,
+        validatedCode: attempt.inputCode,
+      };
+    }
+
+    if (error && !isRetryableProjectCodeError(error.message)) {
+      throw error;
+    }
+  }
+
+  return null;
 };
 
 /**

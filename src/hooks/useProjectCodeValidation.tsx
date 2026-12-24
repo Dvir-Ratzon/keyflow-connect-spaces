@@ -1,14 +1,15 @@
 
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { validateProjectCode as secureValidateProjectCode, sanitizeInput, logSecurityEvent } from '@/utils/security';
 import { authLogger } from '@/utils/logger';
+import { validateProjectCodeOnServer } from '@/utils/projectCodeUtils';
 
 interface ProjectCodeValidation {
   isValid: boolean;
   projectId?: string;
   contractorId?: string;
   projectName?: string;
+  validatedCode?: string;
   errorMessage?: string;
 }
 
@@ -39,33 +40,9 @@ export const useProjectCodeValidation = () => {
     setIsValidating(true);
     
     try {
-      const cleanCode = sanitized.toUpperCase();
-      authLogger.info('Validating project code', { cleanCode });
+      const project = await validateProjectCodeOnServer(sanitized);
 
-      // שימוש בפונקציה המאובטחת validate_project_code_secure
-      const { data: validationData, error: validationError } = await supabase
-        .rpc('validate_project_code_secure', { input_code: cleanCode });
-
-      authLogger.debug('Project code validation result', { validationData, validationError });
-
-      if (validationError) {
-        authLogger.error('Error validating project code', validationError);
-        
-        // טיפול בשגיאות ספציפיות מהפונקציה
-        if (validationError.message.includes('Invalid, inactive, or expired project code')) {
-          return {
-            isValid: false,
-            errorMessage: 'קוד פרויקט לא תקין, לא פעיל או שפג תוקפו'
-          };
-        }
-        
-        return {
-          isValid: false,
-          errorMessage: 'שגיאה בבדיקת קוד הפרויקט'
-        };
-      }
-
-      if (!validationData || validationData.length === 0) {
+      if (!project) {
         authLogger.info('Project code not found or inactive');
         return {
           isValid: false,
@@ -73,14 +50,17 @@ export const useProjectCodeValidation = () => {
         };
       }
 
-      const projectData = validationData[0];
-      authLogger.info('Project code validation successful', { projectData });
-      
+      authLogger.info('Project code validation successful', {
+        projectId: project.projectId,
+        contractorId: project.contractorId
+      });
+
       return {
         isValid: true,
-        projectId: projectData.project_id,
-        contractorId: projectData.contractor_id,
-        projectName: projectData.project_name
+        projectId: project.projectId,
+        contractorId: project.contractorId,
+        projectName: project.projectName,
+        validatedCode: project.validatedCode
       };
 
     } catch (error: any) {

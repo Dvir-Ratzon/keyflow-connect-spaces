@@ -47,7 +47,7 @@ export const useEnhancedTenantRegistration = () => {
         email: data.email,
         password: data.password,
         fullName: data.fullName,
-        projectCode: data.projectCode,
+        projectCode: validation.validatedCode || data.projectCode,
         phone: data.phone,
         projectId: validation.projectId!,
         contractorId: validation.contractorId!,

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FormField } from './FormField';
 import { useProjectCodeValidation } from '@/hooks/useProjectCodeValidation';
 import { toast } from 'sonner';
+import { isValidProjectCode } from '@/utils/projectCode';
 
 interface ProjectCodeFieldProps {
   value: string;
@@ -31,53 +32,40 @@ export const ProjectCodeField = ({
       onValidationChange(false, error);
       return false;
     }
-    if (trimmedCode.length !== 7) {
-      const error = 'קוד פרויקט חייב להכיל 7 תווים בדיוק (XXX-XXX)';
-      setCodeError(error);
-      setCodeValidated(false);
-      onValidationChange(false, error);
-      return false;
-    }
-    if (!/^[A-Z0-9]{3}-[A-Z0-9]{3}$/i.test(trimmedCode)) {
-      const error = 'קוד פרויקט חייב להיות בפורמט XXX-XXX (3 תווים, מקף, 3 תווים)';
+
+    if (!isValidProjectCode(trimmedCode)) {
+      const error = 'קוד פרויקט חייב להכיל 6 תווים באותיות וספרות, עם או בלי מקף (ABC123 או ABC-123)';
       setCodeError(error);
       setCodeValidated(false);
       onValidationChange(false, error);
       return false;
     }
 
-    if (trimmedCode.length === 7) {
-      setIsValidatingCode(true);
-      try {
-        const validation = await validateProjectCode(trimmedCode);
-        if (!validation.isValid) {
-          const error = validation.errorMessage || 'קוד פרויקט לא תקין';
-          setCodeError(error);
-          setCodeValidated(false);
-          onValidationChange(false, error);
-          return false;
-        } else {
-          setCodeError('');
-          setCodeValidated(true);
-          onValidationChange(true, '');
-          toast.success(`קוד פרויקט תקין - "${validation.projectName}"`);
-          return true;
-        }
-      } catch (error) {
-        const errorMsg = 'שגיאה בבדיקת קוד הפרויקט';
-        setCodeError(errorMsg);
+    setIsValidatingCode(true);
+    try {
+      const validation = await validateProjectCode(trimmedCode);
+      if (!validation.isValid) {
+        const error = validation.errorMessage || 'קוד פרויקט לא תקין';
+        setCodeError(error);
         setCodeValidated(false);
-        onValidationChange(false, errorMsg);
+        onValidationChange(false, error);
         return false;
-      } finally {
-        setIsValidatingCode(false);
       }
-    }
 
-    setCodeError('');
-    setCodeValidated(false);
-    onValidationChange(false, '');
-    return true;
+      setCodeError('');
+      setCodeValidated(true);
+      onValidationChange(true, '');
+      toast.success(`קוד פרויקט תקין - "${validation.projectName}"`);
+      return true;
+    } catch (error) {
+      const errorMsg = 'שגיאה בבדיקת קוד הפרויקט';
+      setCodeError(errorMsg);
+      setCodeValidated(false);
+      onValidationChange(false, errorMsg);
+      return false;
+    } finally {
+      setIsValidatingCode(false);
+    }
   };
 
   const handleProjectCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +80,7 @@ export const ProjectCodeField = ({
         setCodeError('');
       }
       
-      if (uppercaseValue.length === 7) {
+      if (uppercaseValue.length === 6 || uppercaseValue.length === 7) {
         validateProjectCodeInput(uppercaseValue);
       }
     }
@@ -114,12 +102,12 @@ export const ProjectCodeField = ({
       onChange={handleProjectCodeChange}
       required
       className={fieldClassName}
-      placeholder="ABC-123"
+      placeholder="ABC123"
       maxLength={7}
       disabled={isLoading}
       errorText={codeError}
       successText={getStatusText()}
-      helpText="הכנס את קוד הגישה בפורמט XXX-XXX (3 תווים, מקף, 3 תווים) שקיבלת מהקבלן"
+      helpText="הכנס קוד גישה בן 6 תווים, עם או בלי מקף (ABC123 או ABC-123)"
     />
   );
 };

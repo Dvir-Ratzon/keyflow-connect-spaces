@@ -5,10 +5,12 @@ import { useAuthActions } from './useAuthActions';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { authLogger } from '@/utils/logger';
+import { useProjectCodeValidation } from '@/hooks/useProjectCodeValidation';
 
 export const useSignupHandler = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signUp } = useAuthActions();
+  const { validateProjectCode } = useProjectCodeValidation();
   const navigate = useNavigate();
 
   const handleSignup = async (data: {
@@ -35,44 +37,23 @@ export const useSignupHandler = () => {
         throw new Error('נדרש קוד פרויקט עבור דיירים');
       }
 
-      // בדיקת קוד פרויקט עבור דיירים באמצעות הפונקציה המעודכנת
+      let validatedProjectCode: string | undefined;
+
+      // Validate both supported formats and retain the representation matched by the server.
       if (data.role === 'tenant' && data.projectCode) {
         const codeToValidate = data.projectCode.toUpperCase().trim();
         authLogger.info('Validating project code for tenant signup', { projectCode: codeToValidate });
-        
-        try {
-          const { data: validationData, error: validationError } = await supabase
-            .rpc('validate_project_code_secure', { input_code: codeToValidate });
 
-          authLogger.debug('Project code validation result', { 
-            hasValidationData: !!validationData,
-            validationDataLength: validationData?.length || 0,
-            hasError: !!validationError
-          });
-
-          if (validationError) {
-            authLogger.error('Project code validation error', validationError, { projectCode: codeToValidate });
-            
-            if (validationError.message.includes('Invalid, inactive, or expired project code')) {
-              throw new Error('קוד פרויקט לא תקין, לא פעיל או שפג תוקפו');
-            }
-            
-            throw new Error('שגיאה בבדיקת קוד הפרויקט');
-          }
-
-          if (!validationData || validationData.length === 0) {
-            authLogger.warn('Project code not found or no validation data returned', { projectCode: codeToValidate });
-            throw new Error('קוד הפרויקט שגוי או לא פעיל');
-          }
-
-          authLogger.info('Project code validation successful', { 
-            projectCode: codeToValidate,
-            projectId: validationData[0]?.project_id 
-          });
-        } catch (validationErr: any) {
-          authLogger.error('Project code validation failed', validationErr, { projectCode: codeToValidate });
-          throw new Error(validationErr.message || 'קוד הפרויקט שגוי או לא פעיל');
+        const validation = await validateProjectCode(codeToValidate);
+        if (!validation.isValid) {
+          throw new Error(validation.errorMessage || 'קוד הפרויקט שגוי או לא פעיל');
         }
+
+        validatedProjectCode = validation.validatedCode || codeToValidate;
+        authLogger.info('Project code validation successful', {
+          projectCode: validatedProjectCode,
+          projectId: validation.projectId
+        });
       }
 
       // Build metadata object with all necessary information
@@ -88,7 +69,7 @@ export const useSignupHandler = () => {
       
       // Add tenant-specific data
       if (data.role === 'tenant' && data.projectCode) {
-        additionalData.project_code = data.projectCode.toUpperCase().trim();
+        additionalData.project_code = validatedProjectCode || data.projectCode.toUpperCase().trim();
         authLogger.debug('Adding project code to metadata', { projectCode: additionalData.project_code });
         
         if (data.unitNumber?.trim()) {
